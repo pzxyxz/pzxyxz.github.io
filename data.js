@@ -208,10 +208,9 @@ window.PROJECTS = [
     ],
     gallery: [
       ["assets/img/fyre-prototype.jpg", "The prototype: thermistors, breadboard and microcontroller driving a 5-bar linkage over two burner zones"],
-      ["assets/img/fyre-solution.jpg", "Detect, target, suppress, alert"],
-      ["assets/img/fyre-prototype-demo.jpg", "Prototype demo flow and serial monitor output"],
-      ["assets/img/fyre-why.jpg", "Why Fyre wins"],
-      ["assets/img/fyre-cover.jpg", "Fyre pitch deck cover"]
+      ["assets/img/fyre-demo.mp4", "The 5-bar linkage swinging the nozzle to aim"],
+      ["assets/img/fyre-wiring.jpg", "Wiring the motor leads into the build"],
+      ["assets/img/fyre-team.jpg", "Building Fyre with the team"]
     ]
   },
   {
