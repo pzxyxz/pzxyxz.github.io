@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" font-family="Manrope, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">
+<rect width="100%" height="100%" rx="14" fill="#1b3f73"/>
+<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>
+<path d="M330,290 A220,220 0 0 0 110,70" fill="none" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 5"/>
+<line x1="110" y1="290" x2="360" y2="290" stroke="rgba(255,255,255,.5)"/>
+<line x1="110" y1="290" x2="110" y2="40" stroke="rgba(255,255,255,.5)"/>
+<text x="366" y="295" font-size="16" font-family="ui-monospace, Menlo, monospace" fill="#fff">0</text>
+<text x="105" y="32" font-size="16" font-family="ui-monospace, Menlo, monospace" fill="#fff">1</text>
+<line x1="265.6" y1="134.4" x2="265.6" y2="290" stroke="#a9c4f5" stroke-dasharray="3 4"/>
+<line x1="265.6" y1="134.4" x2="110" y2="134.4" stroke="#a9c4f5" stroke-dasharray="3 4"/>
+<line x1="110" y1="290" x2="265.6" y2="134.4" stroke="#fff" stroke-width="3" marker-end="url(#h)"/>
+<text x="153.8" y="314" font-size="12" fill="#c9dbfb">0.71</text>
+<text x="70" y="212.2" font-size="12" fill="#c9dbfb">0.71</text>
+<text x="277.6" y="128.4" font-size="13" fill="#fff">the state</text>
+<text x="158" y="272" font-size="12" fill="#c9dbfb">45°</text>
+<text x="400" y="80" font-size="18" font-weight="600" fill="#fff">one qubit = an arrow</text>
+<text x="400" y="114" font-size="14" fill="#fff">length always 1</text>
+<text x="400" y="142" font-size="14" fill="#fff">amplitude for 0: 0.71</text>
+<text x="400" y="166" font-size="14" fill="#fff">amplitude for 1: 0.71</text>
+<text x="400" y="204" font-size="14" fill="#fff">chance of reading 0: 0.71² = 50%</text>
+<text x="400" y="228" font-size="14" fill="#fff">chance of reading 1: 0.71² = 50%</text>
+<text x="400" y="266" font-size="13" fill="#c9dbfb">flat on the 0 axis → always 0</text>
+<text x="400" y="288" font-size="13" fill="#c9dbfb">straight up the 1 axis → always 1</text>
+</svg>
