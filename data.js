@@ -173,7 +173,7 @@ window.PROJECTS = [
     subtitle: "Hackathon × Startup Builder Challenge 2026",
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
-    meta: { Build: "3 hours", Stack: "Thermistors · servo-driven 5-bar linkage · serial" },
+    meta: { Build: "3 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
     metric: ["3 h", "concept → working aiming prototype"],
     lede:
       "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in three hours and pitched Fyre as a startup.",
