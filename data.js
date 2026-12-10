@@ -167,6 +167,54 @@ window.PROJECTS = [
     gallery: []
   },
   {
+    slug: "fyre",
+    group: "eng",
+    title: "Fyre",
+    subtitle: "Hackathon × Startup Builder Challenge 2026",
+    tag: "Mechatronics",
+    thumb: "assets/img/fyre-prototype.jpg",
+    meta: { Build: "3 hours", Stack: "Thermistors · servo-driven 5-bar linkage · serial" },
+    metric: ["3 h", "concept → working aiming prototype"],
+    lede:
+      "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in three hours and pitched Fyre as a startup.",
+    sections: [
+      {
+        h: "The Problem",
+        p: "Cooking is the #1 cause of home fires, and unattended equipment is the leading factor. The US saw 329,500 home structure fires in 2024 (one every 96 seconds), 2,920 deaths and $11.4B in direct property damage (NFPA). Every product on the market reacts to smoke or flame, and by then the pan is already burning. Nobody watches the pan and acts before the fire exists."
+      },
+      {
+        h: "How It Works",
+        items: [
+          ["Detect", "A thermal camera watches every burner and flags a pan approaching oil's smoke point."],
+          ["Target", "A two-motor 5-bar linkage swings the nozzle directly over the hottest spot."],
+          ["Suppress", "The system cuts stove power or gas and releases a fine dry-chemical burst only on the burning pan."],
+          ["Alert", "An instant notification goes to you or your family."]
+        ]
+      },
+      {
+        h: "The 3-Hour Prototype",
+        items: [
+          "Two thermistors monitor two burner zones.",
+          "When a reading crosses the threshold, the controller computes the target zone's location.",
+          "A motor drives the 5-bar linkage (the ‘Y’ in the Fyre logo) to aim the nozzle.",
+          "The nozzle reaches the hotspot and the controller confirms on the serial monitor, e.g. Thermistor 2 at 163.7 °C against a 120 °C threshold → target zone 2, aim 0.0° → 78.2°, suppress."
+        ],
+        note: "Next — a thermal camera array in place of the thermistors, on-device AI that learns how each household cooks to cut false alarms, and a replaceable dry-chemical cartridge."
+      },
+      {
+        h: "The Pitch",
+        p: "Our edge is predicting rather than reacting: acting at the smoke point instead of the smoke alarm, and aiming at one pan instead of coating the whole kitchen. We proposed a direct-to-consumer model (a $299 home device, a $4.99/month monitoring app and $39 replacement cartridges), first sold to adult children protecting aging parents, with a roadmap from a 50-home beta through UL certification to retail, senior living and insurer partnerships. Our vision: a Fyre above every stove in America."
+      }
+    ],
+    gallery: [
+      ["assets/img/fyre-prototype.jpg", "The prototype: thermistors, breadboard and microcontroller driving a 5-bar linkage over two burner zones"],
+      ["assets/img/fyre-solution.jpg", "Detect, target, suppress, alert"],
+      ["assets/img/fyre-prototype-demo.jpg", "Prototype demo flow and serial monitor output"],
+      ["assets/img/fyre-why.jpg", "Why Fyre wins"],
+      ["assets/img/fyre-cover.jpg", "Fyre pitch deck cover"]
+    ]
+  },
+  {
     slug: "abb-elsp",
     group: "eng",
     title: "ABB Internship",

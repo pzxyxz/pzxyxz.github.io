@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const B = window.IMG_BASE || "";
-  const img = (f, w = 1024) => !f ? "" : B.startsWith("http") ? `${B}${f}?scale-down-to=${w}` : B + f;
+  const img = (f, w = 1024) => !f ? "" : /^(https?:|assets\/)/.test(f) ? f : B.startsWith("http") ? `${B}${f}?scale-down-to=${w}` : B + f;
   const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
