@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" font-family="Manrope, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">
+<rect width="100%" height="100%" rx="14" fill="#1b3f73"/>
+<text x="40" y="44" font-size="18" font-weight="600" fill="#fff">normal computer · 3 bits</text>
+<text x="40" y="66" font-size="13" fill="#c9dbfb">in exactly ONE of the 8 strings</text>
+<text x="370" y="44" font-size="18" font-weight="600" fill="#fff">quantum computer · 3 qubits</text>
+<text x="370" y="66" font-size="13" fill="#c9dbfb">one number (amplitude) for EVERY string</text>
+<line x1="340" y1="30" x2="340" y2="390" stroke="rgba(255,255,255,.22)"/>
+<rect x="40" y="92" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="110" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">000</text>
+<text x="370" y="110" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">000</text>
+<line x1="520" y1="94" x2="520" y2="116" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="97" width="63.0" height="16" rx="3" fill="#a9c4f5"/>
+<text x="591.0" y="110" font-size="12" fill="rgba(255,255,255,.8)">+0.35</text>
+<rect x="40" y="126" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="144" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">001</text>
+<text x="370" y="144" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">001</text>
+<line x1="520" y1="128" x2="520" y2="150" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="131" width="63.0" height="16" rx="3" fill="#a9c4f5"/>
+<text x="591.0" y="144" font-size="12" fill="rgba(255,255,255,.8)">+0.35</text>
+<rect x="40" y="160" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="178" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">010</text>
+<text x="370" y="178" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">010</text>
+<line x1="520" y1="162" x2="520" y2="184" stroke="rgba(255,255,255,.35)"/>
+<rect x="457.0" y="165" width="63.0" height="16" rx="3" fill="#f5b3a9"/>
+<text x="528.0" y="178" font-size="12" fill="rgba(255,255,255,.8)">-0.35</text>
+<rect x="40" y="194" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="212" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">011</text>
+<text x="370" y="212" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">011</text>
+<line x1="520" y1="196" x2="520" y2="218" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="199" width="63.0" height="16" rx="3" fill="#a9c4f5"/>
+<text x="591.0" y="212" font-size="12" fill="rgba(255,255,255,.8)">+0.35</text>
+<rect x="40" y="228" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="246" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">100</text>
+<text x="370" y="246" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">100</text>
+<line x1="520" y1="230" x2="520" y2="252" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="233" width="90.0" height="16" rx="3" fill="#a9c4f5"/>
+<text x="618.0" y="246" font-size="12" fill="rgba(255,255,255,.8)">+0.50</text>
+<rect x="40" y="262" width="250" height="26" rx="6" fill="#fff" stroke="rgba(255,255,255,.9)"/>
+<text x="58" y="280" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#1b3f73" font-weight="700">101</text>
+<text x="276" y="280" font-size="13" text-anchor="end" fill="#1b3f73" font-weight="700">← the memory</text>
+<text x="370" y="280" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">101</text>
+<line x1="520" y1="264" x2="520" y2="286" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="267" width="63.0" height="16" rx="3" fill="#a9c4f5"/>
+<text x="591.0" y="280" font-size="12" fill="rgba(255,255,255,.8)">+0.35</text>
+<rect x="40" y="296" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="314" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">110</text>
+<text x="370" y="314" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">110</text>
+<line x1="520" y1="298" x2="520" y2="320" stroke="rgba(255,255,255,.35)"/>
+<rect x="457.0" y="301" width="63.0" height="16" rx="3" fill="#f5b3a9"/>
+<text x="528.0" y="314" font-size="12" fill="rgba(255,255,255,.8)">-0.35</text>
+<rect x="40" y="330" width="250" height="26" rx="6" fill="none" stroke="rgba(255,255,255,.25)"/>
+<text x="58" y="348" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="rgba(255,255,255,.55)" font-weight="400">111</text>
+<text x="370" y="348" font-size="15" font-family="ui-monospace, Menlo, monospace" fill="#fff">111</text>
+<line x1="520" y1="332" x2="520" y2="354" stroke="rgba(255,255,255,.35)"/>
+<rect x="520" y="335" width="21.6" height="16" rx="3" fill="#a9c4f5"/>
+<text x="549.6" y="348" font-size="12" fill="rgba(255,255,255,.8)">+0.12</text>
+<text x="520" y="384" font-size="11" text-anchor="middle" fill="#c9dbfb">← negative · positive →</text>
+<line x1="40" y1="404" x2="640" y2="404" stroke="rgba(255,255,255,.22)"/>
+<text x="40" y="430" font-size="13" fill="#fff"><tspan font-weight="600">reading it:</tspan> you just get 101</text>
+<text x="370" y="430" font-size="13" fill="#fff"><tspan font-weight="600">measuring:</tspan> you get ONE string, picked</text>
+<text x="370" y="450" font-size="13" fill="#fff">with chance = amplitude² (e.g. 100 → 25%)</text>
+</svg>

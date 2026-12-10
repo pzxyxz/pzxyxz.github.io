@@ -205,6 +205,9 @@
     (body || []).forEach(b => {
       if (b.startsWith("- ")) { if (!ul) { out += "<ul>"; ul = true; } out += `<li>${inline(b.slice(2))}</li>`; return; }
       if (ul) { out += "</ul>"; ul = false; }
+      const fig = b.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if (fig) { out += `<figure class="body-fig"><img loading="lazy" src="${esc(fig[2])}" alt="${esc(fig[1])}">${fig[1] ? `<figcaption>${esc(fig[1])}</figcaption>` : ""}</figure>`; return; }
+      if (b.startsWith("> ")) { out += `<blockquote>${inline(b.slice(2))}</blockquote>`; return; }
       out += b.startsWith("## ") ? `<h2>${inline(b.slice(3))}</h2>` : `<p>${inline(b)}</p>`;
     });
     return out + (ul ? "</ul>" : ""); };

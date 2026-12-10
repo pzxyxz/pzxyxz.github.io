@@ -313,3 +313,9 @@ kbd { font: inherit; font-size: .85em; border: 1px solid rgba(255, 255, 255, .35
 .contrast .a11y-panel { background: #000; border-color: #fff; }
 .contrast .paths button, .contrast .a11y-panel button, .contrast .a11y-btn { border-color: #fff; }
 .contrast :focus-visible { outline: 3px solid #ffeb3b; }
+
+/* ---------- images inside iWannaLearn posts ---------- */
+.body-fig { margin: 28px 0; }
+.body-fig img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.body-fig figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); }
+#entry blockquote { margin: 0 0 14px; padding: 2px 0 2px 18px; border-left: 2px solid var(--label); color: var(--text); font-style: italic; }
