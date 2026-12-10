@@ -173,11 +173,19 @@ window.PROJECTS = [
     subtitle: "Hackathon × Startup Builder Challenge 2026",
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
-    meta: { Build: "3 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
+    meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "3 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
     metric: ["3 h", "concept → working aiming prototype"],
     lede:
       "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in three hours and pitched Fyre as a startup.",
     sections: [
+      {
+        h: "My Role",
+        items: [
+          ["Startup Idea", "Fyre was my idea: watch the pan's heat and act before a fire starts, instead of waiting for smoke."],
+          ["Mechanism Design", "Helped design the 5-bar linkage: choosing materials from what we had, placing the bars, screws and motor so the nozzle could sweep its full range of motion."],
+          ["Pitch Deck", "Created the investor pitch deck covering the problem, solution, prototype, business model and market size."]
+        ]
+      },
       {
         h: "The Problem",
         p: "Cooking is the #1 cause of home fires, and unattended equipment is the leading factor. The US saw 329,500 home structure fires in 2024 (one every 96 seconds), 2,920 deaths and $11.4B in direct property damage (NFPA). Every product on the market reacts to smoke or flame, and by then the pan is already burning. Nobody watches the pan and acts before the fire exists."
