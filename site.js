@@ -269,6 +269,7 @@
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "")).join("");
       const figs = (p.gallery || []).length ? `<h2>figures</h2><div class="figs">${p.gallery.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
+        if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}">${esc(p.link[0])} ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
