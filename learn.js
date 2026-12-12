@@ -116,7 +116,7 @@ window.LEARN = [
       "> It feels like there's something deeper there than the obvious usability and human-factors considerations.",
       "## My Mentor & His perspective",
       "I was expecting a framework. What I got was more like a reframe, and it's stuck with me since. These were the big takeaways:",
-      "- You don't really plan, you just build. Sometimes building involves a plan, but the plan isn't the point. I was asking how to plan something beautiful and the honest answer was that I was asking the wrong question.",
+      "- You don't really plan, you just work empirically. Sometimes building involves a plan, but the plan isn't the point.",
       "- Artists build for themselves, designers build for others. An artist's work only has to answer to the work and their intention. A designer's work gets validated outside of themselves, by whether it actually solves a problem for someone. And watch out for the \"designer\" who is really an artist making art that happens to be slightly useful.",
       "- The self-portrait is unavoidable, so be humble with it. You're always going to build a reflection of yourself. What makes it resonate with other people is how humbly you mix your own taste with what they actually need. The more humbly you do it, the more you find a kind of beauty you both share.",
       "- The truly wonderful has broad resonance. Lots of people make things that are stylish and of the moment. Fewer go after the things that last, and those are the ones that end up connecting with almost everyone.",
