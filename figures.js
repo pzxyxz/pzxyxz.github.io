@@ -208,6 +208,18 @@
           const tTopX = sx + SL * H;
           const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
           j = M(beamPose(1), lean, ease(prog(time, B.glyph + .2, B.end)));
+          if (time > B.end) {
+            // she keeps at it: hops off the lean, crouches and taps the crossbar in, wipes her brow, leans again (loops)
+            const u = (time - B.end) % 7;
+            const tap = u > 1.4 && u < 3 ? Math.abs(Math.sin((u - 1.4) * 7)) : 0;
+            const hammering = J({ ...base0, dir: -1, x: sX, y: sTop, lean: 30, nod: 22, l1: [36, 70], l2: [8, 60], a2: { to: { x: sX - h * .14, y: sTop - h * .05 } }, a1: { to: { x: sX - h * .2, y: sTop - h * (.08 + .24 * tap) } } });
+            const wipe = J({ ...base0, dir: -1, x: sX, y: sTop, nod: -8, lean: -3, a1: { to: { x: stand.head.x - h * .03, y: stand.head.y - stand.hr * .3 } }, a2: [-8, 10] });
+            const kS = ease(prog(u, .8, 1.1)) * (1 - ease(prog(u, 4.8, 5.3)));
+            const kH = ease(prog(u, 1.0, 1.4)) * (1 - ease(prog(u, 3.0, 3.4)));
+            const kW = ease(prog(u, 3.4, 3.7)) * (1 - ease(prog(u, 4.4, 4.8)));
+            j = M(M(M(j, stand, kS), hammering, kH), wipe, kW);
+            if (kH > .15) o.hammer = { tilt: -.4 - tap * .8 };
+          }
         }
       }
       // the tower (a skewed column with floor lines), then the crossbar, then it turns into the real t
@@ -262,9 +274,28 @@
         if (time > A.back) j = M(j, think, ease(prog(time, A.back, A.back + .4)));
         const down = { j, b: { x: j.w1.x - j.d * h * .03, y: j.w1.y + h * .2 } };
         st = mixB(painting(A.paint), down, ease(prog(time, A.paint, A.paint + .3)));
+        if (time > A.end) {
+          // she keeps touching it up: walks back to a letter, dabs at it, steps back to admire it (loops, a new spot each time)
+          const n = Math.floor((time - A.end) / 8), u = (time - A.end) % 8;
+          const xT = x1 + E * .35, spot = W.x + W.w * [.22, .58, .86][n % 3], bp0 = { x: spot + SL * E * .3, y: base - E * .3 };
+          const xs = bp0.x + reach * .9;
+          const rest = j0 => ({ j: j0, b: { x: j0.w1.x - j0.d * h * .03, y: j0.w1.y + h * .2 } });
+          const S = u => {
+            if (u < 1) return rest(think);
+            if (u < 2) { const x = lerp(xT, xs, ease(prog(u, 1, 2))); return rest(J({ ...base0, x, dir: -1, ...walk(Math.PI * x / (h * .34)) })); }
+            if (u < 3.6) { const b = { x: bp0.x + Math.sin(u * 5) * E * .03, y: bp0.y + Math.sin(u * 17) * E * .025 }; return { j: J({ ...base0, x: xs, dir: -1, lean: 8, nod: 10, a1: { to: { x: lerp(xs, b.x, .6), y: lerp(base - h * .55, b.y, .5) } } }), b }; }
+            if (u < 4.6) { const x = lerp(xs, xT, ease(prog(u, 3.6, 4.6))); return rest(J({ ...base0, x, ...walk(Math.PI * x / (h * .34)) })); }
+            if (u < 4.9) return rest(M(J({ ...base0, x: xT }), J({ ...base0, x: xT, dir: -1 }), ease(prog(u, 4.6, 4.9))));
+            return rest(think);
+          };
+          st = S(u);
+          for (const b of [1, 2, 3.6, 4.6, 4.9]) if (u >= b && u < b + .25) st = mixB(S(b - 1e-3), st, ease((u - b) / .25));
+          const dab = ease(prog(u, 2.2, 2.6)) * (1 - ease(prog(u, 3.8, 5)));
+          if (dab > 0) o.dab = `<circle class="paint" opacity="${f(dab * .7)}" cx="${f(bp0.x)}" cy="${f(bp0.y)}" r="${f(E * .045 * (.6 + .4 * dab))}"/>`;
+        }
       }
       j = st.j; o.brush = st.b;
-      return render(j, o);
+      return (o.dab || "") + render(j, o);
     }
 
     /* ----- clock ----- */
@@ -277,17 +308,18 @@
     const finalTime = () => kind === "read" ? 0 : END;
     function tick(now) {
       const time = (now - t0) / 1000;
-      if (time >= END) { running = false; show(END); try { sessionStorage.setItem(key, "1"); } catch {} return; }
-      show(time); raf = requestAnimationFrame(tick);
+      if (time >= END) { try { sessionStorage.setItem(key, "1"); } catch {} }
+      if (calm() && time >= END) { running = false; show(END); return; }
+      show(time >= END ? END + (time - END) % 840 : time); raf = requestAnimationFrame(tick);   // after the intro they keep busy (loops)
     }
-    function start() { measure(); cancelAnimationFrame(raf); running = true; t0 = performance.now(); raf = requestAnimationFrame(tick); }
+    function start(from = 0) { measure(); cancelAnimationFrame(raf); running = true; t0 = performance.now() - from * 1000; raf = requestAnimationFrame(tick); }
     const params = new URLSearchParams(location.search);
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       measure();
       if (params.has("fig-t")) { show(+params.get("fig-t")); window.figFrame = t => { measure(); show(t); }; return; }
       let seen = false; try { seen = sessionStorage.getItem(key) === "1"; } catch {}
-      if (calm() || (seen && kind !== "read")) show(finalTime());
-      else start();
+      if (calm()) show(finalTime());
+      else start(seen && kind !== "read" ? END : 0);
     });
     addEventListener("resize", () => { measure(); if (!running) show(last); });
     document.addEventListener("a11y:change", () => { if (calm() && running) { cancelAnimationFrame(raf); running = false; measure(); show(finalTime()); } });
