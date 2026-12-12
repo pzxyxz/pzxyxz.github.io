@@ -168,7 +168,7 @@
       const fh = H / FLOORS;
       const k = clamp((time - B.tool) / B.floor, 0, FLOORS);             // floors built so far (fractional)
       const done = Math.floor(k), part = k - done;
-      const pop = done < FLOORS ? (part > .62 ? ease((part - .62) / .38) : 0) : 0;
+      const pop = done < FLOORS ? (part > .66 ? ease((part - .66) / .34) : 0) : 0;
       const top = (done + pop) * fh;                                     // tower height right now
       const topX = sx + SL * top;
       const sTop = base - xh, sX = T.x + T.w + E * .14 + SL * xh;        // standing spot on the next letter
@@ -180,27 +180,35 @@
         j = J({ ...base0, x, y: sTop, ...walk(Math.PI * x / (h * .34)) });
       } else if (time < B.down) {
         const u = prog(time, B.walk, B.down);
-        j = J({ ...base0, x: lerp(cX, sx, u), y: lerp(sTop, base, u) - h * .35 * 4 * u * (1 - u), ...(u < .9 ? HOP : STAND) });
+        const at = { x: lerp(cX, sx, u), y: lerp(sTop, base, u) - h * .35 * 4 * u * (1 - u) };
+        j = M(J({ ...base0, ...at }), J({ ...base0, ...at, ...HOP }), Math.sin(Math.PI * u));   // tucks mid-air, lands softly
       } else if (time < B.hopS) {
         const swing = done < FLOORS ? part : 1;
-        const up = swing < .45 ? ease(swing / .45) : swing < .62 ? 1 - ease((swing - .45) / .17) : 0;
-        const crouch = time > B.tool ? .6 + .4 * Math.min(1, up + (swing > .62 ? .4 : 0)) : 0;
+        const up = swing < .45 ? ease(swing / .45) : swing < .68 ? 1 - ease((swing - .45) / .23) : 0;
+        const crouch = (.6 + .4 * Math.min(1, up + (swing > .68 ? .4 : 0))) * ease(prog(time, B.tool - .3, B.tool));
         const fx = topX, fy = base - top;
         const hand = { x: fx + h * .12, y: fy - h * (.05 + .5 * up) };
-        j = J({ ...base0, x: fx, y: fy, lean: 26 * crouch, nod: 20 * crouch, l1: [36 * crouch, 72 * crouch], l2: [8 * crouch, 60 * crouch], a1: time > B.tool ? { to: hand } : [6, 10], a2: [-30 * crouch, 30] });
+        const pose = { ...base0, x: fx, y: fy, lean: 26 * crouch, nod: 20 * crouch, l1: [36 * crouch, 72 * crouch], l2: [8 * crouch, 60 * crouch], a2: [-30 * crouch, 30] };
+        j = M(J({ ...pose, a1: [6, 10] }), J({ ...pose, a1: { to: hand } }), ease(prog(time, B.tool - .3, B.tool)));
         if (time > B.tool - .2) o.hammer = { tilt: -.4 - up * .8 };
       } else if (time < B.beam) {
         const u = prog(time, B.hopS, B.beam);
-        j = J({ ...base0, dir: u > .5 ? -1 : 1, x: lerp(topX, sX, u), y: lerp(base - H, sTop, u) - h * .3 * 4 * u * (1 - u), ...(u < .9 ? HOP : STAND) });
-      } else if (time < B.glyph) {
-        const u = prog(time, B.beam, B.glyph);
-        const crouch = Math.sin(u * Math.PI);
-        j = J({ ...base0, dir: -1, x: sX, y: sTop, lean: 30 * crouch, nod: 18, l1: [36 * crouch, 70 * crouch], l2: [8 * crouch, 60 * crouch], a1: { to: { x: sX - h * .22, y: sTop - h * (.35 - .3 * crouch) } }, a2: { to: { x: sX - h * .14, y: sTop - h * (.32 - .28 * crouch) } } });
+        const at = { x: lerp(topX, sX, u), y: lerp(base - H, sTop, u) - h * .3 * 4 * u * (1 - u) };
+        const r = J({ ...base0, ...at }), l = J({ ...base0, ...at, dir: -1 });       // turns around in the air
+        j = M(M(r, l, ease(prog(u, .3, .7))), J({ ...base0, ...at, dir: u > .5 ? -1 : 1, ...HOP }), Math.sin(Math.PI * u) * .9);
       } else {
-        const u = ease(prog(time, B.pose, B.end));
-        const tTopX = sx + SL * H, j0 = J({ ...base0, dir: -1, x: sX, y: sTop });
-        const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: j0.hip.x + h * .07, y: j0.hip.y - h * .02 }, flip: true } });
-        j = M(J({ ...base0, dir: -1, x: sX, y: sTop }), lean, u);
+        // lays the crossbar in, then leans on her finished t
+        const beamPose = u => {
+          const crouch = Math.sin(u * Math.PI);
+          return J({ ...base0, dir: -1, x: sX, y: sTop, lean: 30 * crouch, nod: 18 * (1 - u * .5), l1: [36 * crouch, 70 * crouch], l2: [8 * crouch, 60 * crouch], a1: { to: { x: sX - h * .22, y: sTop - h * (.35 - .3 * crouch) } }, a2: { to: { x: sX - h * .14, y: sTop - h * (.32 - .28 * crouch) } } });
+        };
+        const stand = J({ ...base0, dir: -1, x: sX, y: sTop });
+        if (time < B.glyph) j = M(stand, beamPose(prog(time, B.beam, B.glyph)), ease(prog(time, B.beam, B.beam + .2)));
+        else {
+          const tTopX = sx + SL * H;
+          const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
+          j = M(beamPose(1), lean, ease(prog(time, B.glyph + .2, B.end)));
+        }
       }
       // the tower (a skewed column with floor lines), then the crossbar, then it turns into the real t
       const gl = ease(prog(time, B.glyph, B.pose));
@@ -230,22 +238,32 @@
       ink.style.webkitMaskImage = ink.style.maskImage = time >= A.paint ? "none" : `linear-gradient(90deg, #000 ${f(edge - W.x)}px, transparent ${f(edge - W.x + E * .12)}px)`;
       const reach = h * .3, base0 = { h, dir: 1, y: base, ...STAND };
       let j, o = { ...KO, hair: "pony" };
-      if (time < A.walk) {
-        const x = lerp(x0 - E * .9, x0 - reach, ease(time / A.walk));
-        j = J({ ...base0, x, ...walk(Math.PI * x / (h * .34)), a1: [40, -30] });
-        o.brush = { x: j.w1.x + h * .05, y: j.w1.y - h * .22 };   // resting on her shoulder
-      } else if (time < A.paint) {
+      const carry = time => {                          // walking in, brush resting on her shoulder
+        const x = lerp(x0 - E * .9, x0 - reach, ease(clamp(time / A.walk, 0, 1)));
+        const j = J({ ...base0, x, ...walk(Math.PI * x / (h * .34)), a1: [40, -30] });
+        return { j, b: { x: j.w1.x + h * .05, y: j.w1.y - h * .22 } };
+      };
+      const painting = time => {                       // stepping along, brush sweeping up and down
+        const u = prog(time, A.walk, A.paint), bx = lerp(x0, x1, u), by = base - E * (.06 + .52 * (.5 + .5 * Math.sin(u * Math.PI * 9 - Math.PI / 2)));
         const x = bx - reach * (.85 + .15 * Math.cos(u * Math.PI * 9));
-        j = J({ ...base0, x, ...walk(Math.PI * x / (h * .5)), lean: 8, a1: { to: { x: lerp(x, bx, .55), y: lerp(base - h * .55, by, .45) } } });
-        o.brush = { x: bx, y: by };
-      } else {
+        return { j: J({ ...base0, x, ...walk(Math.PI * x / (h * .5)), lean: 8, a1: { to: { x: lerp(x, bx, .55), y: lerp(base - h * .55, by, .45) } } }), b: { x: bx, y: by } };
+      };
+      const mixB = (p, q, k) => ({ j: M(p.j, q.j, k), b: { x: lerp(p.b.x, q.b.x, k), y: lerp(p.b.y, q.b.y, k) } });
+      let st;
+      if (time < A.walk) st = carry(time);
+      else if (time < A.paint) st = mixB(carry(A.walk), painting(time), ease(prog(time, A.walk, A.walk + .35)));
+      else {
+        // steps back past the word, turns round, and looks at it, hand to her chin
         const v = ease(prog(time, A.paint, A.back));
-        const x = lerp(x1 - reach, x1 + E * .35, v);
-        const stand = J({ ...base0, x, dir: v > .6 ? -1 : 1, ...(v < 1 ? walk(Math.PI * x / (h * .34)) : STAND) });
+        const x = lerp(x1 - reach, x1 + E * .35, v), ph = Math.PI * x / (h * .34);
+        const wR = J({ ...base0, x, ...(v < 1 ? walk(ph) : STAND) }), wL = J({ ...base0, x, dir: -1, ...(v < 1 ? walk(ph) : STAND) });
+        let j = M(wR, wL, ease(prog(v, .45, .85)));
         const think = J({ ...base0, x: x1 + E * .35, dir: -1, nod: -10, lean: -3, a2: { to: { x: x1 + E * .35 - h * .02, y: base - h * .64 } }, a1: [12, 8], l1: [6, 3], l2: [-8, 4] });
-        j = time < A.back ? stand : M(stand, think, ease(prog(time, A.back, A.back + .4)));
-        o.brush = { x: j.w1.x - j.d * h * .03, y: j.w1.y + h * .2 };
+        if (time > A.back) j = M(j, think, ease(prog(time, A.back, A.back + .4)));
+        const down = { j, b: { x: j.w1.x - j.d * h * .03, y: j.w1.y + h * .2 } };
+        st = mixB(painting(A.paint), down, ease(prog(time, A.paint, A.paint + .3)));
       }
+      j = st.j; o.brush = st.b;
       return render(j, o);
     }
 

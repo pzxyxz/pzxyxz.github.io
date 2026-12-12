@@ -92,10 +92,13 @@
     const P = G.plats, pad = G.E * 0.07;
     for (let j = 0; j < P.length; j++) {
       const p = P[j], q = P[j + 1];
-      if (q && !(p.n2 < iAt && q.n1 > iAt) && x > p.x1 - pad && x < q.x0 + pad) {
-        const s = (x - (p.x1 - pad)) / ((q.x0 + pad) - (p.x1 - pad));
+      // the hop between two letters: a window around the gap, never too short so it stays smooth
+      let lo = Math.min(p.x1, q ? q.x0 : 0) - pad, hi = Math.max(p.x1, q ? q.x0 : 0) + pad;
+      if (hi - lo < G.E * .22) { const m = (lo + hi) / 2; lo = m - G.E * .11; hi = m + G.E * .11; }
+      if (q && !(p.n2 < iAt && q.n1 > iAt) && x > lo && x < hi) {
+        const s = (x - lo) / (hi - lo);
         const lift = G.E * 0.16 + Math.abs(p.y - q.y) * 0.6;
-        return { y: p.y + (q.y - p.y) * s - lift * 4 * s * (1 - s), air: true };
+        return { y: p.y + (q.y - p.y) * s - lift * 4 * s * (1 - s), air: true, k: Math.sin(Math.PI * s) };
       }
       if (x >= p.x0 - pad && x <= p.x1 + pad) return { y: p.y, air: false };
     }
@@ -172,7 +175,8 @@
     let ja;
     if (t < T.walk) {
       const g = ground(xA);
-      ja = J({ x: xA, y: g.y, h, dir: 1, ...STAND, ...(g.air ? HOP : walkPose(Math.PI * (xA - A.from) / (h * .34))) });
+      ja = J({ x: xA, y: g.y, h, dir: 1, ...STAND, ...walkPose(Math.PI * (xA - A.from) / (h * .34)) });
+      if (g.air) ja = M(ja, J({ x: xA, y: g.y, h, dir: 1, ...STAND, ...HOP }), g.k);   // tuck smoothly over gaps
       if (t > T.walk - .25) ja = M(ja, restA(xA), ease(prog(t, T.walk - .25, T.walk)));          // settles into her stance
     } else if (t < T.meet + .1) {
       // B waves first; A answers with a smaller wave and a little head tilt
@@ -201,7 +205,7 @@
         const c = Math.abs(Math.sin((t - STAGES[4]) * 13)), j1 = restA(A.back);
         const clap = restA(A.back, { nod: -12, a1: { to: { x: j1.sh.x + h * (.15 + .05 * c), y: j1.sh.y + h * .02 } }, a2: { to: { x: j1.sh.x + h * (.15 - .03 * c), y: j1.sh.y + h * .03 } } });
         ja = M(ja, clap, near(T.sit, STAGES[4], STAGES[4] + .15));
-        if (t > T.sit) ja = M(restA(A.back, { nod: -10 }), sitHug(A.back, A.y, 1, Math.sin(idle * 1.3) * 2.5), ease(prog(t, T.sit, T.sit + .55)));
+        if (t > T.sit) ja = M(ja, sitHug(A.back, A.y, 1, Math.sin(idle * 1.3) * 2.5), ease(prog(t, T.sit, T.sit + .55)));
       }
     }
 
@@ -212,7 +216,8 @@
     let jb;
     if (t < T.walk) {
       const g = ground(xB);
-      jb = J({ x: xB, y: g.y, h, dir: -1, ...STAND, ...(g.air ? HOP : walkPose(Math.PI * (B.from - xB) / (h * .34) + 1)) });
+      jb = J({ x: xB, y: g.y, h, dir: -1, ...STAND, ...walkPose(Math.PI * (B.from - xB) / (h * .34) + 1) });
+      if (g.air) jb = M(jb, J({ x: xB, y: g.y, h, dir: -1, ...STAND, ...HOP }), g.k);
       if (t > T.walk - .25) jb = M(jb, restB(xB), ease(prog(t, T.walk - .25, T.walk)));
     } else if (t < T.meet + .1) {
       // a happy wave, up on her toes
@@ -221,7 +226,7 @@
     } else if (t < T.blow) {
       jb = M(restB(B.to), handsOnKnees, ease(prog(t, T.meet + .1, T.stick + .2)));
       // when A gets tired, B reaches over to encourage her
-      const pat = near(T.blow - .1, T.tired + .05, T.tired + .25);
+      const pat = near(T.blow - .3, T.tired + .05, T.tired + .25);
       if (pat > 0) jb = M(jb, restB(B.to, { lean: 10, nod: 6, a1: { to: { x: ja.sh.x + h * .05, y: ja.sh.y + h * .02 } } }), pat);
     } else if (t < T.catch) {
       jb = M(handsOnKnees, blow, ease(prog(t, T.blow, T.blow + .3)));
@@ -242,7 +247,7 @@
       if (t > STAGES[4]) {                               // the bulb: arms up, then she sits back and swings a foot
         const up = near(T.sit, STAGES[4] + .1, STAGES[4] + .3);
         jb = M(jb, restB(B.back, { nod: -16, l1: [4, 6], l2: [-4, 6], a1: [155, 10], a2: [140, 20], bob: up * h * .03 }), up);
-        if (t > T.sit) jb = M(restB(B.back, { nod: -12 }), sitBack(B.back, B.y, -1, 18 * Math.sin(idle * 2.2)), ease(prog(t, T.sit + .1, T.sit + .65)));
+        if (t > T.sit) jb = M(jb, sitBack(B.back, B.y, -1, 18 * Math.sin(idle * 2.2)), ease(prog(t, T.sit + .1, T.sit + .65)));
       }
     }
 
