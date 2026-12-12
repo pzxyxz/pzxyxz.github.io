@@ -285,14 +285,25 @@
     }
   }
 
+  /* ───────── project cards (home "selected work" + projects page) ─────────
+     Projects whose photos can't be shown publicly (ABB NEMA, the NDA thesis)
+     get a plain title tile instead of their thumbnail. */
+  const NO_PHOTO = ["abb-nema", "li-ion-soh"];
+  const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
+  const card = (p, big) => { const t = pic(p);
+    return `<li class="card"><a href="project.html?p=${p.slug}">
+      <span class="card-img${t ? "" : " blank"}">${t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
+      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
+
+  const featured = $("#featured");
+  if (featured) featured.innerHTML = (window.FEATURED || []).map(s => P.find(p => p.slug === s)).filter(Boolean).map(p => card(p, true)).join("");
+
   /* ───────── projects list ───────── */
   const projList = $("#project-list");
   if (projList) {
     $("#project-count").textContent = `(${P.length})`;
     projList.innerHTML = [["eng", "engineering"], ["design", "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
-      return `<table class="index"><caption>${name}<span>(${rows.length})</span></caption>
-        <thead><tr><th scope="col">project</th><th scope="col" class="ctx-col">context</th><th scope="col">subject</th></tr></thead><tbody>` +
-        rows.map(p => `<tr><td><a href="project.html?p=${p.slug}">${esc(p.title)}</a></td><td class="ctx ctx-col">${esc(p.subtitle)}</td><td class="subj">${esc((p.tag || "").toLowerCase())}</td></tr>`).join("") + "</tbody></table>"; }).join("");
+      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // old links like projects.html#plasma go to the new page
     if (location.hash && P.some(p => p.slug === location.hash.slice(1))) location.replace(`project.html?p=${location.hash.slice(1)}`);
   }
@@ -305,17 +316,23 @@
     else {
       document.title = `${p.title} — Preisha Mishra`;
       const item = it => Array.isArray(it) ? `<li><strong>${esc(it[0])}.</strong> ${esc(it[1])}</li>` : `<li>${esc(it)}</li>`;
-      const meta = [p.subtitle, p.tag, ...Object.values(p.meta || {})].filter(Boolean).map(esc).join(" · ");
+      // context line, then the key facts as a small grid (labels from the meta keys), no repeats
+      const seen = new Set([String(p.subtitle || "").toLowerCase()]);
+      const facts = Object.entries(p.meta || {}).filter(([, v]) => { const k = String(v).toLowerCase(); if (!v || [...seen].some(x => x.includes(k))) return false; seen.add(k); return true; });
+      const meta = esc(p.subtitle || "");
+      const factGrid = facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "")).join("");
-      const figs = (p.gallery || []).length ? `<h2>figures</h2><div class="figs">${p.gallery.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
+      const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img">${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
+      const hero = p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
+      const gal = (p.gallery || []).filter(([f]) => !heroPic || f !== pic(p));
+      const figs = gal.length ? `<h2>figures</h2><div class="figs">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
-      const hero = p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : "";
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}">${esc(p.link[0])} ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
-        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>
-        <p>${esc(p.lede)}${link}</p>${hero}${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
+        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${factGrid}
+        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
         ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
     }
   }

@@ -8,6 +8,9 @@
    root, then change IMG_BASE to "assets/img/". */
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
+/* The projects shown big on the home page, in this order (use each project's slug). */
+window.FEATURED = ["fyre", "voxvest", "abb-elsp", "plasma"];
+
 window.SITE = {
   name: "Preisha Mishra",
   tagline: "Building things that move us forward :)",
@@ -77,7 +80,7 @@ window.PROJECTS = [
   {
     slug: "abb-nema",
     group: "eng",
-    title: "ABB Internship",
+    title: "ABB: Finger-Safe Barrier",
     subtitle: "NEMA Circuit Breakers",
     tag: "Hardware",
     thumb: "KObvA5lX8vVJAj0S7U4DpwoxD4.jpg",
@@ -224,7 +227,7 @@ window.PROJECTS = [
   {
     slug: "abb-elsp",
     group: "eng",
-    title: "ABB Internship",
+    title: "ABB: Aux Switch Cam",
     subtitle: "ELSP High Ampacity Safety Switches",
     tag: "Hardware",
     thumb: "BuKSXAXQsatqurv8BCXNDgSnU2k.jpg",
@@ -329,20 +332,20 @@ window.PROJECTS = [
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
-      "Design and build a functional, low-cost wearable system to grant deafblind individuals independent spatial awareness and bidirectional communication — all within a 24-hour design sprint.",
+      "A low-cost wearable that gives deafblind people a sense of what's around them and a way to have a two-way conversation. We designed and built it in 24 hours.",
     sections: [
       {
-        h: "My Role & Core Contributions",
-        p: "Operating under extreme time constraints, I led the physical architecture and hardware integration, transforming a loose network of sensors and microprocessors into an ergonomic, body-worn prototype.",
+        h: "What I did",
+        p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
         items: [
-          ["Rapid Prototyping & Physical Architecture", "Modeled and iterated CAD on the fly for an unobtrusive wearable form factor. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
-          ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
-          ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
+          ["Designing it to be worn", "Modeled the CAD as we went so it would sit flat on the body, and placed the vibration motors just above the shoulders so you can tell which direction a buzz is coming from."],
+          ["Wiring it all together", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a button into one unit in under 23 hours."],
+          ["Hooking up the software", "Connected the hardware to our Python code: OpenCV obstacle detection, speech recognition, and the Morse-code translation scripts."]
         ]
       },
       {
-        h: "Impact & Results",
-        p: "Delivered a fully functional, bidirectional prototype before the deadline. The system operates in two states: navigating via varying haptic frequencies, and conversing via haptic/audio Morse code translation. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon for its functional execution and accessible approach to assistive tech."
+        h: "How it went",
+        p: "We had a working two-way prototype before the deadline. It runs in two modes: navigation, where vibrations at different speeds tell you where things are, and conversation, where speech becomes Morse code you can feel and your taps get read out loud. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon."
       }
     ],
     gallery: [
