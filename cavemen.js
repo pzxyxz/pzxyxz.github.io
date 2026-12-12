@@ -103,7 +103,7 @@
   }
 
   /* ---------- 3. timeline (seconds) ---------- */
-  const T = { walk: 3.0, meet: 3.4, stick: 3.8, blow: 5.0, sparks: 5.6, catch: 6.4, back: 6.9, lit: 9.9, sit: 10.2, end: 10.9 };
+  const T = { walk: 3.0, meet: 3.4, stick: 3.8, tired: 4.55, blow: 5.0, sparks: 5.6, catch: 6.4, back: 6.9, lit: 9.9, sit: 10.2, end: 10.9 };
   // how light evolved, one stage each: fire, oil lamp, candle, oil lantern, lightbulb
   const STAGES = [6.4, 7.3, 8.0, 8.7, 9.4];
   const FADE = .3;
@@ -117,11 +117,15 @@
   const travel = u => { const a = .12; return u < a ? u * u / (2 * a * (1 - a)) : u > 1 - a ? 1 - (1 - u) ** 2 / (2 * a * (1 - a)) : (u - a / 2) / (1 - a); };
 
   /* ---------- 4. poses ---------- */
+  // a relaxed walk: soft knees, arms swinging with a little lag at the elbow, head steady
   const walkPose = ph => {
     const s = Math.sin(ph), c = Math.cos(ph);
-    return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 };
+    return { l1: [26 * s, 5 + 40 * Math.max(0, c) ** 1.4 + 6 * Math.max(0, -c)], l2: [-26 * s, 5 + 40 * Math.max(0, -c) ** 1.4 + 6 * Math.max(0, c)],
+             a1: [-20 * s, 22 - 8 * s], a2: [20 * s, 22 + 8 * s], lean: 5, nod: 3 + 2 * Math.cos(2 * ph) };
   };
   const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
+  // standing at rest: weight on the back leg, front knee soft, arms loose
+  const REST = { l1: [8, 14], l2: [-5, 2], a1: [4, 14], a2: [-7, 10], lean: -1 };
   const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
   const J = Fig.joints, M = Fig.mix;                    // M blends two sets of joints, so any pose can blend into any other
 
@@ -139,70 +143,106 @@
 
     // the stick and its wobble while she twirls it
     const stickIn = prog(t, T.stick - .3, T.stick);
-    const rubbing = t > T.stick && t < T.catch;
+    const rubbing = t > T.stick && t < T.catch && !(t > T.tired && t < T.blow);
     const osc = rubbing ? Math.sin(t * (t > T.blow ? 46 : 30)) : 0;
     const len = E * .3, foot = { x: dot.x, y: dot.y - dot.r * .6 };
     const top = { x: foot.x + Math.sin(rad(osc * 5)) * len, y: foot.y - Math.cos(rad(osc * 5)) * len };
     const onStick = k => ({ x: lerp(foot.x, top.x, k), y: lerp(foot.y, top.y, k) });
 
-    // sitting, leaning back on her hands, looking up at the light
-    const sitBack = (x, y, dir) => {
-      const p = { x: x - dir * h * .08, y, h, dir, anchor: "hip", seat: h * .05, lean: -22, nod: -18, l1: [78, 44], l2: [70, 30] };
+    const breath = k => Math.sin(t * 2.1 + k) * h * .008;            // they never stand perfectly still
+    const near = (x, a, b) => ease(prog(t, a, b)) * (1 - ease(prog(t, x, x + (b - a))));   // in at a..b, out at x
+    // little lean-in each time the light turns into something new
+    const curious = STAGES.slice(1).reduce((m, st) => Math.max(m, Math.exp(-(((t - st - .25) / .22) ** 2))), 0);
+    const sitHug = (x, y, dir, rock) => {               // sitting with her knees up, arms around them
+      const p = { x: x - dir * h * .06, y, h, dir, anchor: "hip", seat: h * .05, lean: -8 + rock, nod: -14, l1: [128, 98], l2: [120, 92] };
+      const j0 = J(p);
+      return J({ ...p, a1: { to: { x: j0.k1.x - dir * h * .03, y: j0.k1.y + h * .05 } }, a2: { to: { x: j0.k2.x - dir * h * .05, y: j0.k2.y + h * .06 } } });
+    };
+    const sitBack = (x, y, dir, swing) => {             // leaning back on her hands, one foot swinging
+      const p = { x: x - dir * h * .08, y, h, dir, anchor: "hip", seat: h * .05, lean: -22, nod: -18, l1: [80, 50 + swing], l2: [70, 30] };
       const j0 = J(p);
       return J({ ...p, a1: { to: { x: j0.hip.x - dir * h * .15, y: y - h * .01 }, flip: true }, a2: { to: { x: j0.hip.x - dir * h * .2, y: y - h * .01 }, flip: true } });
     };
+    const idle = Math.max(0, t - T.end);                // keeps going gently after the scene ends
 
     /* ----- A (from the left): twirls the stick on the dot ----- */
-    const baseA = { x: xA, y: A.y, h, dir: 1, ...STAND };
-    const p1 = onStick(.92), p2 = onStick(.62);
-    const drill = J({ ...baseA, x: A.to, lean: 16, nod: 16, l1: [30, 52], l2: [-4, 30], a1: { to: { x: p1.x - osc * E * .03, y: p1.y } }, a2: { to: { x: p2.x + osc * E * .03, y: p2.y } } });
-    const watchA = J({ ...baseA, nod: -12, a1: [8, 14] });
+    const restA = (x, extra = {}) => J({ x, y: A.y, h, dir: 1, ...REST, bob: breath(0), ...extra });
+    const p1 = onStick(.92), p2 = onStick(.62), push = Math.abs(osc);
+    const drill = J({ x: A.to, y: A.y, h, dir: 1, lean: 16 + 3 * push, nod: 16, l1: [30 + 4 * push, 52 + 6 * push], l2: [-4, 30], a1: { to: { x: p1.x - osc * E * .03, y: p1.y } }, a2: { to: { x: p2.x + osc * E * .03, y: p2.y } } });
     let ja;
     if (t < T.walk) {
       const g = ground(xA);
-      ja = J({ ...baseA, y: g.y, ...(g.air ? HOP : walkPose(Math.PI * (xA - A.from) / (h * .34))) });
+      ja = J({ x: xA, y: g.y, h, dir: 1, ...STAND, ...(g.air ? HOP : walkPose(Math.PI * (xA - A.from) / (h * .34))) });
+      if (t > T.walk - .25) ja = M(ja, restA(xA), ease(prog(t, T.walk - .25, T.walk)));          // settles into her stance
+    } else if (t < T.meet + .1) {
+      // B waves first; A answers with a smaller wave and a little head tilt
+      const w = near(T.meet - .1, T.walk + .2, T.walk + .4);
+      ja = M(restA(xA), restA(xA, { nod: -6, a1: [118 + 10 * Math.sin((t - T.walk) * 16), 30] }), w);
     } else if (t < T.catch) {
-      ja = M(J(baseA), drill, ease(prog(t, T.meet, T.stick)));
+      ja = M(restA(A.to), drill, ease(prog(t, T.meet + .1, T.stick)));
+      // gets tired halfway: straightens up, wipes her brow, then goes again
+      const tired = near(T.blow - .15, T.tired, T.tired + .15);
+      if (tired > 0) {
+        const j0 = restA(A.to);
+        ja = M(ja, restA(A.to, { lean: -5, nod: -8, a1: { to: { x: j0.head.x + h * .05, y: j0.head.y - h * .03 } }, a2: [-12, 20] }), tired);
+      }
     } else {
-      const step = walkPose(Math.PI * (A.to - xA) / (h * .2));
-      ja = M(drill, J({ ...baseA, ...step, lean: -4, nod: -10 }), ease(prog(t, T.catch, T.catch + .25)));
-      if (bu >= 1) ja = M(J({ ...baseA, ...step, nod: -10 }), watchA, ease(prog(t, T.back + .3, T.back + .55)));
-      // a small nod each time the light turns into the next thing
-      if (t > T.back + .55) { const k = STAGES.reduce((m, st) => Math.max(m, Math.exp(-(((t - st - .15) / .12) ** 2))), 0); ja = J({ ...baseA, x: A.back, nod: -10 + 10 * k, a1: [8, 14] }); }
-      if (t > STAGES[4]) {                               // the bulb: a little lift, then she sits down to enjoy it
-        const hop = Math.sin(clamp((t - STAGES[4] - .1) / .35) * Math.PI);
-        ja = J({ ...baseA, x: A.back, bob: hop * h * .12, nod: -14, a1: [60 + 60 * hop, 30], a2: [-10, 10] });
-        if (t > T.sit) ja = M(ja, sitBack(A.back, A.y, 1), ease(prog(t, T.sit, T.sit + .5)));
+      // startled: hands up to her chest as she steps back...
+      const j0 = restA(xA);
+      const startle = J({ x: xA, y: A.y, h, dir: 1, ...walkPose(Math.PI * (A.to - xA) / (h * .22)), lean: -10, nod: -12, a1: { to: { x: j0.sh.x + h * .07, y: j0.sh.y + h * .06 } }, a2: { to: { x: j0.sh.x + h * .03, y: j0.sh.y + h * .09 } } });
+      ja = M(drill, startle, ease(prog(t, T.catch, T.catch + .15)));
+      // ...then they look at each other and laugh
+      if (t > T.back) {
+        const laugh = restA(A.back, { nod: 10, lean: 4, bob: Math.abs(Math.sin(t * 15)) * h * .03 * (1 - prog(t, T.back + .3, STAGES[1])) });
+        ja = M(startle, laugh, ease(prog(t, T.back, T.back + .2)));
+      }
+      if (t > STAGES[1] - .1) ja = M(ja, restA(A.back, { nod: -10, lean: 7 * curious }), ease(prog(t, STAGES[1] - .1, STAGES[1] + .2)));
+      if (t > STAGES[4]) {                               // the bulb: she claps
+        const c = Math.abs(Math.sin((t - STAGES[4]) * 13)), j1 = restA(A.back);
+        const clap = restA(A.back, { nod: -12, a1: { to: { x: j1.sh.x + h * (.15 + .05 * c), y: j1.sh.y + h * .02 } }, a2: { to: { x: j1.sh.x + h * (.15 - .03 * c), y: j1.sh.y + h * .03 } } });
+        ja = M(ja, clap, near(T.sit, STAGES[4], STAGES[4] + .15));
+        if (t > T.sit) ja = M(restA(A.back, { nod: -10 }), sitHug(A.back, A.y, 1, Math.sin(idle * 1.3) * 2.5), ease(prog(t, T.sit, T.sit + .55)));
       }
     }
 
     /* ----- B (from the right): cups her hands and blows on it ----- */
-    const baseB = { x: xB, y: B.y, h, dir: -1, ...STAND };
-    const lean = J({ ...baseB, x: B.to, lean: 22, nod: 14, l1: [24, 40], l2: [6, 30], a1: [70, 60], a2: [60, 60] });
-    const blow = J({ ...baseB, x: B.to, lean: 34, nod: 22, l1: [30, 52], l2: [8, 42], a1: { to: { x: dot.x + E * .14, y: dot.y - E * .02 } }, a2: { to: { x: dot.x + E * .2, y: dot.y + E * .02 } } });
-    const watchB = J({ ...baseB, nod: -12, a1: [30, 70], a2: [-5, 8] });
+    const restB = (x, extra = {}) => J({ x, y: B.y, h, dir: -1, ...REST, bob: breath(1.7), ...extra });
+    const handsOnKnees = (() => { const p = { x: B.to, y: B.y, h, dir: -1, lean: 26, nod: 12, l1: [26, 44], l2: [8, 34] }, j0 = J(p); return J({ ...p, bob: breath(1.7), a1: { to: { x: j0.k1.x, y: j0.k1.y - h * .02 } }, a2: { to: { x: j0.k2.x - h * .02, y: j0.k2.y - h * .02 } } }); })();
+    const blow = J({ x: B.to, y: B.y, h, dir: -1, lean: 34, nod: 22, l1: [30, 52], l2: [8, 42], a1: { to: { x: dot.x + E * .14, y: dot.y - E * .02 } }, a2: { to: { x: dot.x + E * .2, y: dot.y + E * .02 } } });
     let jb;
     if (t < T.walk) {
       const g = ground(xB);
-      jb = J({ ...baseB, y: g.y, ...(g.air ? HOP : walkPose(Math.PI * (B.from - xB) / (h * .34) + 1)) });
+      jb = J({ x: xB, y: g.y, h, dir: -1, ...STAND, ...(g.air ? HOP : walkPose(Math.PI * (B.from - xB) / (h * .34) + 1)) });
+      if (t > T.walk - .25) jb = M(jb, restB(xB), ease(prog(t, T.walk - .25, T.walk)));
+    } else if (t < T.meet + .1) {
+      // a happy wave, up on her toes
+      const w = near(T.meet - .05, T.walk, T.walk + .15);
+      jb = M(restB(xB), restB(xB, { nod: -6, bob: Math.abs(Math.sin((t - T.walk) * 9)) * h * .04, l1: [4, 6], l2: [-4, 6], a1: [150 + 16 * Math.sin((t - T.walk) * 18), 22] }), w);
     } else if (t < T.blow) {
-      // a quick wave hello, then she leans in to watch
-      const wave = t < T.meet + .1 ? J({ ...baseB, nod: -4, a1: [150 + 14 * Math.sin((t - T.walk) * 18), 20] }) : J(baseB);
-      jb = t < T.meet + .1 ? M(J(baseB), wave, ease(prog(t, T.walk, T.walk + .15))) : M(J(baseB), lean, ease(prog(t, T.meet + .1, T.stick + .2)));
+      jb = M(restB(B.to), handsOnKnees, ease(prog(t, T.meet + .1, T.stick + .2)));
+      // when A gets tired, B reaches over to encourage her
+      const pat = near(T.blow - .1, T.tired + .05, T.tired + .25);
+      if (pat > 0) jb = M(jb, restB(B.to, { lean: 10, nod: 6, a1: { to: { x: ja.sh.x + h * .05, y: ja.sh.y + h * .02 } } }), pat);
     } else if (t < T.catch) {
-      jb = M(lean, blow, ease(prog(t, T.blow, T.blow + .3)));
+      jb = M(handsOnKnees, blow, ease(prog(t, T.blow, T.blow + .3)));
     } else {
-      const step = walkPose(Math.PI * (xB - B.to) / (h * .2) + 1);
-      jb = M(blow, J({ ...baseB, ...step, lean: -4, nod: -10 }), ease(prog(t, T.catch, T.catch + .25)));
-      if (bu >= 1) jb = M(J({ ...baseB, ...step, nod: -10 }), watchB, ease(prog(t, T.back + .3, T.back + .55)));
-      if (t > STAGES[3] - .1 && t < STAGES[4]) {          // the lantern: hand to her cheek
-        const j0 = J({ ...baseB, x: B.back });
-        jb = M(watchB, J({ ...baseB, x: B.back, nod: -6, a1: { to: { x: j0.head.x + h * .03, y: j0.head.y + h * .08 } } }), ease(prog(t, STAGES[3] - .1, STAGES[3] + .2)));
+      const j0 = restB(xB);
+      const startle = J({ x: xB, y: B.y, h, dir: -1, ...walkPose(Math.PI * (xB - B.to) / (h * .22) + 1), lean: -10, nod: -12, a1: { to: { x: j0.sh.x - h * .07, y: j0.sh.y + h * .05 } }, a2: { to: { x: j0.sh.x - h * .03, y: j0.sh.y + h * .08 } } });
+      jb = M(blow, startle, ease(prog(t, T.catch, T.catch + .15)));
+      if (t > T.back) {                                  // laughing, hand over her mouth
+        const j1 = restB(B.back);
+        const laugh = restB(B.back, { nod: 12, lean: 6, bob: Math.abs(Math.sin(t * 15 + 1)) * h * .03 * (1 - prog(t, T.back + .3, STAGES[1])), a1: { to: { x: j1.head.x - h * .07, y: j1.head.y + h * .05 } } });
+        jb = M(startle, laugh, ease(prog(t, T.back, T.back + .2)));
       }
-      if (t > STAGES[4]) {
-        const hop = Math.sin(clamp((t - STAGES[4]) / .35) * Math.PI);
-        jb = J({ ...baseB, x: B.back, bob: hop * h * .12, nod: -14, a1: [70 + 70 * hop, 20], a2: [40 + 50 * hop, 20] });
-        if (t > T.sit) jb = M(jb, sitBack(B.back, B.y, -1), ease(prog(t, T.sit + .1, T.sit + .6)));
+      if (t > STAGES[1] - .1) jb = M(jb, restB(B.back, { nod: -10, lean: 7 * curious }), ease(prog(t, STAGES[1] - .1, STAGES[1] + .2)));
+      if (t > STAGES[3] - .1 && t < STAGES[4] + .2) {    // the lantern: chin in her hand, taking it in
+        const j1 = restB(B.back);
+        jb = M(jb, restB(B.back, { nod: -6, a1: { to: { x: j1.head.x - h * .05, y: j1.head.y + h * .1 } } }), near(STAGES[4], STAGES[3] - .1, STAGES[3] + .2));
+      }
+      if (t > STAGES[4]) {                               // the bulb: arms up, then she sits back and swings a foot
+        const up = near(T.sit, STAGES[4] + .1, STAGES[4] + .3);
+        jb = M(jb, restB(B.back, { nod: -16, l1: [4, 6], l2: [-4, 6], a1: [155, 10], a2: [140, 20], bob: up * h * .03 }), up);
+        if (t > T.sit) jb = M(restB(B.back, { nod: -12 }), sitBack(B.back, B.y, -1, 18 * Math.sin(idle * 2.2)), ease(prog(t, T.sit + .1, T.sit + .65)));
       }
     }
 
@@ -305,16 +345,18 @@
   function tick(now) {
     if (!G) return;
     const t = (now - t0) / 1000;
-    if (t >= T.end) return finish();
-    frame(t);
+    if (t >= T.end && !done) { done = true; svg.classList.add("done"); try { sessionStorage.setItem("cave-seen", "1"); } catch {} }
+    frame(t);                                          // after the end they keep breathing, rocking and swinging a foot
     raf = requestAnimationFrame(tick);
   }
-  function finish() {
+  function finish() {                                  // jump to the end (reduce motion: stays still)
     cancelAnimationFrame(raf);
     done = true;
-    if (G) frame(T.end);
     svg.classList.add("done");
     try { sessionStorage.setItem("cave-seen", "1"); } catch {}
+    if (!G) return;
+    if (calm()) frame(T.end);
+    else { t0 = performance.now() - T.end * 1000; raf = requestAnimationFrame(tick); }
   }
   function play() {
     G = measure();
@@ -326,7 +368,7 @@
   }
   svg.addEventListener("click", e => { if (done && !calm() && e.target.closest(".cv-bulb")) play(); });
   addEventListener("resize", () => { const g = measure(); if (!g) return; G = g; if (done) frame(T.end); });
-  document.addEventListener("a11y:change", () => { if (calm() && !done && G) finish(); });
+  document.addEventListener("a11y:change", () => { if (calm() && G) finish(); });
 
   let seen = false; try { seen = sessionStorage.getItem("cave-seen") === "1"; } catch {}
   const params = new URLSearchParams(location.search);
