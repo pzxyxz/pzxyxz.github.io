@@ -19,6 +19,7 @@
   --pill:  rgba(255, 255, 255, .14);   /* current page */
   --grid:  rgba(255, 255, 255, .08);
   --accent: #f47bb8;                   /* third accent: soft hot pink, used sparingly (hovers, highlights) */
+  --magenta: #b8479a;  --coral: #e5807f;  --peach: #f2a58e;   /* the warm end of the pink family (photo ring) */
 
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans:  "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -85,7 +86,14 @@ nav .links a[aria-current] { position: relative; color: var(--ink); background: 
 nav .links a[aria-current]::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
 
 /* ---------- home header ---------- */
-.photo { float: right; width: 136px; height: 136px; object-fit: cover; object-position: center 25%; border-radius: 50%; margin: 4px 0 16px 28px; background: #1f4a85; }
+.photo {
+  float: right; width: 148px; height: 148px; object-fit: cover; object-position: center 25%; border-radius: 50%; margin: 0 0 16px 28px;
+  /* thin pink ring with a gap, plus a soft blurred glow in the same pinks */
+  padding: 4px; border: 2px solid transparent;
+  background: linear-gradient(var(--cover), var(--cover)) padding-box,
+              conic-gradient(from 200deg, var(--magenta), var(--accent), var(--coral), var(--peach), var(--accent), var(--magenta)) border-box;
+  box-shadow: -14px 12px 34px -12px rgba(184, 71, 154, .55), 14px -10px 34px -12px rgba(229, 128, 127, .45);
+}
 .kicker { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; }
 h1 { margin: 0 0 10px; color: var(--ink); font-weight: 400; line-height: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 h1 .sig  { font-family: var(--serif); font-style: italic; font-size: 56px; letter-spacing: -.01em; text-transform: lowercase; }
@@ -275,6 +283,7 @@ kbd { font: inherit; font-size: .85em; border: 1px solid rgba(255, 255, 255, .35
 /* high-contrast mode */
 .contrast { --accent: #fff; --text: #fff; --soft: #eef3ff; --label: #e2ecff; --rule: rgba(255, 255, 255, .4); --grid: transparent; }
 .contrast ::selection { background: #fff; color: var(--cover); }
+.contrast .photo { background: #fff; padding: 0; box-shadow: none; }
 .contrast body, .contrast body.paper, .contrast body.cover { background: #07112a !important; }
 .contrast body.cover::before { display: none; }
 .contrast a { text-decoration-color: #fff; text-decoration-thickness: 2px; }
@@ -292,7 +301,7 @@ kbd { font: inherit; font-size: .85em; border: 1px solid rgba(255, 255, 255, .35
   nav .links { flex-wrap: wrap; font-size: 13.5px; }
   nav .links a { padding: 4px 8px; }
   .a11y-panel { left: 0; width: auto; }
-  .photo { width: 92px; height: 92px; margin-left: 14px; }
+  .photo { width: 102px; height: 102px; padding: 3px; margin-left: 14px; }
   h1 .sig { font-size: 46px; }
   h1 .last { font-size: 26px; }
   h2 { font-size: 19px; margin-top: 44px; }
