@@ -334,7 +334,22 @@ h1 .sig { position: relative; }
 .cave.done .halo { animation: cave-breathe 3.2s ease-in-out infinite; }
 @keyframes cave-breathe { 50% { opacity: .2; } }
 .contrast .cave .halo, .contrast .cave .glow { display: none; }
-.has-cave h1 { margin-top: 30px; }   /* room above the name for them (and the bulb) */
+.has-cave h1 { margin-top: 30px; position: relative; }   /* room above the name for them (and the bulb) */
+.cave .chair { fill: none; stroke: #c9b8a0; stroke-linecap: round; stroke-linejoin: round; }
+.cave .log { fill: none; stroke: #8a5a34; stroke-linecap: round; }
+
+/* the light switch that's left on the i once they've gone */
+.light-switch { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; visibility: hidden; }
+.light-switch:disabled { cursor: default; }
+.light-switch .plate { display: block; width: 100%; height: 100%; border-radius: 22%/16%; background: #f3f1f8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.35); position: relative; }
+.light-switch .rocker { position: absolute; left: 30%; right: 30%; top: 22%; bottom: 22%; border-radius: 3px; background: linear-gradient(#fff 0 50%, #d9d5e6 50%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); transition: background .15s; }
+.light-switch[aria-pressed="true"] .rocker { background: linear-gradient(#d9d5e6 0 50%, #fff 50%); }
+.light-switch:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; border-radius: 3px; }
+.has-cave h1::before { content: ""; position: absolute; left: calc(var(--lamp-x, 50%) - 60vmax); top: -60vmax; width: 120vmax; height: 120vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 140, .16), rgba(255, 214, 140, .05) 45%, transparent 70%); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: -1; }
+.lights-on.has-cave h1::before { opacity: 1; }
+.lights-on .ko-color { flood-opacity: .5; }
+.lights-on.has-cave .sig { text-shadow: 0 0 18px rgba(255, 214, 140, .45); }
+.calm .light-switch .rocker, .calm .has-cave h1::before { transition: none; }
 
 /* figures on the page titles (figures.js) */
 .page-title.has-fig { position: relative; }
@@ -373,3 +388,6 @@ h1 .sig { position: relative; }
 .body-fig img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .body-fig figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); }
 #entry blockquote { margin: 0 0 14px; padding: 2px 0 2px 18px; border-left: 2px solid var(--label); color: var(--text); font-style: italic; }
+.cave .book path { fill: #a98bd6; }
+.cave .notebook { fill: #ece7f7; }
+.cave .pencil { fill: none; stroke: #ffcf6b; stroke-linecap: round; }
