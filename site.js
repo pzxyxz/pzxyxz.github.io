@@ -238,17 +238,31 @@
   if (shelf) {
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
-    const now = BK.reading, next = BK.next || [], later = BK.later || [];
-    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
-    const cover = b => b.cover
-      ? `<img class="cover" src="${img(b.cover, 512)}" alt="" aria-hidden="true">`
-      : `<div class="cover" aria-hidden="true" style="--h:${hue(b.title)}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span></div>`;
+    const now = BK.reading;
+    // every book lies flat in a pile; thickness, length and colour come from the title so they stay the same between visits
+    const GILT = "#e6c98a";
+    // blues, purples, whites and pinks: dark covers get gilt titles, pale ones get navy ink
+    const INK = "#1f2547";
+    const INKS = [["#1d2a4a", GILT], ["#e7c3cc", INK], ["#4b2a5e", GILT], ["#b9cbe6", INK], ["#3a4f7a", "#f3eef4"], ["#ece6dc", INK],
+      ["#6b3a5a", "#f6dfe6"], ["#8d9fd6", INK], ["#2e2f6e", GILT], ["#c98aa0", "#2a1530"], ["#a28cc9", INK], ["#f3eef4", "#4b2a5e"],
+      ["#4a6a9a", "#f3eef4"], ["#c6b6e0", INK]];
+    const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+    const book = (b, k, off) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
+      return `<li class="hb" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
+        <span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`; };
+    const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length);
     shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
-        <div class="book">${cover(now)}<div class="meta"><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></div></section>` : "") +
-      (next.length ? `<section class="next"><h2 class="shelf-label">want to read <span class="n">${next.length}</span></h2><ol>` +
-        next.map((b, k) => row(b, String(k + 1).padStart(2, "0"))).join("") + "</ol></section>" : "") +
-      (later.length ? `<details class="later"><summary><span class="more">show ${later.length} more</span><span class="less">show less</span></summary>
-        <h2 class="shelf-label">backlog</h2><ol>${later.map(b => row(b, "·")).join("")}</ol></details>` : "");
+        <div class="open-book" aria-hidden="true"><span></span><span></span></div>
+        <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</section>` : "") +
+      (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
+          `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}<span class="c">${list.length}</span></button>`).join("")}</div>` +
+        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}><ol class="stack">${list.map((b, i) => book(b, i, off)).join("")}</ol></div>`).join("") : "");
+    const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
+    const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+    tabBtns.forEach((btn, k) => { btn.addEventListener("click", () => pick(btn));
+      btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+        const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
     if (!shelf.innerHTML) shelf.remove();
   }
 
