@@ -254,7 +254,9 @@ window.PROJECTS = [
         h: "Auxiliary Switch Kit",
         items: [
           ["Kinematic Design", "Owned the end-to-end mechanical architecture of a new cam-follower mechanism. Translated required dwell and displacement into manufacturable Creo geometry."],
-          ["Analytical Validation", "Driven by worst-case tolerance stack-ups and ANSYS static structural FEA to ensure the mounting bracket withstood thick-cable loading scenarios."],
+          ["Prototyping", "I made a lot of cam versions, 3D printing PLA test cams to try each one on the real lever."],
+          ["Tolerance Stack-Up", "This had to be a robust design, so the stack-up was there to prove the cam would hit the metal lever every single time. It also showed me I could shrink the current dimensions, so it ended up being how I optimized the cam-follower design."],
+          ["FEA", "ANSYS static structural FEA to make sure the mounting bracket held up when loaded with thick cables."],
           ["The Result", "The mechanism passed UL-98 endurance testing for 20,000 operating cycles with virtually zero wear. Delivered production-ready CAD with reduced bracket thickness and a smaller (less material) cam."],
           ["Materials", "Cold-rolled low-carbon steel (E = 200–205 GPa) for the bracket, polycarbonate (E = 2.0–2.5 GPa) for the final cam, 3D-printed PLA for test cams."]
         ],
@@ -262,11 +264,15 @@ window.PROJECTS = [
       },
       {
         h: "Pivot Pin Redesign",
-        p: "The existing 1215 carbon steel pivot pin wore down easily due to metal-on-metal contact (galling), and the rivet force periodically restricted rotational motion, causing the handle to stick. I determined running-fit dimensions for a cap that could go over the pin, generated two design concepts addressing hoop stress and shoulder geometry, and recommended a stainless steel cap solution with a larger slot to eliminate binding. Validated through ANSYS elastic strain analysis — the non-uniform stress distribution indicates a thick-walled cap."
+        p: "The existing 1215 carbon steel pivot pin wore down easily due to metal-on-metal contact (galling), and the rivet force periodically restricted rotational motion, causing the handle to stick. I determined running-fit dimensions for a cap that could go over the pin, generated two design concepts addressing hoop stress and shoulder geometry, and recommended a stainless steel cap solution with a larger slot to eliminate binding. Validated through ANSYS elastic strain analysis — the non-uniform stress distribution indicates a thick-walled cap. The cap didn't end up getting used, but it was still good simulation practice."
       },
       {
         h: "UL-98 Validation Testing",
-        p: "I executed and supported 10+ UL-98 certification tests: rotor break, gasket compression, temperature rise at 640 A, hose down, handle force, pole resistance, and overload. I also assisted short-circuit testing at KEMA, building and wiring samples for the 1200 A switch production launch."
+        p: "I executed and supported 10+ UL-98 certification tests: rotor break, gasket compression, temperature rise at 640 A, hose down, handle force, pole resistance, and overload. For short-circuit testing at KEMA, I helped set up the RELT with the high-amp safety switches and built and wired samples for the 1200 A switch production launch."
+      },
+      {
+        h: "Looking Back",
+        p: "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions. This internship made me really detail oriented and taught me to notice every single thing, and I left with a lot of hands-on experience and knowledge that I've carried into a lot of projects since."
       }
     ],
     gallery: [
