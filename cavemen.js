@@ -1,7 +1,8 @@
 /* =========================================================================
    cavemen.js — two cavewomen walk along the top of the name and meet at
    the dot of the "i". One twirls a stick on it, the other blows, the dot
-   catches fire, and the fire turns into a lightbulb.
+   catches fire, and the fire then evolves the way light did: an oil lamp,
+   a candle, an oil lantern, and finally a lightbulb. They sit back and enjoy it.
 
    Plays once per visit (per tab). Click the lightbulb to watch it again.
    "Reduce motion" (system setting or the Aa panel) skips straight to the end.
@@ -39,7 +40,7 @@
   svg.setAttribute("class", "cave");
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = `
-    <defs>
+    <defs>${Fig.KO}
       <radialGradient id="cave-glass" cx="50%" cy="38%" r="62%">
         <stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd27f"/>
       </radialGradient>
@@ -102,7 +103,10 @@
   }
 
   /* ---------- 3. timeline (seconds) ---------- */
-  const T = { walk: 3.0, meet: 3.4, stick: 3.8, blow: 5.0, sparks: 5.6, catch: 6.4, back: 6.9, morph: 7.7, lit: 8.4, end: 9.0 };
+  const T = { walk: 3.0, meet: 3.4, stick: 3.8, blow: 5.0, sparks: 5.6, catch: 6.4, back: 6.9, lit: 9.9, sit: 10.2, end: 10.9 };
+  // how light evolved, one stage each: fire, oil lamp, candle, oil lantern, lightbulb
+  const STAGES = [6.4, 7.3, 8.0, 8.7, 9.4];
+  const FADE = .3;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
   const ease = u => u * u * (3 - 2 * u);
@@ -141,6 +145,13 @@
     const top = { x: foot.x + Math.sin(rad(osc * 5)) * len, y: foot.y - Math.cos(rad(osc * 5)) * len };
     const onStick = k => ({ x: lerp(foot.x, top.x, k), y: lerp(foot.y, top.y, k) });
 
+    // sitting, leaning back on her hands, looking up at the light
+    const sitBack = (x, y, dir) => {
+      const p = { x: x - dir * h * .08, y, h, dir, anchor: "hip", seat: h * .05, lean: -22, nod: -18, l1: [78, 44], l2: [70, 30] };
+      const j0 = J(p);
+      return J({ ...p, a1: { to: { x: j0.hip.x - dir * h * .15, y: y - h * .01 }, flip: true }, a2: { to: { x: j0.hip.x - dir * h * .2, y: y - h * .01 }, flip: true } });
+    };
+
     /* ----- A (from the left): twirls the stick on the dot ----- */
     const baseA = { x: xA, y: A.y, h, dir: 1, ...STAND };
     const p1 = onStick(.92), p2 = onStick(.62);
@@ -156,6 +167,13 @@
       const step = walkPose(Math.PI * (A.to - xA) / (h * .2));
       ja = M(drill, J({ ...baseA, ...step, lean: -4, nod: -10 }), ease(prog(t, T.catch, T.catch + .25)));
       if (bu >= 1) ja = M(J({ ...baseA, ...step, nod: -10 }), watchA, ease(prog(t, T.back + .3, T.back + .55)));
+      // a small nod each time the light turns into the next thing
+      if (t > T.back + .55) { const k = STAGES.reduce((m, st) => Math.max(m, Math.exp(-(((t - st - .15) / .12) ** 2))), 0); ja = J({ ...baseA, x: A.back, nod: -10 + 10 * k, a1: [8, 14] }); }
+      if (t > STAGES[4]) {                               // the bulb: a little lift, then she sits down to enjoy it
+        const hop = Math.sin(clamp((t - STAGES[4] - .1) / .35) * Math.PI);
+        ja = J({ ...baseA, x: A.back, bob: hop * h * .12, nod: -14, a1: [60 + 60 * hop, 30], a2: [-10, 10] });
+        if (t > T.sit) ja = M(ja, sitBack(A.back, A.y, 1), ease(prog(t, T.sit, T.sit + .5)));
+      }
     }
 
     /* ----- B (from the right): cups her hands and blows on it ----- */
@@ -168,13 +186,24 @@
       const g = ground(xB);
       jb = J({ ...baseB, y: g.y, ...(g.air ? HOP : walkPose(Math.PI * (B.from - xB) / (h * .34) + 1)) });
     } else if (t < T.blow) {
-      jb = M(J(baseB), lean, ease(prog(t, T.meet, T.stick + .2)));
+      // a quick wave hello, then she leans in to watch
+      const wave = t < T.meet + .1 ? J({ ...baseB, nod: -4, a1: [150 + 14 * Math.sin((t - T.walk) * 18), 20] }) : J(baseB);
+      jb = t < T.meet + .1 ? M(J(baseB), wave, ease(prog(t, T.walk, T.walk + .15))) : M(J(baseB), lean, ease(prog(t, T.meet + .1, T.stick + .2)));
     } else if (t < T.catch) {
       jb = M(lean, blow, ease(prog(t, T.blow, T.blow + .3)));
     } else {
       const step = walkPose(Math.PI * (xB - B.to) / (h * .2) + 1);
       jb = M(blow, J({ ...baseB, ...step, lean: -4, nod: -10 }), ease(prog(t, T.catch, T.catch + .25)));
       if (bu >= 1) jb = M(J({ ...baseB, ...step, nod: -10 }), watchB, ease(prog(t, T.back + .3, T.back + .55)));
+      if (t > STAGES[3] - .1 && t < STAGES[4]) {          // the lantern: hand to her cheek
+        const j0 = J({ ...baseB, x: B.back });
+        jb = M(watchB, J({ ...baseB, x: B.back, nod: -6, a1: { to: { x: j0.head.x + h * .03, y: j0.head.y + h * .08 } } }), ease(prog(t, STAGES[3] - .1, STAGES[3] + .2)));
+      }
+      if (t > STAGES[4]) {
+        const hop = Math.sin(clamp((t - STAGES[4]) / .35) * Math.PI);
+        jb = J({ ...baseB, x: B.back, bob: hop * h * .12, nod: -14, a1: [70 + 70 * hop, 20], a2: [40 + 50 * hop, 20] });
+        if (t > T.sit) jb = M(jb, sitBack(B.back, B.y, -1), ease(prog(t, T.sit + .1, T.sit + .6)));
+      }
     }
 
     /* ----- effects ----- */
@@ -215,40 +244,59 @@
       }
     }
 
-    // the dot → ember → fire → lightbulb
-    const grow = ease(prog(t, T.catch, T.morph)), morph = ease(prog(t, T.morph, T.lit));
-    const bh = E * .52, s = bh / 80, by = dot.y + dot.r * .4;   // bulb is 80 units tall, base tip at (30, 84)
+    // the dot → fire → oil lamp → candle → lantern → lightbulb
+    const W = i => {                                     // how visible stage i is right now
+      const a = STAGES[i], b = STAGES[i + 1];
+      return clamp((t - a) / FADE) * (b === undefined ? 1 : 1 - clamp((t - b) / FADE));
+    };
+    const pop = i => { const u = clamp((t - STAGES[i]) / .45); return .7 + .3 * u + Math.sin(u * Math.PI) * .1; };
+    const by = dot.y + dot.r * .4, cx = dot.x;
+    const P = (x, y) => `${f(x)},${f(y)}`;
+    const flick = (x, y, size, k = 0) => {               // a small flickering flame standing at (x, y)
+      const fh = size * (1 + .08 * Math.sin(t * 17 + k) + .05 * Math.sin(t * 29 + k)), fw = fh * .58, sw = Math.sin(t * 11 + k) * fh * .08;
+      const one = (w, hh, cls) => `<path class="${cls}" d="M${P(x, y)} C${P(x + w * .55, y)} ${P(x + w * .55 + sw, y - hh * .45)} ${P(x + sw * 2, y - hh)} C${P(x - w * .55 + sw, y - hh * .45)} ${P(x - w * .55, y)} ${P(x, y)} Z"/>`;
+      return one(fw, fh, "flame") + one(fw * .55, fh * .6, "flame-in");
+    };
+    const at = (i, inner) => { const w = W(i); return w > 0 ? `<g opacity="${f(w)}" transform="translate(${f(cx)},${f(by)}) scale(${f(pop(i))}) translate(${f(-cx)},${f(-by)})">${inner}</g>` : ""; };
+    const grow = ease(clamp((t - T.catch) / .8));
     let light = "";
     if (t > T.catch - .05) {
-      const r = E * (.3 + .3 * grow + .15 * morph) * (1 + .05 * Math.sin(t * 9));
-      light += `<circle class="glow" cx="${f(dot.x)}" cy="${f(dot.y - E * .25)}" r="${f(r)}" opacity="${f(Math.max(grow, morph))}"/>`;
+      const r = E * (.32 + .22 * grow + .12 * W(4)) * (1 + .05 * Math.sin(t * 9));
+      light += `<circle class="glow" cx="${f(cx)}" cy="${f(dot.y - E * .22)}" r="${f(r)}" opacity="${f(grow)}"/>`;
     }
-    if (morph < 1) {
+    // the dot itself: heats up, then burns
+    const dotOp = t < STAGES[1] ? 1 : 1 - clamp((t - STAGES[1]) / FADE);
+    if (dotOp > 0) {
       const heat = clamp(prog(t, T.sparks, T.catch) * .6 + grow);
-      light += `<circle class="dot" cx="${f(dot.x)}" cy="${f(dot.y)}" r="${f(dot.r)}" style="fill:rgb(255,${Math.round(255 - 120 * heat)},${Math.round(255 - 200 * heat)})" opacity="${f(1 - morph)}"/>`;
+      light += `<circle class="dot" cx="${f(cx)}" cy="${f(dot.y)}" r="${f(dot.r)}" style="fill:rgb(255,${Math.round(255 - 120 * heat)},${Math.round(255 - 200 * heat)})" opacity="${f(dotOp)}"/>`;
     }
-    if (t > T.catch && morph < 1) {
-      const fh = E * .42 * grow * (1 - morph * .6) * (1 + .08 * Math.sin(t * 17) + .05 * Math.sin(t * 29)) + E * .06;
-      const fw = fh * .6 * (1 + .06 * Math.sin(t * 23));
-      const sway = Math.sin(t * 11) * fh * .08, fy = dot.y + dot.r * .3;
-      const flame = (w, hh, cls) => `<path class="${cls}" d="M${f(dot.x)},${f(fy)} C${f(dot.x + w * .55)},${f(fy)} ${f(dot.x + w * .55 + sway)},${f(fy - hh * .45)} ${f(dot.x + sway * 2)},${f(fy - hh)} C${f(dot.x - w * .55 + sway)},${f(fy - hh * .45)} ${f(dot.x - w * .55)},${f(fy)} ${f(dot.x)},${f(fy)} Z"/>`;
-      light += `<g opacity="${f(1 - morph)}">${flame(fw, fh, "flame")}${flame(fw * .55, fh * .6, "flame-in")}</g>`;
-    }
-    if (morph > 0) {
-      const pop = morph < 1 ? .6 + .4 * morph + Math.sin(morph * Math.PI) * .12 : 1;
-      light += `<g class="cv-bulb" opacity="${f(morph)}" transform="translate(${f(dot.x + E * .02)},${f(by)}) scale(${f(s * pop)}) translate(-30,-84)">
+    // 1. fire, burning on the dot
+    if (t > T.catch) light += at(0, flick(cx, dot.y + dot.r * .3, E * (.06 + .34 * grow)));
+    // 2. oil lamp: a little clay dish with a wick at the spout (stone age to Rome)
+    light += at(1, `<path class="clay" d="M${P(cx - E * .17, by - E * .07)} Q${P(cx - E * .16, by + E * .01)} ${P(cx, by)} Q${P(cx + E * .1, by)} ${P(cx + E * .2, by - E * .08)} L${P(cx + E * .21, by - E * .095)} Q${P(cx + E * .08, by - E * .085)} ${P(cx, by - E * .085)} Q${P(cx - E * .12, by - E * .09)} ${P(cx - E * .17, by - E * .07)} Z"/>` + flick(cx + E * .2, by - E * .095, E * .17, 1));
+    // 3. candle in a dish
+    light += at(2, `<ellipse class="dish" cx="${f(cx)}" cy="${f(by - E * .01)}" rx="${f(E * .12)}" ry="${f(E * .025)}"/><rect class="wax" x="${f(cx - E * .045)}" y="${f(by - E * .3)}" width="${f(E * .09)}" height="${f(E * .29)}" rx="${f(E * .015)}"/><path class="wick" d="M${P(cx, by - E * .3)} L${P(cx, by - E * .335)}"/>` + flick(cx, by - E * .325, E * .17, 2));
+    // 4. oil lantern: glass chimney around a flame, metal base and cap, wire handle
+    light += at(3, `<path class="handle" d="M${P(cx - E * .07, by - E * .36)} Q${P(cx, by - E * .5)} ${P(cx + E * .07, by - E * .36)}"/><rect class="metal" x="${f(cx - E * .1)}" y="${f(by - E * .06)}" width="${f(E * .2)}" height="${f(E * .06)}" rx="${f(E * .012)}"/>` +
+      `<path class="chimney" d="M${P(cx - E * .045, by - E * .06)} C${P(cx - E * .11, by - E * .12)} ${P(cx - E * .1, by - E * .22)} ${P(cx - E * .04, by - E * .3)} L${P(cx + E * .04, by - E * .3)} C${P(cx + E * .1, by - E * .22)} ${P(cx + E * .11, by - E * .12)} ${P(cx + E * .045, by - E * .06)} Z"/>` +
+      flick(cx, by - E * .08, E * .13, 3) + `<rect class="metal" x="${f(cx - E * .06)}" y="${f(by - E * .36)}" width="${f(E * .12)}" height="${f(E * .06)}" rx="${f(E * .012)}"/>`);
+    // 5. the lightbulb
+    const lit = W(4);
+    if (lit > 0) {
+      const bh = E * .52, sc = bh / 80 * pop(4);           // bulb is 80 units tall, base tip at (30, 84)
+      light += `<g class="cv-bulb" opacity="${f(lit)}" transform="translate(${f(cx + E * .02)},${f(by)}) scale(${f(sc)}) translate(-30,-84)">
         <circle class="halo" cx="30" cy="30" r="34"/>
         <path class="glass" d="M30 4 C45 4 54 15 54 28 C54 38 47 44 42 50 C40 53 39 56 39 59 L21 59 C21 56 20 53 18 50 C13 44 6 38 6 28 C6 15 15 4 30 4 Z"/>
         <path class="filament" d="M24 59 L25 40 l2 -5 l2 5 l2 -5 l2 5 L36 59"/>
         <path class="gleam" d="M14 22 C15 15 20 10 26 9"/>
         <rect class="cap" x="20" y="59" width="20" height="6" rx="3"/><rect class="cap" x="21" y="65.5" width="18" height="5.5" rx="2.75"/><rect class="cap" x="22.5" y="71.5" width="15" height="5" rx="2.5"/>
         <path class="cap" d="M25 77 h10 q-.5 6 -5 7 q-4.5 -1 -5 -7 z"/>
-        <path class="rays" opacity="${f(prog(t, T.lit - .2, T.lit + .2))}" d="M30 -4 v-6 M8 6 l-4 -4 M52 6 l4 -4 M-1 28 h-6 M61 28 h6 M7 49 l-4 4 M53 49 l4 4"/>
+        <path class="rays" opacity="${f(prog(t, T.lit - .3, T.lit))}" d="M30 -4 v-6 M8 6 l-4 -4 M52 6 l4 -4 M-1 28 h-6 M61 28 h6 M7 49 l-4 4 M53 49 l4 4"/>
         <rect x="-6" y="-8" width="72" height="96" fill="transparent"/>
       </g>`;
     }
 
-    scene.innerHTML = back + light + Fig.render(ja, { hair: "pony", op }) + Fig.render(jb, { hair: "bun", op }) + fx;
+    scene.innerHTML = back + light + Fig.render(ja, { hair: "pony", op, knock: true }) + Fig.render(jb, { hair: "bun", op, knock: true }) + fx;
   }
 
   /* ---------- 6. playback ---------- */

@@ -60,7 +60,8 @@
     return o;
   }
 
-  // o: { hair: "pony" | "bun", book, op }
+  // o: { hair: "pony" | "bun", book, hammer, brush, beam, op, knock }
+  //   knock: draw a thin halo in the page colour first, so she reads on top of letters
   // minimal style: thin white lines, a small round head, a simple A-line dress
   function render(j, o = {}) {
     const h = j.h, d = j.d, P = p => `${f(p.x)},${f(p.y)}`;
@@ -81,57 +82,197 @@
     s += hair + `<circle class="head" cx="${f(hx)}" cy="${f(hy)}" r="${f(r)}"/>`;
     if (o.book) {                                        // small open book held in front
       const c = { x: (j.w1.x + j.w2.x) / 2 + d * h * .02, y: (j.w1.y + j.w2.y) / 2 - h * .02 }, bw = h * .15, bh = h * .1;
-      s += `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(-14 * d)})"><g class="book"><path d="M0,${f(bh * .1)} L${f(-bw / 2)},${f(-bh * .05)} L${f(-bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/><path d="M0,${f(bh * .1)} L${f(bw / 2)},${f(-bh * .05)} L${f(bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/></g></g>`;
+      s += `<g transform="translate(${f(c.x)},${f(c.y)}) rotate(${f((-14 + (o.bookTilt || 0)) * d)})"><g class="book"><path d="M0,${f(bh * .1)} L${f(-bw / 2)},${f(-bh * .05)} L${f(-bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/><path d="M0,${f(bh * .1)} L${f(bw / 2)},${f(-bh * .05)} L${f(bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/></g></g>`;
     }
-    return `<g class="fig" opacity="${f(o.op ?? 1)}">${s}</g>`;
+    if (o.hammer) {                                      // small hammer in the near hand
+      const a = Math.atan2(j.w1.y - j.e1.y, j.w1.x - j.e1.x) + (o.hammer.tilt || 0), L1 = h * .16;
+      const tip = { x: j.w1.x + Math.cos(a) * L1, y: j.w1.y + Math.sin(a) * L1 };
+      const px = -Math.sin(a) * h * .045, py = Math.cos(a) * h * .045;
+      s += `<path class="tool" stroke-width="${f(lw * .7)}" d="M${P(j.w1)} L${P(tip)}"/><path class="tool-head" stroke-width="${f(lw * 1.5)}" d="M${f(tip.x - px)},${f(tip.y - py)} L${f(tip.x + px)},${f(tip.y + py)}"/>`;
+    }
+    if (o.brush) {                                       // long paint brush; o.brush = {x, y} of the bristles
+      s += `<path class="tool" stroke-width="${f(lw * .7)}" d="M${P(j.w1)} L${P(o.brush)}"/><circle class="paint" cx="${f(o.brush.x)}" cy="${f(o.brush.y)}" r="${f(h * .045)}"/>`;
+    }
+    const body = `<g class="fig" opacity="${f(o.op ?? 1)}">${s}</g>`;
+    return o.knock ? `<g class="fig-ko" opacity="${f(o.op ?? 1)}" filter="url(#fig-ko)">${s}</g>` + body : body;
   }
 
-  window.Fig = { joints, render, mix, draw: (p, o) => render(joints(p), o) };
+  // filter for the knockout halo (put once in each svg's <defs>)
+  const KO = `<filter id="fig-ko" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood class="ko-color" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>`;
 
-  /* ===================== figures on the other pages ===================== */
+  window.Fig = { joints, render, mix, draw: (p, o) => render(joints(p), o), KO };
+
+
+  /* ===================== figures on the page titles =====================
+     iLearn   : she sits on the foot of the "L", reading, swinging her feet
+     projects : she builds the "t" like a skyscraper, floor by floor
+     art      : the title starts blank and she paints it in
+     projects and art play once per visit (per tab); reduce motion shows the
+     finished title straight away. ?fig-t=3 freezes one moment for checking. */
   function decorate() {
     const t = document.querySelector(".page-title");
     if (!t) return;
-    const word = t.textContent.trim().toLowerCase();
-    const spot = word === "ilearn" ? "reader" : null;   // sitting on the "L", reading
-    if (!spot) return;
-
-    t.setAttribute("aria-label", t.textContent.trim());
-    t.classList.add("has-fig");
-    const text = t.textContent;
-    const at = text.indexOf("L");
-    if (at >= 0) {                                       // wrap the one letter they sit on
-      t.innerHTML = "";
-      t.append(text.slice(0, at));
-      const s = document.createElement("span"); s.className = "fig-letter fig-letter-" + spot; s.textContent = text[at];
-      t.append(s, text.slice(at + 1));
-    }
-    const mark = document.createElement("span"); mark.className = "base-mark"; t.append(mark);
+    const word = t.textContent.trim();
+    const kind = { ilearn: "read", projects: "build", art: "paint" }[word.toLowerCase()];
+    if (!kind) return;
+    t.setAttribute("aria-label", word);
+    t.classList.add("has-fig", "fig-" + kind);
+    const at = kind === "read" ? word.indexOf("L") : kind === "build" ? word.lastIndexOf("t") : 0;
+    const len = kind === "paint" ? word.length : 1;
+    t.textContent = "";
+    const ink = document.createElement("span");
+    ink.className = "ink"; ink.setAttribute("aria-hidden", "true"); ink.textContent = word.slice(at, at + len);
+    const pre = document.createElement("span"); pre.setAttribute("aria-hidden", "true"); pre.textContent = word.slice(0, at);
+    const post = document.createElement("span"); post.setAttribute("aria-hidden", "true"); post.textContent = word.slice(at + len);
+    const mark = document.createElement("span"); mark.className = "base-mark";
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "deco deco-" + spot); svg.setAttribute("aria-hidden", "true");
-    t.append(svg);
+    svg.setAttribute("class", "deco"); svg.setAttribute("aria-hidden", "true");
+    t.append(pre, ink, post, mark, svg);
 
     const ctx = document.createElement("canvas").getContext("2d");
     const SL = Math.tan(13 * Math.PI / 180);
-    function draw() {
-      const cs = getComputedStyle(t), E = parseFloat(cs.fontSize), base = mark.offsetTop;
+    const ease = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
+    const prog = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+    let g;
+    function measure() {
+      const cs = getComputedStyle(t), E = parseFloat(cs.fontSize);
       ctx.font = `italic 400 ${E}px ${cs.fontFamily}`;
-      const xh = ctx.measureText("x").actualBoundingBoxAscent;
-      const h = E * .95;
-      let g = "";
-      if (spot === "reader") {
-        const L = t.querySelector(".fig-letter");
-        const stem = L.offsetLeft + E * .44;                   // back leans on the L's upright
-        const p = { x: stem + h * .17, y: base - E * .055, h, dir: 1, anchor: "hip", seat: h * .09, lean: -6, nod: 14, l1: [118, 112], l2: [110, 104] };
-        const j0 = Fig.joints(p);
-        const book = { x: j0.k1.x + h * .02, y: j0.k1.y - h * .1 };
-        p.a1 = { to: { x: book.x + h * .03, y: book.y } }; p.a2 = { to: { x: book.x - h * .05, y: book.y + h * .02 } };
-        g = `<g class="idle-read">${Fig.draw(p, { book: true, hair: "bun" })}</g>`;
-      }
-      svg.innerHTML = g;
+      const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
+      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth };
     }
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
-    addEventListener("resize", draw);
+    const J = joints, M = mix;
+    const walk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 }; };
+    const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
+    const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
+    const KO = { knock: true };
+
+    /* ----- iLearn: reading on the foot of the L ----- */
+    function read(time) {
+      const { E, base, ink: L } = g, h = g.h * 1.2;
+      const x = L.x + L.w - E * .07, y = base - E * .05;
+      const s1 = 20 * Math.sin(time * 2.4), s2 = 20 * Math.sin(time * 2.4 + 2.1);
+      const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
+      const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };
+      const j0 = J(p);
+      p.a1 = { to: { x: j0.hip.x + h * .2, y: j0.hip.y - h * .16 + glance * h * .03 } };
+      p.a2 = { to: { x: j0.hip.x + h * .14, y: j0.hip.y - h * .11 + glance * h * .03 } };
+      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page
+      return render(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn });
+    }
+
+    /* ----- projects: building the t ----- */
+    const FLOORS = 6, B = { walk: 1.3, down: 1.6, tool: 1.9, floor: .4, hopS: 4.3, beam: 4.7, glyph: 5.3, pose: 5.9, end: 6.4 };
+    function build(time) {
+      const { E, base, h, xh, tAsc, ink: T } = g;
+      const sw = E * .1, sx = T.x + T.w * .36, H = tAsc;
+      const fh = H / FLOORS;
+      const k = clamp((time - B.tool) / B.floor, 0, FLOORS);             // floors built so far (fractional)
+      const done = Math.floor(k), part = k - done;
+      const pop = done < FLOORS ? (part > .62 ? ease((part - .62) / .38) : 0) : 0;
+      const top = (done + pop) * fh;                                     // tower height right now
+      const topX = sx + SL * top;
+      const sTop = base - xh, sX = T.x + T.w + E * .14 + SL * xh;        // standing spot on the next letter
+      const cX = T.x - E * .1 + SL * xh;                                 // standing spot on the letter before
+      let j, o = { ...KO, hair: "pony" };
+      const base0 = { h, dir: 1, ...STAND };
+      if (time < B.walk) {
+        const x = lerp(SL * xh, cX, ease(time / B.walk));
+        j = J({ ...base0, x, y: sTop, ...walk(Math.PI * x / (h * .34)) });
+      } else if (time < B.down) {
+        const u = prog(time, B.walk, B.down);
+        j = J({ ...base0, x: lerp(cX, sx, u), y: lerp(sTop, base, u) - h * .35 * 4 * u * (1 - u), ...(u < .9 ? HOP : STAND) });
+      } else if (time < B.hopS) {
+        const swing = done < FLOORS ? part : 1;
+        const up = swing < .45 ? ease(swing / .45) : swing < .62 ? 1 - ease((swing - .45) / .17) : 0;
+        const crouch = time > B.tool ? .6 + .4 * Math.min(1, up + (swing > .62 ? .4 : 0)) : 0;
+        const fx = topX, fy = base - top;
+        const hand = { x: fx + h * .12, y: fy - h * (.05 + .5 * up) };
+        j = J({ ...base0, x: fx, y: fy, lean: 26 * crouch, nod: 20 * crouch, l1: [36 * crouch, 72 * crouch], l2: [8 * crouch, 60 * crouch], a1: time > B.tool ? { to: hand } : [6, 10], a2: [-30 * crouch, 30] });
+        if (time > B.tool - .2) o.hammer = { tilt: -.4 - up * .8 };
+      } else if (time < B.beam) {
+        const u = prog(time, B.hopS, B.beam);
+        j = J({ ...base0, dir: u > .5 ? -1 : 1, x: lerp(topX, sX, u), y: lerp(base - H, sTop, u) - h * .3 * 4 * u * (1 - u), ...(u < .9 ? HOP : STAND) });
+      } else if (time < B.glyph) {
+        const u = prog(time, B.beam, B.glyph);
+        const crouch = Math.sin(u * Math.PI);
+        j = J({ ...base0, dir: -1, x: sX, y: sTop, lean: 30 * crouch, nod: 18, l1: [36 * crouch, 70 * crouch], l2: [8 * crouch, 60 * crouch], a1: { to: { x: sX - h * .22, y: sTop - h * (.35 - .3 * crouch) } }, a2: { to: { x: sX - h * .14, y: sTop - h * (.32 - .28 * crouch) } } });
+      } else {
+        const u = ease(prog(time, B.pose, B.end));
+        const tTopX = sx + SL * H, j0 = J({ ...base0, dir: -1, x: sX, y: sTop });
+        const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: j0.hip.x + h * .07, y: j0.hip.y - h * .02 }, flip: true } });
+        j = M(J({ ...base0, dir: -1, x: sX, y: sTop }), lean, u);
+      }
+      // the tower (a skewed column with floor lines), then the crossbar, then it turns into the real t
+      const gl = ease(prog(time, B.glyph, B.pose));
+      ink.style.opacity = gl;
+      let tw = "";
+      if (top > 0 && gl < 1) {
+        const P = (x, y) => `${f(x)},${f(y)}`;
+        tw += `<path class="tower" d="M${P(sx - sw / 2, base)} L${P(sx + sw / 2, base)} L${P(sx + sw / 2 + SL * top, base - top)} L${P(sx - sw / 2 + SL * top, base - top)} Z"/>`;
+        let lines = "";
+        for (let n = 1; n <= done && n < FLOORS + 1; n++) { const y = base - n * fh + fh * .5; if (n * fh <= top) lines += `M${P(sx - sw * .3 + SL * (base - y), y)} L${P(sx + sw * .3 + SL * (base - y), y)} `; }
+        tw += `<path class="floors" d="${lines}"/>`;
+        const bu = ease(prog(time, B.beam + .25, B.glyph));
+        if (bu > 0) { const y = base - xh, cx = sx + SL * xh, bw = T.w * .42 * bu; tw += `<path class="beam" stroke-width="${f(E * .055)}" d="M${P(cx - bw * .9, y)} L${P(cx + bw * 1.1, y)}"/>`; }
+        tw = `<g opacity="${f(1 - gl)}">${tw}</g>`;
+      }
+      return tw + render(j, o);
+    }
+
+    /* ----- art: painting the title in ----- */
+    const A = { walk: 1.0, paint: 4.0, back: 4.6, end: 5.4 };
+    function paint(time) {
+      const { E, base, h, ink: W } = g;
+      const x0 = W.x - E * .02, x1 = W.x + W.w + E * .04;
+      const u = prog(time, A.walk, A.paint);
+      const bx = lerp(x0, x1, u), by = base - E * (.06 + .52 * (.5 + .5 * Math.sin(u * Math.PI * 9 - Math.PI / 2)));
+      const edge = time < A.walk ? x0 - E : bx + SL * (base - by) + E * .02;
+      ink.style.webkitMaskImage = ink.style.maskImage = time >= A.paint ? "none" : `linear-gradient(90deg, #000 ${f(edge - W.x)}px, transparent ${f(edge - W.x + E * .12)}px)`;
+      const reach = h * .3, base0 = { h, dir: 1, y: base, ...STAND };
+      let j, o = { ...KO, hair: "pony" };
+      if (time < A.walk) {
+        const x = lerp(x0 - E * .9, x0 - reach, ease(time / A.walk));
+        j = J({ ...base0, x, ...walk(Math.PI * x / (h * .34)), a1: [40, -30] });
+        o.brush = { x: j.w1.x + h * .05, y: j.w1.y - h * .22 };   // resting on her shoulder
+      } else if (time < A.paint) {
+        const x = bx - reach * (.85 + .15 * Math.cos(u * Math.PI * 9));
+        j = J({ ...base0, x, ...walk(Math.PI * x / (h * .5)), lean: 8, a1: { to: { x: lerp(x, bx, .55), y: lerp(base - h * .55, by, .45) } } });
+        o.brush = { x: bx, y: by };
+      } else {
+        const v = ease(prog(time, A.paint, A.back));
+        const x = lerp(x1 - reach, x1 + E * .35, v);
+        const stand = J({ ...base0, x, dir: v > .6 ? -1 : 1, ...(v < 1 ? walk(Math.PI * x / (h * .34)) : STAND) });
+        const think = J({ ...base0, x: x1 + E * .35, dir: -1, nod: -10, lean: -3, a2: { to: { x: x1 + E * .35 - h * .02, y: base - h * .64 } }, a1: [12, 8], l1: [6, 3], l2: [-8, 4] });
+        j = time < A.back ? stand : M(stand, think, ease(prog(time, A.back, A.back + .4)));
+        o.brush = { x: j.w1.x - j.d * h * .03, y: j.w1.y + h * .2 };
+      }
+      return render(j, o);
+    }
+
+    /* ----- clock ----- */
+    const draw = { read, build, paint }[kind];
+    const END = { read: Infinity, build: B.end, paint: A.end }[kind];
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    const key = "fig-seen-" + kind;
+    let raf = 0, t0 = 0, running = false, last = 0;
+    const show = time => { last = time; svg.innerHTML = `<defs>${KO}</defs>` + draw(time); };
+    const finalTime = () => kind === "read" ? 0 : END;
+    function tick(now) {
+      const time = (now - t0) / 1000;
+      if (time >= END) { running = false; show(END); try { sessionStorage.setItem(key, "1"); } catch {} return; }
+      show(time); raf = requestAnimationFrame(tick);
+    }
+    function start() { measure(); cancelAnimationFrame(raf); running = true; t0 = performance.now(); raf = requestAnimationFrame(tick); }
+    const params = new URLSearchParams(location.search);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      measure();
+      if (params.has("fig-t")) { show(+params.get("fig-t")); window.figFrame = t => { measure(); show(t); }; return; }
+      let seen = false; try { seen = sessionStorage.getItem(key) === "1"; } catch {}
+      if (calm() || (seen && kind !== "read")) show(finalTime());
+      else start();
+    });
+    addEventListener("resize", () => { measure(); if (!running) show(last); });
+    document.addEventListener("a11y:change", () => { if (calm() && running) { cancelAnimationFrame(raf); running = false; measure(); show(finalTime()); } });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorate); else decorate();
 })();
