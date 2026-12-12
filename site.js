@@ -240,13 +240,17 @@
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
     // every book is a spine on a shelf; size and colour come from the title so they stay the same between visits
+    const INKS = [["#e8473f", "#fff4e6"], ["#2f6fe4", "#fff"], ["#f2b631", "#3a2405"], ["#14a37f", "#fff"], ["#ef5fa7", "#fff"],
+      ["#1d3fa8", "#ffe7c2"], ["#ff8a2b", "#3a1a04"], ["#7a4de8", "#fff"], ["#f4ead2", "#2b2b3a"], ["#b8232f", "#ffe7c2"],
+      ["#1fb5c9", "#06262b"], ["#ffb3c7", "#5a1430"], ["#0c6b4f", "#ffe7c2"], ["#c8e04f", "#24300a"]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
-    const spine = (b, n) => { const h = seed(b.title), w = Math.round(Math.min(30, Math.max(17, 12 + b.title.length * .42)));
-      return `<li class="spine" tabindex="0" style="--h:${hue(b.title)};--w:${w}px;--ht:${86 + h % 34}px;--l:${30 + (h >> 5) % 18}%" data-by="${esc(b.author || "")}"${n ? ` data-n="${n}"` : ""}>
+    const spine = (b, n, k = 0, off = 0) => { const h = seed(b.title), w = Math.round(Math.min(30, Math.max(17, 12 + b.title.length * .42)));
+      const [bg, fg] = INKS[(k + off) % INKS.length];   // palette is ordered so neighbours never look alike
+      return `<li class="spine" tabindex="0" style="--bg:${bg};--fg:${fg};--w:${w}px;--ht:${86 + h % 34}px" data-by="${esc(b.author || "")}"${n ? ` data-n="${n}"` : ""}>
         <span class="st">${named(b)}</span></li>`; };
-    const tabs = [["next", "next", BK.next, (b, k) => spine(b, k + 1)],
-                  ["read", "read", BK.read, b => spine(b)],
-                  ["later", "backlog", BK.later, b => spine(b)]].filter(t => (t[2] || []).length);
+    const tabs = [["next", "next", BK.next, (b, k) => spine(b, k + 1, k, 0)],
+                  ["read", "read", BK.read, (b, k) => spine(b, 0, k, 3)],
+                  ["later", "backlog", BK.later, (b, k) => spine(b, 0, k, 7)]].filter(t => (t[2] || []).length);
     shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
         <div class="book" style="--h:${hue(now.title)}"><span class="ribbon" aria-hidden="true"></span><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
