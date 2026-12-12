@@ -21,7 +21,8 @@
   const prefs = {
     size: Math.min(SIZES.length - 1, Math.max(0, +(store.get("a11y-size") || 0))),
     contrast: store.get("a11y-contrast") === "1",
-    calm: store.get("a11y-calm") === null ? sysCalm : store.get("a11y-calm") === "1"
+    calm: store.get("a11y-calm") === null ? sysCalm : store.get("a11y-calm") === "1",
+    figs: store.get("a11y-figs") !== "0"                // the little stick figures on the titles
   };
   const announce = (() => {                            // polite status messages for screen readers
     const live = document.createElement("div");
@@ -34,6 +35,7 @@
     root.style.setProperty("--zoom", SIZES[prefs.size]);
     root.classList.toggle("contrast", prefs.contrast);
     root.classList.toggle("calm", prefs.calm);
+    root.classList.toggle("no-figs", !prefs.figs);
     document.dispatchEvent(new CustomEvent("a11y:change", { detail: { ...prefs } }));
     window.dispatchEvent(new Event("resize"));        // lets the cave people re-find the letters
   };
@@ -46,6 +48,7 @@
         <span><button type="button" id="a11y-smaller" aria-label="Make text smaller">A−</button><button type="button" id="a11y-bigger" aria-label="Make text larger">A+</button></span></div>
       <div class="row"><span id="a11y-contrast-label">High contrast</span><button type="button" id="a11y-contrast" aria-labelledby="a11y-contrast-label" aria-pressed="false"></button></div>
       <div class="row"><span id="a11y-calm-label">Reduce motion</span><button type="button" id="a11y-calm" aria-labelledby="a11y-calm-label" aria-pressed="false"></button></div>
+      <div class="row"><span id="a11y-figs-label">Little figures</span><button type="button" id="a11y-figs" aria-labelledby="a11y-figs-label" aria-pressed="true"></button></div>
       <div class="row read">
         <button type="button" id="a11y-listen" class="wide">Read this page aloud</button>
         <button type="button" id="a11y-stop" hidden>Stop</button>
@@ -56,7 +59,7 @@
       sizeOut.textContent = Math.round(SIZES[prefs.size] * 100) + "%";
       $("#a11y-smaller").disabled = prefs.size === 0;
       $("#a11y-bigger").disabled = prefs.size === SIZES.length - 1;
-      for (const [id, on] of [["#a11y-contrast", prefs.contrast], ["#a11y-calm", prefs.calm]]) {
+      for (const [id, on] of [["#a11y-contrast", prefs.contrast], ["#a11y-calm", prefs.calm], ["#a11y-figs", prefs.figs]]) {
         const b = $(id); b.setAttribute("aria-pressed", on); b.textContent = on ? "On" : "Off";
       }
     };
@@ -69,11 +72,12 @@
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { setOpen(false); toggle.focus(); } });
     document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false); });
 
-    const save = () => { store.set("a11y-size", prefs.size); store.set("a11y-contrast", prefs.contrast ? "1" : "0"); store.set("a11y-calm", prefs.calm ? "1" : "0"); };
+    const save = () => { store.set("a11y-size", prefs.size); store.set("a11y-contrast", prefs.contrast ? "1" : "0"); store.set("a11y-calm", prefs.calm ? "1" : "0"); store.set("a11y-figs", prefs.figs ? "1" : "0"); };
     $("#a11y-bigger").onclick = () => { prefs.size = Math.min(SIZES.length - 1, prefs.size + 1); save(); apply(); paint(); announce(`Text size ${sizeOut.textContent}`); };
     $("#a11y-smaller").onclick = () => { prefs.size = Math.max(0, prefs.size - 1); save(); apply(); paint(); announce(`Text size ${sizeOut.textContent}`); };
     $("#a11y-contrast").onclick = () => { prefs.contrast = !prefs.contrast; save(); apply(); paint(); announce(`High contrast ${prefs.contrast ? "on" : "off"}`); };
     $("#a11y-calm").onclick = () => { prefs.calm = !prefs.calm; save(); apply(); paint(); announce(`Reduce motion ${prefs.calm ? "on" : "off"}`); };
+    $("#a11y-figs").onclick = () => { prefs.figs = !prefs.figs; save(); apply(); paint(); announce(`Little figures ${prefs.figs ? "shown" : "hidden"}`); };
 
     /* ── read aloud ──────────────────────────────────────────────────
        Reads the page one block at a time (heading, paragraph, list item,
