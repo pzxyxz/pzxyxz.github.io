@@ -174,7 +174,7 @@
   const strings = () => {                   // every piece of text in the data files
     const out = [];
     const walk = v => { if (typeof v === "string") out.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
-    walk([window.SITE, window.PROJECTS, window.LEARN]);
+    walk([window.SITE, window.PROJECTS, window.LEARN, window.BOOKS]);
     return out;
   };
   const split = raw => {                    // "## heading" → prefix "## " + text "heading", etc.

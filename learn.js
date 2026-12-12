@@ -167,3 +167,90 @@ body: [
     ]
   }
 ];
+
+/* =========================================================================
+   Reading list (the sidebar on the iLearn page).
+     reading  the book you're on right now
+     next     books you want to read, in order
+     later    the backlog, tucked behind a "show more" button
+   Each book: title, author, and optionally
+     cover  "assets/img/file.jpg"  (a real cover; without one a plain cover is drawn)
+     link   "https://..."          (where the title links to)
+   To clear the "currently reading" spot, write  reading: null,
+   ========================================================================= */
+window.BOOKS = {
+  reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
+  next: [
+    { title: "The Art of Seduction", author: "Robert Greene" },
+    { title: "The Concise 48 Laws of Power", author: "Robert Greene" },
+    { title: "The Concise 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Concise Laws of Human Nature", author: "Robert Greene" },
+    { title: "The Psychology of Money", author: "Morgan Housel" },
+    { title: "Atomic Habits", author: "James Clear" },
+    { title: "The Let Them Theory", author: "Mel Robbins" },
+    { title: "The Courage to Be Disliked", author: "Ichiro Kishimi and Fumitake Koga" },
+    { title: "White Nights", author: "Fyodor Dostoevsky" },
+    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
+  ],
+  // the backlog: hidden behind "show more" under the list
+  later: [
+    { title: "Hacking Growth", author: "Sean Ellis and Morgan Brown" },
+    { title: "The Intelligent Investor", author: "Benjamin Graham" },
+    { title: "The Prince", author: "Niccolò Machiavelli" },
+    { title: "1491", author: "Charles C. Mann" },
+    { title: "Manhattan Passions", author: "Ron Rosenbaum" },
+    { title: "The Righteous Mind", author: "Jonathan Haidt" },
+    { title: "7 Powers", author: "Hamilton W. Helmer" },
+    { title: "Dreaming in Code", author: "Scott Rosenberg" },
+    { title: "Class", author: "Paul Fussell" },
+    { title: "The Story of Art", author: "E.H. Gombrich" },
+    { title: "On the Genealogy of Morals", author: "Friedrich Nietzsche" },
+    { title: "The Visual Display of Quantitative Information", author: "Edward R. Tufte" },
+    { title: "Invent & Wander: The Collected Writings of Jeff Bezos", author: "Jeff Bezos, intro by Walter Isaacson" },
+    { title: "The Outsiders", author: "William Thorndike" },
+    { title: "Ecce Homo", author: "Friedrich Nietzsche" },
+    { title: "The Making of a Manager", author: "Julie Zhuo" },
+    { title: "Surely You're Joking, Mr. Feynman!", author: "Richard P. Feynman and Ralph Leighton" },
+    { title: "The Essays of Warren Buffett", author: "Lawrence Cunningham" },
+    { title: "No Rules Rules: Netflix and the Culture of Reinvention", author: "Reed Hastings and Erin Meyer" },
+    { title: "The Code Breaker", author: "Walter Isaacson" },
+    { title: "The Manager's Path", author: "Camille Fournier" },
+    { title: "Machiavelli: On Politics and Power", author: "Restless Classics" },
+    { title: "Brave New World", author: "Aldous Huxley" },
+    { title: "Positioning", author: "Al Ries and Jack Trout" },
+    { title: "Flatland", author: "Edwin Abbott" },
+    { title: "Capital", author: "Karl Marx" },
+    { title: "A Pattern Language", author: "C. Alexander, M. Silverstein and S. Ishikawa" },
+    { title: "To the Lighthouse", author: "Virginia Woolf" },
+    { title: "The Hard Thing About Hard Things", author: "Ben Horowitz" },
+    { title: "Uncanny Valley", author: "Anna Wiener" },
+    { title: "This Side of Paradise", author: "F. Scott Fitzgerald" },
+    { title: "The Beautiful and Damned", author: "F. Scott Fitzgerald" },
+    { title: "The Mythical Man-Month", author: "Frederick P. Brooks, Jr." },
+    { title: "It Takes a School", author: "Jonathan Starr" },
+    { title: "What It Takes", author: "Stephen Schwarzman" },
+    { title: "An Elegant Puzzle", author: "Will Larson" },
+    { title: "Pachinko", author: "Min Jin Lee" },
+    { title: "Steve Jobs", author: "Walter Isaacson" },
+    { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann" },
+    { title: "Half the Sky", author: "Nicholas Kristof and Sheryl WuDunn" },
+    { title: "The Faster I Walk, the Smaller I Am", author: "Kjersti Skomsvold" },
+    { title: "Men Without Women", author: "Haruki Murakami" },
+    { title: "Master of the Senate", author: "Robert A. Caro" },
+    { title: "Future Ethics", author: "Cennydd Bowles" },
+    { title: "Radical Candor", author: "Kim Scott" },
+    { title: "One of a Kind", author: "Nolan Dalla and Peter Alson" },
+    { title: "Magic and Mystery in Tibet", author: "Alexandra David-Néel" },
+    { title: "Hillbilly Elegy", author: "J. D. Vance" },
+    { title: "The Shock Doctrine", author: "Naomi Klein" },
+    { title: "Never Split the Difference", author: "Chris Voss" },
+    { title: "Justice", author: "Michael J. Sandel" },
+    { title: "Anna Karenina", author: "Leo Tolstoy" },
+    { title: "The Three-Body Problem", author: "Liu Cixin" },
+    { title: "My Year of Rest and Relaxation", author: "Ottessa Moshfegh" },
+    { title: "Mindset", author: "Carol Dweck" },
+    { title: "The Defining Decade", author: "Meg Jay" },
+    { title: "Principles", author: "Ray Dalio" },
+    { title: "Crucial Conversations", author: "K. Patterson, J. Grenny, R. McMillan and A. Switzler" }
+  ]
+};
