@@ -88,11 +88,10 @@ nav .links a[aria-current]::after { content: ""; position: absolute; left: 50%; 
 /* ---------- home header ---------- */
 .photo {
   float: right; width: 148px; height: 148px; object-fit: cover; object-position: center 25%; border-radius: 50%; margin: 0 0 16px 28px;
-  /* thin pink ring with a gap, plus a soft blurred glow in the same pinks */
+  /* thin pink ring with a small gap */
   padding: 4px; border: 2px solid transparent;
   background: linear-gradient(var(--cover), var(--cover)) padding-box,
               conic-gradient(from 200deg, var(--magenta), var(--accent), var(--coral), var(--peach), var(--accent), var(--magenta)) border-box;
-  box-shadow: -14px 12px 34px -12px rgba(184, 71, 154, .55), 14px -10px 34px -12px rgba(229, 128, 127, .45);
 }
 .kicker { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; }
 h1 { margin: 0 0 10px; color: var(--ink); font-weight: 400; line-height: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -283,7 +282,7 @@ kbd { font: inherit; font-size: .85em; border: 1px solid rgba(255, 255, 255, .35
 /* high-contrast mode */
 .contrast { --accent: #fff; --text: #fff; --soft: #eef3ff; --label: #e2ecff; --rule: rgba(255, 255, 255, .4); --grid: transparent; }
 .contrast ::selection { background: #fff; color: var(--cover); }
-.contrast .photo { background: #fff; padding: 0; box-shadow: none; }
+.contrast .photo { background: #fff; padding: 0; }
 .contrast body, .contrast body.paper, .contrast body.cover { background: #07112a !important; }
 .contrast body.cover::before { display: none; }
 .contrast a { text-decoration-color: #fff; text-decoration-thickness: 2px; }
