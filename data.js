@@ -428,6 +428,10 @@ window.PROJECTS = [
         note: "Demo video: youtube.com/watch?v=nJfrlgS5Di0 · Code: github.com/suhani-mehra/VoxVest"
       },
       {
+        h: "What Went Wrong",
+        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out, so the hardware kept changing right up until the end."
+      },
+      {
         h: "Impact & Results",
         p: "Delivered a fully functional, bidirectional prototype before the deadline. The system operates in two states: navigating via varying haptic frequencies, and conversing via haptic/audio Morse code translation. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon for its functional execution and accessible approach to assistive tech."
       }
