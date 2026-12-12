@@ -238,17 +238,25 @@
   if (shelf) {
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
-    const now = BK.reading, next = BK.next || [], later = BK.later || [];
-    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
+    const now = BK.reading;
     const cover = b => b.cover
       ? `<img class="cover" src="${img(b.cover, 512)}" alt="" aria-hidden="true">`
       : `<div class="cover" aria-hidden="true" style="--h:${hue(b.title)}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span></div>`;
+    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
+    const tabs = [["next", "next", BK.next, (b, k) => row(b, String(k + 1).padStart(2, "0"))],
+                  ["read", "read", BK.read, b => row(b, "✓")],
+                  ["later", "backlog", BK.later, b => row(b, "")]].filter(t => (t[2] || []).length);
     shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
         <div class="book">${cover(now)}<div class="meta"><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></div></section>` : "") +
-      (next.length ? `<section class="next"><h2 class="shelf-label">want to read <span class="n">${next.length}</span></h2><ol>` +
-        next.map((b, k) => row(b, String(k + 1).padStart(2, "0"))).join("") + "</ol></section>" : "") +
-      (later.length ? `<details class="later"><summary><span class="more">show ${later.length} more</span><span class="less">show less</span></summary>
-        <h2 class="shelf-label">backlog</h2><ol>${later.map(b => row(b, "·")).join("")}</ol></details>` : "");
+      (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
+          `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}<span class="c">${list.length}</span></button>`).join("")}</div>` +
+        tabs.map(([id, , list, fn], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}><ol>${list.map(fn).join("")}</ol></div>`).join("") : "");
+    const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
+    const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+    tabBtns.forEach((btn, k) => { btn.addEventListener("click", () => pick(btn));
+      btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+        const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
     if (!shelf.innerHTML) shelf.remove();
   }
 
