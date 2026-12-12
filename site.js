@@ -239,15 +239,17 @@
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
-    const cover = b => b.cover
-      ? `<img class="cover" src="${img(b.cover, 512)}" alt="" aria-hidden="true">`
-      : `<div class="cover" aria-hidden="true" style="--h:${hue(b.title)}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span></div>`;
-    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
+    // a real cover if the book has one (cover: "assets/img/..."), otherwise a plain tinted cover drawn from the title
+    const cover = (b, cls) => b.cover
+      ? `<span class="${cls} has-img" aria-hidden="true" style="--h:${hue(b.title)}"><img src="${img(b.cover, 512)}" alt="" loading="lazy"></span>`
+      : `<span class="${cls}" aria-hidden="true" style="--h:${hue(b.title)}">${cls === "cover" ? `<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span>` : `<span class="ci">${esc(b.title.replace(/^(the|a|an)\s+/i, "")[0] || "")}</span>`}</span>`;
+    const row = (b, n) => `<li>${cover(b, "mini")}<span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span>${n ? `<span class="num" aria-hidden="true">${n}</span>` : ""}</li>`;
     const tabs = [["next", "next", BK.next, (b, k) => row(b, String(k + 1).padStart(2, "0"))],
                   ["read", "read", BK.read, b => row(b, "✓")],
                   ["later", "backlog", BK.later, b => row(b, "")]].filter(t => (t[2] || []).length);
     shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
-        <div class="book">${cover(now)}<div class="meta"><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></div></section>` : "") +
+        <div class="book"><div class="stage" style="--h:${hue(now.title)}">${now.cover ? `<img class="aura" src="${img(now.cover, 512)}" alt="" aria-hidden="true">` : `<span class="aura" aria-hidden="true"></span>`}${cover(now, "cover")}</div>
+        <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
           `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}<span class="c">${list.length}</span></button>`).join("")}</div>` +
         tabs.map(([id, , list, fn], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}><ol>${list.map(fn).join("")}</ol></div>`).join("") : "");
