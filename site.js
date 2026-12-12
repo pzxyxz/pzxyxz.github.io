@@ -239,26 +239,32 @@
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
-    // a real cover if the book has one (cover: "assets/img/..."), otherwise a plain tinted cover drawn from the title
-    const cover = (b, cls) => b.cover
-      ? `<span class="${cls} has-img" aria-hidden="true" style="--h:${hue(b.title)}"><img src="${img(b.cover, 512)}" alt="" loading="lazy"></span>`
-      : `<span class="${cls}" aria-hidden="true" style="--h:${hue(b.title)}">${cls === "cover" ? `<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span>` : `<span class="ci">${esc(b.title.replace(/^(the|a|an)\s+/i, "")[0] || "")}</span>`}</span>`;
-    const row = (b, n) => `<li>${cover(b, "mini")}<span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span>${n ? `<span class="num" aria-hidden="true">${n}</span>` : ""}</li>`;
-    const tabs = [["next", "next", BK.next, (b, k) => row(b, String(k + 1).padStart(2, "0"))],
-                  ["read", "read", BK.read, b => row(b, "✓")],
-                  ["later", "backlog", BK.later, b => row(b, "")]].filter(t => (t[2] || []).length);
+    // every book is a spine on a shelf; size and colour come from the title so they stay the same between visits
+    const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+    const spine = (b, n) => { const h = seed(b.title), w = Math.round(Math.min(30, Math.max(17, 12 + b.title.length * .42)));
+      return `<li class="spine" tabindex="0" style="--h:${hue(b.title)};--w:${w}px;--ht:${86 + h % 34}px;--l:${30 + (h >> 5) % 18}%" data-by="${esc(b.author || "")}"${n ? ` data-n="${n}"` : ""}>
+        <span class="st">${named(b)}</span></li>`; };
+    const tabs = [["next", "next", BK.next, (b, k) => spine(b, k + 1)],
+                  ["read", "read", BK.read, b => spine(b)],
+                  ["later", "backlog", BK.later, b => spine(b)]].filter(t => (t[2] || []).length);
     shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
-        <div class="book"><div class="stage" style="--h:${hue(now.title)}">${now.cover ? `<img class="aura" src="${img(now.cover, 512)}" alt="" aria-hidden="true">` : `<span class="aura" aria-hidden="true"></span>`}${cover(now, "cover")}</div>
-        <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></section>` : "") +
+        <div class="book" style="--h:${hue(now.title)}"><span class="ribbon" aria-hidden="true"></span><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
           `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}<span class="c">${list.length}</span></button>`).join("")}</div>` +
-        tabs.map(([id, , list, fn], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}><ol>${list.map(fn).join("")}</ol></div>`).join("") : "");
+        tabs.map(([id, , list, fn], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}"${k ? " hidden" : ""}><ol class="books">${list.map(fn).join("")}</ol></div>`).join("") +
+        `<p class="peek" aria-live="polite"><span class="pt">hover a spine</span><span class="pa"></span></p>` : "");
     const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
-    const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
-      $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+    const peek = shelf.querySelector(".peek"), idle = () => { if (!peek) return; peek.classList.remove("on"); peek.querySelector(".pt").textContent = matchMedia("(hover: hover)").matches ? "hover a spine" : "tap a spine"; peek.querySelector(".pa").textContent = ""; };
+    const pick = btn => { tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $("#" + x.getAttribute("aria-controls")).hidden = !on; }); idle(); };
     tabBtns.forEach((btn, k) => { btn.addEventListener("click", () => pick(btn));
       btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
         const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
+    shelf.querySelectorAll(".spine").forEach(sp => {
+      const show = () => { peek.classList.add("on"); peek.querySelector(".pt").textContent = (sp.dataset.n ? sp.dataset.n + ". " : "") + sp.textContent.trim(); peek.querySelector(".pa").textContent = sp.dataset.by; };
+      sp.addEventListener("mouseenter", show); sp.addEventListener("focus", show); sp.addEventListener("click", show);
+      sp.addEventListener("mouseleave", () => { if (document.activeElement !== sp) idle(); }); sp.addEventListener("blur", idle); });
+    idle();
     if (!shelf.innerHTML) shelf.remove();
   }
 
