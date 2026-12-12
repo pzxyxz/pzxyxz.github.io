@@ -233,6 +233,25 @@
           <td class="subj">${esc(e.subject)}</td></tr>`).join("") + "</tbody></table>"; }).join("");
   }
 
+  /* ───────── reading list next to iLearn ───────── */
+  const shelf = $("#shelf"), BK = window.BOOKS || {};
+  if (shelf) {
+    const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
+    const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
+    const now = BK.reading, next = BK.next || [], later = BK.later || [];
+    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
+    const cover = b => b.cover
+      ? `<img class="cover" src="${img(b.cover, 512)}" alt="" aria-hidden="true">`
+      : `<div class="cover" aria-hidden="true" style="--h:${hue(b.title)}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span></div>`;
+    shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
+        <div class="book">${cover(now)}<div class="meta"><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></div></section>` : "") +
+      (next.length ? `<section class="next"><h2 class="shelf-label">want to read <span class="n">${next.length}</span></h2><ol>` +
+        next.map((b, k) => row(b, String(k + 1).padStart(2, "0"))).join("") + "</ol></section>" : "") +
+      (later.length ? `<details class="later"><summary><span class="more">show ${later.length} more</span><span class="less">show less</span></summary>
+        <h2 class="shelf-label">backlog</h2><ol>${later.map(b => row(b, "·")).join("")}</ol></details>` : "");
+    if (!shelf.innerHTML) shelf.remove();
+  }
+
   /* ───────── single iWannaLearn entry ───────── */
   const entry = $("#entry");
   if (entry) {
@@ -274,10 +293,11 @@
       const figs = (p.gallery || []).length ? `<h2>figures</h2><div class="figs">${p.gallery.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+      const hero = p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}">${esc(p.link[0])} ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
         <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>
-        <p>${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
+        <p>${esc(p.lede)}${link}</p>${hero}${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
         ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
     }
   }
