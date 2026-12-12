@@ -178,11 +178,15 @@ body: [
    To clear the "currently reading" spot, write  reading: null,
    ========================================================================= */
 window.BOOKS = {
-  reading: { title: "current book title", author: "current book author" },
+  reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
   next: [
-    { title: "first book I want to read", author: "first author" },
-    { title: "second book I want to read", author: "second author" },
-    { title: "third book I want to read", author: "third author" },
-    { title: "fourth book I want to read", author: "fourth author" }
+    { title: "The Art of Seduction", author: "Robert Greene" },
+    { title: "The Concise 48 Laws of Power", author: "Robert Greene" },
+    { title: "The Concise 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Concise Laws of Human Nature", author: "Robert Greene" },
+    { title: "The Psychology of Money", author: "Morgan Housel" },
+    { title: "Atomic Habits", author: "James Clear" },
+    { title: "The Let Them Theory", author: "Mel Robbins" },
+    { title: "The Courage to Be Disliked", author: "Ichiro Kishimi and Fumitake Koga" }
   ]
 };
