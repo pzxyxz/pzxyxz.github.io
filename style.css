@@ -165,6 +165,9 @@ dl.skills dd { margin: 0; }
 .single .meta { margin: 0 0 24px; line-height: 1.7; }
 .single h2 { font-size: 18px; margin: 36px 0 8px; }
 .single .note { color: var(--soft); font-style: italic; }
+.hero-video { margin: 20px 0 0; }
+.hero-video video { width: 100%; border-radius: 10px; background: #0f2547; display: block; }
+.hero-video.vertical video { width: auto; max-width: min(100%, 420px); max-height: 75vh; margin: 0 auto; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; }
 .pager a { text-decoration: none; }
 .pager a:hover { text-decoration: underline; }
