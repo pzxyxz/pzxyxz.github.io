@@ -269,8 +269,11 @@
       document.title = `${p.title} — Preisha Mishra`;
       const item = it => Array.isArray(it) ? `<li><strong>${esc(it[0])}.</strong> ${esc(it[1])}</li>` : `<li>${esc(it)}</li>`;
       const meta = [p.subtitle, p.tag, ...Object.values(p.meta || {})].filter(Boolean).map(esc).join(" · ");
+      /* optional per-section photos: figs: [[file, caption], ...] shown right under that section */
+      const secFigs = s => (s.figs || []).length ? `<div class="figs sec-figs">${s.figs.map(([f, c], k) => { const alt = c || `${s.h}, photo ${k + 1}`;
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
-        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "")).join("");
+        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
       const figs = (p.gallery || []).length ? `<h2>figures</h2><div class="figs">${p.gallery.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
