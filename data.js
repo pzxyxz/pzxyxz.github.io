@@ -344,7 +344,7 @@ window.PROJECTS = [
     subtitle: "Mazzeo Tech Group · PI: Dr. Aaron Mazzeo",
     tag: "Energy",
     thumb: "GWeu80H49FpphScqj6L1zQ934o.png",
-    meta: { Role: "Undergraduate Research Assistant", Industry: "Plasma / Energy", Duration: "16 months" },
+    meta: { Role: "Undergraduate Research Assistant", Industry: "Plasma / Energy", When: "Jan 2023 to May 2024" },
     metric: ["Published", "Biochem. & Biophys. Reports"],
     lede:
       "Plasma research started my freshman year as a complete detour into something I knew nothing about and turned into one of the most interesting things I've done in college because of how wide the field actually is. Plasma is everywhere: etching semiconductors, making crops grow faster, killing bacteria on wounds.",
@@ -355,19 +355,25 @@ window.PROJECTS = [
       },
       {
         h: "Bacterial Inactivation Study",
-        p: "We wanted to know whether combining SDBD plasma with hydrogen peroxide produced sterilization effects beyond either treatment alone — tested on surfaces with wound-like topology. I ran controlled experiments varying time parameters, collected bacterial inactivation data, and contributed to experimental design, data interpretation, and manuscript development.",
+        p: "We wanted to know whether combining SDBD plasma with hydrogen peroxide produced sterilization effects beyond either treatment alone — tested on surfaces with wound-like topology. I ran controlled experiments varying time parameters, collected bacterial inactivation data, and contributed to experimental design, data interpretation, and manuscript development. I'm second author, credited for methodology, investigation and writing the original draft.",
+        items: [
+          ["Setup", "E. coli on two surfaces: agar (smooth and uniform) and thin-sliced chicken breast as a wound surrogate. The SDBD device was 100 µm Kapton tape between two aluminum foil electrodes, with a honeycomb of hexagon cutouts in the top electrode where the plasma forms."],
+          ["On agar", "10 minutes of plasma alone gave about a 7-log reduction. Nothing grew back."],
+          ["On chicken", "Way harder. After 10 minutes, plasma alone got a 0.88 log reduction and 3% H₂O₂ alone got 1.06, while the two together got 1.69. At 20 minutes that went up to 2.30 combined, compared to 1.35 and 1.49."],
+          ["Why it matters", "The combination beat either treatment alone, and it's a fast way to screen treatments before moving to animal studies."]
+        ],
         note: "Results published in Biochemistry and Biophysics Reports, October 2025. Presented at the PPPL Graduate Summer School and IWOPA-5. Drive signal: 2.5 kHz sinusoid at ±2.5 V, amplified to ±2.5 kV at the electrodes."
       },
       {
         h: "Material Degradation & Selection",
-        p: "I fabricated 30+ SDBD devices across 9 material combinations — Kapton, PET, and paper dielectrics against aluminum, copper, and steel electrodes — systematically mapping how material choice affected performance. An unexpected pH decrease of 3 on treated tissue (which could cause chemical burns on open wounds) led us to investigate what was deposited on the agar during treatment. Energy-dispersive X-ray spectroscopy (EDX) detected traces of fluorine on the agar, indicating degradation of the Kapton dielectric coating or PTFE tape during operation. Because fluorine is highly electronegative, gaseous fluorine atoms trap free electrons, producing non-uniform ionization — the discharge becomes constricted and filamentary, lowering efficiency and device life. This study informed the lab's future device-optimization focus."
+        p: "I fabricated 30+ SDBD devices across 9 material combinations — Kapton, PET, and paper dielectrics against aluminum, copper, and steel electrodes — systematically mapping how material choice affected performance. Kapton with aluminum held up the best. An unexpected pH decrease of 3 on treated tissue (which could cause chemical burns on open wounds) led us to investigate what was deposited on the agar during treatment. Energy-dispersive X-ray spectroscopy (EDX) detected traces of fluorine on the agar, indicating degradation of the Kapton dielectric coating or PTFE tape during operation. Because fluorine is highly electronegative, gaseous fluorine atoms trap free electrons, producing non-uniform ionization — the discharge becomes constricted and filamentary, lowering efficiency and device life. This study informed the lab's future device-optimization focus."
       },
       {
         h: "Manufacturing Process Development",
         items: [
           ["The Challenge", "Hand-assembled SDBD devices yielded erratic plasma fields. I isolated the root cause to two factors: geometric variability in individual electrode cuts and human error during layer-stack alignment and pressing."],
           ["What I Did", "CAD-ed a custom die-cut and mechanical stamping fixture to press the material layers together uniformly. While validating, I realized the lab already had a press mechanism, so I adapted the workflow to leverage existing tooling, creating a minimum manufacturing process framework."],
-          ["Result", "Presented the standardized process and handed it off to the lab team for long-term implementation."]
+          ["Result", "Presented the standardized process and handed it off to the lab team before I left the lab."]
         ]
       },
       {
@@ -381,7 +387,7 @@ window.PROJECTS = [
       },
       {
         h: "Physics & Application",
-        p: "The plasma forms via a capacitive network. When a high-voltage, high-frequency AC signal is applied to the copper wire, a large electric field builds across the dielectric layer. Because the aluminum nozzle acts as an asymmetric ground, the field eventually exceeds the breakdown voltage of the process gas (O₂), triggering surface micro-discharges that ionize the gas into a stable, non-thermal atmospheric plasma. The tape acts as a capacitor, building an opposing surface charge that self-terminates the arc within nanoseconds to preserve cold-plasma uniformity. Applying Bernoulli's principle, the nozzle acts as a convergent restriction: gas velocity rises as static pressure drops through the neck, accelerating the plasma flow into a concentrated, directional discharge — yielding a 20× increase in localized ozone output. Even so, the jet didn't yet look like those run with gases other than O₂."
+        p: "The plasma forms via a capacitive network. When a high-voltage, high-frequency AC signal is applied to the copper wire, a large electric field builds across the dielectric layer. Because the aluminum nozzle acts as an asymmetric ground, the field eventually exceeds the breakdown voltage of the process gas (O₂), triggering surface micro-discharges that ionize the gas into a stable, non-thermal atmospheric plasma. The tape acts as a capacitor, building an opposing surface charge that self-terminates the arc within nanoseconds to preserve cold-plasma uniformity. Applying Bernoulli's principle, the nozzle acts as a convergent restriction: gas velocity rises as static pressure drops through the neck, accelerating the plasma flow into a concentrated, directional discharge — yielding a 20× increase in localized ozone output, measured with an ozonometer. Even so, the jet didn't yet look like those run with gases other than O₂."
       }
     ],
     gallery: [
