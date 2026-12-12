@@ -169,7 +169,7 @@ dl.skills dd { margin: 0; }
 .pulse { width: 6px; height: 6px; border-radius: 50%; background: #7be0a5; box-shadow: 0 0 0 0 rgba(123, 224, 165, .6); animation: shelf-pulse 2.4s ease-out infinite; }
 @keyframes shelf-pulse { 70% { box-shadow: 0 0 0 7px rgba(123, 224, 165, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 165, 0); } }
 
-.shelf { --pen: "Pinyon Script", "Instrument Serif", cursive; }
+.shelf { --pen: "IM Fell English", "Instrument Serif", Georgia, serif; --pen-style: italic; }
 .shelf .now { text-align: center; }
 .shelf .now > p { margin: 0; }
 .shelf .open-book { position: relative; width: 150px; height: 40px; margin: 2px auto 14px; display: flex; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
@@ -178,7 +178,7 @@ dl.skills dd { margin: 0; }
 .shelf .open-book span + span { transform: skewY(-5deg); transform-origin: left bottom; border-radius: 4px 60% 0 0 / 4px 30% 0 0;
   background-image: repeating-linear-gradient(transparent 0 7px, rgba(90, 70, 40, .18) 7px 8px), linear-gradient(90deg, #e3d6b5, #f6eed9); background-position: 8px 12px, 0 0; }
 .shelf .open-book::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 160px; height: 6px; translate: -50% 0; border-radius: 2px; background: #6e1f24; z-index: -1; }
-.shelf .bt { font: 400 27px/1.15 var(--pen); color: var(--ink); text-wrap: balance; }
+.shelf .bt { font: var(--pen-style, normal) 400 27px/1.15 var(--pen); color: var(--ink); text-wrap: balance; }
 .shelf .ba { display: block; margin-top: 6px; font-size: 13px; color: var(--soft); }
 .shelf a { text-decoration: none; }
 .shelf a:hover { text-decoration: underline; }
@@ -210,7 +210,7 @@ dl.skills dd { margin: 0; }
 .shelf .hb::before, .shelf .hb::after { content: ""; position: absolute; top: 3px; bottom: 3px; width: 1px; background: currentColor; opacity: .45; }
 .shelf .hb::before { left: 7px; } .shelf .hb::after { right: 7px; }
 .shelf .hb:hover { transform: translateX(calc(var(--x) + 10px)); filter: brightness(1.12); }
-.shelf .hb .t { max-width: 100%; font: 400 17px/1.05 var(--pen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 0 1px; }
+.shelf .hb .t { max-width: 100%; font: var(--pen-style, normal) 400 17px/1.05 var(--pen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 0 1px; }
 .shelf .hb .t a { color: inherit; }
 .shelf .hb .a { max-width: 100%; font: 600 7.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf .pane-read .hb .a::after { content: " ✓"; letter-spacing: 0; }
