@@ -117,7 +117,7 @@
   }
 
   /* ---------- 3. timeline (seconds) ---------- */
-  const T = {
+  const FULL = {
     walk: 3, meet: 3.4, stick: 3.8, tired: 4.55, blow: 5, sparks: 5.6, catch: 6.4, back: 6.9, laugh: 7.3,
     // one beat at a time, with a breath between beats so each one reads on its own
     // chairs (both at once, mirrored) and s'mores
@@ -136,6 +136,12 @@
     bulb: 26.1, standB: 26.4, toB: 26.8, grabB: 27.4, turnB: 27.7, leaveB: 27.9, goneB: 30.0,
     sw: 30.3, end: 30.8
   };
+  // the short version everyone sees: after the fire it evolves on the dot while they watch, then they head off
+  // (it reuses the light code above by pushing the long story's beats out of reach)
+  const SHORT = { ...Object.fromEntries(Object.entries(FULL).map(([k, v]) => [k, v > FULL.laugh ? 99 : v])),
+    diya: 7.6, backA: 8.45, candle: 8.3, cLit: 8.3, lantern: 9.0, leaveA: 9.85, bulb: 9.7,
+    sw: 10.5, leaveB: 10.8, go: 10.8, gone: 12.9, end: 13 };
+  let T = SHORT, full = false;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
   const ease = u => u * u * (3 - 2 * u);
@@ -371,12 +377,27 @@
       if (t > T.leaveB) jb = walkTo(B.to, B.out, T.leaveB, T.goneB, B.y, { a1: [60, 40] });
       opB = 1 - prog(t, T.goneB - .3, T.goneB);
     }
+    if (!full && t >= T.laugh) {
+      // they watch the light evolve, leaning in a little each time it changes, then walk off opposite ways
+      let pulse = 0;
+      for (const k of [T.diya, T.candle, T.lantern, T.bulb]) pulse = Math.max(pulse, near(k + .45, k, k + .2));
+      const wow = near(T.sw, T.bulb + .1, T.bulb + .35);
+      ja = restA(A.back, { nod: 10 + 4 * pulse - 18 * wow, lean: 4 + 6 * pulse - 6 * wow, a1: [6 + 140 * wow, 10], bob: breath(1) });
+      jb = restB(B.back, { nod: 10 + 4 * pulse - 18 * wow, lean: 4 + 6 * pulse - 6 * wow, a1: [6 + 140 * wow, 10], bob: breath(2) });
+      if (t > T.go) {
+        const u = prog(t, T.go, T.go + .3);
+        ja = t < T.go + .3 ? turn(A.back, A.y, 1, u) : walkTo(A.back, A.out, T.go + .3, T.gone, A.y);
+        jb = t < T.go + .3 ? turn(B.back, B.y, -1, u) : walkTo(B.back, B.out, T.go + .3, T.gone, B.y);
+        opA = opB = 1 - prog(t, T.gone - .3, T.gone);
+      }
+      carryA = carryB = null;
+    }
     return { ja, opA, carryA, jb, opB, carryB, near, breath, by, cx, rubbing, osc, len, foot, top, onStick, stickIn, wu, bu, xA0, xB0 };
   }
 
   // every time a beat starts, ease out of the pose she was just in (no snaps between beats)
-  const KEYS_A = () => [T.outA, T.inA, T.inA2, T.sitA, T.upA, T.goA, T.liftA, T.backA, T.downA, T.standA, T.blowA, T.grabL, T.turnA, T.leaveA];
-  const KEYS_B = () => [T.outB, T.inB, T.inB2, T.sitB, T.upB, T.goB, T.holdB, T.backB, T.downB, T.clap, T.standB, T.toB, T.turnB, T.leaveB];
+  const KEYS_A = () => !full ? [T.laugh, T.go, T.go + .3] : [T.outA, T.inA, T.inA2, T.sitA, T.upA, T.goA, T.liftA, T.backA, T.downA, T.standA, T.blowA, T.grabL, T.turnA, T.leaveA];
+  const KEYS_B = () => !full ? [T.laugh, T.go, T.go + .3] : [T.outB, T.inB, T.inB2, T.sitB, T.upB, T.goB, T.holdB, T.backB, T.downB, T.clap, T.standB, T.toB, T.turnB, T.leaveB];
   function smoothPoses(t) {
     const P = poses(t), W = .18;
     for (const k of KEYS_A()) if (t >= k && t < k + W) P.ja = M(poses(k - 1e-3).ja, P.ja, ease((t - k) / W));
@@ -457,17 +478,17 @@
     }
     // the diya: appears on the dot, then lifted by A
     const diyaOp = prog(t, T.diya, T.diya + .3);
-    if (diyaOp > 0 && !carryA && t < T.backA) { light += at(cx, by, diyaOp, popIn(t, T.diya).s, diya(t, cx - E * .02, by, E, 1, 1)); glow = Math.max(glow, diyaOp * .7); }
+    if (diyaOp > 0 && !carryA && t < T.backA) { light += at(cx, by, diyaOp * (1 - prog(t, T.backA - .3, T.backA)), popIn(t, T.diya).s, diya(t, cx - E * .02, by, E, 1, 1)); glow = Math.max(glow, diyaOp * .7); }
     // the candle that forms on the dot
     const cOp = prog(t, T.candle, T.candle + .35) * (1 - prog(t, T.lantern, T.lantern + .3));
     const cLit = prog(t, T.cLit - .1, T.cLit + .1) * (1 - prog(t, T.out - .1, T.out + .05));
     if (cOp > 0) { light += at(cx, by, cOp, popIn(t, T.candle).s, candle(t, cx, by, E, cLit)); glow = Math.max(glow, cLit * .8); }
     // the lantern
     const lOp = prog(t, T.lantern, T.lantern + .35);
-    if (lOp > 0 && !carryA && t < T.leaveA) { light += at(cx, by, lOp, popIn(t, T.lantern).s, lantern(t, cx, by, E, .85)); glow = Math.max(glow, lOp * .85); }
+    if (lOp > 0 && !carryA && t < T.leaveA) { light += at(cx, by, lOp * (1 - prog(t, T.leaveA - .3, T.leaveA)), popIn(t, T.lantern).s, lantern(t, cx, by, E, .85)); glow = Math.max(glow, lOp * .85); }
     // the bulb
     const bOp = prog(t, T.bulb, T.bulb + .35);
-    if (bOp > 0 && !carryB && t < T.leaveB) { light += at(cx, by, bOp, popIn(t, T.bulb).s, bulb(cx + E * .02, by, E, 1, prog(t, T.bulb + .2, T.bulb + .5))); glow = Math.max(glow, bOp); }
+    if (bOp > 0 && !carryB && t < T.leaveB) { light += at(cx, by, bOp * (1 - prog(t, T.leaveB - .3, T.leaveB)), popIn(t, T.bulb).s, bulb(cx + E * .02, by, E, 1, prog(t, T.bulb + .2, T.bulb + .5))); glow = Math.max(glow, bOp); }
     if (glow > 0) light = `<circle class="glow" cx="${f(cx)}" cy="${f(gy)}" r="${f(E * (.3 + .02 * Math.sin(t * 9)))}" opacity="${f(glow * .75)}"/>` + light;
 
     // things in their hands
@@ -499,7 +520,13 @@
   const store = { get: () => { try { return localStorage.getItem("lights") === "on"; } catch { return false; } }, set: v => { try { localStorage.setItem("lights", v ? "on" : "off"); } catch {} } };
   const setLights = on => { document.body.classList.toggle("lights-on", on); btn.setAttribute("aria-pressed", on); };
   setLights(store.get());
-  btn.addEventListener("click", () => { const on = !document.body.classList.contains("lights-on"); setLights(on); store.set(on); });
+  let clicks = [];
+  btn.addEventListener("click", () => {
+    const on = !document.body.classList.contains("lights-on"); setLights(on); store.set(on);
+    // a little secret: flick it three times quickly and they come back for the whole story
+    const now = performance.now(); clicks = clicks.filter(c => now - c < 1200).concat(now);
+    if (clicks.length >= 3 && !calm()) { clicks = []; play(true); }
+  });
   function placeSwitch(op, scale, ready) {
     const E = G.E, w = E * .2, hh = E * .3;
     Object.assign(btn.style, { width: w + "px", height: hh + "px", left: (G.sigX + G.dot.x - w / 2) + "px", top: (G.sigY + G.dot.y + G.dot.r - hh) + "px", opacity: op, transform: `scale(${scale})`, visibility: op > 0 ? "visible" : "hidden" });
@@ -525,7 +552,8 @@
     svg.classList.add("done");
     try { sessionStorage.setItem("cave-seen", "1"); } catch {}
   }
-  function play() {
+  function play(long = false) {
+    full = long; T = long ? FULL : SHORT;
     G = measure();
     if (!G) return;
     done = false; svg.classList.remove("done");
@@ -541,8 +569,9 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     G = measure();
     if (!G) return;
+    if (params.get("cave") === "full") { full = true; T = FULL; }
     if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; window.caveG = () => G; return; }
     if (calm() || (seen && !params.has("cave"))) finish();
-    else play();
+    else play(full);
   });
 })();
