@@ -516,11 +516,11 @@ window.PROJECTS = [
     subtitle: "Rutgers University Calisthenics Club",
     tag: "Marketing",
     thumb: "assets/img/ru-strong-streetlifting-poster.jpg",
-    meta: { Format: "Vertical reel", Length: "0:19" },
+    meta: { Role: "Creator", Format: "Vertical reel", Length: "0:19" },
     lede: "Reel for RUCC's streetlifting tryouts. It's cut from practice footage of weighted dips and weighted muscle-ups and ends on the tryouts card.",
     video: "assets/img/ru-strong-streetlifting.mp4",
     vertical: true,
-    sections: [],
+    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
     gallery: []
   },
   {
@@ -530,10 +530,10 @@ window.PROJECTS = [
     subtitle: "HUSTLE Project",
     tag: "Marketing",
     thumb: "assets/img/cutiv-ad-poster.jpg",
-    meta: { Format: "Landscape spot", Length: "0:29" },
+    meta: { Role: "Creator", Format: "Landscape spot", Length: "0:29" },
     lede: "A 30-second ad for CutIV, a box of 16 pre-measured electrolyte pouches for wrestlers during weigh-in week. It opens on wrestling footage, then walks through the pouch schedule from five days out to after the match.",
     video: "assets/img/cutiv-ad.mp4",
-    sections: [],
+    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
     gallery: []
   },
   {
@@ -543,10 +543,10 @@ window.PROJECTS = [
     subtitle: "Rutgers University Calisthenics Club",
     tag: "Marketing",
     thumb: "assets/img/rucc-wrapped-poster.jpg",
-    meta: { Format: "Landscape version", Length: "1:41" },
+    meta: { Role: "Creator", Format: "Landscape version", Length: "1:41" },
     lede: "A Wrapped-style recap of RUCC's semester: practicing every Friday and Sunday rain or shine, the year's collabs, new gear, Instagram views and Substack growth, and a thank-you to everyone who kept showing up.",
     video: "assets/img/rucc-wrapped.mp4",
-    sections: [],
+    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
     gallery: []
   }
 ];
