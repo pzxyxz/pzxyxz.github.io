@@ -167,3 +167,22 @@ body: [
     ]
   }
 ];
+
+/* =========================================================================
+   Reading list (the sidebar on the iLearn page).
+     reading  the book you're on right now
+     next     books you want to read, in order
+   Each book: title, author, and optionally
+     cover  "assets/img/file.jpg"  (a real cover; without one a plain cover is drawn)
+     link   "https://..."          (where the title links to)
+   To clear the "currently reading" spot, write  reading: null,
+   ========================================================================= */
+window.BOOKS = {
+  reading: { title: "current book title", author: "current book author" },
+  next: [
+    { title: "first book I want to read", author: "first author" },
+    { title: "second book I want to read", author: "second author" },
+    { title: "third book I want to read", author: "third author" },
+    { title: "fourth book I want to read", author: "fourth author" }
+  ]
+};
