@@ -541,24 +541,23 @@ window.PROJECTS = [
     subtitle: "M-TED Lab · PI: Dr. Amin Reihani",
     tag: "Energy",
     thumb: "gN32SZQSXx1mNPQRNx1sxgMA.png",
-    meta: { Role: "Research Assistant", Duration: "3 months", Tools: "MATLAB · LabVIEW" },
-    metric: ["19.6 → 28.9 J", "heat release vs. H₂ pressure"],
+    meta: { Role: "Research Assistant", When: "Spring 2026", Tools: "COMSOL" },
     lede: "Thermal measurement at extreme temperatures and the physics of energy loss in micro-resonators.",
     sections: [
       {
         h: "High-Temperature Calorimeter",
         items: [
           ["How the System Works", "A custom-built instrument that measures heat changes up to 700 °C. Its differential design has two identical sides — one holds the sample, the other an empty reference — so measuring the temperature difference cancels furnace noise and isolates the heat released by the sample."],
-          ["Data Workflows", "Set up data-tracking loops in MATLAB and LabVIEW to catch tiny temperature changes, and studied how raw readings convert to energy (J) by accounting for natural heat loss from the system."],
+          ["What I Did", "Helped with some of the calorimeter measurements. It took me a while to understand the setup and what it was for."],
           ["Real-World Troubleshooting", "Learned how sensitive these instruments are: facility issues (water leaks and large room-temperature swings) corrupted the sensor readings, so the project paused until a fully enclosed furnace could shield the device."],
-          ["The Science", "Studied titanium hydrogenation (metal absorbing hydrogen gas). Higher gas pressures make the reaction faster and release more heat — from 19.6 J up to 28.9 J just by increasing pressure."]
+          ["The Science", "The lab uses it to study titanium hydrogenation (metal absorbing hydrogen gas), where higher gas pressure makes the reaction faster and releases more heat."]
         ]
       },
       {
         h: "MEMS Resonators",
         items: [
           ["What it is", "Micro-electro-mechanical resonators are microscopic silicon structures that vibrate at extremely fast, steady frequencies, acting as clocks and signal filters inside advanced electronics."],
-          ["Simplifying the System", "Used MATLAB simulations to reduce complex 3D micro-geometries into simple mathematical models of heat differential, vibration, and energy loss."],
+          ["My Model", "Modeled a generic MEMS resonator in COMSOL."],
           ["Thermoelastic Damping (TED)", "As the structure flexes millions of times a second, compressed regions heat up and regions in tension cool. That gradient drives heat across the part and leaks energy from the vibration. Minimizing it raises the Quality Factor (Q)."],
           ["Application", "Phones, Wi-Fi routers, and radios are bombarded with signals; a filter must pass one exact frequency and block the rest. High Q means a narrow, sharp filter — low Q lets neighboring frequencies leak in, causing static, dropped calls, or cross-talk."]
         ]
