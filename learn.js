@@ -38,7 +38,7 @@ window.LEARN = [
   {
     slug: "quantum-computing-from-zero",
     date: "2026-12-10",
-    title: "quantum computing, from zero",
+    title: "Canyon Magnet x HAX trip: Quantum Computing",
     subject: "physics",
     kind: "rabbit hole",
     star: false,
@@ -103,7 +103,7 @@ window.LEARN = [
   {
     slug: "how-beautiful-things-get-made",
     date: "2026-12-10",
-    title: "design philosophy: curvature, form, and how beautiful things get made",
+    title: "Design Philosophy: curvature, form, and how beautiful things get made",
     subject: "design",
     kind: "essay",
     star: false,
