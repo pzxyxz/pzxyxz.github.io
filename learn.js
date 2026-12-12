@@ -110,7 +110,7 @@ window.LEARN = [
     summary: "I asked my mentor how you design something truly beautiful. His answer: you don't really plan, you just build.",
     sources: [["Daring Fireball: concept cars (Jobs quote)", "https://daringfireball.net/linked/2008/08/12/concept-cars"], ["The Parable of the Concept Car", "https://charliedigital.com/2005/10/20/the-parable-of-the-concept-car"], ["Martin Creed, Work No. 232 (Tate)", "https://www.tate.org.uk/art/artworks/creed-work-no-232-the-whole-world-the-work-the-whole-world-t07769"]],
     body: [
-      "I've been in a very founder-esque headspace lately. If I didn't already question everything, I certainly do now. As I've been playing around with creating and \"product design\" from both the engineering and marketing sides, one question kept coming up:",
+      "I've been in a very founder-esque headspace lately. If I didn't already question everything, I certainly do now. As I've been playing around with creating and \"product design\" from both the engineering and marketing sides, I kept coming back to the beauty of a product:",
       "> How do you design? And how do you design well? More specifically, how do you plan a truly beautiful product?",
       "> From my perspective, artists often create self-portraits, whether intentionally or not. Their work reflects how they see the world. But how do you make that self-portrait something that resonates with other people too? Something people admire, use, and come back to? And, in more capitalist terms, how do you make it profitable?",
       "> It feels like there's something deeper there than the obvious usability and human-factors considerations.",
