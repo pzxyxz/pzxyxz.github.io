@@ -429,7 +429,7 @@ window.PROJECTS = [
       },
       {
         h: "What Went Wrong",
-        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out, so the hardware kept changing right up until the end."
+        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out."
       },
       {
         h: "Impact & Results",
