@@ -171,11 +171,30 @@
     }
   };
 
-  const strings = () => {                   // every piece of text in the data files
+  /* every piece of text in the data files, tagged with the project / entry it belongs to (its slug),
+     so "My Role" in one project and "My Role" in another are told apart */
+  const strings = () => {
     const out = [];
-    const walk = v => { if (typeof v === "string") out.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
-    walk([window.SITE, window.PROJECTS, window.LEARN, window.BOOKS]);
+    const walk = (v, owner, file) => { if (typeof v === "string") out.push({ raw: v, owner, file }); else if (v && typeof v === "object") Object.values(v).forEach(x => walk(x, owner, file)); };
+    walk(window.SITE, null, "data.js");
+    (window.PROJECTS || []).forEach(p => walk(p, p.slug || null, "data.js"));
+    (window.LEARN || []).forEach(e => walk(e, e.slug || null, "learn.js"));
+    walk(window.BOOKS, null, "learn.js");
     return out;
+  };
+  // the stretch of a file that holds one project / entry: from its slug to the next slug (or the next window.X = …)
+  const block = (text, owner) => {
+    if (!owner) return [0, text.length];
+    const start = spots(text, `slug: ${JSON.stringify(owner)}`); if (start.length !== 1) return null;
+    let end = text.length;
+    for (const re of [/\bslug:\s*"/g, /\nwindow\./g]) { re.lastIndex = start[0] + 1; const m = re.exec(text); if (m && m.index < end) end = m.index; }
+    return [start[0], end];
+  };
+  // where the nth copy of `find` sits inside that stretch (null if the file no longer looks like what we expect)
+  const locate = (text, d, find = JSON.stringify(d.raw)) => {
+    const r = block(text, d.owner); if (!r) return null;
+    const at = spots(text, find).filter(i => i >= r[0] && i < r[1]);
+    return at.length === d.total ? at[d.nth] : null;
   };
   const split = raw => {                    // "## heading" → prefix "## " + text "heading", etc.
     const fig = raw.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
@@ -186,38 +205,71 @@
   const plain = t => norm(t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1"));
 
   const scanData = () => {
-    const byText = new Map(), all = strings(), seen = {};
-    all.forEach(r => seen[r] = (seen[r] || 0) + 1);
-    for (const raw of all) {
-      // only text that appears once, so a change can't land on the wrong project (e.g. two entries both tagged "physics")
-      if (seen[raw] > 1 || raw.length < 2 || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw)) continue;
-      const lit = JSON.stringify(raw);
-      const where = DATA_FILES.filter(f => files[f] && files[f].text.includes(lit));
-      if (where.length !== 1 || spots(files[where[0]].text, lit).length !== 1) continue;
+    const all = strings(), tally = {}, byText = new Map();
+    for (const it of all) { const k = it.file + "|" + it.owner + "|" + it.raw; it.nth = tally[k] = (tally[k] ?? -1) + 1; }
+    for (const it of all) {
+      const { raw, owner, file } = it;
+      if (raw.length < 2 || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw) || !files[file]) continue;
+      it.total = tally[file + "|" + owner + "|" + raw] + 1;
+      if (locate(files[file].text, it) == null) continue;
       const parts = split(raw), key = plain(parts.text);
       if (!key) continue;
-      byText.set(key, byText.has(key) ? null : { raw, file: where[0], ...parts });   // two strings that look the same → neither
+      if (!byText.has(key)) byText.set(key, []);
+      byText.get(key).push({ ...it, ...parts });
     }
-    const lookup = t => byText.get(norm(t)) || (/\.$/.test(norm(t)) && byText.get(norm(t).slice(0, -1)) ? { ...byText.get(norm(t).slice(0, -1)), dot: "." } : null);
+    // which project / entry a spot on the page belongs to
+    const pageOwner = new URLSearchParams(location.search).get(PAGE === "project.html" ? "p" : PAGE === "entry.html" ? "e" : "-");
+    const ownerOf = el => {
+      if (pageOwner) return pageOwner;
+      const row = el.closest("tr, li"), a = row && row.querySelector('a[href*="?p="], a[href*="?e="]');
+      return a ? new URL(a.href).searchParams.get(a.href.includes("?p=") ? "p" : "e") : undefined;
+    };
+    const used = new Map();                 // same text twice in one project → 1st on the page = 1st in the file, and so on
+    const lower = new Map(); for (const [k, v] of byText) { const l = k.toLowerCase(); lower.set(l, lower.has(l) ? lower.get(l).concat(v) : v); }
+    const has = t => byText.has(norm(t)) || lower.has(norm(t).toLowerCase()) || byText.has(norm(t).replace(/\.$/, ""));
+    const pick = (t, el) => {
+      const key = norm(t), list = byText.get(key) || lower.get(key.toLowerCase()); if (!list) return null;
+      const who = ownerOf(el);
+      let mine = who !== undefined ? list.filter(c => c.owner === who) : [];
+      if (!mine.length) mine = list.filter(c => c.owner === null);
+      if (!mine.length && list.length === 1) mine = list;
+      if (!mine.length) return null;
+      const k = key + "|" + who, n = used.get(k) || 0;
+      if (n >= mine.length) return null;          // already used every copy of this text
+      used.set(k, n + 1);
+      return mine[n];
+    };
+    const lookup = (t, el) => pick(t, el) || (/\.$/.test(norm(t)) && byText.has(norm(t).slice(0, -1)) ? (d => d && { ...d, dot: "." })(pick(norm(t).slice(0, -1), el)) : null);
     // whole elements first (titles, paragraphs, captions…)
     for (const el of document.querySelectorAll("main *")) {
       if (el.closest(SKIP) || el.closest(".ed-able") || el.querySelector(".ed-able") || /^(IMG|VIDEO|TIME|BR)$/.test(el.tagName) || el.querySelector("img,video,button,svg,input,time")) continue;
-      const d = lookup(el.textContent); if (!d) continue;
+      if (!has(el.textContent)) continue;
       let t = el;                           // go down to the innermost element holding all of the text, e.g. <td><a>title</a></td> → <a>
       while (t.children.length === 1 && norm(t.firstElementChild.textContent) === norm(t.textContent) && !/^(IMG|VIDEO)$/.test(t.firstElementChild.tagName)) t = t.firstElementChild;
+      const d = lookup(el.textContent, el); if (!d) continue;
       if (d.text.includes("](") && t !== el) t = el;   // keep links inside a paragraph editable as one piece
       markData(t, d);
     }
-    // then loose bits of text, like " · physics" or the text after a bold label
+    // then loose bits of text: " · physics", the text after a bold label, and each part of "NEMA Circuit Breakers · Hardware · Role…"
     const walker = document.createTreeWalker($("main") || document.body, NodeFilter.SHOW_TEXT);
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const n of nodes) {
-      const p = n.parentElement; if (!p || p.closest(SKIP) || p.closest(".ed-able")) continue;
-      const m = n.textContent.match(/^(\s*(?:·\s*)?)(.*?)(\s*)$/s); if (!m || !m[2]) continue;
-      const d = lookup(m[2]); if (!d || d.text.includes("](")) continue;
-      const span = document.createElement("span"); span.textContent = m[2];
-      n.replaceWith(document.createTextNode(m[1]), span, document.createTextNode(m[3]));
-      markData(span, d);
+      const p = n.parentElement; if (!p || p.closest(SKIP) || p.closest(".ed-able") || !n.textContent.trim()) continue;
+      // split on " · ", then take the longest run of pieces that matches one value ("Idea originator · Mechanism design" can be one role)
+      const pieces = n.textContent.split(/(\s*·\s*)/), out = []; let hit = false;
+      for (let i = 0; i < pieces.length; i += 2) {
+        let d = null, j = pieces.length - 1 - ((pieces.length - 1 - i) % 2 ? 1 : 0), m;
+        for (; j >= i; j -= 2) {
+          m = pieces.slice(i, j + 1).join("").match(/^(\s*)(.*?)(\s*)$/s);
+          if (m[2] && has(m[2]) && (d = lookup(m[2], p)) && !d.text.includes("](")) break;
+          d = null;
+        }
+        if (!d) { out.push(document.createTextNode(pieces[i]), document.createTextNode(pieces[i + 1] ?? "")); continue; }
+        hit = true; const span = document.createElement("span"); span.textContent = m[2]; markData(span, d);
+        out.push(document.createTextNode(m[1]), span, document.createTextNode(m[3] + (pieces[j + 1] ?? "")));
+        i = j;
+      }
+      if (hit) n.replaceWith(...out);
     }
   };
 
@@ -245,9 +297,9 @@
     const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
     if (el.dataset.edKind === "data") {
       el._shown = false;
-      const text = norm(el.innerText); el._ed.cur = text;
+      const text = norm(el.textContent);   // not innerText: that would pick up CSS uppercase el._ed.cur = text;
       el.innerHTML = (el._ed.pre === "![" ? esc(text) : inline(text)) + (el._ed.dot || "");
-      track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: JSON.stringify(el._ed.raw), replace: JSON.stringify(el._ed.pre + text + el._ed.post) }));
+      track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: JSON.stringify(el._ed.raw), replace: JSON.stringify(el._ed.pre + text + el._ed.post), d: el._ed }));
     } else {
       const now = clean(el);
       track(el, now !== el._ed.before, () => ({ file: PAGE, find: el._ed.find, replace: `>${now}<` }));
@@ -331,7 +383,9 @@
           const f = await getFile(name);
           let text = f.text; const done = [];
           for (const [el, ed] of list) {
-            const next = replaceOnce(text, ed.find, ed.replace);
+            let next = null;
+            if (ed.d) { const at = locate(text, ed.d, ed.find); if (at != null) { ed.at = at; next = text.slice(0, at) + ed.replace + text.slice(at + ed.find.length); } }
+            else next = replaceOnce(text, ed.find, ed.replace);
             if (next === null) { failed.push(el); continue; }
             text = next; done.push([el, ed]);
           }
@@ -341,7 +395,11 @@
           catch (e) { if (e.status === 409 && attempt === 0) { failed.length = 0; continue; } throw e; }
           for (const [el, ed] of done) {       // what's saved becomes the new starting point
             edits.delete(el); el.classList.remove("ed-dirty");
-            if (el.dataset.edKind === "data") { el._ed.raw = el._ed.pre + el._ed.cur + el._ed.post; el._ed.text = el._ed.cur; }
+            if (el.dataset.edKind === "data") {
+              el._ed.raw = el._ed.pre + el._ed.cur + el._ed.post; el._ed.text = el._ed.cur;
+              const r = block(text, el._ed.owner), at = r ? spots(text, ed.replace).filter(i => i >= r[0] && i < r[1]) : [];
+              el._ed.total = at.length; el._ed.nth = Math.max(0, at.findIndex(i => i >= ed.at - 2));
+            }
             else { el._ed.find = ed.replace; el._ed.before = ed.replace.slice(1, -1); }
           }
           break;
