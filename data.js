@@ -177,7 +177,7 @@ window.PROJECTS = [
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
     thumb: "assets/img/manta/techstart-pitch.jpg",
-    meta: { Role: "Idea, technical concept, fin mechanism", Event: "TechStart 2026", Result: "3rd Place", Stage: "Early-stage startup" },
+    meta: { Role: "Idea, technical concept, fin mechanism design & CAD", Event: "TechStart 2026", Result: "3rd Place", Stage: "Early-stage startup" },
     metric: ["62° / 52°", "front and rear fin swing from one motor"],
     lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750 to $1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. It placed 3rd at TechStart 2026, and I'm now working on turning it into a real startup. We're at the idea stage with a CAD design of the fin mechanism, and applying to Tie-U next.",
     sections: [
@@ -203,16 +203,17 @@ window.PROJECTS = [
       },
       {
         h: "The Fin Mechanism",
-        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front.",
+        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front. I took this into my Design of Mechanisms class as a team project, building on my TechStart idea. I did the first design, CADed all the parts and made the motion study.",
         items: [
           ["Option 1: Watt 6-bar", "Two similar Watt linkages stacked on the motor shaft with a phase difference, from two motors or an offset in the back linkage. It works, but it's 1 to 2 motors, 6 links per side and 2 coupled loops."],
           ["Option 2: 3D Bennett linkage", "Gets 3D flapping out of a single input, which is cool, but it needs ball and sliding joints, 3D spatial kinematics, and it's really sensitive to build error."],
           ["Option 3: quick-return crank-rocker", "Two Grashof crank-rocker four-bars on parallel planes, sharing one ground and one crankshaft. A second crank pin set at an angle behind the front one makes the rear lag, and reversing the motor makes the rear lead."],
-          ["Why I picked the crank-rocker", "Same phase lag with way less: 1 motor, 4 links and 4 pin joints, so it's easy to design and build. The crank offset sends the wave down the fin, two planar linkages give 3D motion, one crankshaft drives both front and rear, and 2:1 gearing doubles the motor torque at the crank."]
+          ["Why we went with the crank-rocker", "Same phase lag with way less: 1 motor, 4 links and 4 pin joints, so it's easy to design and build. The crank offset sends the wave down the fin, two planar linkages give 3D motion, one crankshaft drives both front and rear, and 2:1 gearing doubles the motor torque at the crank."]
         ]
       },
       {
         h: "Design Calculations",
+        p: "A teammate did the calculations to check my design against the requirements.",
         items: [
           ["Requirements", "Rocker swing of 50 to 70°, quick-return ratio of 1.05 to 1.15, minimum transmission angle of 40°, Grashof condition met, and a 35° lag between the front and rear cranks."],
           ["Grashof check", "Front: 47.5 < 54.0. Rear: 46.1 < 53.3. Both pass, so the crank can spin all the way around."],
