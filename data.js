@@ -402,7 +402,7 @@ window.PROJECTS = [
     subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
     thumb: "aVAMmW6sht4Qpg7loElMDhhaWM.png",
-    meta: { Role: "Hardware Development, CAD & System Integration", Duration: "24 hours", Result: "Best Social Good" },
+    meta: { Role: "Hardware Development, CAD & System Integration", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
@@ -412,7 +412,7 @@ window.PROJECTS = [
         h: "My Role & Core Contributions",
         p: "Operating under extreme time constraints, I led the physical architecture and hardware integration, transforming a loose network of sensors and microprocessors into an ergonomic, body-worn prototype.",
         items: [
-          ["Rapid Prototyping & Physical Architecture", "Modeled and iterated CAD on the fly for an unobtrusive wearable form factor. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
+          ["Rapid Prototyping & Physical Architecture", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
           ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
           ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
         ]
