@@ -240,9 +240,11 @@
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
     // every book is a spine on a shelf; size and colour come from the title so they stay the same between visits
-    const INKS = [["#e8473f", "#fff4e6"], ["#2f6fe4", "#fff"], ["#f2b631", "#3a2405"], ["#14a37f", "#fff"], ["#ef5fa7", "#fff"],
-      ["#1d3fa8", "#ffe7c2"], ["#ff8a2b", "#3a1a04"], ["#7a4de8", "#fff"], ["#f4ead2", "#2b2b3a"], ["#b8232f", "#ffe7c2"],
-      ["#1fb5c9", "#06262b"], ["#ffb3c7", "#5a1430"], ["#0c6b4f", "#ffe7c2"], ["#c8e04f", "#24300a"]];
+    // old-library leathers and cloths: oxblood, bottle green, cognac, navy, parchment… with gilt lettering
+    const GILT = "#e6c98a";
+    const INKS = [["#6e1f24", GILT], ["#1f3d2e", GILT], ["#9a5b2c", "#f6e6c4"], ["#1d2a4a", GILT], ["#e9dcbc", "#3b2a1a"],
+      ["#4a2a1c", GILT], ["#6b6a35", "#f3e7c6"], ["#4b2238", GILT], ["#2c4a4f", GILT], ["#b2884a", "#2e1d0e"],
+      ["#2a1f1a", GILT], ["#7d3a24", "#f6e6c4"], ["#3d4f2f", GILT], ["#d6c7a1", "#4a2a1c"]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
     const spine = (b, n, k = 0, off = 0) => { const h = seed(b.title), w = Math.round(Math.min(30, Math.max(17, 12 + b.title.length * .42)));
       const [bg, fg] = INKS[(k + off) % INKS.length];   // palette is ordered so neighbours never look alike
