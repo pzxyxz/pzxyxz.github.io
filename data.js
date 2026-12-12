@@ -81,61 +81,78 @@ window.PROJECTS = [
     subtitle: "NEMA Circuit Breakers",
     tag: "Hardware",
     thumb: "KObvA5lX8vVJAj0S7U4DpwoxD4.jpg",
-    meta: { Industry: "Electrification", Role: "R&D Product Development Intern", Duration: "3 months" },
+    meta: { Industry: "Electrification", Role: "R&D Product Development Engineering Intern", Location: "Bloomfield, CT", When: "Summer 2026" },
     metric: ["UL-67", "compliant accessory shipped"],
     lede:
-      "During my internship with ABB's NEMA Circuit Breakers team, I worked on new product development, design validation, testing, and manufacturing support for low-voltage circuit breakers. My projects ranged from taking an accessory from initial concept through production release, to improving validation methods and automating breaker testing.",
+      "My summer 2026 internship on ABB's NEMA Circuit Breakers team in Bloomfield, CT (the summer after my ELSP internship). I took a finger-safe barrier from a plain hole in a 3D print to an injection-molded accessory kit, built breakers for pre-UL and UL testing, made a steel force tool for trip testing, and started an automated voltage sensor for contact depression tests.",
     sections: [
       {
-        h: "Finger-Safe Barrier for 2- and 3-Pole Breakers",
+        h: "Finger-Safe Barrier: The Problem",
+        p: "Sometimes a breaker gets reverse fed inside a lighting panel, so power comes in on the load side. When the breaker is off, the panel's busbars go dead and are safe to work on, but the lugs on the load side are still live. UL-67 (US) and CSA (Canada) need a barrier there so nobody can touch a live part. My job was to design that barrier as an optional accessory for 2-pole and 3-pole breakers that works with every cable size and fits the breaker geometry that already exists.",
+        items: [["My Role", "I owned the barrier from the first concept through production release."]]
+      },
+      {
+        h: "Six Rounds of Prototypes",
         items: [
-          ["Challenge", "When circuit breakers are reverse-fed inside lighting panels, energized conductors can remain exposed on the load side even when the breaker is switched off. Under UL-67 safety requirements (US/CSA), a finger-safe barrier accessory becomes necessary while accommodating multiple wire sizes and existing breaker geometries."],
-          ["My Role", "I owned the design and development of the finger-safe barrier from concept generation through production release."]
+          ["Round 1: just a hole", "Can one hole fit every wire size? No. It failed the worst case (16 AWG), cracked and deformed a lot, and was hard to assemble."],
+          ["Round 2: plastic knockout", "A knockout you pop out for bigger wires. It worked, but knocking it out was really hard and some hole dimensions needed to change."],
+          ["Round 3: extruded knockout with coring", "Tested with the US and Canada finger probes. ANSYS showed 4.2 mm of total deformation, and the weak spot was where the wall thickness wasn't uniform."],
+          ["Round 4: uniform wall thickness", "Adding an extrusion and evening out the walls dropped the simulated deformation to 1.36 mm under a 5 N whipping-cable load. It passed every probe case, but it was still hard to knock out, the part bowed when assembled, and I hadn't checked it with a multimeter yet."],
+          ["Round 5: new cable range", "Partway through, the requirement changed from 16 AWG to 2/0 AWG down to 3 AWG to 2/0 AWG. I added spacing and three supports so the knockout came out easier. Then I tested every case with a multimeter and found out we didn't need a knockout at all."],
+          ["Round 6: final", "One hole that takes 3 AWG (5.83 mm) up to 2/0 AWG (9.27 mm). It passed the US and Canada probe tests at both ends of the range and fit 2-pole and 3-pole breakers with steel and aluminum lugs."]
         ]
       },
       {
-        h: "What I Did",
+        h: "Final Design",
         items: [
-          "Created and iterated multiple barrier concepts (plastic knockouts, coring) in Creo, balancing safety, manufacturability, and ease of assembly.",
-          "Used ANSYS static FEA to evaluate deformation and identify failure modes before physical testing.",
-          "Built and tested prototypes against UL-67 finger probe requirements and worst-case cable configurations.",
-          "Performed Design for Assembly (DFA) and Design Failure Mode and Effects Analysis (DFMEA) to reduce risk prior to release.",
-          "Collaborated with engineers to refine injection-molded geometry, material selection, and tooling considerations."
+          ["Material", "Durethan BKV25F30, a 25% glass-fiber reinforced, flame-retardant, heat-stabilized polyamide 6. It's rigid, stays tough at moderate temperatures and has good surface hardness for wear."],
+          ["Tooling", "Injection molded."],
+          ["Cable range", "3 AWG (5.83 mm) to 2/0 AWG (9.27 mm), with a 20 mm strip length."],
+          ["Process", "Concepts in Creo, ANSYS static FEA before physical testing, prototypes tested against the finger probes and worst-case cables, then DFA and DFMEA before release. I worked with the engineers on the molded geometry, material and tooling."]
         ],
-        note: "Outcome — The final injection-molded design met CSA/UL-67 requirements and a quote was implemented to add it as an accessory kit for both 2-pole and 3-pole breakers. Through multiple prototype iterations, I improved usability while maintaining compliance and manufacturability."
+        note: "Outcome: the final injection-molded design met CSA/UL-67 and a quote was put in to add it as an accessory kit for 2-pole and 3-pole breakers. A lot of the progress came from testing things physically instead of trying to work everything out analytically, which was way faster."
       },
       {
-        h: "Design Validation Improvement: Contact Depression & Trip Force Testing",
+        h: "Pre-UL and UL Testing",
+        p: "I assembled 20+ 1-pole and 3-pole breakers for pre-UL and UL testing and wrote a 10-page assembly guide for them, which the Arecibo plant and new hires now use. I also helped with root cause analysis when test results came back out of spec.",
         items: [
-          ["Challenge", "Existing breaker validation methods produced inconsistent measurements because the test setup did not accurately replicate real operating conditions."],
-          ["My Role", "I designed and validated a new steel force tool and fixture methodology used for trip force and contact depression testing."],
-          "Investigated discrepancies in test results through root-cause analysis.",
-          "Designed a custom steel tool to improve force application during trip testing.",
-          "Repurposed and improved fixture concepts to better simulate actual breaker assembly conditions.",
-          "Used ANSYS FEA to verify tool performance and structural integrity before testing.",
-          "Conducted testing and compared results against expected specifications."
-        ],
-        note: "Outcome — The revised methodology significantly improved measurement accuracy and repeatability, and was adopted as the standard validation procedure for future testing."
-      },
-      {
-        h: "Automated Contact Depression Test Rig",
-        items: [
-          ["Challenge", "Detecting breaker contact discontinuity relied on manual multimeter readings, making measurements time-consuming and susceptible to operator error."],
-          ["My Role", "I initiated development of an automated sensing system to streamline data collection during contact depression testing."],
-          "Proposed and developed a Raspberry Pi 5-based test architecture.",
-          "Read and integrated a custom voltage-sensing PCB circuit (sensor hardware using I²C communication + ADC measurements).",
-          "Developed logic for capturing and exporting voltage-versus-time data.",
-          "Supported UL-489 qualification testing activities and failure investigations (root-cause analysis)."
-        ],
-        note: "Outcome — Established a proposed architecture for automated contact-depression testing, reducing setup complexity and enabling more repeatable measurement collection for future validation."
-      },
-      {
-        h: "Manufacturing & Documentation Support",
-        items: [
-          "Authored a 10-page circuit breaker assembly SOP that is now used for training new employees and manufacturing teams.",
-          "Assembled 20+ circuit breaker units during pre-UL and UL testing activities.",
-          "Created GD&T engineering drawings for legacy components in Creo."
+          ["800 A lighting panel simulation", "We compared an STEY breaker with the Tmax XB. The Tmax XB was more current limiting, and with its open vent (an exhaust port for arc chamber outgassing) it had a thinner plume and less debris."],
+          ["High-capacity tests", "Tested a new top cover with coring to avoid sink marks in the plastic."],
+          ["Calibration screw test", "On a 15 A 1-pole breaker."]
         ]
+      },
+      {
+        h: "Trip Force and Contact Depression Tests",
+        p: "These tests check that a breaker trips safely on an overcurrent or short circuit and that it was made in spec. For trip force, the breaker is on, a tool pushes the trip paddle, and you measure the max force and displacement until it trips. For contact depression, you touch the cradle with a tool, trip it by hand, and measure force against displacement until a multimeter shows the contacts open.",
+        items: [
+          ["The problem", "We were using an Allen wrench as the tool and it kept hitting the mid-cover, which threw off the force readings. Without the top cover screwed down, the handle also had trouble latching and cycling."],
+          ["Force tool", "I designed a custom steel force tool, checked it with an ANSYS elastic strain analysis, and made its drawing."],
+          ["Fixture", "First I reused a fixture to clamp the 1-pole and stand in for the top cover, but the results came out way too low, so we went back to screwing the real cover down."],
+          ["Results", "With the cover screwed down and the new tool, 1-pole trip results got closer to the expected 1.94 to 2.37 mm: 1.615 to 1.91 mm of displacement at 1.05 to 1.37 N (lower force makes sense because the 1-pole mechanism spring is less stiff). Most 3-pole results were in spec. For contact depression at the cradle, 3-pole measured 2.10 to 2.75 mm against an expected 2.25 to 2.75 mm, while 1-pole came in at 1.19 to 1.61 mm."]
+        ],
+        note: "Outcome: the new method made the measurements more accurate and repeatable and got adopted into the test process."
+      },
+      {
+        h: "Contact Depression Voltage Sensor",
+        p: "Checking continuity with multimeters is tedious to set up, especially on 3-pole breakers, and leaves a lot of room for error. I proposed automating it with a voltage sensor, so the test outputs voltage vs. time data you can export and use to find the exact depression for each pole.",
+        items: [
+          "Proposed a Raspberry Pi 5 based setup.",
+          "Read and integrated a custom voltage sensor PCB (I²C communication and ADC measurements). This was my first time reading a PCB circuit and using Raspberry Pi GPIO.",
+          "Worked out the logic for capturing and exporting voltage vs. time data for 1-pole and 3-pole cases."
+        ],
+        note: "Outcome: a proposed architecture for automated contact depression testing that cuts setup and makes measurements more repeatable."
+      },
+      {
+        h: "GD&T Drawings",
+        p: "I made GD&T drawings in Creo for legacy parts and cleaned up old models. That's where I learned surface tolerances and finishes, datums, screw specs, ordinate dimensions, position control frames for holes and material specs."
+      },
+      {
+        h: "Looking Back",
+        items: [
+          ["Hardest part", "Debugging ANSYS when it kept crashing, and reading a PCB circuit and using Raspberry Pi GPIO for the first time."],
+          ["What I appreciated most", "Everyone was willing to share what they knew, so I learned a lot of technical stuff across really different areas."]
+        ],
+        figs: [["assets/img/abb-nema/team-dinner.jpg", "Dinner with the team"]]
       }
     ],
     gallery: []
@@ -159,11 +176,65 @@ window.PROJECTS = [
     title: "ManTaRay",
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
-    thumb: "",
-    meta: { Event: "TechStart 2026", Result: "3rd Place" },
-    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
-    
-    sections: [],
+    thumb: "assets/img/manta/techstart-pitch.jpg",
+    meta: { Role: "Idea, technical concept, fin mechanism design & CAD", Event: "TechStart 2026", Result: "3rd Place", Stage: "Early-stage startup" },
+    metric: ["62° / 52°", "front and rear fin swing from one motor"],
+    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750 to $1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. It placed 3rd at TechStart 2026, and I'm now working on turning it into a real startup. We're at the idea stage with a CAD design of the fin mechanism, and applying to Tie-U next.",
+    sections: [
+      {
+        h: "TechStart",
+        p: "Most of my original team left before TechStart, so while other teams had 6 or 7 people, we were down to two and had to pivot. I came up with the idea, the whole technical concept and the pitch. Our freshman teammate researched competitors, and another teammate presented the finance numbers on pitch day. We made it through two rounds of judging and placed 3rd.",
+        figs: [
+          ["assets/img/manta/techstart-3rd-place.jpg", "After placing 3rd at TechStart 2026"],
+          ["assets/img/manta/techstart-pitch.jpg", "Pitching ManTaRay"],
+          ["assets/img/manta/techstart-pitch-2.jpg", "Going through the competitor comparison"]
+        ]
+      },
+      {
+        h: "Why a Manta Ray",
+        items: [
+          ["Efficient", "Mantas reach about 89% propulsive efficiency, so the robot gets more run time per charge."],
+          ["Flaps and waves at once", "The fins flap up and down while a wave travels toward the tips, which gives strong thrust from slow motion."],
+          ["Agile", "Large, flexible fins let it turn tightly for its size."],
+          ["Stable when gliding", "Wide wings keep it steady and let it coast to save energy."],
+          ["Safe", "No propeller to tangle in lines, hurt wildlife or stir up sediment."],
+          ["Proven", "Manta-inspired underwater vehicles are already being built for seafloor mapping and inspection."]
+        ]
+      },
+      {
+        h: "The Fin Mechanism",
+        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front. I took this into my Design of Mechanisms class as a team project, building on my TechStart idea. I did the first design, CADed all the parts and made the motion study.",
+        items: [
+          ["Option 1: Watt 6-bar", "Two similar Watt linkages stacked on the motor shaft with a phase difference, from two motors or an offset in the back linkage. It works, but it's 1 to 2 motors, 6 links per side and 2 coupled loops."],
+          ["Option 2: 3D Bennett linkage", "Gets 3D flapping out of a single input, which is cool, but it needs ball and sliding joints, 3D spatial kinematics, and it's really sensitive to build error."],
+          ["Option 3: quick-return crank-rocker", "Two Grashof crank-rocker four-bars on parallel planes, sharing one ground and one crankshaft. A second crank pin set at an angle behind the front one makes the rear lag, and reversing the motor makes the rear lead."],
+          ["Why we went with the crank-rocker", "Same phase lag with way less: 1 motor, 4 links and 4 pin joints, so it's easy to design and build. The crank offset sends the wave down the fin, two planar linkages give 3D motion, one crankshaft drives both front and rear, and 2:1 gearing doubles the motor torque at the crank."]
+        ]
+      },
+      {
+        h: "Design Calculations",
+        p: "A teammate did the calculations to check my design against the requirements.",
+        items: [
+          ["Requirements", "Rocker swing of 50 to 70°, quick-return ratio of 1.05 to 1.15, minimum transmission angle of 40°, Grashof condition met, and a 35° lag between the front and rear cranks."],
+          ["Grashof check", "Front: 47.5 < 54.0. Rear: 46.1 < 53.3. Both pass, so the crank can spin all the way around."],
+          ["Rocker swing", "Front 62°, rear 52.1°, both inside the 50 to 70° range."],
+          ["Transmission angle", "Front stays between 46.1° and 106.3°, rear between 50.9° and 101.6°, so neither drops below 40°."],
+          ["Velocity and acceleration", "Peak rocker speed ratio (ω4/ω2) of 0.580 front and 0.477 rear, and rocker acceleration ratios of 0.837 front and 0.638 rear."],
+          ["Method", "Vector loops for position at every input angle, toggle positions, the quick-return construction angle from the law of cosines, then velocity, acceleration, force and shear stress in the shaft."]
+        ],
+        note: "Next: the servo driving torque, which depends on the fin load and is still in progress."
+      },
+      {
+        h: "What's Next",
+        items: [
+          ["Filter and collection bay", "Water passes through a mesh and out rear \"gill\" slits while the plastic stays in a container inside the body."],
+          ["Fin material", "Fiberglass rods covered in silicone as the fin's bones."],
+          ["Charging station", "A dock powered by waves and solar panels where the robot recharges."],
+          ["Sealed battery pod", "A removable waterproof pod with O-ring seals and a leak sensor."],
+          ["Scoop mouth", "A wide front opening with two head fins that funnel debris in, like a real manta."]
+        ]
+      }
+    ],
     gallery: []
   },
   {
@@ -228,7 +299,7 @@ window.PROJECTS = [
     subtitle: "ELSP High Ampacity Safety Switches",
     tag: "Hardware",
     thumb: "BuKSXAXQsatqurv8BCXNDgSnU2k.jpg",
-    meta: { Industry: "Electrification", Role: "R&D Design Intern", Duration: "3 months" },
+    meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
       "Challenge: a mechanically reliable switching mechanism was needed within a constrained electromechanical assembly, requiring precise actuation, durability, and compatibility with existing systems.",
@@ -237,7 +308,9 @@ window.PROJECTS = [
         h: "Auxiliary Switch Kit",
         items: [
           ["Kinematic Design", "Owned the end-to-end mechanical architecture of a new cam-follower mechanism. Translated required dwell and displacement into manufacturable Creo geometry."],
-          ["Analytical Validation", "Driven by worst-case tolerance stack-ups and ANSYS static structural FEA to ensure the mounting bracket withstood thick-cable loading scenarios."],
+          ["Prototyping", "I made a lot of cam versions, 3D printing PLA test cams to try each one on the real lever."],
+          ["Tolerance Stack-Up", "This had to be a robust design, so the stack-up was there to prove the cam would hit the metal lever every single time. It also showed me I could shrink the current dimensions, so it ended up being how I optimized the cam-follower design."],
+          ["FEA", "ANSYS static structural FEA to make sure the mounting bracket held up when loaded with thick cables."],
           ["The Result", "The mechanism passed UL-98 endurance testing for 20,000 operating cycles with virtually zero wear. Delivered production-ready CAD with reduced bracket thickness and a smaller (less material) cam."],
           ["Materials", "Cold-rolled low-carbon steel (E = 200–205 GPa) for the bracket, polycarbonate (E = 2.0–2.5 GPa) for the final cam, 3D-printed PLA for test cams."]
         ],
@@ -245,11 +318,15 @@ window.PROJECTS = [
       },
       {
         h: "Pivot Pin Redesign",
-        p: "The existing 1215 carbon steel pivot pin wore down easily due to metal-on-metal contact (galling), and the rivet force periodically restricted rotational motion, causing the handle to stick. I determined running-fit dimensions for a cap that could go over the pin, generated two design concepts addressing hoop stress and shoulder geometry, and recommended a stainless steel cap solution with a larger slot to eliminate binding. Validated through ANSYS elastic strain analysis — the non-uniform stress distribution indicates a thick-walled cap."
+        p: "The existing 1215 carbon steel pivot pin wore down easily due to metal-on-metal contact (galling), and the rivet force periodically restricted rotational motion, causing the handle to stick. I determined running-fit dimensions for a cap that could go over the pin, generated two design concepts addressing hoop stress and shoulder geometry, and recommended a stainless steel cap solution with a larger slot to eliminate binding. Validated through ANSYS elastic strain analysis — the non-uniform stress distribution indicates a thick-walled cap. The cap didn't end up getting used, but it was still good simulation practice."
       },
       {
         h: "UL-98 Validation Testing",
-        p: "I executed and supported 10+ UL-98 certification tests: rotor break, gasket compression, temperature rise at 640 A, hose down, handle force, pole resistance, and overload. I also assisted short-circuit testing at KEMA, building and wiring samples for the 1200 A switch production launch."
+        p: "I executed and supported 10+ UL-98 certification tests: rotor break, gasket compression, temperature rise at 640 A, hose down, handle force, pole resistance, and overload. For short-circuit testing at KEMA, I helped set up the RELT with the high-amp safety switches and built and wired samples for the 1200 A switch production launch."
+      },
+      {
+        h: "Looking Back",
+        p: "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions. This internship made me really detail oriented and taught me to notice every single thing, and I left with a lot of hands-on experience and knowledge that I've carried into a lot of projects since."
       }
     ],
     gallery: [
@@ -325,7 +402,7 @@ window.PROJECTS = [
     subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
     thumb: "aVAMmW6sht4Qpg7loElMDhhaWM.png",
-    meta: { Role: "Hardware Development, CAD & System Integration", Duration: "24 hours", Result: "Best Social Good" },
+    meta: { Role: "Hardware Development, CAD & System Integration", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
@@ -335,9 +412,32 @@ window.PROJECTS = [
         h: "My Role & Core Contributions",
         p: "Operating under extreme time constraints, I led the physical architecture and hardware integration, transforming a loose network of sensors and microprocessors into an ergonomic, body-worn prototype.",
         items: [
-          ["Rapid Prototyping & Physical Architecture", "Modeled and iterated CAD on the fly for an unobtrusive wearable form factor. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
+          ["Rapid Prototyping & Physical Architecture", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
+          ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
           ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
           ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
+        ],
+        figs: [
+          ["assets/img/voxvest/wearing-it.jpg", "A teammate wearing VoxVest, holding the Morse button"],
+          ["assets/img/voxvest/chest-unit.jpg", "Up close: the Pi, camera and mic in the printed housing on the chest harness"]
+        ]
+      },
+      {
+        h: "How It Works",
+        items: [
+          ["Navigation mode", "The camera and OpenCV detect obstacles and tell objects apart from people. Vibration motors above each shoulder pulse to show which direction something is in and what kind of obstacle it is, and the pulses speed up as it gets closer."],
+          ["Conversation mode", "The mic turns speech into text, then into Morse code vibration patterns the user can feel. To reply, the user taps the button in short and long presses, and the speaker reads the decoded message out loud."],
+          ["Software", "Python, split into separate modules for vision, motor control, speech and button input, with thresholds tuned for speech detection, Morse timing and how sensitive the object detection is."],
+          ["Next", "Better detection models, speech processing that works offline, and a more refined wearable."]
+        ],
+        note: "Demo video: youtube.com/watch?v=nJfrlgS5Di0 · Code: github.com/suhani-mehra/VoxVest"
+      },
+      {
+        h: "What Went Wrong",
+        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out.",
+        figs: [
+          ["assets/img/voxvest/cad-enclosure.jpg", "CADing the enclosure in SolidWorks with the first print in hand"],
+          ["assets/img/voxvest/overnight.jpg", "Somewhere in the middle of the 24 hours"]
         ]
       },
       {
