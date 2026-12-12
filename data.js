@@ -176,11 +176,64 @@ window.PROJECTS = [
     title: "ManTaRay",
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
-    thumb: "",
-    meta: { Event: "TechStart 2026", Result: "3rd Place" },
-    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
-    
-    sections: [],
+    thumb: "assets/img/manta/techstart-pitch.jpg",
+    meta: { Role: "Idea, technical concept, fin mechanism", Event: "TechStart 2026", Result: "3rd Place", Stage: "Early-stage startup" },
+    metric: ["62° / 52°", "front and rear fin swing from one motor"],
+    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750 to $1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. It placed 3rd at TechStart 2026, and I'm now working on turning it into a real startup. We're at the idea stage with a CAD design of the fin mechanism, and applying to Tie-U next.",
+    sections: [
+      {
+        h: "TechStart",
+        p: "Most of my original team left before TechStart, so while other teams had 6 or 7 people, we were down to two and had to pivot. I came up with the idea, the whole technical concept and the pitch. Our freshman teammate researched competitors, and another teammate presented the finance numbers on pitch day. We made it through two rounds of judging and placed 3rd.",
+        figs: [
+          ["assets/img/manta/techstart-3rd-place.jpg", "After placing 3rd at TechStart 2026"],
+          ["assets/img/manta/techstart-pitch.jpg", "Pitching ManTaRay"],
+          ["assets/img/manta/techstart-pitch-2.jpg", "Going through the competitor comparison"]
+        ]
+      },
+      {
+        h: "Why a Manta Ray",
+        items: [
+          ["Efficient", "Mantas reach about 89% propulsive efficiency, so the robot gets more run time per charge."],
+          ["Flaps and waves at once", "The fins flap up and down while a wave travels toward the tips, which gives strong thrust from slow motion."],
+          ["Agile", "Large, flexible fins let it turn tightly for its size."],
+          ["Stable when gliding", "Wide wings keep it steady and let it coast to save energy."],
+          ["Safe", "No propeller to tangle in lines, hurt wildlife or stir up sediment."],
+          ["Proven", "Manta-inspired underwater vehicles are already being built for seafloor mapping and inspection."]
+        ]
+      },
+      {
+        h: "The Fin Mechanism",
+        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front.",
+        items: [
+          ["Option 1: Watt 6-bar", "Two similar Watt linkages stacked on the motor shaft with a phase difference, from two motors or an offset in the back linkage. It works, but it's 1 to 2 motors, 6 links per side and 2 coupled loops."],
+          ["Option 2: 3D Bennett linkage", "Gets 3D flapping out of a single input, which is cool, but it needs ball and sliding joints, 3D spatial kinematics, and it's really sensitive to build error."],
+          ["Option 3: quick-return crank-rocker", "Two Grashof crank-rocker four-bars on parallel planes, sharing one ground and one crankshaft. A second crank pin set at an angle behind the front one makes the rear lag, and reversing the motor makes the rear lead."],
+          ["Why I picked the crank-rocker", "Same phase lag with way less: 1 motor, 4 links and 4 pin joints, so it's easy to design and build. The crank offset sends the wave down the fin, two planar linkages give 3D motion, one crankshaft drives both front and rear, and 2:1 gearing doubles the motor torque at the crank."]
+        ]
+      },
+      {
+        h: "Design Calculations",
+        items: [
+          ["Requirements", "Rocker swing of 50 to 70°, quick-return ratio of 1.05 to 1.15, minimum transmission angle of 40°, Grashof condition met, and a 35° lag between the front and rear cranks."],
+          ["Grashof check", "Front: 47.5 < 54.0. Rear: 46.1 < 53.3. Both pass, so the crank can spin all the way around."],
+          ["Rocker swing", "Front 62°, rear 52.1°, both inside the 50 to 70° range."],
+          ["Transmission angle", "Front stays between 46.1° and 106.3°, rear between 50.9° and 101.6°, so neither drops below 40°."],
+          ["Velocity and acceleration", "Peak rocker speed ratio (ω4/ω2) of 0.580 front and 0.477 rear, and rocker acceleration ratios of 0.837 front and 0.638 rear."],
+          ["Method", "Vector loops for position at every input angle, toggle positions, the quick-return construction angle from the law of cosines, then velocity, acceleration, force and shear stress in the shaft."]
+        ],
+        note: "Next: the servo driving torque, which depends on the fin load and is still in progress."
+      },
+      {
+        h: "What's Next",
+        items: [
+          ["Filter and collection bay", "Water passes through a mesh and out rear \"gill\" slits while the plastic stays in a container inside the body."],
+          ["Fin material", "Fiberglass rods covered in silicone as the fin's bones."],
+          ["Charging station", "A dock powered by waves and solar panels where the robot recharges."],
+          ["Sealed battery pod", "A removable waterproof pod with O-ring seals and a leak sensor."],
+          ["Scoop mouth", "A wide front opening with two head fins that funnel debris in, like a real manta."]
+        ]
+      }
+    ],
     gallery: []
   },
   {
