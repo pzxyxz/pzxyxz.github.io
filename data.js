@@ -416,6 +416,10 @@ window.PROJECTS = [
           ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
           ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
           ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
+        ],
+        figs: [
+          ["assets/img/voxvest/wearing-it.jpg", "A teammate wearing VoxVest, holding the Morse button"],
+          ["assets/img/voxvest/chest-unit.jpg", "Up close: the Pi, camera and mic in the printed housing on the chest harness"]
         ]
       },
       {
@@ -430,7 +434,11 @@ window.PROJECTS = [
       },
       {
         h: "What Went Wrong",
-        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out."
+        p: "We had a lot of problems setting up the Raspberry Pi and getting the 3D printer to finish in time. The first enclosure came out too small, so I had to do a second version fast. Since we were building everything iteratively, a lot of the physical parts depended on how the electronics turned out.",
+        figs: [
+          ["assets/img/voxvest/cad-enclosure.jpg", "CADing the enclosure in SolidWorks with the first print in hand"],
+          ["assets/img/voxvest/overnight.jpg", "Somewhere in the middle of the 24 hours"]
+        ]
       },
       {
         h: "Impact & Results",
