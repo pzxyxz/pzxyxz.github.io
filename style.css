@@ -196,6 +196,23 @@ dl.skills dd { margin: 0; }
 .shelf li .bt { display: block; font: 500 14.5px/1.35 var(--sans); font-style: normal; }
 .shelf li .ba { margin-top: 1px; font-size: 12.5px; }
 
+.shelf .later { margin: -10px 0 14px; }
+.shelf .later summary { list-style: none; cursor: pointer; display: flex; justify-content: center; padding: 9px 0; border-top: 1px solid var(--rule);
+  font-size: 12.5px; font-weight: 500; color: var(--soft); transition: color .2s; }
+.shelf .later summary::-webkit-details-marker { display: none; }
+.shelf .later summary:hover, .shelf .later summary:focus-visible { color: var(--ink); }
+.shelf .later summary span::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 0 2px 7px; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: rotate(45deg); transition: transform .3s; }
+.shelf .later .less, .shelf .later[open] .more { display: none; }
+.shelf .later[open] .less { display: inline; }
+.shelf .later[open] summary span::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.shelf .later .shelf-label { margin: 14px 0 6px; }
+.shelf .later ol { max-height: 46vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; animation: shelf-open .35s ease; }
+.shelf .later li { padding: 8px 0; }
+.shelf .later li .bt { font-size: 13.5px; }
+.shelf .later .num { color: var(--rule); font-style: normal; }
+@keyframes shelf-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 860px) { .shelf .later ol { max-height: none; } }
+
 @media (max-width: 860px) {
   .learn-grid { grid-template-columns: 1fr; gap: 8px; }
   .shelf { position: static; margin: 0 0 12px; }
