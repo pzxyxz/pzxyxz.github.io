@@ -413,6 +413,7 @@ window.PROJECTS = [
         p: "Operating under extreme time constraints, I led the physical architecture and hardware integration, transforming a loose network of sensors and microprocessors into an ergonomic, body-worn prototype.",
         items: [
           ["Rapid Prototyping & Physical Architecture", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
+          ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
           ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
           ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
         ]
