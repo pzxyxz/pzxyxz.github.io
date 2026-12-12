@@ -140,7 +140,7 @@
   // (it reuses the light code above by pushing the long story's beats out of reach)
   const SHORT = { ...Object.fromEntries(Object.entries(FULL).map(([k, v]) => [k, v > FULL.laugh ? 99 : v])),
     diya: 7.6, backA: 8.45, candle: 8.3, cLit: 8.3, lantern: 9.0, leaveA: 9.85, bulb: 9.7,
-    sw: 10.5, leaveB: 10.8, go: 10.8, gone: 12.9, end: 13 };
+    sw: 10.5, leaveB: 10.8, sUp: 10.6, sFlip: 11.35, sRet: 11.65, sSitB: 11.9, sSitA: 12.15, end: 12.7 };
   let T = SHORT, full = false;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -215,6 +215,16 @@
     };
     const rest = (x, y, dir, extra = {}) => J({ x, y, h, dir, ...REST, bob: breath(dir), ...extra });
     const sitOn = (x, y, dir, extra = {}) => J({ x, y: y - h * .21, h, dir, anchor: "hip", seat: 0, lean: -3, nod: -6, l1: [86, 86], l2: [80, 78], a1: [24, 50], a2: [14, 46], bob: breath(dir) * .6, ...extra });
+    // sitting on the top of a letter, feet dangling over its face, swinging gently
+    const ledge = (x, dir, tt, ph, yay = false) => {
+      const y = ground(x).y, sw = Math.min(1, Math.max(0, tt - T.end + .6));
+      const s1 = 16 * sw * Math.sin(tt * 2.2 + ph), s2 = 16 * sw * Math.sin(tt * 2.2 + ph + 2.1);
+      const p = { x, y, h, dir, anchor: "hip", seat: h * .04, lean: yay ? -4 : 2, nod: yay ? -10 : 8, l1: [84, 84 - s1], l2: [80, 80 - s2], bob: breath(ph) * .5 };
+      const j0 = J(p);
+      if (yay) { p.a1 = [150, 10]; p.a2 = [140, 20]; }
+      else { p.a1 = { to: { x: j0.hip.x - dir * h * .1, y: y - h * .01 } }; p.a2 = { to: { x: j0.hip.x + dir * h * .02, y: y - h * .01 } }; }
+      return J(p);
+    };
     const reach = (j0, pose, target, extra = {}) => J({ ...pose, ...extra, a1: { to: target } });
     const turn = (x, y, from, u, extra = {}) => M(J({ x, y, h, dir: from, ...STAND, ...extra }), J({ x, y, h, dir: -from, ...STAND, ...extra }), ease(u));
 
@@ -378,26 +388,41 @@
       opB = 1 - prog(t, T.goneB - .3, T.goneB);
     }
     if (!full && t >= T.laugh) {
-      // they watch the light evolve, leaning in a little each time it changes, then walk off opposite ways
+      // they watch the light evolve, leaning in a little each time it changes...
       let pulse = 0;
       for (const k of [T.diya, T.candle, T.lantern, T.bulb]) pulse = Math.max(pulse, near(k + .45, k, k + .2));
       const wow = near(T.sw, T.bulb + .1, T.bulb + .35);
       ja = restA(A.back, { nod: 10 + 4 * pulse - 18 * wow, lean: 4 + 6 * pulse - 6 * wow, a1: [6 + 140 * wow, 10], bob: breath(1) });
       jb = restB(B.back, { nod: 10 + 4 * pulse - 18 * wow, lean: 4 + 6 * pulse - 6 * wow, a1: [6 + 140 * wow, 10], bob: breath(2) });
-      if (t > T.go) {
-        const u = prog(t, T.go, T.go + .3);
-        ja = t < T.go + .3 ? turn(A.back, A.y, 1, u) : walkTo(A.back, A.out, T.go + .3, T.gone, A.y);
-        jb = t < T.go + .3 ? turn(B.back, B.y, -1, u) : walkTo(B.back, B.out, T.go + .3, T.gone, B.y);
-        opA = opB = 1 - prog(t, T.gone - .3, T.gone);
-      }
+      // ...then A walks up and flips the new switch on, B cheers, and they sit on their letters to enjoy it
+      const sx = dot.x - E * .22, plate = { x: dot.x - E * .04, y: dot.y + dot.r - E * .16 };
+      if (t > T.sUp && t < T.sRet) {
+        const press = near(T.sFlip + .08, T.sFlip - .1, T.sFlip);
+        ja = M(walkTo(A.back, sx, T.sUp, T.sUp + .45, A.y), restA(sx, { lean: 8, nod: -10 + 6 * press, a1: { to: { x: plate.x, y: plate.y - E * .04 + E * .07 * press } } }), ease(prog(t, T.sUp + .4, T.sFlip - .2)));
+      } else if (t >= T.sRet) ja = walkTo(sx, A.back, T.sRet, T.sRet + .45, A.y);
+      const cheer = near(T.sSitB - .1, T.sFlip + .05, T.sFlip + .25);
+      if (cheer > 0) jb = M(jb, restB(B.back, { nod: -12, a1: [150, 10], a2: [140, 20], bob: Math.abs(Math.sin((t - T.sFlip) * 10)) * h * .035 }), cheer);
+      const a = ledge(A.back, 1, t, 0), b = ledge(B.back, -1, t, 1.7);
+      if (t > T.sSitA) ja = M(ja, a, ease(prog(t, T.sSitA, T.sSitA + .45)));
+      if (t > T.sSitB) jb = M(jb, b, ease(prog(t, T.sSitB, T.sSitB + .45)));
+      // once it's over: if a visitor flips the switch, they cheer too
+      const c = cheerNow();
+      if (c > 0) { ja = M(ja, ledge(A.back, 1, t, 0, true), c); jb = M(jb, ledge(B.back, -1, t, 1.7, true), c); }
       carryA = carryB = null;
     }
     return { ja, opA, carryA, jb, opB, carryB, near, breath, by, cx, rubbing, osc, len, foot, top, onStick, stickIn, wu, bu, xA0, xB0 };
   }
 
   // every time a beat starts, ease out of the pose she was just in (no snaps between beats)
-  const KEYS_A = () => !full ? [T.laugh, T.go, T.go + .3] : [T.outA, T.inA, T.inA2, T.sitA, T.upA, T.goA, T.liftA, T.backA, T.downA, T.standA, T.blowA, T.grabL, T.turnA, T.leaveA];
-  const KEYS_B = () => !full ? [T.laugh, T.go, T.go + .3] : [T.outB, T.inB, T.inB2, T.sitB, T.upB, T.goB, T.holdB, T.backB, T.downB, T.clap, T.standB, T.toB, T.turnB, T.leaveB];
+  const KEYS_A = () => !full ? [T.laugh, T.sUp, T.sRet, T.sRet + .45, T.sSitA] : [T.outA, T.inA, T.inA2, T.sitA, T.upA, T.goA, T.liftA, T.backA, T.downA, T.standA, T.blowA, T.grabL, T.turnA, T.leaveA];
+  const KEYS_B = () => !full ? [T.laugh, T.sSitB] : [T.outB, T.inB, T.inB2, T.sitB, T.upB, T.goB, T.holdB, T.backB, T.downB, T.clap, T.standB, T.toB, T.turnB, T.leaveB];
+  // a visitor flicking the switch after the story makes them cheer
+  let cheerAt = -1e9;
+  function cheerNow() {
+    if (!done || full) return 0;
+    const d = (performance.now() - cheerAt) / 1000;
+    return d < 0 ? 0 : ease(clamp(d / .15)) * (1 - ease(clamp((d - .8) / .3)));
+  }
   function smoothPoses(t) {
     const P = poses(t), W = .18;
     for (const k of KEYS_A()) if (t >= k && t < k + W) P.ja = M(poses(k - 1e-3).ja, P.ja, ease((t - k) / W));
@@ -503,6 +528,7 @@
 
     // the switch (a real button sits over it once the scene ends)
     const sw = popIn(t, T.sw);
+    if (!full && !done) setLights(t >= T.sFlip);
     placeSwitch(sw.op, sw.s, t >= T.end);
 
     scene.innerHTML = back + light + props +
@@ -517,12 +543,13 @@
   btn.setAttribute("aria-label", "Light switch");
   btn.innerHTML = '<span class="plate" aria-hidden="true"><span class="rocker"></span></span>';
   h1.append(btn);
-  const store = { get: () => { try { return localStorage.getItem("lights") === "on"; } catch { return false; } }, set: v => { try { localStorage.setItem("lights", v ? "on" : "off"); } catch {} } };
+  const store = { get: () => { try { const v = localStorage.getItem("lights"); return v === null ? null : v === "on"; } catch { return null; } }, set: v => { try { localStorage.setItem("lights", v ? "on" : "off"); } catch {} } };
   const setLights = on => { document.body.classList.toggle("lights-on", on); btn.setAttribute("aria-pressed", on); };
-  setLights(store.get());
+  setLights(!!store.get());
   let clicks = [];
   btn.addEventListener("click", () => {
     const on = !document.body.classList.contains("lights-on"); setLights(on); store.set(on);
+    cheerAt = performance.now();
     // a little secret: flick it three times quickly and they come back for the whole story
     const now = performance.now(); clicks = clicks.filter(c => now - c < 1200).concat(now);
     if (clicks.length >= 3 && !calm()) { clicks = []; play(true); }
@@ -550,6 +577,10 @@
     done = true;
     if (G) frame(T.end);
     svg.classList.add("done");
+    if (!full) {
+      setLights(store.get() ?? true);              // the story ends with the light on, unless they've turned it off before
+      if (!calm()) { const i0 = performance.now(); const idle = now => { if (!done || full || !G || calm()) return; frame(T.end + ((now - i0) / 1000) % 60); raf = requestAnimationFrame(idle); }; raf = requestAnimationFrame(idle); }
+    }
     try { sessionStorage.setItem("cave-seen", "1"); } catch {}
   }
   function play(long = false) {
