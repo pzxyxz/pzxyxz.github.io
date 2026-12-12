@@ -172,7 +172,9 @@ body: [
    Reading list (the sidebar on the iLearn page).
      reading  the book you're on right now
      next     books you want to read, in order
-     later    the backlog, tucked behind a "show more" button
+     read     books you've finished
+     later    the backlog
+   ("up next", "read" and "backlog" are tabs, so only one list shows at a time)
    Each book: title, author, and optionally
      cover  "assets/img/file.jpg"  (a real cover; without one a plain cover is drawn)
      link   "https://..."          (where the title links to)
@@ -182,9 +184,9 @@ window.BOOKS = {
   reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
   next: [
     { title: "The Art of Seduction", author: "Robert Greene" },
-    { title: "The Concise 48 Laws of Power", author: "Robert Greene" },
-    { title: "The Concise 33 Strategies of War", author: "Robert Greene" },
-    { title: "The Concise Laws of Human Nature", author: "Robert Greene" },
+    { title: "The 48 Laws of Power", author: "Robert Greene" },
+    { title: "The 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Laws of Human Nature", author: "Robert Greene" },
     { title: "The Psychology of Money", author: "Morgan Housel" },
     { title: "Atomic Habits", author: "James Clear" },
     { title: "The Let Them Theory", author: "Mel Robbins" },
@@ -192,7 +194,13 @@ window.BOOKS = {
     { title: "White Nights", author: "Fyodor Dostoevsky" },
     { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
   ],
-  // the backlog: hidden behind "show more" under the list
+  // books you've finished (newest first)
+  read: [
+    { title: "Netochka Nezvanova", author: "Fyodor Dostoevsky" },
+    { title: "The Underdog Founder", author: "Edrizio De La Cruz", link: "entry.html?e=the-underdog-founder" },
+    { title: "The Three-Body Problem", author: "Liu Cixin" }
+  ],
+  // the backlog: its own tab in the sidebar
   later: [
     { title: "Hacking Growth", author: "Sean Ellis and Morgan Brown" },
     { title: "The Intelligent Investor", author: "Benjamin Graham" },
@@ -246,7 +254,6 @@ window.BOOKS = {
     { title: "Never Split the Difference", author: "Chris Voss" },
     { title: "Justice", author: "Michael J. Sandel" },
     { title: "Anna Karenina", author: "Leo Tolstoy" },
-    { title: "The Three-Body Problem", author: "Liu Cixin" },
     { title: "My Year of Rest and Relaxation", author: "Ottessa Moshfegh" },
     { title: "Mindset", author: "Carol Dweck" },
     { title: "The Defining Decade", author: "Meg Jay" },
