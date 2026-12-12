@@ -90,8 +90,11 @@
     B.back = Math.min(rp.x1 - E * .1, B.to + E * .08);
     A.out = left[0].x0 - E * .3;                      // just off the start of the name
     B.out = right[right.length - 1].x1 + E * .3;      // just off the end of it
-    A.seat = A.back - E * .04;
-    B.seat = B.back;
+    // their seats: well clear of the dot so each beat has room. B perches on the next letter (the tall h)
+    const rp2 = right[1];
+    A.seat = Math.min(lp.x0 + E * .16, A.to - E * .4);
+    B.seat = rp2 ? Math.min(rp2.x1 - E * .08, (rp2.x0 + rp2.x1) / 2 + E * .05) : B.back;
+    A.sy = A.y; B.sy = rp2 ? rp2.y : B.y;
     return { E, base, plats, dot, h, A, B, sigX: sig.offsetLeft, sigY: sig.offsetTop };
   }
 
@@ -105,7 +108,7 @@
       if (hi - lo < G.E * .22) { const m = (lo + hi) / 2; lo = m - G.E * .11; hi = m + G.E * .11; }
       if (q && !(p.n2 < iAt && q.n1 > iAt) && x > lo && x < hi) {
         const s = (x - lo) / (hi - lo);
-        const lift = G.E * 0.16 + Math.abs(p.y - q.y) * 0.6;
+        const lift = G.E * 0.11 + Math.abs(p.y - q.y) * 0.35;   // small, tidy hops
         return { y: p.y + (q.y - p.y) * s - lift * 4 * s * (1 - s), air: true, k: Math.sin(Math.PI * s) };
       }
       if (x >= p.x0 - pad && x <= p.x1 + pad) return { y: p.y, air: false };
@@ -116,18 +119,22 @@
   /* ---------- 3. timeline (seconds) ---------- */
   const T = {
     walk: 3, meet: 3.4, stick: 3.8, tired: 4.55, blow: 5, sparks: 5.6, catch: 6.4, back: 6.9, laugh: 7.3,
-    // chairs and s'mores
-    outA: 7.3, outA2: 8.5, outB: 7.35, outB2: 9, inA: 8.7, inA2: 9.9, inB: 9.1, inB2: 10.35, sitA: 10.25, sitB: 10.45,
-    roast: 10.8, eat: 12.1, eat2: 12.6,
-    // diyas and the candle
-    diya: 12.6, upA: 12.8, goA: 13.1, liftA: 13.5, candle: 13.8, upB: 13, goB: 13.3, holdB: 13.7, touch: 13.9, bLit: 14.3,
-    backA: 14.4, downA: 14.8, lightC: 14.4, cLit: 14.8, backB: 15, downB: 15.4,
+    // one beat at a time, with a breath between beats so each one reads on its own
+    // chairs (both at once, mirrored) and s'mores
+    outA: 7.7, outA2: 8.9, outB: 7.7, outB2: 9.1, inA: 9.3, inA2: 10.5, inB: 9.3, inB2: 10.6, sitA: 10.7, sitB: 10.75,
+    roast: 11.4, eat: 12.8, eat2: 13.4,
+    // the fire becomes a diya; A carries it over and lights B's diya
+    diya: 13.9, upA: 14.6, goA: 14.9, liftA: 15.4, upB: 15.6, goB: 15.9, holdB: 16.3, touch: 16.6, bLit: 17.0,
+    backA: 17.3, downA: 17.9,
+    // once A has sat down, a candle grows on the dot and B lights it
+    candle: 18.3, lightC: 18.8, cLit: 19.3, backB: 19.7, downB: 20.3,
     // birthday
-    clap: 15.9, standA: 15.9, blowA: 16.5, out: 16.8, cheer: 16.9,
-    // the lantern leaves with A, the bulb with B
-    lantern: 17.2, grabL: 17.6, turnA: 17.9, leaveA: 18.1, goneA: 19.7,
-    bulb: 19.8, standB: 20.1, toB: 20.4, grabB: 20.8, turnB: 21.1, leaveB: 21.3, goneB: 23.4,
-    sw: 23.4, end: 23.9
+    clap: 20.9, standA: 20.9, blowA: 21.7, out: 22.0, cheer: 22.1,
+    // the lantern leaves with A
+    lantern: 22.9, grabL: 23.4, turnA: 23.7, leaveA: 23.9, goneA: 25.6,
+    // then the bulb with B, and the switch is what's left
+    bulb: 26.1, standB: 26.4, toB: 26.8, grabB: 27.4, turnB: 27.7, leaveB: 27.9, goneB: 30.0,
+    sw: 30.3, end: 30.8
   };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -221,8 +228,8 @@
     let ja, opA = clamp(t / .35), carryA = null;          // carryA: what's in her hand
     const p1 = onStick(.92), p2 = onStick(.62), push = Math.abs(osc);
     const drill = J({ x: A.to, y: A.y, h, dir: 1, lean: 16 + 3 * push, nod: 16, l1: [30 + 4 * push, 52 + 6 * push], l2: [-4, 30], a1: { to: { x: p1.x - osc * E * .03, y: p1.y } }, a2: { to: { x: p2.x + osc * E * .03, y: p2.y } } });
-    const restA = (x, extra) => rest(x, A.y, 1, extra);
-    const sitA = extra => sitOn(A.seat, A.y, 1, extra);
+    const restA = (x, extra) => rest(x, ground(x).y, 1, extra);
+    const sitA = extra => sitOn(A.seat, A.sy, 1, extra);
     if (t < T.walk) {
       ja = walkTo(A.from, A.to, 0, T.walk, A.y);
       if (t > T.walk - .25) ja = M(ja, restA(xA0), ease(prog(t, T.walk - .25, T.walk)));
@@ -245,8 +252,8 @@
       // back with the chair held in front of her
       const j0 = walkTo(A.out, A.seat + h * .12, T.inA, T.inA2, A.y);
       const hold = { x: j0.hip.x + h * .15, y: j0.hip.y - h * .02 };
-      ja = walkTo(A.out, A.seat + h * .12, T.inA, T.inA2, A.y, { a1: { to: hold }, a2: { to: { x: hold.x - h * .04, y: hold.y + h * .02 } } });
-      if (t > T.inA2) ja = M(ja, J({ x: A.seat + h * .12, y: A.y, h, dir: 1, ...STAND, lean: 20, nod: 14, l1: [24, 40], l2: [4, 20], a1: { to: { x: A.seat + h * .16, y: A.y - h * .22 } } }), ease(prog(t, T.inA2, T.inA2 + .2)));
+      ja = walkTo(A.out, A.seat + h * .12, T.inA, T.inA2, A.sy, { a1: { to: hold }, a2: { to: { x: hold.x - h * .04, y: hold.y + h * .02 } } });
+      if (t > T.inA2) ja = M(ja, J({ x: A.seat + h * .12, y: A.sy, h, dir: 1, ...STAND, lean: 20, nod: 14, l1: [24, 40], l2: [4, 20], a1: { to: { x: A.seat + h * .16, y: A.sy - h * .22 } } }), ease(prog(t, T.inA2, T.inA2 + .2)));
       opA = prog(t, T.inA, T.inA + .25);
     } else if (t < T.upA) {
       const roasting = near(T.eat, T.roast - .1, T.roast + .25);
@@ -255,12 +262,12 @@
       const mouth = { x: j0.head.x + h * .1, y: j0.head.y + h * .07 };
       const eating = near(T.eat2 - .2, T.eat, T.eat + .3);
       const g = { x: lerp(grip.x, mouth.x, eating), y: lerp(grip.y, mouth.y, eating) };
-      ja = M(M(J({ x: A.seat + h * .12, y: A.y, h, dir: 1, ...STAND }), sitA(), ease(prog(t, T.sitA, T.sitA + .35))),
+      ja = M(M(J({ x: A.seat + h * .12, y: A.sy, h, dir: 1, ...STAND }), sitA(), ease(prog(t, T.sitA, T.sitA + .35))),
              sitA({ a1: { to: g }, a2: { to: { x: g.x - h * .04, y: g.y + h * .03 } }, nod: -6 + 10 * eating }), Math.max(roasting, eating));
     } else if (t < T.backA) {
       // stands, walks to the dot, lifts the diya and holds it out to her friend
       const stand = M(sitA(), restA(A.seat + h * .05), ease(prog(t, T.upA, T.goA)));
-      ja = t < T.goA ? stand : walkTo(A.seat + h * .05, A.to, T.goA, T.liftA, A.y);
+      ja = t < T.goA ? stand : walkTo(A.seat + h * .05, A.to, T.goA, T.liftA, A.sy);
       if (t > T.liftA - .1) {
         const lift = ease(prog(t, T.liftA - .1, T.liftA + .2)), out = ease(prog(t, T.touch - .2, T.touch));
         const tgt = { x: lerp(cx, cx + E * .02, out), y: lerp(by - E * .02, dot.y - E * .34, out) };
@@ -269,16 +276,16 @@
       }
     } else if (t < T.standA) {
       // back to her chair, diya set down at her feet
-      ja = walkTo(A.to, A.seat + h * .05, T.backA, T.downA, A.y, { a1: [40, -10] });
+      ja = walkTo(A.to, A.seat + h * .05, T.backA, T.downA, A.sy, { a1: [40, -10] });
       carryA = { kind: "diya", lit: 1 };
       if (t > T.downA) {
-        ja = M(ja, sitA({ lean: 14, nod: 10, a1: { to: { x: A.seat + h * .22, y: A.y - h * .03 } } }), ease(prog(t, T.downA, T.downA + .3)));
+        ja = M(ja, sitA({ lean: 14, nod: 10, a1: { to: { x: A.seat + h * .22, y: A.sy - h * .03 } } }), ease(prog(t, T.downA, T.downA + .3)));
         if (t > T.downA + .3) { carryA = null; ja = M(ja, sitA(), ease(prog(t, T.downA + .3, T.downA + .55))); }
       }
     } else if (t < T.grabL) {
       // birthday: she gets up, blows the candle out, cheers
       const stand = M(sitA(), restA(A.seat + h * .05), ease(prog(t, T.standA, T.standA + .3)));
-      ja = t < T.standA + .3 ? stand : walkTo(A.seat + h * .05, A.to, T.standA + .3, T.blowA, A.y);
+      ja = t < T.standA + .3 ? stand : walkTo(A.seat + h * .05, A.to, T.standA + .3, T.blowA, A.sy);
       if (t > T.blowA - .1) ja = M(ja, restA(A.to, { lean: 30, nod: 22, l1: [24, 40], l2: [2, 16], a1: [40, 40], a2: [-30, 30] }), near(T.cheer, T.blowA - .1, T.blowA + .15));
       if (t > T.cheer) ja = M(ja, restA(A.to, { nod: -10, a1: [155, 10], a2: [140, 20], bob: Math.abs(Math.sin((t - T.cheer) * 9)) * h * .03 }), near(T.grabL - .15, T.cheer, T.cheer + .2));
     } else {
@@ -293,8 +300,8 @@
 
     /* ===================== B (bun, from the right) ===================== */
     let jb, opB = clamp(t / .35), carryB = null;
-    const restB = (x, extra) => rest(x, B.y, -1, extra);
-    const sitB = extra => sitOn(B.seat, B.y, -1, extra);
+    const restB = (x, extra) => rest(x, ground(x).y, -1, extra);
+    const sitB = extra => sitOn(B.seat, B.sy, -1, extra);
     const handsOnKnees = (() => { const p = { x: B.to, y: B.y, h, dir: -1, lean: 26, nod: 12, l1: [26, 44], l2: [8, 34] }, j0 = J(p); return J({ ...p, bob: breath(1.7), a1: { to: { x: j0.k1.x, y: j0.k1.y - h * .02 } }, a2: { to: { x: j0.k2.x - h * .02, y: j0.k2.y - h * .02 } } }); })();
     const blowPose = J({ x: B.to, y: B.y, h, dir: -1, lean: 34, nod: 22, l1: [30, 52], l2: [8, 42], a1: { to: { x: dot.x + E * .14, y: dot.y - E * .02 } }, a2: { to: { x: dot.x + E * .2, y: dot.y + E * .02 } } });
     if (t < T.walk) {
@@ -320,7 +327,7 @@
       const j0 = walkTo(B.out, B.seat - h * .12, T.inB, T.inB2, B.y);
       const hold = { x: j0.hip.x - h * .15, y: j0.hip.y - h * .02 };
       jb = walkTo(B.out, B.seat - h * .12, T.inB, T.inB2, B.y, { a1: { to: hold }, a2: { to: { x: hold.x + h * .04, y: hold.y + h * .02 } } });
-      if (t > T.inB2) jb = M(jb, J({ x: B.seat - h * .12, y: B.y, h, dir: -1, ...STAND, lean: 20, nod: 14, l1: [24, 40], l2: [4, 20], a1: { to: { x: B.seat - h * .16, y: B.y - h * .22 } } }), ease(prog(t, T.inB2, T.inB2 + .2)));
+      if (t > T.inB2) jb = M(jb, J({ x: B.seat - h * .12, y: B.sy, h, dir: -1, ...STAND, lean: 20, nod: 14, l1: [24, 40], l2: [4, 20], a1: { to: { x: B.seat - h * .16, y: B.sy - h * .22 } } }), ease(prog(t, T.inB2, T.inB2 + .2)));
       opB = prog(t, T.inB, T.inB + .25);
     } else if (t < T.upB) {
       const roasting = near(T.eat + .1, T.roast, T.roast + .3);
@@ -329,7 +336,7 @@
       const mouth = { x: j0.head.x - h * .1, y: j0.head.y + h * .07 };
       const eating = near(T.eat2 - .1, T.eat + .1, T.eat + .4);
       const g = { x: lerp(grip.x, mouth.x, eating), y: lerp(grip.y, mouth.y, eating) };
-      jb = M(M(J({ x: B.seat - h * .12, y: B.y, h, dir: -1, ...STAND }), sitB(), ease(prog(t, T.sitB, T.sitB + .35))),
+      jb = M(M(J({ x: B.seat - h * .12, y: B.sy, h, dir: -1, ...STAND }), sitB(), ease(prog(t, T.sitB, T.sitB + .35))),
              sitB({ a1: { to: g }, a2: { to: { x: g.x + h * .04, y: g.y + h * .03 } }, nod: -6 + 10 * eating }), Math.max(roasting, eating));
     } else if (t < T.backB) {
       // stands, walks over, takes out her own diya and holds it to her friend's
@@ -347,7 +354,7 @@
       jb = walkTo(B.to, B.seat - h * .05, T.backB, T.downB, B.y, { a1: [40, -10] });
       carryB = { kind: "diya", lit: 1 };
       if (t > T.downB) {
-        jb = M(jb, sitB({ lean: 14, nod: 10, a1: { to: { x: B.seat - h * .22, y: B.y - h * .03 } } }), ease(prog(t, T.downB, T.downB + .3)));
+        jb = M(jb, sitB({ lean: 14, nod: 10, a1: { to: { x: B.seat - h * .22, y: B.sy - h * .03 } } }), ease(prog(t, T.downB, T.downB + .3)));
         if (t > T.downB + .3) { carryB = null; jb = M(jb, sitB(), ease(prog(t, T.downB + .3, T.downB + .5))); }
       }
     } else if (t < T.standB) {
@@ -387,10 +394,10 @@
     const chairA = t < T.sitA ? 0 : 1 - prog(t, T.leaveA + .2, T.leaveA + .7), chairB = t < T.sitB ? 0 : 1 - prog(t, T.leaveB + .2, T.leaveB + .7);
     if (t > T.inA && t < T.sitA) props += at(ja.w1.x, ja.w1.y, opA, 1, chair(ja.w1.x + h * .03, ja.w1.y + h * .2, 1, h)) ;   // carrying it
     if (t > T.inB && t < T.sitB) props += at(jb.w1.x, jb.w1.y, opB, 1, chair(jb.w1.x - h * .03, jb.w1.y + h * .2, -1, h));
-    if (t >= T.sitA) props += chair(A.seat, A.y, 1, h, chairA);
-    if (t >= T.sitB) props += chair(B.seat, B.y, -1, h, chairB);
-    if (t > T.downA + .3) props += at(A.seat + h * .2, A.y, chairA, 1, diya(t, A.seat + h * .2, A.y, E, 1, 4));
-    if (t > T.downB + .3) props += at(B.seat - h * .2, B.y, chairB, 1, diya(t, B.seat - h * .2, B.y, E, 1, 5));
+    if (t >= T.sitA) props += chair(A.seat, A.sy, 1, h, chairA);
+    if (t >= T.sitB) props += chair(B.seat, B.sy, -1, h, chairB);
+    if (t > T.downA + .3) props += at(A.seat + h * .2, A.sy, chairA * (1 - prog(t, T.downA + .6, T.downA + 1)), 1, diya(t, A.seat + h * .2, A.sy, E, 1, 4));
+    if (t > T.downB + .3) props += at(B.seat - h * .2, B.sy, chairB * (1 - prog(t, T.downB + .6, T.downB + 1)), 1, diya(t, B.seat - h * .2, B.sy, E, 1, 5));
 
     /* ----- s'mores sticks ----- */
     for (const [j, dir, k0] of [[ja, 1, 0], [jb, -1, .1]]) {
@@ -414,7 +421,7 @@
       }
     };
     smoke(dot.x, dot.y - E * .08, T.stick + .5, T.catch + .2, 26, .1);
-    smoke(cx, by - E * .29, T.out, T.out + .5, 7, .07, .3);                 // the blown-out candle
+    smoke(cx, by - E * .29, T.out, T.out + .3, 4, .07, .3);                 // the blown-out candle
     for (let k = 0; k < 22; k++) {
       const born = T.sparks + k * .036, age = t - born, life = .45;
       if (age < 0 || age > life || born > T.catch + .05) continue;
@@ -461,15 +468,15 @@
     // the bulb
     const bOp = prog(t, T.bulb, T.bulb + .35);
     if (bOp > 0 && !carryB && t < T.leaveB) { light += at(cx, by, bOp, popIn(t, T.bulb).s, bulb(cx + E * .02, by, E, 1, prog(t, T.bulb + .2, T.bulb + .5))); glow = Math.max(glow, bOp); }
-    if (glow > 0) light = `<circle class="glow" cx="${f(cx)}" cy="${f(gy)}" r="${f(E * (.42 + .05 * Math.sin(t * 9)))}" opacity="${f(glow)}"/>` + light;
+    if (glow > 0) light = `<circle class="glow" cx="${f(cx)}" cy="${f(gy)}" r="${f(E * (.3 + .02 * Math.sin(t * 9)))}" opacity="${f(glow * .75)}"/>` + light;
 
     // things in their hands
     const held = (c, j, dir, op) => {
       if (!c) return "";
       const w = j.w1;
-      if (c.kind === "diya") return at(w.x, w.y, (c.op ?? 1) * op, 1, `<circle class="glow" cx="${f(w.x)}" cy="${f(w.y - E * .1)}" r="${f(E * .2)}" opacity="${f(c.lit * .7)}"/>` + diya(t, w.x - dir * E * .02, w.y + E * .015, E, c.lit, dir > 0 ? 6 : 7));
-      if (c.kind === "lantern") return at(w.x, w.y, op, 1, `<circle class="glow" cx="${f(w.x)}" cy="${f(w.y + E * .2)}" r="${f(E * .3)}" opacity=".8"/>` + lantern(t, w.x, w.y + E * .43 * .85, E, .85));
-      if (c.kind === "bulb") return at(w.x, w.y, op, 1, bulb(w.x, w.y + E * .05, E, .9, 1));
+      if (c.kind === "diya") return at(w.x, w.y, (c.op ?? 1) * op, 1, `<circle class="glow" cx="${f(w.x)}" cy="${f(w.y - E * .1)}" r="${f(E * .13)}" opacity="${f(c.lit * .5)}"/>` + diya(t, w.x - dir * E * .02, w.y + E * .015, E, c.lit, dir > 0 ? 6 : 7));
+      if (c.kind === "lantern") return at(w.x, w.y, op, 1, `<circle class="glow" cx="${f(w.x)}" cy="${f(w.y + E * .2)}" r="${f(E * .2)}" opacity=".55"/>` + lantern(t, w.x, w.y + E * .43 * .85, E, .85));
+      if (c.kind === "bulb") return at(w.x, w.y, op, 1, bulb(w.x, w.y + E * .04, E, .65, 1));
       return "";
     };
 
@@ -534,7 +541,7 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     G = measure();
     if (!G) return;
-    if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; return; }
+    if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; window.caveG = () => G; return; }
     if (calm() || (seen && !params.has("cave"))) finish();
     else play();
   });
