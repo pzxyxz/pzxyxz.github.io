@@ -35,7 +35,7 @@
     root.classList.toggle("contrast", prefs.contrast);
     root.classList.toggle("calm", prefs.calm);
     document.dispatchEvent(new CustomEvent("a11y:change", { detail: { ...prefs } }));
-    window.dispatchEvent(new Event("resize"));        // lets the lightbulb re-find the "i"
+    window.dispatchEvent(new Event("resize"));        // lets the cave people re-find the letters
   };
   apply();
 
