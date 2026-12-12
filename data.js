@@ -418,6 +418,16 @@ window.PROJECTS = [
         ]
       },
       {
+        h: "How It Works",
+        items: [
+          ["Navigation mode", "The camera and OpenCV detect obstacles and tell objects apart from people. Vibration motors above each shoulder pulse to show which direction something is in and what kind of obstacle it is, and the pulses speed up as it gets closer."],
+          ["Conversation mode", "The mic turns speech into text, then into Morse code vibration patterns the user can feel. To reply, the user taps the button in short and long presses, and the speaker reads the decoded message out loud."],
+          ["Software", "Python, split into separate modules for vision, motor control, speech and button input, with thresholds tuned for speech detection, Morse timing and how sensitive the object detection is."],
+          ["Next", "Better detection models, speech processing that works offline, and a more refined wearable."]
+        ],
+        note: "Demo video: youtube.com/watch?v=nJfrlgS5Di0 · Code: github.com/suhani-mehra/VoxVest"
+      },
+      {
         h: "Impact & Results",
         p: "Delivered a fully functional, bidirectional prototype before the deadline. The system operates in two states: navigating via varying haptic frequencies, and conversing via haptic/audio Morse code translation. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon for its functional execution and accessible approach to assistive tech."
       }
