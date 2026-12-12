@@ -9,7 +9,7 @@
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
 /* The projects shown big on the home page, in this order (use each project's slug). */
-window.FEATURED = ["fyre", "voxvest", "abb-elsp", "plasma"];
+window.FEATURED = ["fyre", "voxvest", "plasma", "knee-brace"];
 
 window.SITE = {
   name: "Preisha Mishra",
