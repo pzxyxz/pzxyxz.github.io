@@ -169,7 +169,7 @@ dl.skills dd { margin: 0; }
 .pulse { width: 6px; height: 6px; border-radius: 50%; background: #7be0a5; box-shadow: 0 0 0 0 rgba(123, 224, 165, .6); animation: shelf-pulse 2.4s ease-out infinite; }
 @keyframes shelf-pulse { 70% { box-shadow: 0 0 0 7px rgba(123, 224, 165, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 165, 0); } }
 
-.shelf { --pen: "IM Fell English", "Instrument Serif", Georgia, serif; --pen-style: italic; }
+.shelf { --pen: "IM Fell DW Pica", "Instrument Serif", Georgia, serif; --pen-style: italic; }
 .shelf .now { text-align: center; }
 .shelf .now > p { margin: 0; }
 .shelf .open-book { position: relative; width: 150px; height: 40px; margin: 2px auto 14px; display: flex; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
@@ -177,7 +177,7 @@ dl.skills dd { margin: 0; }
   background-image: repeating-linear-gradient(transparent 0 7px, rgba(90, 70, 40, .18) 7px 8px), linear-gradient(90deg, #f6eed9, #e3d6b5); background-position: 14px 12px, 0 0; background-size: 70% 100%, 100% 100%; background-repeat: no-repeat; }
 .shelf .open-book span + span { transform: skewY(-5deg); transform-origin: left bottom; border-radius: 4px 60% 0 0 / 4px 30% 0 0;
   background-image: repeating-linear-gradient(transparent 0 7px, rgba(90, 70, 40, .18) 7px 8px), linear-gradient(90deg, #e3d6b5, #f6eed9); background-position: 8px 12px, 0 0; }
-.shelf .open-book::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 160px; height: 6px; translate: -50% 0; border-radius: 2px; background: #6e1f24; z-index: -1; }
+.shelf .open-book::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 160px; height: 6px; translate: -50% 0; border-radius: 2px; background: #4b2a5e; z-index: -1; }
 .shelf .bt { font: var(--pen-style, normal) 400 27px/1.15 var(--pen); color: var(--ink); text-wrap: balance; }
 .shelf .ba { display: block; margin-top: 6px; font-size: 13px; color: var(--soft); }
 .shelf a { text-decoration: none; }
@@ -202,9 +202,9 @@ dl.skills dd { margin: 0; }
 .shelf ol.stack { list-style: none; margin: 0; padding: 0 0 3px; display: flex; flex-direction: column; align-items: center; border-bottom: 3px solid rgba(255, 255, 255, .18); }
 .shelf .hb { position: relative; height: var(--t); width: var(--len); margin: 0; padding: 0 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
   color: var(--fg); border-radius: 3px 7px 7px 3px; transform: translateX(var(--x)); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), filter .2s;
-  background: linear-gradient(rgba(255, 255, 255, .16), transparent 38%, rgba(0, 0, 0, .3)),
+  background: linear-gradient(rgba(255, 255, 255, .2), transparent 38%, rgba(0, 0, 0, .22)),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 80px 80px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 80px 80px,
     var(--bg);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 3px rgba(0, 0, 0, .35); }
 .shelf .hb::before, .shelf .hb::after { content: ""; position: absolute; top: 3px; bottom: 3px; width: 1px; background: currentColor; opacity: .45; }

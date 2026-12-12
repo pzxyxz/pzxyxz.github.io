@@ -241,9 +241,11 @@
     const now = BK.reading;
     // every book lies flat in a pile; thickness, length and colour come from the title so they stay the same between visits
     const GILT = "#e6c98a";
-    const INKS = [["#6e1f24", GILT], ["#1f3d2e", GILT], ["#9a5b2c", "#f6e6c4"], ["#1d2a4a", GILT], ["#e9dcbc", "#3b2a1a"],
-      ["#4a2a1c", GILT], ["#6b6a35", "#f3e7c6"], ["#4b2238", GILT], ["#2c4a4f", GILT], ["#b2884a", "#2e1d0e"],
-      ["#2a1f1a", GILT], ["#7d3a24", "#f6e6c4"], ["#3d4f2f", GILT], ["#d6c7a1", "#4a2a1c"]];
+    // blues, purples, whites and pinks: dark covers get gilt titles, pale ones get navy ink
+    const INK = "#1f2547";
+    const INKS = [["#1d2a4a", GILT], ["#e7c3cc", INK], ["#4b2a5e", GILT], ["#b9cbe6", INK], ["#3a4f7a", "#f3eef4"], ["#ece6dc", INK],
+      ["#6b3a5a", "#f6dfe6"], ["#8d9fd6", INK], ["#2e2f6e", GILT], ["#c98aa0", "#2a1530"], ["#a28cc9", INK], ["#f3eef4", "#4b2a5e"],
+      ["#4a6a9a", "#f3eef4"], ["#c6b6e0", INK]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
     const book = (b, k, off) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
       return `<li class="hb" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
