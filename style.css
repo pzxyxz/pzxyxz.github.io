@@ -391,3 +391,10 @@ h1 .sig { position: relative; }
 .cave .book path { fill: #a98bd6; }
 .cave .notebook { fill: #ece7f7; }
 .cave .pencil { fill: none; stroke: #ffcf6b; stroke-linecap: round; }
+.fig .fan-cage { fill: rgba(230, 225, 255, .15); stroke: #e6e1ff; }
+.fig .fan-blade { fill: none; stroke: #fff; stroke-linecap: round; }
+.fig .palette { fill: #eadfca; }
+.deco .easel { fill: none; stroke: #c9b8a0; stroke-linecap: round; }
+.deco .canvas { fill: #f6f1e6; }
+/* "Little figures: off" in the Aa panel */
+.no-figs .cave .fig, .no-figs .cave .fig-ko, .no-figs .cave .book, .no-figs .cave .notebook, .no-figs .cave .pencil, .no-figs .cave .chair { display: none; }

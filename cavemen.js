@@ -631,7 +631,8 @@
     raf = requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const g = measure(); if (!g) return; G = g; if (done) frame(T.end); });
-  document.addEventListener("a11y:change", () => { if (calm() && !done && G) finish(); });
+  const hidden = () => document.documentElement.classList.contains("no-figs");
+  document.addEventListener("a11y:change", () => { if ((calm() || hidden()) && !done && G) finish(); });
 
   let seen = false; try { seen = sessionStorage.getItem("cave-seen") === "1"; } catch {}
   const params = new URLSearchParams(location.search);
@@ -640,7 +641,7 @@
     if (!G) return;
     if (params.get("cave") === "full") { full = true; T = FULL; }
     if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; window.caveG = () => G; return; }
-    if (calm() || (seen && !params.has("cave"))) finish();
+    if (calm() || hidden() || (seen && !params.has("cave"))) finish();
     else play(full);
   });
 })();
