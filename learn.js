@@ -184,9 +184,9 @@ window.BOOKS = {
   reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
   next: [
     { title: "The Art of Seduction", author: "Robert Greene" },
-    { title: "The Concise 48 Laws of Power", author: "Robert Greene" },
-    { title: "The Concise 33 Strategies of War", author: "Robert Greene" },
-    { title: "The Concise Laws of Human Nature", author: "Robert Greene" },
+    { title: "The 48 Laws of Power", author: "Robert Greene" },
+    { title: "The 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Laws of Human Nature", author: "Robert Greene" },
     { title: "The Psychology of Money", author: "Morgan Housel" },
     { title: "Atomic Habits", author: "James Clear" },
     { title: "The Let Them Theory", author: "Mel Robbins" },
