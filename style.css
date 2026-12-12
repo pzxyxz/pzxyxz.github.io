@@ -388,3 +388,6 @@ h1 .sig { position: relative; }
 .body-fig img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .body-fig figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); }
 #entry blockquote { margin: 0 0 14px; padding: 2px 0 2px 18px; border-left: 2px solid var(--label); color: var(--text); font-style: italic; }
+.cave .book path { fill: #a98bd6; }
+.cave .notebook { fill: #ece7f7; }
+.cave .pencil { fill: none; stroke: #ffcf6b; stroke-linecap: round; }

@@ -140,7 +140,7 @@
   // (it reuses the light code above by pushing the long story's beats out of reach)
   const SHORT = { ...Object.fromEntries(Object.entries(FULL).map(([k, v]) => [k, v > FULL.laugh ? 99 : v])),
     diya: 7.6, backA: 8.45, candle: 8.3, cLit: 8.3, lantern: 9.0, leaveA: 9.85, bulb: 9.7,
-    sw: 10.5, leaveB: 10.8, sUp: 10.6, sFlip: 11.35, sRet: 11.65, sSitB: 11.9, sSitA: 12.15, end: 12.7 };
+    sw: 10.5, leaveB: 10.8, sUp: 10.6, sFlip: 11.35, sRet: 11.65, sSitB: 11.9, sSitA: 12.15, books: 12.55, end: 13.3 };
   let T = SHORT, full = false;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -216,13 +216,24 @@
     const rest = (x, y, dir, extra = {}) => J({ x, y, h, dir, ...REST, bob: breath(dir), ...extra });
     const sitOn = (x, y, dir, extra = {}) => J({ x, y: y - h * .21, h, dir, anchor: "hip", seat: 0, lean: -3, nod: -6, l1: [86, 86], l2: [80, 78], a1: [24, 50], a2: [14, 46], bob: breath(dir) * .6, ...extra });
     // sitting on the top of a letter, feet dangling over its face, swinging gently
-    const ledge = (x, dir, tt, ph, yay = false) => {
+    // sitting on the top of a letter, feet dangling over its face, swinging gently.
+    // mode: "rest" (hands on the ledge), "yay" (arms up), "read" (A, book up), "write" (B, notebook on her lap), "wave" (at you)
+    const ledge = (x, dir, tt, ph, mode = "rest") => {
       const y = ground(x).y, sw = Math.min(1, Math.max(0, tt - T.end + .6));
       const s1 = 16 * sw * Math.sin(tt * 2.2 + ph), s2 = 16 * sw * Math.sin(tt * 2.2 + ph + 2.1);
-      const p = { x, y, h, dir, anchor: "hip", seat: h * .04, lean: yay ? -4 : 2, nod: yay ? -10 : 8, l1: [84, 84 - s1], l2: [80, 80 - s2], bob: breath(ph) * .5 };
-      const j0 = J(p);
-      if (yay) { p.a1 = [150, 10]; p.a2 = [140, 20]; }
-      else { p.a1 = { to: { x: j0.hip.x - dir * h * .1, y: y - h * .01 } }; p.a2 = { to: { x: j0.hip.x + dir * h * .02, y: y - h * .01 } }; }
+      const p = { x, y, h, dir, anchor: "hip", seat: h * .04, lean: 2, nod: 8, l1: [84, 84 - s1], l2: [80, 80 - s2], bob: breath(ph) * .5 };
+      const j0 = J(p), lap = { x: j0.hip.x + dir * h * .17, y: j0.hip.y - h * .03 };
+      if (mode === "yay") Object.assign(p, { lean: -4, nod: -10, a1: [150, 10], a2: [140, 20] });
+      else if (mode === "wave") Object.assign(p, { lean: -2, nod: -8, a1: [150 + 20 * Math.sin(tt * 12 + ph), 25], a2: { to: lap } });
+      else if (mode === "read") {
+        const glance = Math.max(0, Math.sin((tt % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;     // looks up from the page now and then
+        Object.assign(p, { nod: lerp(24, -2, glance), a1: { to: { x: j0.hip.x + dir * h * .2, y: j0.hip.y - h * .16 + glance * h * .03 } }, a2: { to: { x: j0.hip.x + dir * h * .14, y: j0.hip.y - h * .11 + glance * h * .03 } } });
+      } else if (mode === "write") {
+        const k = (tt + 3) % 8, think = k > 6.6 ? Math.sin((k - 6.6) / 1.4 * Math.PI) : 0;   // stops to think, pencil to her chin
+        const pen = { x: lap.x + dir * h * .02 + Math.sin(tt * 13) * h * .015, y: lap.y - h * .03 + Math.abs(Math.sin(tt * 6.5)) * h * .012 };
+        const chin = { x: j0.head.x + dir * j0.hr * 1.2, y: j0.head.y + j0.hr * 1.3 };
+        Object.assign(p, { nod: lerp(28, 4, think), a1: { to: { x: lerp(pen.x, chin.x, think), y: lerp(pen.y, chin.y, think) } }, a2: { to: { x: lap.x - dir * h * .03, y: lap.y } } });
+      } else { p.a1 = { to: { x: j0.hip.x - dir * h * .1, y: y - h * .01 } }; p.a2 = { to: { x: j0.hip.x + dir * h * .02, y: y - h * .01 } }; }
       return J(p);
     };
     const reach = (j0, pose, target, extra = {}) => J({ ...pose, ...extra, a1: { to: target } });
@@ -406,8 +417,13 @@
       if (t > T.sSitA) ja = M(ja, a, ease(prog(t, T.sSitA, T.sSitA + .45)));
       if (t > T.sSitB) jb = M(jb, b, ease(prog(t, T.sSitB, T.sSitB + .45)));
       // once it's over: if a visitor flips the switch, they cheer too
-      const c = cheerNow();
-      if (c > 0) { ja = M(ja, ledge(A.back, 1, t, 0, true), c); jb = M(jb, ledge(B.back, -1, t, 1.7, true), c); }
+      // settled in, they get their books out: A reads, B writes
+      const st = study(t);
+      if (st > 0) { ja = M(ja, ledge(A.back, 1, t, 0, "read"), st); jb = M(jb, ledge(B.back, -1, t, 1.7, "write"), st); }
+      // hover the name and they look up and wave at you; flip the switch and they cheer
+      const w = waveNow(), c = cheerNow();
+      if (w > 0) { ja = M(ja, ledge(A.back, 1, t, 0, "wave"), w); jb = M(jb, ledge(B.back, -1, t, 1.7, "wave"), w); }
+      if (c > 0) { ja = M(ja, ledge(A.back, 1, t, 0, "yay"), c); jb = M(jb, ledge(B.back, -1, t, 1.7, "yay"), c); }
       carryA = carryB = null;
     }
     return { ja, opA, carryA, jb, opB, carryB, near, breath, by, cx, rubbing, osc, len, foot, top, onStick, stickIn, wu, bu, xA0, xB0 };
@@ -416,6 +432,10 @@
   // every time a beat starts, ease out of the pose she was just in (no snaps between beats)
   const KEYS_A = () => !full ? [T.laugh, T.sUp, T.sRet, T.sRet + .45, T.sSitA] : [T.outA, T.inA, T.inA2, T.sitA, T.upA, T.goA, T.liftA, T.backA, T.downA, T.standA, T.blowA, T.grabL, T.turnA, T.leaveA];
   const KEYS_B = () => !full ? [T.laugh, T.sSitB] : [T.outB, T.inB, T.inB2, T.sitB, T.upB, T.goB, T.holdB, T.backB, T.downB, T.clap, T.standB, T.toB, T.turnB, T.leaveB];
+  const study = t => !full && T.books ? ease(prog(t, T.books, T.books + .55)) : 0;
+  // hovering the name (or tapping it) makes them wave; eased in the idle loop
+  let hoverOn = false, tapUntil = 0, hoverV = 0;
+  const waveNow = () => (done && !full ? ease(hoverV) : 0);
   // a visitor flicking the switch after the story makes them cheer
   let cheerAt = -1e9;
   function cheerNow() {
@@ -531,6 +551,21 @@
     if (!full && !done) setLights(t >= T.sFlip);
     placeSwitch(sw.op, sw.s, t >= T.end);
 
+    // their books (drawn here so they can move between hands and lap)
+    const st = study(t), bk = popIn(t, T.books || 99);
+    if (st > 0 || bk.op > 0) {
+      const w = waveNow(), c = cheerNow(), away = Math.max(w, c);
+      const lapOf = (j, dir) => ({ x: j.hip.x + dir * h * .17, y: j.hip.y - h * .05 });
+      // A's book: up in her hands while reading, on her lap when she waves
+      const mid = { x: (ja.w1.x + ja.w2.x) / 2 + h * .02, y: (ja.w1.y + ja.w2.y) / 2 - h * .02 }, la = lapOf(ja, 1);
+      const bc = { x: lerp(mid.x, la.x, away), y: lerp(mid.y, la.y, away) }, bw = h * .16, bh = h * .11;
+      fx += at(bc.x, bc.y, bk.op, bk.s, `<g class="book" transform="translate(${f(bc.x)},${f(bc.y)}) rotate(${f(lerp(-14, -4, away))})"><path d="M0,${f(bh * .1)} L${f(-bw / 2)},${f(-bh * .05)} L${f(-bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/><path d="M0,${f(bh * .1)} L${f(bw / 2)},${f(-bh * .05)} L${f(bw / 2)},${f(-bh)} L0,${f(-bh * .85)} Z"/></g>`);
+      // B's notebook on her lap, pencil in her hand
+      const lb = lapOf(jb, -1);
+      fx += at(lb.x, lb.y, bk.op, bk.s, `<path class="notebook" d="M${P(lb.x - h * .1, lb.y)} L${P(lb.x + h * .08, lb.y)} L${P(lb.x + h * .07, lb.y - h * .035)} L${P(lb.x - h * .11, lb.y - h * .035)} Z"/>`);
+      if (away < .95) fx += `<path class="pencil" opacity="${f(bk.op * (1 - away))}" stroke-width="${f(Math.max(1, h * .045))}" d="M${P(jb.w1.x, jb.w1.y)} l${f(h * .02)},${f(-h * .09)}"/>`;
+    }
+
     scene.innerHTML = back + light + props +
       Fig.render(ja, { hair: "pony", op: opA, knock: true }) + held(carryA, ja, 1, opA) +
       Fig.render(jb, { hair: "bun", op: opB, knock: true }) + held(carryB, jb, -1, opB) + fx;
@@ -546,6 +581,9 @@
   const store = { get: () => { try { const v = localStorage.getItem("lights"); return v === null ? null : v === "on"; } catch { return null; } }, set: v => { try { localStorage.setItem("lights", v ? "on" : "off"); } catch {} } };
   const setLights = on => { document.body.classList.toggle("lights-on", on); btn.setAttribute("aria-pressed", on); };
   setLights(!!store.get());
+  h1.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hoverOn = true; });
+  h1.addEventListener("pointerleave", () => { hoverOn = false; });
+  h1.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") tapUntil = performance.now() + 2200; });
   let clicks = [];
   btn.addEventListener("click", () => {
     const on = !document.body.classList.contains("lights-on"); setLights(on); store.set(on);
@@ -579,7 +617,7 @@
     svg.classList.add("done");
     if (!full) {
       setLights(store.get() ?? true);              // the story ends with the light on, unless they've turned it off before
-      if (!calm()) { const i0 = performance.now(); const idle = now => { if (!done || full || !G || calm()) return; frame(T.end + ((now - i0) / 1000) % 60); raf = requestAnimationFrame(idle); }; raf = requestAnimationFrame(idle); }
+      if (!calm()) { const i0 = performance.now(); const idle = now => { if (!done || full || !G || calm()) return; hoverV += ((hoverOn || now < tapUntil ? 1 : 0) - hoverV) * .12; frame(T.end + ((now - i0) / 1000) % 60); raf = requestAnimationFrame(idle); }; raf = requestAnimationFrame(idle); }
     }
     try { sessionStorage.setItem("cave-seen", "1"); } catch {}
   }
