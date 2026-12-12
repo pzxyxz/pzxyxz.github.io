@@ -1,0 +1,435 @@
+/* =========================================================================
+   EDIT MODE — change the site's words right on the page, then save to GitHub.
+
+   Only works on a device that has your GitHub key saved. Visitors never see
+   any of this. To set it up on a new device, open any page with ?edit at the
+   end of the address, e.g.  https://pzxyxz.github.io/?edit
+
+   How saving works: each "Save" makes a commit on the main branch of
+   pzxyxz/pzxyxz.github.io (same as editing on github.com), and GitHub Pages
+   puts it live about a minute later.
+   ========================================================================= */
+(() => {
+  const REPO = "pzxyxz/pzxyxz.github.io", BRANCH = "main";
+  const TOKEN_KEY = "edit-token", ON_KEY = "edit-on";
+  const DATA_FILES = ["data.js", "learn.js"];
+  const PAGE = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
+  const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+    name: "Portfolio editor", description: "Lets the edit button on pzxyxz.github.io save changes",
+    target_name: "pzxyxz", expires_in: "366", contents: "write" });
+
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+               set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+  const ss = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } },
+               set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
+  const asked = new URLSearchParams(location.search).has("edit") || location.hash === "#edit";
+  if (!asked && !ls.get(TOKEN_KEY)) return;          // a normal visitor: do nothing at all
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const norm = s => String(s ?? "").replace(/\s+/g, " ").trim();
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const inline = t => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');   // same as site.js
+  // places where `find` appears in a file, ignoring anything inside /* comments */ or <!-- comments -->
+  const spots = (text, find) => {
+    if (!find) return [];
+    const skip = []; for (const m of text.matchAll(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g)) skip.push([m.index, m.index + m[0].length]);
+    const out = []; for (let i = text.indexOf(find); i !== -1; i = text.indexOf(find, i + find.length))
+      if (!skip.some(([a, b]) => i >= a && i < b)) out.push(i);
+    return out;
+  };
+  const replaceOnce = (text, find, repl) => { const at = spots(text, find); return at.length === 1 ? text.slice(0, at[0]) + repl + text.slice(at[0] + find.length) : null; };
+  const PLAIN_OK = (() => { const d = document.createElement("div"); d.contentEditable = "plaintext-only"; return d.contentEditable === "plaintext-only"; })();
+
+  /* ───────── styles ───────── */
+  const css = document.createElement("style");
+  css.textContent = `
+    .ed-bar, .ed-box { font: 500 14px/1.4 var(--sans, system-ui, sans-serif); color: #fff; }
+    .ed-pen { position: fixed; right: 14px; bottom: 14px; z-index: 9998; width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.35); background: #0c1a38; color: #fff; font-size: 18px; cursor: pointer; opacity: .55; }
+    .ed-pen:hover, .ed-pen:focus-visible { opacity: 1; }
+    .ed-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999; display: flex; gap: 8px; align-items: center;
+      flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 20px); padding: 8px 10px 8px 14px; border-radius: 14px;
+      background: #0c1a38; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+    .ed-bar .ed-msg { min-width: 10em; }
+    .ed-bar button, .ed-box button { font: inherit; color: inherit; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+      border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+    .ed-bar button.go, .ed-box button.go { background: #ffd66b; color: #11244a; border-color: #ffd66b; font-weight: 700; }
+    .ed-bar button:disabled { opacity: .45; cursor: default; }
+    body.ed-on .ed-able { outline: 1px dashed rgba(255,214,107,.55); outline-offset: 3px; border-radius: 2px; cursor: text; }
+    body.ed-on .ed-able:hover { outline-color: #ffd66b; background: rgba(255,214,107,.06); }
+    body.ed-on .ed-able:focus { outline: 2px solid #ffd66b; background: rgba(255,214,107,.1); }
+    body.ed-on .ed-able.ed-dirty { outline: 2px solid #7be0a5; }
+    body.ed-on { padding-bottom: 90px; }
+    .ed-shade { position: fixed; inset: 0; z-index: 10000; background: rgba(5,10,25,.7); display: grid; place-items: center; padding: 16px; }
+    .ed-box { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #0c1a38; border: 1px solid rgba(255,255,255,.25);
+      border-radius: 16px; padding: 22px; }
+    .ed-box h2 { margin: 0 0 10px; font-size: 20px; }
+    .ed-box p, .ed-box li { color: rgba(255,255,255,.88); }
+    .ed-box ol { padding-left: 1.2em; }
+    .ed-box a { color: #ffd66b; }
+    .ed-box label { display: block; margin: 12px 0 4px; font-size: 13px; color: #a9c4f5; }
+    .ed-box input, .ed-box textarea, .ed-box select { width: 100%; font: inherit; color: #fff; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.25); border-radius: 9px; padding: 8px 10px; }
+    .ed-box textarea { min-height: 180px; resize: vertical; }
+    .ed-box .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+    .ed-box .err { color: #ff9b9b; min-height: 1.4em; }
+    .ed-box .hint { font-size: 12.5px; color: rgba(255,255,255,.65); }
+  `;
+  document.head.appendChild(css);
+
+  /* ───────── GitHub ───────── */
+  const token = () => ls.get(TOKEN_KEY);
+  const gh = async (path, opts = {}) => {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { cache: "no-store", ...opts, headers: {
+      Authorization: `Bearer ${token()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+      ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+    if (!r.ok) { const e = new Error(`GitHub said ${r.status}`); e.status = r.status; throw e; }
+    return r.json();
+  };
+  const decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+  const encode = text => { const bytes = new TextEncoder().encode(text); let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin); };
+  const getFile = async name => { const j = await gh(`contents/${encodeURIComponent(name)}?ref=${BRANCH}&t=${Date.now()}`); return { sha: j.sha, text: decode(j.content) }; };
+  const putFile = (name, text, sha, message) => gh(`contents/${encodeURIComponent(name)}`, { method: "PUT",
+    body: JSON.stringify({ message, content: encode(text), sha, branch: BRANCH }) });
+  const why = e => e.status === 401 ? "GitHub didn't accept your key. It may have expired: make a new one and paste it in again."
+    : e.status === 403 || e.status === 404 ? "Your key can't reach this repo. When you make the key, pick pzxyxz.github.io under repository access and set Contents to read and write."
+    : e.status === 409 ? "Someone (maybe you, in another tab) changed this file at the same moment. Refresh and try again."
+    : !navigator.onLine ? "You look offline." : `Something went wrong (${e.message}).`;
+
+  /* ───────── little dialogs ───────── */
+  const dialog = (html, wire) => {
+    const shade = document.createElement("div"); shade.className = "ed-shade";
+    shade.innerHTML = `<div class="ed-box" role="dialog" aria-modal="true">${html}</div>`;
+    document.body.appendChild(shade);
+    const close = () => shade.remove();
+    shade.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    wire(shade.firstElementChild, close);
+    (shade.querySelector("input,textarea,button.go") || shade.querySelector("button"))?.focus();
+    return close;
+  };
+
+  const askForToken = then => dialog(`
+    <h2>Turn on editing for this device</h2>
+    <p>The site needs a GitHub key so it can save your changes for you. You only do this once per device (laptop, phone…).</p>
+    <ol>
+      <li><a href="${TOKEN_URL}" target="_blank" rel="noopener">Open GitHub's new-key page</a>. Most of it is filled in already.</li>
+      <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>pzxyxz.github.io</b>.</li>
+      <li>Check that <b>Contents</b> says <b>Read and write</b>, then click <b>Generate token</b> and copy it.</li>
+    </ol>
+    <label for="ed-tok">Paste the key here</label>
+    <input id="ed-tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <p class="hint">It stays in this browser only. Anyone who uses this browser could edit your site, so skip this on shared computers.</p>
+    <p class="err" role="alert"></p>
+    <div class="row"><button type="button" class="no">Cancel</button><button type="button" class="go">Save key</button></div>`,
+    (box, close) => {
+      const input = $("#ed-tok", box), err = $(".err", box), go = $(".go", box);
+      $(".no", box).onclick = close;
+      const save = async () => {
+        const v = input.value.trim(); if (!v) { err.textContent = "Paste the key first."; return; }
+        go.disabled = true; err.textContent = "Checking…"; const old = token(); ls.set(TOKEN_KEY, v);
+        try { await getFile(PAGE); close(); then(); }
+        catch (e) { ls.set(TOKEN_KEY, old); err.textContent = why(e); go.disabled = false; }
+      };
+      go.onclick = save; input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+    });
+
+  /* ───────── finding what's editable on this page ─────────
+     1. Words written straight into the page's .html file.
+     2. Words that come from data.js / learn.js (projects, iLearn, etc.).
+        Those are matched by their text, so nothing in site.js has to change. */
+  const files = {};                         // name → { sha, text } as last seen on GitHub
+  const edits = new Map();                  // element → pending change
+  let editing = false;
+
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const findHtml = (src, inner) => {        // where an element's inner HTML sits in the .html file
+    if (!inner.trim()) return null;
+    // look for >text< so a word that's also an id or link (like id="academically") doesn't count
+    if (spots(src, `>${inner}<`).length === 1) return `>${inner}<`;
+    const pattern = inner.trim().split(/\s+/).map(w => [...w].map(c => c.charCodeAt(0) > 127 ? `(?:${reEsc(c)}|&#?\\w+;)` : reEsc(c)).join("")).join("\\s+");
+    const m = src.match(new RegExp(`>\\s*${pattern}\\s*<`, "g"));
+    return m && m.length === 1 && spots(src, m[0]).length === 1 ? m[0] : null;
+  };
+
+  const SKIP = ".sig, nav, .crumb, .pager, button, .ed-bar, .ed-pen, svg, script, style, [aria-hidden='true']";
+  const BLOCKS = "h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,caption,td,th,blockquote,.kicker,.sub";
+
+  const markHtml = (el, find) => { el.classList.add("ed-able"); el.dataset.edKind = "html"; el._ed = { find, before: clean(el) }; };
+  const markData = (el, d) => { el.classList.add("ed-able"); el.dataset.edKind = "data"; el._ed = { ...d }; };
+
+  const scanStatic = () => {
+    const srcDoc = new DOMParser().parseFromString(files[PAGE].text, "text/html");
+    const live = [...document.querySelectorAll(`main :is(${BLOCKS}), footer`)].filter(el => !el.closest(SKIP));
+    for (const s of srcDoc.querySelectorAll(`main :is(${BLOCKS}), footer`)) {
+      if (s.querySelector(BLOCKS) || s.closest(SKIP) || !norm(s.textContent)) continue;
+      const el = live.find(l => !l._ed && l.tagName === s.tagName && norm(l.textContent) === norm(s.textContent) && !l.querySelector(".ed-able"));
+      if (!el || el.closest(".ed-able")) continue;
+      const find = findHtml(files[PAGE].text, s.innerHTML);
+      if (find) markHtml(el, find);
+    }
+  };
+
+  const strings = () => {                   // every piece of text in the data files
+    const out = [];
+    const walk = v => { if (typeof v === "string") out.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
+    walk([window.SITE, window.PROJECTS, window.LEARN]);
+    return out;
+  };
+  const split = raw => {                    // "## heading" → prefix "## " + text "heading", etc.
+    const fig = raw.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (fig) return { pre: "![", text: fig[1], post: `](${fig[2]})` };
+    const p = (raw.match(/^(## |- |> )/) || [""])[0];
+    return { pre: p, text: raw.slice(p.length), post: "" };
+  };
+  const plain = t => norm(t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1"));
+
+  const scanData = () => {
+    const byText = new Map(), all = strings(), seen = {};
+    all.forEach(r => seen[r] = (seen[r] || 0) + 1);
+    for (const raw of all) {
+      // only text that appears once, so a change can't land on the wrong project (e.g. two entries both tagged "physics")
+      if (seen[raw] > 1 || raw.length < 2 || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw)) continue;
+      const lit = JSON.stringify(raw);
+      const where = DATA_FILES.filter(f => files[f] && files[f].text.includes(lit));
+      if (where.length !== 1 || spots(files[where[0]].text, lit).length !== 1) continue;
+      const parts = split(raw), key = plain(parts.text);
+      if (!key) continue;
+      byText.set(key, byText.has(key) ? null : { raw, file: where[0], ...parts });   // two strings that look the same → neither
+    }
+    const lookup = t => byText.get(norm(t)) || (/\.$/.test(norm(t)) && byText.get(norm(t).slice(0, -1)) ? { ...byText.get(norm(t).slice(0, -1)), dot: "." } : null);
+    // whole elements first (titles, paragraphs, captions…)
+    for (const el of document.querySelectorAll("main *")) {
+      if (el.closest(SKIP) || el.closest(".ed-able") || el.querySelector(".ed-able") || /^(IMG|VIDEO|TIME|BR)$/.test(el.tagName) || el.querySelector("img,video,button,svg,input,time")) continue;
+      const d = lookup(el.textContent); if (!d) continue;
+      let t = el;                           // go down to the innermost element holding all of the text, e.g. <td><a>title</a></td> → <a>
+      while (t.children.length === 1 && norm(t.firstElementChild.textContent) === norm(t.textContent) && !/^(IMG|VIDEO)$/.test(t.firstElementChild.tagName)) t = t.firstElementChild;
+      if (d.text.includes("](") && t !== el) t = el;   // keep links inside a paragraph editable as one piece
+      markData(t, d);
+    }
+    // then loose bits of text, like " · physics" or the text after a bold label
+    const walker = document.createTreeWalker($("main") || document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      const p = n.parentElement; if (!p || p.closest(SKIP) || p.closest(".ed-able")) continue;
+      const m = n.textContent.match(/^(\s*(?:·\s*)?)(.*?)(\s*)$/s); if (!m || !m[2]) continue;
+      const d = lookup(m[2]); if (!d || d.text.includes("](")) continue;
+      const span = document.createElement("span"); span.textContent = m[2];
+      n.replaceWith(document.createTextNode(m[1]), span, document.createTextNode(m[3]));
+      markData(span, d);
+    }
+  };
+
+  /* ───────── cleaning up what you typed (rich text in .html pages) ───────── */
+  const ALLOWED = { A: ["href"], EM: [], I: [], B: [], STRONG: [], BR: [], CODE: [], SPAN: ["class"] };
+  const serialize = node => [...node.childNodes].map(c => {
+    if (c.nodeType === 3) return c.textContent.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch])).replace(/\u00a0/g, " ");
+    if (c.nodeType !== 1) return "";
+    const tag = c.tagName;
+    if (tag === "DIV" || tag === "P") return (c.previousSibling ? "<br>" : "") + serialize(c);   // Enter inside the box
+    if (!ALLOWED[tag]) return serialize(c);
+    if (tag === "BR") return "<br>";
+    const attrs = ALLOWED[tag].filter(a => c.getAttribute(a)).map(a => ` ${a}="${esc(c.getAttribute(a))}"`).join("");
+    const t = tag.toLowerCase();
+    return `<${t}${attrs}>${serialize(c)}</${t}>`;
+  }).join("");
+  const clean = el => serialize(el).replace(/(<br>)+$/, "").replace(/\s+/g, " ").trim();
+
+  /* ───────── the editing itself ───────── */
+  const onFocus = e => {
+    const el = e.target.closest?.(".ed-able"); if (!el || !editing || el._shown) return;
+    if (el.dataset.edKind === "data") { el._shown = true; el.textContent = el._ed.cur ?? el._ed.text; }   // show the raw text, including [links](https://…)
+  };
+  const onBlur = e => {
+    const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
+    if (el.dataset.edKind === "data") {
+      el._shown = false;
+      const text = norm(el.innerText); el._ed.cur = text;
+      el.innerHTML = (el._ed.pre === "![" ? esc(text) : inline(text)) + (el._ed.dot || "");
+      track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: JSON.stringify(el._ed.raw), replace: JSON.stringify(el._ed.pre + text + el._ed.post) }));
+    } else {
+      const now = clean(el);
+      track(el, now !== el._ed.before, () => ({ file: PAGE, find: el._ed.find, replace: `>${now}<` }));
+    }
+  };
+  const track = (el, changed, make) => {
+    if (changed) edits.set(el, make()); else edits.delete(el);
+    el.classList.toggle("ed-dirty", changed); paintBar();
+  };
+  const onKey = e => {
+    const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
+    if (e.key === "Escape") { el.blur(); return; }
+    if (e.key === "Enter" && !(e.shiftKey && el.dataset.edKind === "html")) { e.preventDefault(); el.blur(); return; }   // Shift+Enter = new line (page text only)
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && el.dataset.edKind === "html") {
+      e.preventDefault(); const url = window.prompt("Link to (paste a web address):", "https://");
+      if (url && url !== "https://") document.execCommand("createLink", false, url);
+    }
+  };
+  const onPaste = e => {                    // paste as plain text so no stray formatting sneaks in
+    const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
+    e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+  };
+  const onClick = e => {                    // clicking a link you're editing shouldn't leave the page
+    if (editing && e.target.closest(".ed-able") && e.target.closest("a")) e.preventDefault();
+  };
+
+  const setEditable = on => document.querySelectorAll(".ed-able").forEach(el => {
+    if (on) { el.contentEditable = el.dataset.edKind === "data" && PLAIN_OK ? "plaintext-only" : "true"; el.spellcheck = true; }
+    else el.removeAttribute("contenteditable");
+  });
+
+  /* ───────── toolbar ───────── */
+  let bar, pen;
+  const msg = t => { if (bar) $(".ed-msg", bar).textContent = t; };
+  const paintBar = () => {
+    if (!bar) return;
+    const n = edits.size;
+    msg(n ? `${n} unsaved change${n > 1 ? "s" : ""}` : `Click any outlined text to change it`);
+    $(".save", bar).disabled = !n; $(".undo", bar).disabled = !n;
+  };
+  const showBar = () => {
+    bar = document.createElement("div"); bar.className = "ed-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Edit mode");
+    bar.innerHTML = `<span class="ed-msg" aria-live="polite"></span>
+      <button type="button" class="undo">Undo</button>
+      ${PAGE === "learn.html" ? `<button type="button" class="new">+ New iLearn entry</button>` : ""}
+      <button type="button" class="go save">Save</button>
+      <button type="button" class="done">Done</button>
+      <button type="button" class="more" aria-label="More options" title="More options">⋯</button>`;
+    document.body.appendChild(bar);
+    $(".save", bar).onclick = save;
+    $(".undo", bar).onclick = () => { if (confirmLeave("Undo all your unsaved changes on this page?")) location.reload(); };
+    $(".done", bar).onclick = () => { if (!edits.size || confirmLeave("You have unsaved changes. Leave edit mode and throw them away?")) stop(true); };
+    $(".more", bar).onclick = moreMenu;
+    $(".new", bar) && ($(".new", bar).onclick = newEntry);
+    paintBar();
+  };
+  const confirmLeave = q => window.confirm(q);
+
+  const moreMenu = () => dialog(`
+    <h2>Edit mode</h2>
+    <p>Outlined text can be changed. Click it, type, then press <b>Save</b>. Each save goes straight to your live site (about a minute to show up).</p>
+    <p class="hint">Enter finishes a box. On page text you can also use Cmd/Ctrl + B for bold, I for italics, K to add a link, and Shift + Enter for a new line. In project and iLearn text, links look like [words](https://…).</p>
+    <p class="hint">Anything without an outline (dates, photos, the animated name) still has to be changed on GitHub: <a href="https://github.com/${REPO}" target="_blank" rel="noopener">open the repo</a>.</p>
+    <div class="row"><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
+    (box, close) => {
+      $(".go", box).onclick = close;
+      $(".forget", box).onclick = () => { if (window.confirm("Remove your GitHub key from this browser? You can paste it again later with ?edit.")) { ls.set(TOKEN_KEY, null); close(); stop(true); pen?.remove(); } };
+    });
+
+  /* ───────── save ───────── */
+  const save = async () => {
+    if (!edits.size) return;
+    document.activeElement?.closest?.(".ed-able")?.blur();
+    const btn = $(".save", bar); btn.disabled = true; msg("Saving…");
+    const byFile = {};
+    for (const [el, ed] of edits) (byFile[ed.file] ||= []).push([el, ed]);
+    const failed = [];
+    try {
+      for (const [name, list] of Object.entries(byFile)) {
+        for (let attempt = 0; ; attempt++) {
+          const f = await getFile(name);
+          let text = f.text; const done = [];
+          for (const [el, ed] of list) {
+            const next = replaceOnce(text, ed.find, ed.replace);
+            if (next === null) { failed.push(el); continue; }
+            text = next; done.push([el, ed]);
+          }
+          if (!done.length) break;
+          const what = PAGE === name ? `${PAGE}` : `${name} (from ${PAGE})`;
+          try { const r = await putFile(name, text, f.sha, `Edit ${what} from the site`); files[name] = { sha: r.content.sha, text }; }
+          catch (e) { if (e.status === 409 && attempt === 0) { failed.length = 0; continue; } throw e; }
+          for (const [el, ed] of done) {       // what's saved becomes the new starting point
+            edits.delete(el); el.classList.remove("ed-dirty");
+            if (el.dataset.edKind === "data") { el._ed.raw = el._ed.pre + el._ed.cur + el._ed.post; el._ed.text = el._ed.cur; }
+            else { el._ed.find = ed.replace; el._ed.before = ed.replace.slice(1, -1); }
+          }
+          break;
+        }
+      }
+      paintBar();
+      if (failed.length) { failed.forEach(el => el.style.outlineColor = "#ff9b9b"); msg(`Saved the rest, but ${failed.length} change${failed.length > 1 ? "s" : ""} (red) couldn't be matched in the file. Edit ${failed.length > 1 ? "those" : "that one"} on GitHub.`); }
+      else msg("Saved ✓ Live in about a minute.");
+    } catch (e) { msg(why(e)); }
+    btn.disabled = !edits.size;
+  };
+
+  /* ───────── new iLearn entry ───────── */
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const newEntry = () => dialog(`
+    <h2>New iLearn entry</h2>
+    <label for="ne-title">Title</label><input id="ne-title" placeholder="how public-key cryptography actually works">
+    <label for="ne-subject">Subject (a word or two)</label><input id="ne-subject" placeholder="cryptography">
+    <label for="ne-kind">Kind</label><select id="ne-kind"><option>rabbit hole</option><option>course</option><option>book</option><option>build</option><option>essay</option></select>
+    <label for="ne-date">Date</label><input id="ne-date" type="date" value="${today()}">
+    <label for="ne-summary">One line for the list</label><input id="ne-summary">
+    <label for="ne-body">The entry</label>
+    <textarea id="ne-body" placeholder="Leave a blank line between paragraphs.&#10;&#10;## a heading&#10;&#10;- a bullet&#10;- another bullet"></textarea>
+    <p class="hint">Blank line = new paragraph. Start a line with "## " for a heading, "- " for a bullet, "> " for a quote. Links: [words](https://…).</p>
+    <p class="err" role="alert"></p>
+    <div class="row"><button type="button" class="no">Cancel</button><button type="button" class="go">Publish</button></div>`,
+    (box, close) => {
+      $(".no", box).onclick = close;
+      const go = $(".go", box), err = $(".err", box), v = id => $(id, box).value.trim();
+      go.onclick = async () => {
+        const title = v("#ne-title"); if (!title) { err.textContent = "Give it a title first."; return; }
+        const lines = v("#ne-body").split(/\n\s*\n|\n(?=\s*(?:- |## |> ))/).map(norm).filter(Boolean);
+        let slug = title.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 60) || "entry";
+        go.disabled = true; err.textContent = "Publishing…";
+        try {
+          const f = await getFile("learn.js");
+          for (let n = 2; f.text.includes(`slug: ${JSON.stringify(slug)}`); n++) slug = slug.replace(/-\d+$/, "") + "-" + n;
+          const J = JSON.stringify, block = `
+  {
+    slug: ${J(slug)},
+    date: ${J(v("#ne-date") || today())},
+    title: ${J(title)},
+    subject: ${J(v("#ne-subject"))},
+    kind: ${J(v("#ne-kind"))},
+    star: false,
+    summary: ${J(v("#ne-summary"))},
+    sources: [],
+    body: [
+${lines.map(l => "      " + J(l)).join(",\n")}
+    ]
+  },`;
+          const anchor = "window.LEARN = [";
+          const next = replaceOnce(f.text, anchor, anchor + block);
+          if (next === null) throw new Error("couldn't find the list in learn.js");
+          await putFile("learn.js", next, f.sha, `Add iLearn entry: ${title}`);
+          err.textContent = "";
+          $(".ed-box", document).innerHTML = `<h2>Published ✓</h2><p>It'll show up at <a href="entry.html?e=${esc(slug)}">entry.html?e=${esc(slug)}</a> in about a minute. Images and sources can be added on GitHub in learn.js for now.</p><div class="row"><button type="button" class="go">Close</button></div>`;
+          $(".ed-box .go").onclick = close;
+        } catch (e) { err.textContent = e.status ? why(e) : e.message; go.disabled = false; }
+      };
+    });
+
+  /* ───────── on / off ───────── */
+  const start = async () => {
+    if (!token()) { askForToken(start); return; }
+    pen?.remove(); pen = null;
+    showBar(); msg("Loading…");
+    try {
+      const names = [PAGE, ...DATA_FILES];
+      const got = await Promise.allSettled(names.map(getFile));
+      got.forEach((r, i) => { if (r.status === "fulfilled") files[names[i]] = r.value; });
+      if (got[0].status === "rejected") throw got[0].reason;
+    } catch (e) { msg(why(e)); return; }
+    scanStatic(); scanData();
+    editing = true; document.body.classList.add("ed-on"); setEditable(true); ss.set(ON_KEY, "1");
+    document.addEventListener("focusin", onFocus); document.addEventListener("focusout", onBlur);
+    document.addEventListener("keydown", onKey); document.addEventListener("paste", onPaste);
+    document.addEventListener("click", onClick, true);
+    paintBar();
+  };
+  const stop = reload => { ss.set(ON_KEY, null); edits.clear(); if (reload) location.replace(location.pathname + location.search.replace(/[?&]edit\b[^&]*/, "").replace(/^&/, "?")); };
+  addEventListener("beforeunload", e => { if (edits.size) { e.preventDefault(); e.returnValue = ""; } });
+
+  const showPen = () => {
+    pen = document.createElement("button"); pen.type = "button"; pen.className = "ed-pen";
+    pen.title = "Edit this page"; pen.setAttribute("aria-label", "Edit this page"); pen.textContent = "✎";
+    pen.onclick = start; document.body.appendChild(pen);
+  };
+  const boot = () => (asked || ss.get(ON_KEY)) ? start() : showPen();
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : setTimeout(boot, 0);
+})();
