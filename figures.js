@@ -74,7 +74,11 @@
     const dress = `M${at(.25, -.035)} L${at(.25, .035)} L${at(-.13, .095)} Q${at(-.15, 0)} ${at(-.13, -.095)} Z`;
     const r = j.hr * .72, hx = j.head.x, hy = j.head.y;
     let hair = "";
-    if (o.hair === "pony") hair = `<path class="hair-l" stroke-width="${f(lw * .9)}" d="M${f(hx - d * r * .7)},${f(hy - r * .55)} q${f(-d * r * 1.1)},${f(r * .1)} ${f(-d * r * 1.05)},${f(r * 1.4)}"/>`;
+    if (o.hair === "pony") {
+      // o.wind (0..1) streams the ponytail out behind her, fluttering (o.windT is the clock)
+      const w = o.wind || 0, fl = w * Math.sin((o.windT || 0) * 24) * r * .35, fl2 = w * Math.sin((o.windT || 0) * 31 + 1) * r * .25;
+      hair = `<path class="hair-l" stroke-width="${f(lw * .9)}" d="M${f(hx - d * r * .7)},${f(hy - r * .55)} q${f(-d * r * (1.1 + .6 * w))},${f(r * (.1 - .2 * w) + fl2)} ${f(-d * r * (1.05 + 1.1 * w))},${f(r * (1.4 - 1.45 * w) + fl)}"/>`;
+    }
     if (o.hair === "bun") hair = `<circle class="hair" cx="${f(hx - d * r * .78)}" cy="${f(hy - r * .78)}" r="${f(r * .5)}"/>`;
     let s = `<path class="limb" stroke-width="${f(lw)}" d="${line([j.sh, j.e2, j.w2])} ${line([j.hip, j.k1, j.f1])} ${line([j.hip, j.k2, j.f2])}"/>`;
     s += `<path class="dress" d="${dress}"/>`;
@@ -92,6 +96,17 @@
     }
     if (o.brush) {                                       // long paint brush; o.brush = {x, y} of the bristles
       s += `<path class="tool" stroke-width="${f(lw * .7)}" d="M${P(j.w1)} L${P(o.brush)}"/><circle class="paint" cx="${f(o.brush.x)}" cy="${f(o.brush.y)}" r="${f(h * .045)}"/>`;
+    }
+    if (o.fan) {                                         // little handheld fan in the near hand, blades spinning (o.fan.t)
+      const c = { x: j.w1.x - d * h * .02, y: j.w1.y - h * .1 }, R = h * .075;
+      let bl = "";
+      for (let k = 0; k < 3; k++) { const a = (o.fan.t || 0) * 40 + k * 2.094; bl += `M${P(c)} L${f(c.x + Math.cos(a) * R * .85)},${f(c.y + Math.sin(a) * R * .85)} `; }
+      s += `<path class="tool" stroke-width="${f(lw * .8)}" d="M${P(j.w1)} L${f(c.x)},${f(c.y + R)}"/><circle class="fan-cage" stroke-width="${f(lw * .6)}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(R)}"/><path class="fan-blade" stroke-width="${f(lw * .9)}" d="${bl}"/>`;
+    }
+    if (o.palette) {                                     // paint palette in the far hand
+      const c = { x: j.w2.x + d * h * .02, y: j.w2.y - h * .01 }, R = h * .07;
+      s += `<ellipse class="palette" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(R)}" ry="${f(R * .55)}"/>` +
+        ["#ff8a8a", "#ffd36b", "#7fd1a8", "#8ab4ff"].map((col, k) => `<circle cx="${f(c.x + (k - 1.5) * R * .42)}" cy="${f(c.y - R * .12)}" r="${f(R * .14)}" fill="${col}"/>`).join("");
     }
     const body = `<g class="fig" opacity="${f(o.op ?? 1)}">${s}</g>`;
     return o.knock ? `<g class="fig-ko" opacity="${f(o.op ?? 1)}" filter="url(#fig-ko)">${s}</g>` + body : body;
@@ -208,6 +223,15 @@
           const tTopX = sx + SL * H;
           const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
           j = M(beamPose(1), lean, ease(prog(time, B.glyph + .2, B.end)));
+          if (time > B.end) {
+            // done building: she wipes her brow once, then pulls out a little fan and cools off for good, hair blowing
+            const u = time - B.end;
+            const wipe = J({ ...base0, dir: -1, x: sX, y: sTop, nod: -8, lean: -3, a1: { to: { x: stand.head.x - h * .03, y: stand.head.y - stand.hr * .3 } }, a2: [-8, 10] });
+            const fanPose = J({ ...base0, dir: -1, x: sX, y: sTop, nod: -4, lean: -5, l1: [10, 4], l2: [-14, 6], a1: { to: { x: stand.head.x - h * .2, y: stand.head.y + h * .14 + Math.sin(u * 1.3) * h * .015 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
+            const kW = ease(prog(u, .2, .6)) * (1 - ease(prog(u, 1.4, 1.8))), kF = ease(prog(u, 1.6, 2.1));
+            j = M(M(j, wipe, kW), fanPose, kF);
+            if (kF > .3) { o.fan = { t: u }; o.wind = ease(prog(u, 2.0, 2.6)); o.windT = u; }
+          }
         }
       }
       // the tower (a skewed column with floor lines), then the crossbar, then it turns into the real t
@@ -262,9 +286,43 @@
         if (time > A.back) j = M(j, think, ease(prog(time, A.back, A.back + .4)));
         const down = { j, b: { x: j.w1.x - j.d * h * .03, y: j.w1.y + h * .2 } };
         st = mixB(painting(A.paint), down, ease(prog(time, A.paint, A.paint + .3)));
+        if (time > A.end) {
+          // done with the title: she sets up a canvas on an easel and just keeps painting (a happy little landscape)
+          const u = time - A.end;
+          const xT = x1 + E * .35, cv = { x: x1 + E * 1.45, y: base - E * .62, w: E * .5, h: E * .38 }, xs = cv.x - cv.w / 2 - E * .3;
+          const R = [[0, -.28], [-.08, -.02], [0, .3], [.27, .02], [-.3, -.3]];       // where each layer is on the canvas
+          const L = [[0, 3], [3, 6.5], [6.5, 9], [9, 13], [13, 15]];               // when each layer gets painted
+          const layer = p => { for (let k = 0; k < L.length; k++) if (p < L[k][1]) return k; return 3 + Math.floor(p / 4) % 2; };   // then keeps fussing with the tree and hills
+          const bp = u => { const k = layer(u - 2), r = R[k]; return { x: cv.x + r[0] * cv.w + Math.sin(u * 9) * cv.w * .12, y: cv.y + r[1] * cv.h + Math.sin(u * 14) * cv.h * .06 }; };
+          const rest = j0 => ({ j: j0, b: { x: j0.w1.x - j0.d * h * .03, y: j0.w1.y + h * .2 } });
+          const S = u => {
+            if (u < .3) return rest(think);
+            if (u < 1.2) { const x = lerp(xT, xs, ease(prog(u, .3, 1.2))); return rest(J({ ...base0, x, ...walk(Math.PI * x / (h * .34)) })); }
+            if (u < 1.9) { const e = { x: cv.x - cv.w / 2, y: cv.y }; return rest(J({ ...base0, x: xs, lean: 10, nod: 6, a1: { to: { x: e.x, y: e.y - h * .05 } }, a2: { to: { x: e.x - h * .02, y: e.y + h * .12 } } })); }
+            const b = bp(u), j0 = J({ ...base0, x: xs, lean: 6, nod: 4 });
+            return { j: J({ ...base0, x: xs, lean: 6, nod: 4, a1: { to: { x: lerp(j0.sh.x, b.x, .55), y: lerp(j0.sh.y, b.y, .55) } }, a2: { to: { x: j0.hip.x + h * .12, y: j0.hip.y - h * .1 } } }), b };
+          };
+          st = S(u);
+          for (const b of [.3, 1.2, 1.9]) if (u >= b && u < b + .25) st = mixB(S(b - 1e-3), st, ease((u - b) / .25));
+          if (u > 1.9) o.palette = true;
+          // the easel and canvas, and what's on it so far
+          const pop = ease(prog(u, 1.2, 1.7));
+          if (pop > 0) {
+            const P = (x, y) => `${f(x)},${f(y)}`, l = cv.x - cv.w / 2, t = cv.y - cv.h / 2, p = u - 2, rv = k => clamp((p - L[k][0]) / (L[k][1] - L[k][0]), 0, 1);
+            let c = `<path class="easel" stroke-width="${f(E * .025)}" d="M${P(cv.x - cv.w * .35, base)} L${P(cv.x, t - E * .05)} L${P(cv.x + cv.w * .35, base)} M${P(cv.x, t)} L${P(cv.x + cv.w * .05, base)} M${P(l - E * .02, cv.y + cv.h / 2 + E * .02)} L${P(l + cv.w + E * .02, cv.y + cv.h / 2 + E * .02)}"/>`;
+            c += `<rect class="canvas" x="${f(l)}" y="${f(t)}" width="${f(cv.w)}" height="${f(cv.h)}"/>`;
+            const sky = rv(0), mt = rv(1), gr = rv(2), tr = rv(3), sun = rv(4);
+            if (sky > 0) c += `<rect fill="#a9c8ff" x="${f(l)}" y="${f(t)}" width="${f(cv.w * sky)}" height="${f(cv.h * .62)}"/>`;
+            if (sun > 0) c += `<circle fill="#ffd36b" cx="${f(l + cv.w * .2)}" cy="${f(t + cv.h * .2)}" r="${f(cv.h * .1 * sun)}"/>`;
+            if (mt > 0) c += `<path fill="#b8a6e0" opacity="${f(mt)}" d="M${P(l, t + cv.h * .62)} L${P(l + cv.w * .3, t + cv.h * .25)} L${P(l + cv.w * .5, t + cv.h * .45)} L${P(l + cv.w * .68, t + cv.h * .3)} L${P(l + cv.w, t + cv.h * .62)} Z"/>`;
+            if (gr > 0) c += `<rect fill="#8fd19e" x="${f(l)}" y="${f(t + cv.h * .62)}" width="${f(cv.w * gr)}" height="${f(cv.h * .38)}"/>`;
+            if (tr > 0) { const tx = l + cv.w * .77, ty = t + cv.h * .82, th = cv.h * .55 * tr; c += `<path fill="#3f8f5f" d="M${P(tx - cv.w * .09 * tr, ty - th * .2)} L${P(tx, ty - th)} L${P(tx + cv.w * .09 * tr, ty - th * .2)} Z"/><path stroke="#8a5a34" stroke-width="${f(E * .018)}" d="M${P(tx, ty)} L${P(tx, ty - th * .2)}"/>`; }
+            o.easel = `<g opacity="${f(pop)}" transform="translate(${f(cv.x)},${f(base)}) scale(${f(.85 + .15 * pop)}) translate(${f(-cv.x)},${f(-base)})">${c}</g>`;
+          }
+        }
       }
       j = st.j; o.brush = st.b;
-      return render(j, o);
+      return (o.easel || "") + render(j, o);
     }
 
     /* ----- clock ----- */
@@ -273,24 +331,30 @@
     const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
     const key = "fig-seen-" + kind;
     let raf = 0, t0 = 0, running = false, last = 0;
-    const show = time => { last = time; svg.innerHTML = `<defs>${KO}</defs>` + draw(time); };
-    const finalTime = () => kind === "read" ? 0 : END;
+    const hidden = () => document.documentElement.classList.contains("no-figs");   // "Little figures: off" in the Aa panel
+    const show = time => {
+      last = time;
+      if (hidden()) { svg.innerHTML = ""; ink.style.opacity = ""; ink.style.webkitMaskImage = ink.style.maskImage = "none"; return; }
+      svg.innerHTML = `<defs>${KO}</defs>` + draw(time);
+    };
+    const finalTime = () => ({ read: 0, build: B.end + 3, paint: A.end + 20 })[kind];   // the settled-in moment
     function tick(now) {
       const time = (now - t0) / 1000;
-      if (time >= END) { running = false; show(END); try { sessionStorage.setItem(key, "1"); } catch {} return; }
-      show(time); raf = requestAnimationFrame(tick);
+      if (time >= END) { try { sessionStorage.setItem(key, "1"); } catch {} }
+      if (calm() && time >= END) { running = false; show(END); return; }
+      show(time >= END ? END + (time - END) % 840 : time); raf = requestAnimationFrame(tick);   // after the intro they keep busy (loops)
     }
-    function start() { measure(); cancelAnimationFrame(raf); running = true; t0 = performance.now(); raf = requestAnimationFrame(tick); }
+    function start(from = 0) { measure(); cancelAnimationFrame(raf); running = true; t0 = performance.now() - from * 1000; raf = requestAnimationFrame(tick); }
     const params = new URLSearchParams(location.search);
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       measure();
       if (params.has("fig-t")) { show(+params.get("fig-t")); window.figFrame = t => { measure(); show(t); }; return; }
       let seen = false; try { seen = sessionStorage.getItem(key) === "1"; } catch {}
-      if (calm() || (seen && kind !== "read")) show(finalTime());
-      else start();
+      if (calm()) show(finalTime());
+      else start(seen && kind !== "read" ? END : 0);
     });
     addEventListener("resize", () => { measure(); if (!running) show(last); });
-    document.addEventListener("a11y:change", () => { if (calm() && running) { cancelAnimationFrame(raf); running = false; measure(); show(finalTime()); } });
+    document.addEventListener("a11y:change", () => { if (!running) show(last); if (calm() && running) { cancelAnimationFrame(raf); running = false; measure(); show(finalTime()); } });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorate); else decorate();
 })();
