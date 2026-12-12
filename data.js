@@ -167,7 +167,16 @@ window.PROJECTS = [
     meta: { Program: "JJ Slade Thesis", PI: "Dr. Amin Reihani", Domain: "Heat Transfer" },
     lede: "Probing Anisotropic Thermal Transport in Batteries via Rapid Optical Sensing — J.J. Slade Scholar thesis in the TEAMS Lab with Prof. Amin Reihani. The idea: map how heat moves through a lithium-ion cell, and use that thermal signature to estimate its state of health. Thesis and poster in progress.",
     
-    sections: [],
+    sections: [
+      {
+        h: "My Role",
+        items: [
+          ["Setup", "We iterated on the test setup until the methodology was finalized. I machined the aluminum housing (drilling the holes for the electronics) and helped set up the methodology."],
+          ["Post-processing", "Converted the raw camera data into videos and individual frames so it could be analyzed."]
+        ],
+        note: "This project is under an NDA, so I can't share the setup, data or results here yet."
+      }
+    ],
     gallery: []
   },
   {
