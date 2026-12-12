@@ -114,7 +114,7 @@ window.LEARN = [
       "> How do you design? And how do you design well? More specifically, how do you plan a truly beautiful product?",
       "> From my perspective, artists often create self-portraits, whether intentionally or not. Their work reflects how they see the world. But how do you make that self-portrait something that resonates with other people too? Something people admire, use, and come back to? And, in more capitalist terms, how do you make it profitable?",
       "> It feels like there's something deeper there than the obvious usability and human-factors considerations.",
-      "## What I learned from his answer",
+      "## My Mentor & His perspective",
       "I was expecting a framework. What I got was more like a reframe, and it's stuck with me since. These were the big takeaways:",
       "- You don't really plan, you just build. Sometimes building involves a plan, but the plan isn't the point. I was asking how to plan something beautiful and the honest answer was that I was asking the wrong question.",
       "- Artists build for themselves, designers build for others. An artist's work only has to answer to the work and their intention. A designer's work gets validated outside of themselves, by whether it actually solves a problem for someone. And watch out for the \"designer\" who is really an artist making art that happens to be slightly useful.",
