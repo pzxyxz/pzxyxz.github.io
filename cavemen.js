@@ -1,42 +1,41 @@
 /* =========================================================================
    cavemen.js — two little cave people walk along the top of the name,
-   meet at the dot of the "i", try to start a fire with a stick, a spark
-   jumps over to the "." and catches, and the fire turns into a lightbulb.
+   meet at the dot of the "i" and try to start a fire on it with a stick.
+   The dot catches, the fire grows, and then it turns into a lightbulb.
 
    Plays once per visit (per tab). Click the lightbulb to watch it again.
    "Reduce motion" (system setting or the Aa panel) skips straight to the end.
+   The figures themselves are drawn by figures.js.
 
-   Everything is drawn from frame(t), so the scene at any moment only
-   depends on the time t (seconds) and where the letters are on screen.
+   Everything is drawn from frame(t): the scene at any moment depends only
+   on the time t (seconds) and where the letters are.
+   ?cave replays it, ?cave-t=8.5 freezes one moment (handy for checking).
    ========================================================================= */
 (() => {
   const sig = document.querySelector("h1 .sig");
-  if (!sig) return;
+  if (!sig || !window.Fig) return;
   const text = sig.textContent;
   const iAt = text.toLowerCase().indexOf("i");
   if (iAt < 1 || iAt > text.length - 2) return;
-  const dotAt = text.lastIndexOf(".") > iAt ? text.lastIndexOf(".") : -1;
   document.body.classList.add("has-cave");
 
-  /* ---------- 1. wrap each letter so we can find it ---------- */
+  /* ---------- 1. wrap each letter so we can find it; the "i" loses its dot (we draw it) ---------- */
   sig.setAttribute("aria-hidden", "true");
-  const sr = document.createElement("span");           // screen readers still hear the plain name
+  const sr = document.createElement("span");
   sr.className = "vh"; sr.textContent = text;
   sig.after(sr);
   sig.textContent = "";
   const spans = [...text].map((c, n) => {
     const s = document.createElement("span");
-    s.className = "ch" + (n === dotAt ? " p-dot" : "");
-    s.textContent = c;
+    s.textContent = n === iAt ? "ı" : c;
     sig.append(s);
     return s;
   });
-  const baseMark = document.createElement("span");      // zero-size box that sits on the baseline
+  const baseMark = document.createElement("span");
   baseMark.className = "base-mark";
   sig.append(baseMark);
 
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "cave");
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = `
@@ -44,7 +43,7 @@
       <radialGradient id="cave-glass" cx="50%" cy="38%" r="62%">
         <stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd27f"/>
       </radialGradient>
-      <radialGradient id="cave-glow"><stop offset="0" stop-color="#ffd27f" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="cave-glow"><stop offset="0" stop-color="#ffc56b" stop-opacity=".8"/><stop offset="1" stop-color="#ffc56b" stop-opacity="0"/></radialGradient>
     </defs>
     <g class="scene"></g>`;
   sig.append(svg);
@@ -58,12 +57,9 @@
     const cs = getComputedStyle(sig);
     const E = parseFloat(cs.fontSize);
     ctx.font = `italic 400 ${E}px ${cs.fontFamily}`;
+    const asc = c => c.trim() ? ctx.measureText(c).actualBoundingBoxAscent : 0;
     const base = baseMark.offsetTop;
-    const ch = spans.map((s, n) => {
-      const c = s.textContent;
-      const asc = c.trim() ? ctx.measureText(c).actualBoundingBoxAscent : 0;
-      return { n, c, x: s.offsetLeft, w: s.offsetWidth, asc };
-    });
+    const ch = spans.map((s, n) => ({ n, x: s.offsetLeft, w: s.offsetWidth, asc: asc(n === iAt ? "ı" : text[n]) }));
     // the tops of the letters they can stand on
     const plats = [];
     for (const c of ch) {
@@ -75,16 +71,21 @@
     }
     const left = plats.filter(p => p.n2 < iAt), right = plats.filter(p => p.n1 > iAt);
     if (!left.length || !right.length) return null;
-    const ci = ch[iAt];
-    const dotRise = ci.asc - E * 0.055;
-    const dot = { x: ci.x + ci.w * 0.5 + SLANT * dotRise, y: base - dotRise };
-    const pd = dotAt >= 0 ? ch[dotAt] : null;
-    const fire = pd ? { x: pd.x + pd.w * 0.5 + SLANT * E * 0.05, y: base - E * 0.1 } : { x: dot.x, y: dot.y - E * 0.05 };
-    const h = Math.max(22, E * 0.6);                    // figure height
-    svg.style.setProperty("--cave-sw", Math.max(1.5, E * 0.04) + "px");
-    const A = { from: left[0].x0 + E * 0.06, to: left[left.length - 1].x1 - E * 0.07 };
-    const B = { from: right[right.length - 1].x1 - E * 0.06, to: right[0].x0 + E * 0.07 };
-    return { E, base, plats, dot, fire, h, A, B, sw: Math.max(1.5, E * 0.04) };
+    // the dot of the "i" (we draw it ourselves so it can catch fire)
+    const ci = ch[iAt], ascI = asc("i"), ascStem = asc("ı");
+    const r = Math.min(E * .055, Math.max(E * .035, (ascI - ascStem) * .3));
+    const rise = ascI - r;
+    const dot = { x: ci.x + ci.w * 0.5 + SLANT * rise + E * .01, y: base - rise, r };
+    const h = Math.max(24, E * 0.7);                    // figure height
+    const lp = left[left.length - 1], rp = right[0];
+    const A = { from: left[0].x0 + E * 0.05, to: lp.x1 - E * 0.08, y: lp.y };
+    const B = { from: right[right.length - 1].x1 - E * 0.05, to: rp.x0 + E * 0.08, y: rp.y };
+    // where they jump back to when the fire catches
+    A.back = Math.max(left[0].x0 + E * .1, A.to - E * .42);
+    const tall = right.slice(1).find(p => p.y < rp.y - E * .1);   // the "h" if there is one
+    B.backP = tall || right[Math.min(1, right.length - 1)];
+    B.back = tall ? (tall.x0 + tall.x1) / 2 : Math.min(B.backP.x1 - E * .05, B.to + E * .42);
+    return { E, base, plats, dot, h, A, B };
   }
 
   // feet height at x: on a letter, or mid-hop between two letters
@@ -92,216 +93,200 @@
     const P = G.plats, pad = G.E * 0.07;
     for (let j = 0; j < P.length; j++) {
       const p = P[j], q = P[j + 1];
-      if (q && x > p.x1 - pad && x < q.x0 + pad) {
+      if (q && !(p.n2 < iAt && q.n1 > iAt) && x > p.x1 - pad && x < q.x0 + pad) {
         const s = (x - (p.x1 - pad)) / ((q.x0 + pad) - (p.x1 - pad));
-        const lift = G.E * 0.14 + Math.abs(p.y - q.y) * 0.5;
+        const lift = G.E * 0.16 + Math.abs(p.y - q.y) * 0.6;
         return { y: p.y + (q.y - p.y) * s - lift * 4 * s * (1 - s), air: true };
       }
       if (x >= p.x0 - pad && x <= p.x1 + pad) return { y: p.y, air: false };
     }
-    let best = P[0];
-    for (const p of P) if (Math.abs((p.x0 + p.x1) / 2 - x) < Math.abs((best.x0 + best.x1) / 2 - x)) best = p;
-    return { y: best.y, air: false };
+    return { y: G.A.y, air: false };
   }
 
   /* ---------- 3. timeline (seconds) ---------- */
-  const T = { walk: 3.2, greet: 4.0, stick: 4.3, fizzle: 5.8, retry: 6.6, sparks: 7.3, leap: 8.3, catch: 9.1, morph: 10.6, lit: 11.3, end: 12.2 };
+  const T = { walk: 3.0, greet: 3.7, stick: 4.1, flop: 5.5, up: 6.8, retry: 7.1, sparks: 7.7, catch: 8.6, celebrate: 9.2, morph: 10.4, lit: 11.2, rest: 11.4, end: 12.2 };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
   const ease = u => u * u * (3 - 2 * u);
   const lerp = (a, b, u) => a + (b - a) * u;
   const rad = d => d * Math.PI / 180;
   const f = v => Math.round(v * 100) / 100;
+  // walking: speed up gently, cruise, slow down to a stop
+  const travel = u => { const a = .12; return u < a ? u * u / (2 * a * (1 - a)) : u > 1 - a ? 1 - (1 - u) ** 2 / (2 * a * (1 - a)) : (u - a / 2) / (1 - a); };
 
-  /* ---------- 4. a stick figure ---------- */
-  // pose angles are degrees; 0 = straight down, positive = toward the way they face
-  function figure(o) {
-    const h = G.h, d = o.dir, L = { th: .2 * h, sh: .2 * h, to: .3 * h, ua: .16 * h, fa: .15 * h, hr: .12 * h };
-    const legPt = (a, k) => {
-      const kx = Math.sin(rad(a)) * L.th, ky = Math.cos(rad(a)) * L.th;
-      return { kx, ky, fx: kx + Math.sin(rad(a - k)) * L.sh, fy: ky + Math.cos(rad(a - k)) * L.sh };
-    };
-    const l1 = legPt(o.l1[0], o.l1[1]), l2 = legPt(o.l2[0], o.l2[1]);
-    const hipH = Math.max(l1.fy, l2.fy);                 // keep the lower foot on the ground
-    const hip = { x: o.x - (l1.fy >= l2.fy ? l1.fx : l2.fx) * d * (o.plant ? 1 : 0), y: o.y - hipH - (o.bob || 0) };
-    const lean = rad(o.lean || 0);
-    const sh = { x: hip.x + Math.sin(lean) * L.to * d, y: hip.y - Math.cos(lean) * L.to };
-    const hd = { x: sh.x + Math.sin(lean + rad(o.nod || 0)) * (L.hr + .04 * h) * d, y: sh.y - Math.cos(lean + rad(o.nod || 0)) * (L.hr + .04 * h) };
-    const P = (p, dx, dy) => `${f(p.x + dx * d)},${f(p.y + dy)}`;
-    const arm = a => {
-      if (a.to) {                                        // reach for a point (2-bone IK)
-        const dx = a.to.x - sh.x, dy = a.to.y - sh.y, D = Math.min(Math.hypot(dx, dy), L.ua + L.fa - .01);
-        const base = Math.atan2(dy, dx), cos = (L.ua ** 2 + D ** 2 - L.fa ** 2) / (2 * L.ua * D);
-        const ang = base + Math.acos(clamp(cos, -1, 1)) * d * (a.flip ? -1 : 1);
-        const e = { x: sh.x + Math.cos(ang) * L.ua, y: sh.y + Math.sin(ang) * L.ua };
-        const hand = { x: sh.x + Math.cos(base) * D, y: sh.y + Math.sin(base) * D };
-        return `M${f(sh.x)},${f(sh.y)} L${f(e.x)},${f(e.y)} L${f(hand.x)},${f(hand.y)}`;
-      }
-      const ex = Math.sin(rad(a[0])) * L.ua, ey = Math.cos(rad(a[0])) * L.ua;
-      return `M${f(sh.x)},${f(sh.y)} l${f(ex * d)},${f(ey)} l${f(Math.sin(rad(a[0] + a[1])) * L.fa * d)},${f(Math.cos(rad(a[0] + a[1])) * L.fa)}`;
-    };
-    const leg = l => `M${f(hip.x)},${f(hip.y)} l${f(l.kx * d)},${f(l.ky)} L${f(hip.x + l.fx * d)},${f(hip.y + l.fy)}`;
-    // fur tunic: from the front shoulder, slanting down past the hip, zig-zag hem
-    const ux = Math.sin(lean) * d, uy = -Math.cos(lean);            // up along the body
-    const nx = Math.cos(lean) * d, ny = Math.sin(lean);             // forward
-    const at = (k, m) => `${f(hip.x + ux * k * h + nx * m * h)},${f(hip.y + uy * k * h + ny * m * h)}`;
-    const tunic = `M${at(.29, .02)} L${at(.27, -.06)} L${at(-.13, -.1)} L${at(-.09, -.05)} L${at(-.14, 0)} L${at(-.09, .05)} L${at(-.13, .1)} Z`;
-    const r = L.hr, hx = hd.x, hy = hd.y;
-    const hair = o.who === "a"
-      ? `<path class="hair" d="M${P(hd, -r * .9, -r * .3)} q${f(-.1 * r * d)},${f(-r * 1.1)} ${f(r * .7 * d)},${f(-r * 1.0)} q${f(.3 * r * d)},${f(-r * .5)} ${f(.9 * r * d)},${f(-.1 * r)} q${f(.6 * r * d)},${f(.1 * r)} ${f(.5 * r * d)},${f(.7 * r)}"/>`
-      : `<path class="hair" d="M${P(hd, -r * .95, -r * .2)} q${f(-r * .9 * d)},${f(r * .4)} ${f(-r * .7 * d)},${f(r * 1.6)}"/>` +
-        `<path class="bone" d="M${P(hd, -r * .7, -r * 1.25)} L${P(hd, r * .6, -r * .75)}"/>` +
-        `<circle class="bone-end" cx="${f(hx - r * .7 * d)}" cy="${f(hy - r * 1.25)}" r="${f(r * .22)}"/><circle class="bone-end" cx="${f(hx + r * .6 * d)}" cy="${f(hy - r * .75)}" r="${f(r * .22)}"/>`;
-    return `<g class="fig fig-${o.who}" opacity="${f(o.op ?? 1)}">
-      <path class="tunic" d="${tunic}"/>
-      <path d="${leg(l1)}"/><path d="${leg(l2)}"/>
-      <path d="M${f(hip.x)},${f(hip.y)} L${f(sh.x)},${f(sh.y)}"/>
-      <path d="${arm(o.a1)}"/><path d="${arm(o.a2)}"/>
-      <circle class="head" cx="${f(hx)}" cy="${f(hy)}" r="${f(r)}"/>${hair}
-    </g>`;
+  /* ---------- 4. poses ---------- */
+  const walkPose = ph => {
+    const s = Math.sin(ph), c = Math.cos(ph);
+    return { l1: [28 * s, 6 + 40 * Math.max(0, c) ** 1.4], l2: [-28 * s, 6 + 40 * Math.max(0, -c) ** 1.4], a1: [-24 * s, 28], a2: [24 * s, 28], lean: 6, nod: 4 };
+  };
+  const STAND = { l1: [3, 4], l2: [-3, 4], a1: [10, 16], a2: [-6, 14] };
+  const CROUCH = { l1: [40, 85], l2: [20, 75], a1: [-30, 40], a2: [-45, 40], lean: 18 };
+  const TUCK = { l1: [60, 100], l2: [35, 95], a1: [150, 10], a2: [130, 20], lean: 4 };
+  const STAR = s => ({ l1: [26, 0], l2: [-26, 0], a1: [158 + s * 6, 6], a2: [-158 - s * 6, -6], lean: 0, nod: -8 });
+  const J = Fig.joints, M = Fig.mix;                    // M blends two sets of joints, so any pose can blend into any other
+
+  // a jump from (x0,y0) to (x1,y1): crouch, fly, land
+  function jump(t, t0, dur, x0, y0, x1, y1, height) {
+    const u = prog(t, t0, t0 + dur);
+    if (u < .22) return { x: x0, y: y0, pose: CROUCH };
+    if (u < .8) { const v = (u - .22) / .58; return { x: lerp(x0, x1, v), y: lerp(y0, y1, v) - height * 4 * v * (1 - v), pose: TUCK }; }
+    return { x: x1, y: y1, pose: u < .92 ? CROUCH : STAND };
   }
-  const STAND = { l1: [4, 0], l2: [-4, 0], a1: [10, 12], a2: [-6, 10] };
-  const walkPose = ph => ({
-    l1: [26 * Math.sin(ph), 30 * clamp(-Math.cos(ph), 0)], l2: [-26 * Math.sin(ph), 30 * clamp(Math.cos(ph), 0)],
-    a1: [-24 * Math.sin(ph), 20], a2: [24 * Math.sin(ph), 20], bob: Math.abs(Math.cos(ph)) * G.h * .03
-  });
-  const HOP = { l1: [35, 70], l2: [10, 60], a1: [-40, 40], a2: [-60, 50] };
 
   /* ---------- 5. the whole scene at time t ---------- */
   function frame(t) {
-    const { E, h, dot, fire } = G;
-    let out = "";
+    const { E, h, dot, A, B } = G;
+    let back = "", fx = "";
 
-    // where each of them is
-    const walkU = prog(t, 0, T.walk);
-    const xA = lerp(G.A.from, G.A.to, walkU), xB = lerp(G.B.from, G.B.to, walkU);
-    const gA = ground(xA), gB = ground(xB);
-    const walking = t < T.walk;
-    const op = clamp(t / 0.35);
+    const wu = travel(prog(t, 0, T.walk));
+    const xA = lerp(A.from, A.to, wu), xB = lerp(B.from, B.to, wu);
+    const op = clamp(t / .35);
 
-    // the stick, and where its top is
-    const stickIn = prog(t, T.stick - .3, T.stick), stickOut = prog(t, T.catch, T.catch + .5);
-    const rubbing = (t > T.stick && t < T.fizzle) || (t > T.retry && t < T.leap + .2);
-    const fast = t > T.retry ? 2.1 : 1;
-    const osc = rubbing ? Math.sin(t * 26 * fast) : 0;
-    const tilt = osc * 7;
-    const stickLen = E * 0.3;
-    const stTop = { x: dot.x + Math.sin(rad(tilt)) * stickLen, y: dot.y - E * .04 - Math.cos(rad(tilt)) * stickLen };
-    const onStick = k => ({ x: lerp(dot.x, stTop.x, k), y: lerp(dot.y - E * .04, stTop.y, k) });
+    // the stick and its wobble while they rub it
+    const stickIn = prog(t, T.stick - .35, T.stick);
+    const rubbing = (t > T.stick && t < T.flop) || (t > T.retry && t < T.catch);
+    const osc = rubbing ? Math.sin(t * (t > T.retry ? 52 : 30)) : 0;
+    const len = E * .32, foot = { x: dot.x, y: dot.y - dot.r * .6 };
+    const top = { x: foot.x + Math.sin(rad(osc * 6)) * len, y: foot.y - Math.cos(rad(osc * 6)) * len };
+    const onStick = k => ({ x: lerp(foot.x, top.x, k), y: lerp(foot.y, top.y, k) });
 
-    // A: walks in from the left, works the stick
-    let a = { who: "a", x: xA, y: gA.y, dir: 1, op, ...STAND };
-    if (walking) Object.assign(a, gA.air ? HOP : walkPose((xA - G.A.from) / (h * .32)));
-    else if (t < T.greet) { const w = Math.sin((t - T.walk) * 18); Object.assign(a, { a1: [155 + w * 15, 20], a2: [-6, 10] }); }
-    else if (t < T.catch) {
-      const slump = t > T.fizzle && t < T.retry;
-      const reach = ease(stickIn);
-      a.lean = slump ? 18 : 12;
-      a.nod = slump ? 25 : 10;
-      if (slump) { a.a1 = [8, 4]; a.a2 = [-4, 4]; }
-      else if (reach < 1) { a.a1 = [lerp(10, 70, reach), 30]; a.a2 = [lerp(-6, 60, reach), 30]; }
-      else { const p1 = onStick(.85), p2 = onStick(.55); a.a1 = { to: { x: p1.x - osc * E * .03, y: p1.y } }; a.a2 = { to: { x: p2.x + osc * E * .03, y: p2.y } }; }
-      a.l1 = [14, 18]; a.l2 = [-6, 10];
-    } else if (t < T.morph) {
-      const jump = prog(t, T.catch, T.catch + .45);
-      const cheer = Math.sin((t - T.catch) * 14);
-      Object.assign(a, { bob: Math.sin(jump * Math.PI) * h * .35, a1: [165 + cheer * 10, 10], a2: [150 - cheer * 10, 10], l1: [jump < 1 ? 25 : 4, jump < 1 ? 50 : 0], l2: [jump < 1 ? 5 : -4, jump < 1 ? 40 : 0] });
-      if (t > T.catch + .5) a.bob = Math.abs(Math.sin((t - T.catch - .5) * 7)) * h * .12;
-    } else if (t < T.end - .3) {
-      Object.assign(a, { a1: [150, 20], a2: [140, 20], nod: -12 });
+    /* ----- A (caveman, from the left) ----- */
+    let ja; const oa = { sash: "a", hair: "tuft" };
+    const baseA = { x: xA, y: A.y, h, dir: 1, ...STAND };
+    const drillA = (lean, kneel, sh) => {
+      const p1 = onStick(.9), p2 = onStick(.6);
+      return J({ ...baseA, lean, nod: lean + 2, l1: [kneel, kneel + 8], l2: [-8, 12], a1: { to: { x: p1.x - osc * sh, y: p1.y } }, a2: { to: { x: p2.x + osc * sh, y: p2.y } } });
+    };
+    const cheerA = { ...baseA, x: A.back, a1: [150, 20], a2: [140, 20], nod: -14 };
+    if (t < T.walk) {
+      const g = ground(xA);
+      ja = J({ ...baseA, y: g.y, ...(g.air ? TUCK : walkPose(Math.PI * (xA - A.from) / (h * .36))) });
+    } else if (t < T.greet) {
+      const w = Math.sin((t - T.walk) * 16);
+      ja = M(J(baseA), J({ ...baseA, a1: [150 + w * 14, 25] }), ease(prog(t, T.walk, T.walk + .2)));
+    } else if (t < T.flop) {
+      const reach = ease(stickIn), hold = drillA(14, 16, E * .035);
+      ja = reach < 1 ? M(J({ ...baseA, a1: [-40, 30], a2: [-50, 30] }), hold, reach) : hold;
+    } else if (t < T.up) {
+      // worn out: flops onto their back
+      const lie = J({ ...baseA, x: xA - h * .1, anchor: "hip", seat: h * .11, lean: -90, l1: [96, 0], l2: [145, 105], a1: [-60, -40], a2: [-175, 20] });
+      ja = t < T.up - .3 ? M(drillA(14, 16, 0), lie, ease(prog(t, T.flop, T.flop + .35))) : M(lie, J(baseA), ease(prog(t, T.up - .3, T.up)));
+    } else if (t < T.catch) {
+      ja = M(J(baseA), drillA(16, 18, E * .04), ease(prog(t, T.up, T.retry)));
+    } else if (t < T.celebrate) {
+      const jmp = jump(t, T.catch, .6, A.to, A.y, A.back, A.y, h * .5);
+      ja = J({ ...baseA, x: jmp.x, y: jmp.y, ...jmp.pose });
+      oa.bang = 1;
+    } else if (t < T.rest) {
+      const k = (t - T.celebrate) * 7.5, air = Math.max(0, Math.sin(k));
+      ja = J({ ...baseA, x: A.back, bob: air * h * .28, ...(air > .05 ? STAR(Math.sin(k * 2)) : CROUCH) });
+      if (t >= T.morph + .4) ja = J(cheerA);
     } else {
-      Object.assign(a, { a1: { to: { x: xA + h * .1, y: gA.y - h * .4 }, flip: true }, a2: { to: { x: xA - h * .04, y: gA.y - h * .4 } }, nod: -8 });
+      const j0 = J({ ...baseA, x: A.back });
+      const fin = J({ ...baseA, x: A.back, a1: [55, 95], nod: -6, a2: { to: { x: j0.hip.x - h * .08, y: j0.hip.y - h * .03 }, flip: true } });
+      ja = M(J(cheerA), fin, ease(prog(t, T.rest, T.rest + .35)));
+      if (t > T.rest + .2) oa.hand1 = "thumb";
     }
 
-    // B: walks in from the right, watches, blows on it
-    let b = { who: "b", x: xB, y: gB.y, dir: -1, op, ...STAND };
-    if (walking) Object.assign(b, gB.air ? HOP : walkPose((G.B.from - xB) / (h * .32)));
-    else if (t < T.greet) { b.bob = Math.abs(Math.sin((t - T.walk) * 9)) * h * .12; b.a1 = [60, 70]; b.a2 = [-20, 30]; }
-    else if (t < T.fizzle) { Object.assign(b, { lean: 28, nod: 12, l1: [24, 40], l2: [8, 40], a1: { to: { x: xB - h * .14, y: gB.y - h * .22 } }, a2: { to: { x: xB - h * .02, y: gB.y - h * .2 } } }); }
-    else if (t < T.retry) { const s = ease(prog(t, T.fizzle, T.fizzle + .3)); Object.assign(b, { a1: [lerp(10, 100, s), lerp(12, -90, s)], a2: [lerp(-6, -60, s), lerp(10, -60, s)], nod: s * -6 }); }
-    else if (t < T.leap) { Object.assign(b, { lean: 38, nod: 22, l1: [30, 50], l2: [10, 50], a1: { to: { x: xB - h * .16, y: gB.y - h * .26 } }, a2: { to: { x: xB - h * .05, y: gB.y - h * .2 } } }); }
-    else if (t < T.catch) {
-      const turn = t > (T.leap + .35);
-      Object.assign(b, { dir: turn ? 1 : -1, nod: -15, a1: [30, 30], a2: [-10, 20] });
-    } else if (t < T.morph) {
-      const jump = prog(t, T.catch, T.catch + .45);
-      const cheer = Math.sin((t - T.catch) * 14 + 1);
-      Object.assign(b, { dir: 1, bob: Math.sin(jump * Math.PI) * h * .35, a1: [160 + cheer * 10, 10], a2: [150 - cheer * 10, 10], l1: [jump < 1 ? 25 : 4, jump < 1 ? 50 : 0], l2: [jump < 1 ? 5 : -4, jump < 1 ? 40 : 0] });
-      if (t > T.catch + .5) b.bob = Math.abs(Math.sin((t - T.catch - .5) * 7 + 1)) * h * .12;
+    /* ----- B (cavewoman, from the right) ----- */
+    let jb; const ob = { sash: "b", hair: "bone" };
+    const baseB = { x: xB, y: B.y, h, dir: -1, ...STAND };
+    const hug = (x, y, dir) => {
+      const p = { x, y, h, dir, anchor: "hip", seat: h * .08, lean: -12, nod: 10, l1: [132, 100], l2: [124, 92] };
+      const j0 = J(p);
+      return J({ ...p, a1: { to: { x: j0.k1.x - dir * h * .02, y: j0.k1.y + h * .04 } }, a2: { to: { x: j0.k2.x - dir * h * .04, y: j0.k2.y + h * .05 } } });
+    };
+    const watchB = J({ ...baseB, lean: 32, nod: 14, l1: [26, 46], l2: [10, 44], a1: { to: { x: B.to - h * .16, y: B.y - h * .24 } }, a2: { to: { x: B.to - h * .05, y: B.y - h * .22 } } });
+    const armsOut = { ...baseB, x: B.back, y: B.backP.y, a1: [100, 0], a2: [-100, 0], nod: -6 };
+    if (t < T.walk) {
+      const g = ground(xB);
+      jb = J({ ...baseB, y: g.y, ...(g.air ? TUCK : walkPose(Math.PI * (B.from - xB) / (h * .36) + 1)) });
+    } else if (t < T.greet) {
+      const w = Math.sin((t - T.walk) * 16 + 1.5);
+      jb = M(J(baseB), J({ ...baseB, a1: [150 + w * 14, 25] }), ease(prog(t, T.walk + .1, T.walk + .3)));
+    } else if (t < T.flop) {
+      jb = M(J(baseB), watchB, ease(prog(t, T.greet, T.greet + .3)));
+    } else if (t < T.up) {
+      // disappointed: sits down, hugging knees
+      const sit = hug(xB + h * .05, B.y, -1);
+      jb = t < T.up - .3 ? M(watchB, sit, ease(prog(t, T.flop + .1, T.flop + .45))) : M(sit, J(baseB), ease(prog(t, T.up - .3, T.up)));
+    } else if (t < T.catch) {
+      const blow = J({ ...baseB, lean: 40, nod: 26, l1: [32, 54], l2: [12, 52], a1: { to: { x: xB - h * .18, y: B.y - h * .28 } }, a2: { to: { x: xB - h * .06, y: B.y - h * .22 } } });
+      jb = M(J(baseB), blow, ease(prog(t, T.up, T.retry)));
+    } else if (t < T.celebrate) {
+      const jmp = jump(t, T.catch + .05, .6, B.to, B.y, B.back, B.backP.y, h * .55);
+      jb = J({ ...baseB, x: jmp.x, y: jmp.y, ...jmp.pose });
+      ob.bang = 1;
+    } else if (t < T.rest) {
+      const k = (t - T.celebrate) * 7.5 + 1.2, air = Math.max(0, Math.sin(k));
+      jb = J({ ...baseB, x: B.back, y: B.backP.y, bob: air * h * .28, ...(air > .05 ? STAR(Math.sin(k * 2)) : CROUCH) });
+      if (t >= T.morph + .4) { jb = J(armsOut); ob.rays = ease(prog(t, T.morph + .4, T.lit)); }
     } else {
-      Object.assign(b, { dir: 1, a1: [45, 40], a2: [20, 30], nod: -12 });
+      jb = M(J(armsOut), hug(B.back, B.backP.y, -1), ease(prog(t, T.rest + .3, T.rest + .7)));
+      ob.rays = 1 - ease(prog(t, T.rest + .2, T.rest + .5));
     }
 
-    // smoke from the dot
-    let fx = "";
+    /* ----- effects ----- */
     const smoke = (from, to, n, gap) => {
       for (let k = 0; k < n; k++) {
         const born = from + k * gap, age = t - born, life = 1.3;
         if (age < 0 || age > life || born > to) continue;
         const u = age / life;
-        fx += `<circle class="smoke" cx="${f(dot.x + Math.sin(age * 4 + k) * E * .06 + u * E * .08)}" cy="${f(dot.y - E * .06 - u * E * .55)}" r="${f(E * (.025 + u * .06))}" opacity="${f(.55 * (1 - u))}"/>`;
+        fx += `<circle class="smoke" cx="${f(dot.x + Math.sin(age * 4 + k) * E * .06 + u * E * .08)}" cy="${f(dot.y - E * .08 - u * E * .6)}" r="${f(E * (.025 + u * .07))}" opacity="${f(.5 * (1 - u))}"/>`;
       }
     };
-    smoke(T.stick + .5, T.fizzle + .2, 12, .12);
-    smoke(T.retry + .2, T.leap, 20, .09);
-
-    // sparks
-    for (let k = 0; k < 26; k++) {
-      const born = T.sparks + k * .038, age = t - born, life = .45;
-      if (age < 0 || age > life || born > T.leap) continue;
-      const ang = rad(-90 + Math.sin(k * 12.9898) * 70), sp = E * (1 + (k * 7 % 5) * .25);
-      const x = dot.x + Math.cos(ang) * sp * age, y = dot.y - E * .04 + Math.sin(ang) * sp * age + 3 * E * age * age;
+    smoke(T.stick + .4, T.flop + .1, 12, .1);
+    smoke(T.retry + .1, T.catch + .2, 20, .08);
+    for (let k = 0; k < 24; k++) {                       // sparks
+      const born = T.sparks + k * .036, age = t - born, life = .45;
+      if (age < 0 || age > life || born > T.catch + .1) continue;
+      const ang = rad(-90 + Math.sin(k * 12.9898) * 75), sp = E * (1 + (k * 7 % 5) * .25);
+      const x = dot.x + Math.cos(ang) * sp * age, y = dot.y + Math.sin(ang) * sp * age + 3 * E * age * age;
       fx += `<circle class="spark" cx="${f(x)}" cy="${f(y)}" r="${f(E * .018)}" opacity="${f(1 - age / life)}"/>`;
     }
-
-    // the big spark that jumps to the "."
-    const fly = prog(t, T.leap, T.catch);
-    if (t > T.leap && t < T.catch + .05) {
-      for (let k = 6; k >= 0; k--) {
-        const u = ease(clamp(fly - k * .035)), arc = E * .7;
-        const x = lerp(dot.x, fire.x, u), y = lerp(dot.y - E * .05, fire.y, u) - arc * 4 * u * (1 - u);
-        fx += `<circle class="spark big" cx="${f(x)}" cy="${f(y)}" r="${f(E * (.035 - k * .004))}" opacity="${f(1 - k / 7)}"/>`;
-      }
-    }
-
-    // stick (behind A's hands)
-    let stick = "";
-    const sOp = stickIn * (1 - stickOut);
-    if (sOp > 0) {
-      const drop = stickOut * E * .25;
-      if (stickIn < 1) {                                  // A pulls it out from behind their back
-        const sx = lerp(xA - h * .1, dot.x, ease(stickIn)), sy = lerp(gA.y - h * .3, dot.y - E * .04, ease(stickIn));
-        stick = `<path class="stick" opacity="${f(sOp)}" d="M${f(sx)},${f(sy)} l${f(-stickLen * .3 * (1 - stickIn))},${f(-stickLen)}"/>`;
-      } else stick = `<path class="stick" opacity="${f(sOp)}" d="M${f(dot.x - drop * .3)},${f(dot.y - E * .04 + drop)} L${f(stTop.x - drop * .6)},${f(stTop.y + drop)}"/>`;
-    }
-
-    // B's breath while blowing
-    if (t > T.retry + .3 && t < T.leap) {
+    if (t > T.retry && t < T.catch) {                    // her breath
+      const mouth = { x: jb.head.x - jb.hr * 1.1, y: jb.head.y + jb.hr * .3 };
       for (let k = 0; k < 3; k++) {
-        const u = ((t * 2.4 + k / 3) % 1);
-        const x0 = xB - h * .32, y0 = gB.y - h * .74 + k * h * .05;
-        fx += `<path class="puff" opacity="${f(.7 * (1 - u))}" d="M${f(lerp(x0, dot.x + E * .06, u))},${f(y0 + (dot.y - y0) * u * .6)} l${f(-E * .06)},0"/>`;
+        const u = (t * 2.6 + k / 3) % 1;
+        const x = lerp(mouth.x, dot.x + E * .05, u), y = lerp(mouth.y, dot.y - E * .02, u) + (k - 1) * E * .03;
+        fx += `<path class="puff" opacity="${f(.8 * (1 - u))}" d="M${f(x)},${f(y)} l${f(-E * .07)},0"/>`;
       }
     }
 
-    // fire on the "." and then the lightbulb
+    // the stick
+    const drop = prog(t, T.catch, T.catch + .5);
+    if (stickIn > 0 && drop < 1) {
+      if (stickIn < 1) {                                  // pulled out from behind A's back
+        const u = ease(stickIn), b0 = { x: lerp(xA - h * .12, foot.x, u), y: lerp(A.y - h * .3, foot.y, u) };
+        back += `<path class="stick" opacity="${f(stickIn)}" d="M${f(b0.x)},${f(b0.y)} l${f(-len * .4 * (1 - u))},${f(-len)}"/>`;
+      } else {
+        const dx = -drop * E * .3, dy = drop * drop * E * .6;
+        back += `<path class="stick" opacity="${f(1 - drop)}" d="M${f(foot.x + dx)},${f(foot.y + dy)} L${f(top.x + dx - drop * E * .2)},${f(top.y + dy + drop * E * .15)}"/>`;
+      }
+    }
+
+    // the dot → ember → fire → lightbulb
+    const grow = ease(prog(t, T.catch, T.celebrate + .4)), morph = ease(prog(t, T.morph, T.lit));
+    const bh = E * .62, s = bh / 80, by = dot.y + dot.r * .4;   // bulb is 80 units tall, base tip at (30, 84)
     let light = "";
-    const grow = ease(prog(t, T.catch, T.catch + .6)), morph = ease(prog(t, T.morph, T.lit));
-    const bh = E * 0.62, s = bh / 80, bx = fire.x, by = fire.y + E * .04;   // bulb: 80 units tall, base tip at (30, 84)
     if (t > T.catch - .05) {
-      const glowR = E * (.35 + .25 * grow + .2 * morph) * (1 + .05 * Math.sin(t * 9));
-      light += `<circle class="glow" cx="${f(bx)}" cy="${f(by - bh * .62)}" r="${f(glowR)}" opacity="${f(Math.max(grow, morph) * .9)}"/>`;
+      const r = E * (.3 + .3 * grow + .15 * morph) * (1 + .05 * Math.sin(t * 9));
+      light += `<circle class="glow" cx="${f(dot.x)}" cy="${f(dot.y - E * .25)}" r="${f(r)}" opacity="${f(Math.max(grow, morph))}"/>`;
+    }
+    if (morph < 1) {
+      const heat = clamp(prog(t, T.sparks, T.catch) * .6 + grow);
+      light += `<circle class="dot" cx="${f(dot.x)}" cy="${f(dot.y)}" r="${f(dot.r)}" style="fill:rgb(255,${Math.round(255 - 120 * heat)},${Math.round(255 - 200 * heat)})" opacity="${f(1 - morph)}"/>`;
     }
     if (t > T.catch && morph < 1) {
-      const fh = E * .52 * grow * (1 - morph * .6) * (1 + .08 * Math.sin(t * 17) + .05 * Math.sin(t * 29));
-      const fw = fh * .62 * (1 + .06 * Math.sin(t * 23));
-      const sway = Math.sin(t * 11) * fh * .08;
-      const flame = (w, hh, cls) => `<path class="${cls}" d="M${f(bx)},${f(fire.y)} C${f(bx + w * .55)},${f(fire.y)} ${f(bx + w * .55 + sway)},${f(fire.y - hh * .45)} ${f(bx + sway * 2)},${f(fire.y - hh)} C${f(bx - w * .55 + sway)},${f(fire.y - hh * .45)} ${f(bx - w * .55)},${f(fire.y)} ${f(bx)},${f(fire.y)} Z"/>`;
+      const fh = E * .55 * grow * (1 - morph * .6) * (1 + .08 * Math.sin(t * 17) + .05 * Math.sin(t * 29)) + E * .06;
+      const fw = fh * .6 * (1 + .06 * Math.sin(t * 23));
+      const sway = Math.sin(t * 11) * fh * .08, fy = dot.y + dot.r * .3;
+      const flame = (w, hh, cls) => `<path class="${cls}" d="M${f(dot.x)},${f(fy)} C${f(dot.x + w * .55)},${f(fy)} ${f(dot.x + w * .55 + sway)},${f(fy - hh * .45)} ${f(dot.x + sway * 2)},${f(fy - hh)} C${f(dot.x - w * .55 + sway)},${f(fy - hh * .45)} ${f(dot.x - w * .55)},${f(fy)} ${f(dot.x)},${f(fy)} Z"/>`;
       light += `<g opacity="${f(1 - morph)}">${flame(fw, fh, "flame")}${flame(fw * .55, fh * .6, "flame-in")}</g>`;
     }
     if (morph > 0) {
-      const pop = morph < 1 ? 0.6 + 0.4 * morph + Math.sin(morph * Math.PI) * .12 : 1;
-      light += `<g class="cv-bulb" opacity="${f(morph)}" transform="translate(${f(bx)},${f(by)}) scale(${f(s * pop)}) translate(-30,-84)">
+      const pop = morph < 1 ? .6 + .4 * morph + Math.sin(morph * Math.PI) * .12 : 1;
+      light += `<g class="cv-bulb" opacity="${f(morph)}" transform="translate(${f(dot.x + E * .02)},${f(by)}) scale(${f(s * pop)}) translate(-30,-84)">
         <circle class="halo" cx="30" cy="30" r="34"/>
         <path class="glass" d="M30 4 C45 4 54 15 54 28 C54 38 47 44 42 50 C40 53 39 56 39 59 L21 59 C21 56 20 53 18 50 C13 44 6 38 6 28 C6 15 15 4 30 4 Z"/>
         <path class="filament" d="M24 59 L25 40 l2 -5 l2 5 l2 -5 l2 5 L36 59"/>
@@ -309,11 +294,12 @@
         <rect class="cap" x="20" y="59" width="20" height="6" rx="3"/><rect class="cap" x="21" y="65.5" width="18" height="5.5" rx="2.75"/><rect class="cap" x="22.5" y="71.5" width="15" height="5" rx="2.5"/>
         <path class="cap" d="M25 77 h10 q-.5 6 -5 7 q-4.5 -1 -5 -7 z"/>
         <path class="rays" opacity="${f(prog(t, T.lit - .2, T.lit + .2))}" d="M30 -4 v-6 M8 6 l-4 -4 M52 6 l4 -4 M-1 28 h-6 M61 28 h6 M7 49 l-4 4 M53 49 l4 4"/>
-        <rect class="hit" x="-6" y="-8" width="72" height="96" fill="transparent"/>
+        <rect x="-6" y="-8" width="72" height="96" fill="transparent"/>
       </g>`;
     }
 
-    scene.innerHTML = light + stick + figure(a) + figure(b) + fx;
+    oa.op = ob.op = op;
+    scene.innerHTML = back + light + Fig.render(ja, oa) + Fig.render(jb, ob) + fx;
   }
 
   /* ---------- 6. playback ---------- */
@@ -350,7 +336,7 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     G = measure();
     if (!G) return;
-    if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; return; }   // ?cave-t=8.5 freezes a moment (for checking)
+    if (params.has("cave-t")) { frame(+params.get("cave-t")); window.caveFrame = frame; return; }
     if (calm() || (seen && !params.has("cave"))) finish();
     else play();
   });
