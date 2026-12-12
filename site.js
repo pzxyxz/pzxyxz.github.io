@@ -233,6 +233,25 @@
           <td class="subj">${esc(e.subject)}</td></tr>`).join("") + "</tbody></table>"; }).join("");
   }
 
+  /* ───────── reading list next to iLearn ───────── */
+  const shelf = $("#shelf"), BK = window.BOOKS || {};
+  if (shelf) {
+    const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
+    const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
+    const now = BK.reading, next = BK.next || [], later = BK.later || [];
+    const row = (b, n) => `<li><span class="num" aria-hidden="true">${n}</span><span class="t"><span class="bt">${named(b)}</span>${b.author ? `<span class="ba">${esc(b.author)}</span>` : ""}</span></li>`;
+    const cover = b => b.cover
+      ? `<img class="cover" src="${img(b.cover, 512)}" alt="" aria-hidden="true">`
+      : `<div class="cover" aria-hidden="true" style="--h:${hue(b.title)}"><span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author || "")}</span></div>`;
+    shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
+        <div class="book">${cover(now)}<div class="meta"><p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</div></div></section>` : "") +
+      (next.length ? `<section class="next"><h2 class="shelf-label">want to read <span class="n">${next.length}</span></h2><ol>` +
+        next.map((b, k) => row(b, String(k + 1).padStart(2, "0"))).join("") + "</ol></section>" : "") +
+      (later.length ? `<details class="later"><summary><span class="more">show ${later.length} more</span><span class="less">show less</span></summary>
+        <h2 class="shelf-label">backlog</h2><ol>${later.map(b => row(b, "·")).join("")}</ol></details>` : "");
+    if (!shelf.innerHTML) shelf.remove();
+  }
+
   /* ───────── single iWannaLearn entry ───────── */
   const entry = $("#entry");
   if (entry) {
