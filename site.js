@@ -387,6 +387,9 @@
     const LB = window.SITE?.labels || {};
     projList.innerHTML = [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards${g === "eng" ? " framed" : ""}">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
+    // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
+    const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
+    projList.querySelectorAll(".group").forEach(h => stick.observe(h));
     // old links like projects.html#plasma go to the new page
     if (location.hash && P.some(p => p.slug === location.hash.slice(1))) location.replace(`project.html?p=${location.hash.slice(1)}`);
   }
@@ -442,17 +445,59 @@
     art.innerHTML = (window.SITE?.art || []).map((f, i) => zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")).join(""); }
 
 
-  /* ───────── image viewer (accessible dialog) ───────── */
+  /* ───────── card cover → project hero morph (cross-document view transitions; style in style.css) ─────────
+     only the card you opened carries the name, so going forward it grows into the hero and coming back it shrinks into place */
+  const coverOf = url => { const m = /[?&]p=([^&#]+)/.exec(url || ""); return m && document.querySelector(`.card a[href="project.html?p=${m[1]}"] .card-img`); };
+  const nameCover = (el, vt) => { if (!el || reduceMotion()) return; el.style.viewTransitionName = "cover"; vt?.finished.finally(() => el.style.viewTransitionName = ""); };
+  addEventListener("pageswap", e => { if (e.viewTransition) nameCover(coverOf(e.activation?.entry?.url), e.viewTransition); });
+  addEventListener("pagereveal", e => { if (e.viewTransition) nameCover(coverOf(window.navigation?.activation?.from?.url), e.viewTransition); });
+
+  /* ───────── image viewer (accessible dialog) ─────────
+     grows out of the thumbnail you tapped (300ms ease-out), shrinks back faster (150ms ease-in),
+     locks page scroll while open, no caption (alt text stays on the img) */
   const v = document.createElement("div");
   v.className = "viewer"; v.hidden = true; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Enlarged image");
-  v.innerHTML = `<button class="viewer-close">Close ✕</button><img alt=""><p class="viewer-cap"></p>`;
+  v.innerHTML = `<button class="viewer-close">Close ✕</button><img alt="">`;
   document.body.appendChild(v);
-  let opener = null;
-  const close = () => { v.hidden = true; opener?.focus(); };
+  const vim = v.querySelector("img");
+  let opener = null, closing = false;
+  const fromThumb = thumb => {   // transform + crop that put the big image exactly over the thumbnail
+    const a = thumb.getBoundingClientRect(), z = vim.getBoundingClientRect();
+    if (!a.width || !z.width) return { transform: "scale(.9)", clipPath: "inset(0 round 12px)", opacity: 0 };
+    const k = Math.max(a.width / z.width, a.height / z.height);
+    const x = Math.max(0, (z.width * k - a.width) / 2 / k), y = Math.max(0, (z.height * k - a.height) / 2 / k);
+    return { transform: `translate(${a.left + a.width / 2 - (z.left + z.width / 2)}px, ${a.top + a.height / 2 - (z.top + z.height / 2)}px) scale(${k})`,
+             clipPath: `inset(${y}px ${x}px round ${8 / k}px)` };
+  };
+  const big = { transform: "none", clipPath: "inset(0px 0px round 12px)" };
+  const open = t => {
+    opener = t; closing = false;
+    const th = t.querySelector("img");
+    vim.alt = th.alt; vim.src = th.currentSrc || th.src;            // show the loaded thumbnail right away…
+    const big = new Image(); big.onload = () => { if (opener === t && !v.hidden) vim.src = t.dataset.full; }; big.src = t.dataset.full;   // …then swap in the full size
+    const root = document.documentElement, gap = innerWidth - root.clientWidth;   // keep the page from shifting when the scrollbar goes away
+    if (gap > 0) root.style.paddingRight = gap + "px";
+    root.classList.add("viewer-open");
+    v.hidden = false; v.querySelector(".viewer-close").focus({ preventScroll: true });
+    if (reduceMotion()) return;
+    v.animate([{ backgroundColor: "rgba(8,16,36,0)" }, { backgroundColor: "rgba(8,16,36,.96)" }], { duration: 200, easing: "ease-out" });
+    v.querySelector(".viewer-close").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 100, fill: "backwards" });
+    vim.animate([fromThumb(th), big], { duration: 300, easing: "cubic-bezier(.16, 1, .3, 1)" });
+  };
+  const close = () => {
+    if (v.hidden || closing) return;
+    const done = () => { v.hidden = true; closing = false; document.documentElement.classList.remove("viewer-open"); document.documentElement.style.paddingRight = ""; opener?.focus({ preventScroll: true }); };
+    if (reduceMotion()) return done();
+    closing = true;
+    const th = opener?.querySelector("img");
+    v.animate([{ backgroundColor: "rgba(8,16,36,.96)" }, { backgroundColor: "rgba(8,16,36,0)" }], { duration: 150, easing: "ease-in", fill: "forwards" });
+    v.querySelector(".viewer-close").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" });
+    const an = vim.animate([big, th ? fromThumb(th) : { transform: "scale(.9)", clipPath: "inset(0 round 12px)", opacity: 0 }], { duration: 150, easing: "cubic-bezier(.7, 0, .84, 0)", fill: "forwards" });
+    an.onfinish = () => { done(); v.getAnimations({ subtree: true }).forEach(x => x.cancel()); };
+  };
   document.addEventListener("click", e => {
     const t = e.target.closest("button.zoom");
-    if (t) { opener = t; const alt = t.querySelector("img").alt; const im = v.querySelector("img"); im.src = t.dataset.full; im.alt = alt;
-      v.querySelector(".viewer-cap").textContent = alt; v.hidden = false; v.querySelector(".viewer-close").focus(); return; }
+    if (t) { open(t); return; }
     if (!v.hidden && (e.target === v || e.target.closest(".viewer-close"))) close();
   });
   document.addEventListener("keydown", e => {
