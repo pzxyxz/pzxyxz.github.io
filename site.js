@@ -182,7 +182,7 @@
       ["project.html?p=li-ion-soh", "Reading battery health from heat flow", "thesis, in progress"] ] },
     curious: { note: "The fun ones.", items: [
       ["project.html?p=voxvest", "VoxVest, a wearable we built in 24 hours for deafblind people", ""],
-      ["project.html?p=manta-ray", "ManTaRay, a robot manta ray that collects marina plastic", ""],
+      ["project.html?p=manta-ray", "MantaRay, a robot manta ray that collects marina plastic", ""],
       ["art.html", "Things I make for fun", ""],
       ["learn.html", "iWannaLearn: one new thing every week", ""] ] }
   };
@@ -295,7 +295,7 @@
     return `<span class="fill" style="background-image:url('${poster}')"></span><video class="loop" src="${img(f)}" poster="${poster}" ${reduceMotion() ? "" : "autoplay "}muted loop playsinline preload="metadata" aria-hidden="true"></video>`; };
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
-      <span class="card-img${t ? "" : " blank"}">${p.coverVideo ? loopVid(p.coverVideo) : p.cover === "manta" ? `<canvas class="manta-cover" role="img" aria-label="Animated ManTaRay model, fins flapping"></canvas>` : t ? `<span class="fill" style="background-image:url('${img(t, 320)}')"></span><img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
+      <span class="card-img${t ? "" : " blank"}">${p.coverVideo ? loopVid(p.coverVideo) : p.cover === "manta" ? `<canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas>` : t ? `<span class="fill" style="background-image:url('${img(t, 320)}')"></span><img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
       <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
 
   const featured = $("#featured");
@@ -327,7 +327,7 @@
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "")).join("");
       const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img"><span class="fill" style="background-image:url('${img(pic(p), 320)}')"></span>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
-      const hero = p.coverVideo ? `<figure class="hero-img">${loopVid(p.coverVideo)}</figure>` : p.cover === "manta" ? `<figure class="hero-img hero-canvas"><canvas class="manta-cover" role="img" aria-label="Animated ManTaRay model, fins flapping"></canvas></figure>` : p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
+      const hero = p.coverVideo ? `<figure class="hero-img">${loopVid(p.coverVideo)}</figure>` : p.cover === "manta" ? `<figure class="hero-img hero-canvas"><canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas></figure>` : p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
       const gal = (p.gallery || []).filter(([f]) => (!heroPic || hero !== heroPic || f !== pic(p)) && f !== p.coverVideo);
       const figs = gal.length ? `<h2>figures</h2><div class="figs">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;

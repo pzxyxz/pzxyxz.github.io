@@ -159,14 +159,14 @@ window.PROJECTS = [
   {
     slug: "manta-ray",
     group: "eng",
-    title: "ManTaRay",
+    title: "MantaRay",
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
     thumb: "assets/img/mantaray-render.jpg",
     cover: "manta",  // animated cover drawn by manta.js
     meta: { Event: "TechStart 2026", Result: "3rd Place" },
     metric: ["3rd", "place at TechStart 2026"],
-    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
+    lede: "MantaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
     
     sections: [],
     gallery: []
