@@ -83,7 +83,8 @@ window.PROJECTS = [
     title: "ABB: Finger-Safe Barrier",
     subtitle: "NEMA Circuit Breakers",
     tag: "Hardware",
-    thumb: "assets/img/abb/tmax-breakers.jpg",
+    thumb: "assets/img/abb/tmax-breakers.png",
+    object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Product Development Intern", Duration: "3 months" },
     metric: ["UL-67", "compliant accessory shipped"],
     lede:
@@ -233,7 +234,8 @@ window.PROJECTS = [
     title: "ABB: Aux Switch Cam",
     subtitle: "ELSP High Ampacity Safety Switches",
     tag: "Hardware",
-    thumb: "assets/img/abb/high-ampacity-safety-switch.jpg",
+    thumb: "assets/img/abb/high-ampacity-safety-switch.png",
+    object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Design Intern", Duration: "3 months" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:

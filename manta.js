@@ -33,9 +33,6 @@
 
   function frame(ctx, W, H, t) {
     ctx.clearRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W * .5, H * .38, 0, W * .5, H * .5, W * .75);
-    g.addColorStop(0, "#24407a"); g.addColorStop(1, "#162a55");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const S = Math.min(W / 3.1, H / 2.05), ox = W * .5, oy = H * .47;
     const P = p => { const v = view(p); return [ox + v[0] * S, oy + v[1] * S, v[2]]; };
     const poly = (pts, fill, stroke, lw = 1) => { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -44,7 +41,7 @@
     // tail, from the middle of the trailing edge
     const sway = Math.sin(t * 2.2 - 2.6) * 0.07;
     const tail = [[0, te(0) + 0.02, -0.02], [sway * .4, -0.95, -0.05], [sway, -1.4, -0.08]].map(P);
-    ctx.strokeStyle = "rgba(175, 210, 220, .85)"; ctx.lineWidth = Math.max(1, S * .009); ctx.lineCap = "round";
+    ctx.strokeStyle = "#7d9aa3"; ctx.lineWidth = Math.max(1, S * .009); ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(tail[0][0], tail[0][1]); ctx.quadraticCurveTo(tail[1][0], tail[1][1], tail[2][0], tail[2][1]); ctx.stroke();
 
     // the electronics inside, seen through the skin
