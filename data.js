@@ -405,9 +405,9 @@ window.PROJECTS = [
         h: "What I did",
         p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
         items: [
-          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders so you can tell which direction a buzz is coming from."],
+          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders for haptic feedback."],
           ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
-          ["Wiring it all together", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a button into one unit in under 23 hours."],
+          ["", ""],
           ["Hooking up the software", "Connected the hardware to our Python code: OpenCV obstacle detection, speech recognition, and the Morse-code translation scripts."]
         ],
         figs: [
