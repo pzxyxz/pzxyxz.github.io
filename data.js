@@ -590,7 +590,7 @@ window.PROJECTS = [
     meta: { Role: "Creator", Format: "Landscape version", Length: "1:41" },
     lede: "A Wrapped-style recap of RUCC's semester: practicing every Friday and Sunday rain or shine, the year's collabs, new gear, Instagram views and Substack growth, and a thank-you to everyone who kept showing up.",
     video: "assets/img/rucc-wrapped.mp4",
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
+    sections: [{ h: "My Role", p: "I created this video and used Claude as my motion editor!" }],
     gallery: []
   }
 ];
