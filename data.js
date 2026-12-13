@@ -508,14 +508,19 @@ window.PROJECTS = [
     slug: "push-up-for-charity",
     group: "design",
     title: "Push-Up For Charity",
-    subtitle: "Rutgers Calisthenics Club EOY Charity Event",
+    subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
     tag: "UI/UX Design",
-    thumb: "Fw1amUZrHHO5XFgOrFgdTmrATA.png",
-    meta: { Organization: "Rutgers Calisthenics Club" },
-    lede: "Design work for the Rutgers Calisthenics Club end-of-year charity event. Full case study coming soon.",
-    comingSoon: true,
-    sections: [],
-    gallery: []
+    thumb: "assets/img/push-up-dashboard.jpg",
+    focus: "50% 4%",
+    meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Result: "5,000+ push-ups, $1,500+ raised" },
+    metric: ["$1,500+", "raised for kids fighting cancer"],
+    lede: "A charity push-up event run by the Rutgers Calisthenics Club for the Embrace Kids Foundation, which supports kids in New Brunswick fighting cancer and other serious illnesses. Everyone did push-ups, and every dollar raised went straight to the foundation.",
+    sections: [
+      { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. The front end was Framer and HTML/CSS." },
+      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." },
+      { h: "How it went", p: "Together we did over 5,000 push-ups and raised over $1,500 for Embrace Kids." }
+    ],
+    gallery: [["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]]
   },
 
   /* ---------------- Marketing (also under product design) ---------------- */
