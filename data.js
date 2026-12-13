@@ -507,7 +507,7 @@ window.PROJECTS = [
     subtitle: "Design of Mechanical Components",
     tag: "Biomechanics",
     thumb: "SsI5UzkGtNfngO1LRlbRvYXwo.png",
-    meta: { Role: "Cam & hinge CAD, all calculations", Team: "7 people", When: "Sophomore year, spring", Material: "Al 7075-T6" },
+    meta: { Role: "Cam & hinge CAD, all calculations", Team: "7 people", When: "Fall 2025", Material: "Al 7075-T6" },
     metric: ["SF 9.9", "bearing stress @ 2030 N"],
     lede:
       "Designed a purely mechanical, spring-loaded knee brace to assist osteoarthritis patients and post-surgical athletes — an electronics-free mechanism that provides biomechanical support at lower cost and weight.",
@@ -545,7 +545,7 @@ window.PROJECTS = [
       },
       {
         h: "Impact & Results",
-        p: "Validated via SolidWorks static and kinematic simulations. Under worst-case loading the assembly showed a maximum deformation of only 3.24 mm. The goal was a reliable, low-maintenance alternative to electromechanical mobility aids: minimal parts and nothing to charge."
+        p: "CADed in Onshape and validated with SolidWorks static and kinematic simulations. Under worst-case loading the assembly showed a maximum deformation of only 3.24 mm. The goal was a reliable, low-maintenance alternative to electromechanical mobility aids: minimal parts and nothing to charge."
       }
     ],
     gallery: [
