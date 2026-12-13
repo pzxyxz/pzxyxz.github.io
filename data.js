@@ -205,6 +205,10 @@ window.PROJECTS = [
         ]
       },
       {
+        h: "The Problem",
+        p: "A lot of waterways deal with plastic pollution that keeps coming back, especially debris that sinks and is hard to reach. They need a way to keep it clean that's cheaper, more consistent and less labor-intensive. Our answer is an autonomous manta-ray robot that swims in, collects the plastic, and docks to unload."
+      },
+      {
         h: "Why a Manta Ray",
         items: [
           ["Efficient", "Mantas reach about 89% propulsive efficiency, so the robot gets more run time per charge."],
@@ -217,7 +221,7 @@ window.PROJECTS = [
       },
       {
         h: "The Fin Mechanism",
-        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front. I took this into my Design of Mechanisms class as a team project, building on my TechStart idea. I did the first design, CADed all the parts and made the motion study.",
+        p: "The goal was to copy how a real manta moves its fins with an oscillating mechanism: turn a motor's rotation into the fin motion for each stroke, and keep the transmission angles away from dead-center lockup under the water load from swimming. The fin also needs a wave that travels front to back, so the rear of the fin has to lag the front. I took this into my Design of Mechanisms class as a 5-person team project, building on my TechStart idea. I did the first design, CADed all the parts and made the motion study.",
         items: [
           ["Option 1: Watt 6-bar", "Two similar Watt linkages stacked on the motor shaft with a phase difference, from two motors or an offset in the back linkage. It works, but it's 1 to 2 motors, 6 links per side and 2 coupled loops."],
           ["Option 2: 3D Bennett linkage", "Gets 3D flapping out of a single input, which is cool, but it needs ball and sliding joints, 3D spatial kinematics, and it's really sensitive to build error."],
@@ -246,6 +250,15 @@ window.PROJECTS = [
           ["Charging station", "A dock powered by waves and solar panels where the robot recharges."],
           ["Sealed battery pod", "A removable waterproof pod with O-ring seals and a leak sensor."],
           ["Scoop mouth", "A wide front opening with two head fins that funnel debris in, like a real manta."]
+        ]
+      },
+      {
+        h: "References",
+        items: [
+          "Chu, Y., Wang, X., Hao, T., Fu, Y., Duan, Y., & Yu, T. (2025). Design and performance study of a six-bar mechanism underwater robot based on cownose ray bionics. Journal of Marine Science and Engineering, 13(6), 1156.",
+          "Fish, F. E., Schreiber, C. M., Moored, K. W., Liu, G., Dong, H., & Bart-Smith, H. (2016). Hydrodynamic performance of aquatic flapping: Efficiency of underwater flight in the manta. Aerospace, 3(3), 20.",
+          "Huczala, D., Jung, S.-P., & Park, F. C. (2026). Bird-inspired spatial flapping wing mechanism via coupled linkages with single actuator. 2026 23rd International Conference on Ubiquitous Robots (UR), 102–106.",
+          "Ye, L., Liu, H., Ding, Q., Hu, Z., Li, W., Cui, W., & Fan, D. (2026). Deep-sea biomimetic manta ray robots: A comprehensive review based on operational depth spectrum, structures, energy optimization, and control systems. Biomimetics, 11(3), 216."
         ]
       }
     ],
