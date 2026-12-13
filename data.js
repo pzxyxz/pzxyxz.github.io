@@ -645,7 +645,8 @@ window.PROJECTS = [
     title: "Push-Up For Charity",
     subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
     tag: "UI/UX Design",
-    thumb: "assets/img/push-up-yard.jpg",
+    thumb: "assets/img/push-up-dashboard-ui.webp",
+    object: true, screen: true,
     stats: [["5,000+", "push-ups, done together on the Yard"], ["$1,500+", "raised, every dollar to Embrace Kids"]],
     mosaic: "the day",
     meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Partner: "Embrace Kids Foundation" },
@@ -656,6 +657,7 @@ window.PROJECTS = [
       { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
     ],
     gallery: [
+      ["assets/img/push-up-yard.jpg", "The Yard on College Ave during the event"],
       ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
       ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
       ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],

@@ -539,6 +539,9 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
 .card-img.object img { object-fit: contain; padding: 9% 10% 11%; filter: drop-shadow(0 14px 18px rgba(4, 12, 32, .45)); }
 .hero-img.object img { object-fit: contain; padding: 6% 12% 8%; filter: drop-shadow(0 18px 24px rgba(4, 12, 32, .45)); }
 .card-img.object.bleed img, .hero-img.object.bleed img { padding: 4% 0 0; object-position: 50% 100%; }
+/* app screenshots (screen: true) sit bigger on the tile */
+.card-img.object.screen img { padding: 8% 6% 10%; }
+.hero-img.object.screen img { padding: 5% 5% 7%; }
 .contrast .card-img.object, .contrast .hero-img.object { background: #000; }
 
 /* engineering grid: every cover sits on the same navy tile as the cut-outs; photos are framed in it */
