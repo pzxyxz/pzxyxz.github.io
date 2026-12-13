@@ -163,6 +163,7 @@ window.PROJECTS = [
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
     thumb: "assets/img/mantaray-render.jpg",
+    cover: "manta",  // animated cover drawn by manta.js
     meta: { Event: "TechStart 2026", Result: "3rd Place" },
     metric: ["3rd", "place at TechStart 2026"],
     lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
@@ -174,13 +175,13 @@ window.PROJECTS = [
     slug: "fyre",
     group: "eng",
     title: "Fyre",
-    subtitle: "Hackathon × Startup Builder Challenge 2026",
+    subtitle: "RIEEE × RVP Startup Challenge · 1st Place",
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
-    meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "3 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
-    metric: ["3 h", "concept → working aiming prototype"],
+    meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "2.5 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
+    metric: ["2.5 h", "concept → working aiming prototype"],
     lede:
-      "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in three hours and pitched Fyre as a startup.",
+      "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in two and a half hours and pitched Fyre as a startup.",
     sections: [
       {
         h: "My Role",
@@ -204,7 +205,7 @@ window.PROJECTS = [
         ]
       },
       {
-        h: "The 3-Hour Prototype",
+        h: "The 2.5-Hour Prototype",
         items: [
           "Two thermistors monitor two burner zones.",
           "When a reading crosses the threshold, the controller computes the target zone's location.",

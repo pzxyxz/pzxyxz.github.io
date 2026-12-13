@@ -419,6 +419,8 @@ h1 .sig { position: relative; }
 .card a:hover .card-img img { transform: scale(1.03); }
 .card-img.blank { display: flex; align-items: flex-end; padding: 16px; background: linear-gradient(160deg, #22386a, #142853); }
 .card-img.blank span { font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1.05; color: rgba(255, 255, 255, .9); }
+.card-img canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-canvas canvas { width: 100%; height: min(560px, 70vh); display: block; }
 .card-img.blank .stat { display: flex; flex-direction: column; gap: 6px; font-family: var(--sans); font-style: normal; font-size: 14px; line-height: 1.35; color: var(--soft); }
 .card-img.blank .stat b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 64px; line-height: .95; letter-spacing: -.01em; color: var(--ink); }
 .card-t { display: block; margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; }
