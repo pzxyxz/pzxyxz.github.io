@@ -74,6 +74,20 @@
     .ed-box .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
     .ed-box .err { color: #ff9b9b; min-height: 1.4em; }
     .ed-box .hint { font-size: 12.5px; color: rgba(255,255,255,.65); }
+    .ed-check { position: absolute; z-index: 2; width: 20px; height: 20px; padding: 0; border-radius: 50%; cursor: pointer;
+      border: 1.5px solid currentColor; background: rgba(12,26,56,.35); color: inherit; opacity: .75; display: grid; place-items: center;
+      font: 700 11px/1 var(--sans, system-ui); transition: opacity .2s, background .2s, color .2s; }
+    .ed-check::after { content: "✓"; opacity: 0; transition: opacity .2s; }
+    .ed-check:hover, .ed-check:focus-visible { opacity: 1; background: #7be0a5; border-color: #7be0a5; color: #0d2a1b; }
+    .ed-check:hover::after, .ed-check:focus-visible::after { opacity: 1; }
+    .shelf .hb .ed-check { right: 14px; top: 50%; translate: 0 -50%; }
+    .shelf .hb:has(.ed-check) { padding-right: 42px; }
+    .shelf ol.titles li { position: relative; }
+    .shelf ol.titles li:has(.ed-check) { padding-right: 30px; }
+    .shelf ol.titles .ed-check { right: 2px; top: 50%; translate: 0 -50%; color: #fff; }
+    .shelf .now { position: relative; }
+    .shelf .now .ed-check { right: 0; top: 0; color: #fff; }
+    .ed-box em { font-style: italic; color: #fff; }
   `;
   document.head.appendChild(css);
 
@@ -462,6 +476,74 @@ ${lines.map(l => "      " + J(l)).join(",\n")}
       };
     });
 
+  /* ───────── reading list: tick a book when it's finished ─────────
+     The tick moves it into "read" (newest first). Finishing the current book
+     makes the first "next" book the current one. Saves straight to learn.js. */
+  const J = JSON.stringify;
+  const bookLine = b => `{ ${Object.entries(b).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}: ${J(v)}`).join(", ")} }`;
+  const booksSource = B => `window.BOOKS = {
+  reading: ${B.reading ? bookLine(B.reading) : "null"},
+  next: [
+${(B.next || []).map(b => "    " + bookLine(b)).join(",\n")}
+  ],
+  // books you've finished (newest first)
+  read: [
+${(B.read || []).map(b => "    " + bookLine(b)).join(",\n")}
+  ],
+  // the backlog: its own tab in the sidebar
+  later: [
+${(B.later || []).map(b => "    " + bookLine(b)).join(",\n")}
+  ]
+};
+`;
+  const readBooks = text => {               // run just the BOOKS part of learn.js to get the lists as the file has them now
+    const at = text.indexOf("window.BOOKS = {"); if (at < 0) throw new Error("couldn't find the reading list in learn.js");
+    const w = {}; new Function("window", text.slice(at))(w); return { at, B: w.BOOKS };
+  };
+  const addChecks = () => {
+    if (!window.drawShelf) return;
+    document.querySelectorAll(".shelf [data-book]").forEach(el => {
+      const [list] = el.dataset.book.split(":"); if (list === "read" || el.querySelector(".ed-check")) return;
+      const title = el.querySelector(".t, .bt")?.textContent.trim() || "";
+      const b = document.createElement("button"); b.type = "button"; b.className = "ed-check";
+      b.title = "Finished it? Move to read"; b.setAttribute("aria-label", `Mark ${title} as read`);
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); finish(list, title); };
+      el.appendChild(b);
+    });
+  };
+  const finish = (list, title) => {
+    const B0 = window.BOOKS || {}, promote = list === "reading" && (B0.next || [])[0];
+    if ([...edits.keys()].some(el => el.closest(".shelf"))) { msg("Save your text changes in the reading list first."); return; }
+    dialog(`<h2>Finished <em>${esc(title)}</em>?</h2>
+      <p>It moves to <b>read</b>.${promote ? ` <em>${esc(promote.title)}</em> becomes your current book.` : ""}</p>
+      <p class="err" role="alert"></p>
+      <div class="row"><button type="button" class="no">Not yet</button><button type="button" class="go">Mark as read</button></div>`,
+    (box, close) => {
+      $(".no", box).onclick = close;
+      const go = $(".go", box), err = $(".err", box);
+      go.onclick = async () => {
+        go.disabled = true; err.textContent = "Saving…";
+        try {
+          for (let attempt = 0; ; attempt++) {
+            const f = await getFile("learn.js"), { at, B } = readBooks(f.text);
+            let book;
+            if (list === "reading") { if (!B.reading || B.reading.title !== title) throw new Error("the current book changed in learn.js. Refresh and try again.");
+              book = B.reading; B.reading = (B.next || []).shift() || null; }
+            else { const arr = B[list] || [], i = arr.findIndex(b => b.title === title);
+              if (i < 0) throw new Error(`couldn't find ${title} in learn.js. Refresh and try again.`); book = arr.splice(i, 1)[0]; }
+            (B.read ||= []).unshift(book);
+            const text = f.text.slice(0, at) + booksSource(B);
+            try { const r = await putFile("learn.js", text, f.sha, `Finished reading: ${title}`); files["learn.js"] = { sha: r.content.sha, text }; }
+            catch (e) { if (e.status === 409 && attempt === 0) continue; throw e; }
+            window.BOOKS = B; window.drawShelf("read"); addChecks();
+            close(); msg(`Moved ${title} to read ✓ Live in about a minute.`);
+            break;
+          }
+        } catch (e) { err.textContent = e.status ? why(e) : `Didn't save: ${e.message}`; go.disabled = false; }
+      };
+    });
+  };
+
   /* ───────── on / off ───────── */
   const start = async () => {
     if (!token()) { askForToken(start); return; }
@@ -478,6 +560,7 @@ ${lines.map(l => "      " + J(l)).join(",\n")}
     document.addEventListener("focusin", onFocus); document.addEventListener("focusout", onBlur);
     document.addEventListener("keydown", onKey); document.addEventListener("paste", onPaste);
     document.addEventListener("click", onClick, true);
+    addChecks();
     paintBar();
   };
   const stop = reload => { ss.set(ON_KEY, null); edits.clear(); if (reload) location.replace(location.pathname + location.search.replace(/[?&]edit\b[^&]*/, "").replace(/^&/, "?")); };
