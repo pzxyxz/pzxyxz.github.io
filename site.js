@@ -244,10 +244,12 @@
   const RECS_URL = window.SITE?.recsUrl || "";   // where recs are saved and read from (set in data.js once it exists)
   let recsCache = null;
   const recsPane = () => `<div class="recs">
-      <ol class="titles rec-list" aria-live="polite"><li class="dim">${RECS_URL ? "loading…" : "no recs yet. be the first."}</li></ol>
-      <form class="rec-form" autocomplete="off">
-        <label class="shelf-label" for="rec-q">recommend me a book</label>
-        <div class="rec-search"><input id="rec-q" type="search" placeholder="title or author, any spelling" aria-describedby="rec-hint" aria-autocomplete="list" aria-controls="rec-opts" aria-expanded="false" role="combobox">
+      <div class="rec-view"><select class="rec-switch" aria-label="Recs view">
+        <option value="list">recommended books</option><option value="form">recommend a book</option></select></div>
+      <div class="rec-pane-list"><ol class="titles rec-list" aria-live="polite"><li class="dim">${RECS_URL ? "loading…" : "no recs yet. be the first."}</li></ol>
+        <button type="button" class="rec-go">recommend a book →</button></div>
+      <form class="rec-form" autocomplete="off" hidden>
+        <div class="rec-search"><input id="rec-q" type="search" placeholder="title or author, any spelling" aria-label="Search for a book" aria-describedby="rec-hint" aria-autocomplete="list" aria-controls="rec-opts" aria-expanded="false" role="combobox">
           <ul class="rec-opts" id="rec-opts" role="listbox" hidden></ul></div>
         <p class="rec-pick" hidden></p>
         <input class="rec-name" name="from" placeholder="your name (optional)" maxlength="60" aria-label="Your name (optional)">
@@ -255,7 +257,7 @@
         <button type="submit" class="rec-send" disabled>send rec</button>
         <p class="rec-hint dim" id="rec-hint" role="status"></p>
       </form></div>`;
-  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from ? `<span class="from">from ${esc(r.from)}</span>` : ""}</li>`;
+  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from || r.why ? `<span class="from">${r.from ? "from " + esc(r.from) : ""}${r.from && r.why ? ": " : ""}${r.why ? "“" + esc(r.why) + "”" : ""}</span>` : ""}</li>`;
   const showRecs = () => { const ol = $(".rec-list"); if (!ol || !recsCache) return;
     ol.innerHTML = recsCache.length ? recsCache.map(recRow).join("") : `<li class="dim">no recs yet. be the first.</li>`; };
   const loadRecs = async () => { if (!RECS_URL || recsCache) return showRecs();
@@ -265,6 +267,9 @@
   const wireRecs = () => {
     const form = $(".rec-form"); if (!form) return;
     loadRecs();
+    const sw = $(".rec-switch"), listP = $(".rec-pane-list");
+    const view = v => { sw.value = v; listP.hidden = v !== "list"; form.hidden = v !== "form"; if (v === "form") $("#rec-q").focus({ preventScroll: true }); };
+    sw.onchange = () => view(sw.value); $(".rec-go").onclick = () => view("form");
     const q = $("#rec-q"), opts = $("#rec-opts"), pickP = $(".rec-pick", form), send = $(".rec-send", form), hint = $(".rec-hint", form);
     let picked = null, timer, seq = 0, found = [];
     const close = () => { opts.hidden = true; q.setAttribute("aria-expanded", "false"); };
@@ -301,8 +306,8 @@
       send.disabled = true; hint.textContent = "sending…";
       const rec = { title: picked.title, author: picked.author, from: $(".rec-name", form).value.trim(), why: $(".rec-why", form).value.trim() };
       try { await fetch(RECS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) });
-        hint.textContent = "thank you! it'll show up here once I've seen it.";
-        picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
+        (recsCache ||= []).unshift(rec); showRecs(); view("list");   // shows up straight away in "recommended books"
+        hint.textContent = ""; picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
       catch { hint.textContent = "that didn't send. try again?"; send.disabled = false; } });
   };
 
