@@ -454,3 +454,4 @@ h1 .sig { position: relative; }
 .card-img.object img { object-fit: contain; padding: 8%; }
 .hero-img.object img { object-fit: contain; padding: 6% 10%; }
 .contrast .card-img.object, .contrast .hero-img.object { background: #fff; }
+.card-img.water, .hero-img.water { background: #145377; }
