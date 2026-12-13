@@ -238,8 +238,9 @@
   }
 
   /* ───────── reading list next to iLearn ───────── */
-  const shelf = $("#shelf"), BK = window.BOOKS || {};
-  if (shelf) {
+  const shelf = $("#shelf");
+  // drawn by a function so edit mode can redraw it after moving a book (window.drawShelf("read"))
+  const drawShelf = (open = "next") => { const BK = window.BOOKS || {};
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
@@ -251,26 +252,28 @@
       ["#6b3a5a", "#f6dfe6"], ["#8d9fd6", INK], ["#2e2f6e", GILT], ["#c98aa0", "#2a1530"], ["#a28cc9", INK], ["#f3eef4", "#4b2a5e"],
       ["#4a6a9a", "#f3eef4"], ["#c6b6e0", INK]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
-    const book = (b, k, off) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
-      return `<li class="hb" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
+    const book = (b, k, off, list) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
+      return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
         <span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`; };
     const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length);
-    shelf.innerHTML = (now ? `<section class="now"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
+    const first = Math.max(0, tabs.findIndex(t => t[0] === open));
+    shelf.innerHTML = (now ? `<section class="now" data-book="reading"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
         <div class="open-book" aria-hidden="true"><span></span><span></span></div>
         <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
-          `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}</button>`).join("")}</div>` +
-        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}>${id === "later"
-          ? `<ol class="titles">${list.map(b => `<li><span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`).join("")}</ol>`   // the backlog is long: a plain list, not a pile
-          : `<ol class="stack">${list.map((b, i) => book(b, i, off)).join("")}</ol>`}</div>`).join("") : "");
+          `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${k === first}" tabindex="${k === first ? 0 : -1}">${name}</button>`).join("")}</div>` +
+        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k !== first ? " hidden" : ""}>${id === "later"
+          ? `<ol class="titles">${list.map((b, i) => `<li data-book="later:${i}"><span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`).join("")}</ol>`   // the backlog is long: a plain list, not a pile
+          : `<ol class="stack">${list.map((b, i) => book(b, i, off, id)).join("")}</ol>`}</div>`).join("") : "");
     const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
     const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
       $("#" + x.getAttribute("aria-controls")).hidden = !on; });
     tabBtns.forEach((btn, k) => { btn.addEventListener("click", () => pick(btn));
       btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
         const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
-    if (!shelf.innerHTML) shelf.remove();
-  }
+    shelf.hidden = !shelf.innerHTML;
+  };
+  if (shelf) { drawShelf(); window.drawShelf = drawShelf; }
 
   /* ───────── single iWannaLearn entry ───────── */
   const entry = $("#entry");
