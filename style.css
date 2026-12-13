@@ -214,6 +214,10 @@ dl.skills dd { margin: 0; }
 .shelf .hb .t a { color: inherit; }
 .shelf .hb .a { max-width: 100%; font: 600 7.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf .pane-read .hb .a::after { content: " ✓"; letter-spacing: 0; }
+.shelf ol.titles { list-style: none; margin: 0; padding: 0; }
+.shelf ol.titles li { margin: 0; padding: 6px 2px 5px; border-bottom: 1px solid var(--rule); }
+.shelf ol.titles .t { display: block; font: var(--pen-style, normal) 400 15px/1.2 var(--pen); color: var(--ink); }
+.shelf ol.titles .a { display: block; margin-top: 2px; font: 600 8px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
 
 @media (max-width: 860px) {
   .learn-grid { grid-template-columns: 1fr; gap: 8px; }
