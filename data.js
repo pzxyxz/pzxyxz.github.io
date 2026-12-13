@@ -527,10 +527,10 @@ window.PROJECTS = [
     tag: "Marketing",
     thumb: "assets/img/ru-strong-streetlifting-poster.jpg",
     meta: { Role: "Creator", Format: "Vertical reel", Length: "0:19" },
-    lede: "Reel for RUCC's streetlifting tryouts. It's cut from practice footage of weighted dips and weighted muscle-ups and ends on the tryouts card.",
+    lede: "RUCC competes in USCCO's college competitions. For this, we want to bring the best from our school. Along with building community, our mission is to also inspire others and show what's possible! My love for RUCC and its mission goes beyond what can be put simply. This reel was created for the purpose of marketing tryouts and showing what our club can do!",
     video: "assets/img/ru-strong-streetlifting.mp4",
     vertical: true,
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
+    sections: [{ h: "My Role", p: "I created this video with Claude as my motion editor!" }],
     gallery: []
   },
   {
