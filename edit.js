@@ -2,14 +2,17 @@
    EDIT MODE — change the site's words right on the page, then save to GitHub.
 
    Only works on a device that has your GitHub key saved. Visitors never see
-   any of this. To set it up on a new device, open any page with ?edit at the
-   end of the address, e.g.  https://pzxyxz.github.io/?edit
+   any of this. To set it up on a new device, open any page with
+   ?edit=<your secret word> at the end of the address. Only the word's
+   fingerprint (SETUP_HASH) is stored here, so reading this file doesn't
+   reveal it. A wrong or missing word shows nothing at all.
 
    How saving works: each "Save" makes a commit on the main branch of
    pzxyxz/pzxyxz.github.io (same as editing on github.com), and GitHub Pages
    puts it live about a minute later.
    ========================================================================= */
-(() => {
+(async () => {
+  const SETUP_HASH = "747aea658f086b165b52938482f800b963c8366b6b6514967f5180423a38e4da";   // sha-256 of the secret setup word
   const REPO = "pzxyxz/pzxyxz.github.io", BRANCH = "main";
   const TOKEN_KEY = "edit-token", ON_KEY = "edit-on";
   const DATA_FILES = ["data.js", "learn.js"];
@@ -22,8 +25,18 @@
                set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
   const ss = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } },
                set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
-  const asked = new URLSearchParams(location.search).has("edit") || location.hash === "#edit";
-  if (!asked && !ls.get(TOKEN_KEY)) return;          // a normal visitor: do nothing at all
+  const editParam = new URLSearchParams(location.search).get("edit");
+  const asked = editParam !== null;
+  if (!ls.get(TOKEN_KEY)) {                          // not set up on this device yet
+    if (!asked) return;                              // a normal visitor: do nothing at all
+    let hash = "";
+    try { hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(editParam)))].map(b => b.toString(16).padStart(2, "0")).join(""); } catch {}
+    if (hash !== SETUP_HASH) return;                 // wrong word: still nothing
+  }
+  if (asked) {                                       // take the word back out of the address bar
+    const q = new URLSearchParams(location.search); q.delete("edit");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+  }
 
   const $ = (s, r = document) => r.querySelector(s);
   const norm = s => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -385,7 +398,7 @@
     <div class="row"><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
     (box, close) => {
       $(".go", box).onclick = close;
-      $(".forget", box).onclick = () => { if (window.confirm("Remove your GitHub key from this browser? You can paste it again later with ?edit.")) { ls.set(TOKEN_KEY, null); close(); stop(true); pen?.remove(); } };
+      $(".forget", box).onclick = () => { if (window.confirm("Remove your GitHub key from this browser? You can set it up again later with your secret ?edit= link.")) { ls.set(TOKEN_KEY, null); close(); stop(true); pen?.remove(); } };
     });
 
   /* ───────── save ───────── */
