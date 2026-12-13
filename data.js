@@ -520,7 +520,11 @@ window.PROJECTS = [
       { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." },
       { h: "How it went", p: "Together we did over 5,000 push-ups and raised over $1,500 for Embrace Kids." }
     ],
-    gallery: [["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]]
+    gallery: [
+      ["assets/img/push-up-line.jpg", "A round of push-ups on the Yard, with the dashboard on the board behind"],
+      ["assets/img/push-up-tarp.jpg", "Setting up for the next round"],
+      ["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]
+    ]
   },
 
   /* ---------------- Marketing (also under product design) ---------------- */
