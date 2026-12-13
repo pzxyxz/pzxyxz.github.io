@@ -92,28 +92,85 @@ window.PROJECTS = [
     meta: { Industry: "Electrification", Role: "R&D Product Development Engineering Intern", Location: "Bloomfield, CT", When: "Summer 2026" },
     metric: ["UL-67", "compliant accessory shipped"],
     lede:
-      "My summer 2026 internship on ABB's NEMA Circuit Breakers team. I worked on new product development, design validation, testing and manufacturing support for low-voltage circuit breakers.",
+      "My summer 2026 internship on ABB's NEMA Circuit Breakers team. I worked on new product development, design validation, testing and manufacturing support for low-voltage circuit breakers. My projects ranged from taking an accessory from first concept through production release, to improving validation methods and automating breaker testing.",
     sections: [
       {
-        h: "Finger-Safe Barrier",
-        p: "I owned a new safety accessory for 2- and 3-pole breakers from concept through production release: concepts in Creo, FEA in ANSYS, several rounds of 3D-printed prototypes tested against UL-67 requirements, then DFA and DFMEA before handing off an injection-molded design that met the standard."
+        "h": "Finger-Safe Barrier for 2- and 3-Pole Breakers",
+        "items": [
+          [
+            "Challenge",
+            "When circuit breakers are reverse-fed inside lighting panels, live conductors can stay exposed on the load side even with the breaker switched off. UL-67 calls for a finger-safe barrier, and it had to work with multiple wire sizes and the existing breaker geometry."
+          ],
+          [
+            "My Role",
+            "I owned the design and development of the barrier from concept through production release."
+          ]
+        ]
       },
       {
-        h: "Better Test Methods",
-        p: "Some breaker validation measurements weren't consistent, so I helped track down why and designed a custom tool and fixture for trip force and contact depression testing. The new method got adopted into the test process."
+        "h": "What I Did",
+        "items": [
+          "Came up with and iterated on multiple barrier concepts in Creo, balancing safety, manufacturability and ease of assembly.",
+          "Used ANSYS FEA to check deformation and catch failure modes before physical testing.",
+          "Built and tested prototypes against UL-67 finger probe requirements and worst-case cable setups.",
+          "Did DFA and DFMEA to cut down risk before release.",
+          "Worked with engineers to refine the injection-molded geometry, material and tooling."
+        ],
+        "note": "Outcome: the final injection-molded design met CSA/UL-67 requirements and was quoted as an accessory kit for both 2-pole and 3-pole breakers."
       },
       {
-        h: "Automated Test Rig",
-        p: "Proposed a Raspberry Pi based setup to automate part of breaker testing that was being done by hand, and worked out how it would capture and export the data. My first time reading a PCB circuit and using GPIO."
+        "h": "Better Trip Force and Contact Depression Testing",
+        "items": [
+          [
+            "Challenge",
+            "Existing validation methods gave inconsistent measurements because the test setup didn't match real operating conditions."
+          ],
+          [
+            "My Role",
+            "I designed and validated a new force tool and fixture method for trip force and contact depression testing."
+          ],
+          "Dug into why the results didn't line up (root cause analysis).",
+          "Designed a custom tool to apply force more consistently during trip testing.",
+          "Reworked fixture concepts so they better matched how the breaker is actually assembled.",
+          "Checked the tool in ANSYS before testing, then compared test results against spec."
+        ],
+        "note": "Outcome: measurements got a lot more accurate and repeatable, and the method was adopted into the test process."
       },
       {
-        h: "Manufacturing Support",
-        p: "Built breakers for pre-UL and UL testing, wrote an assembly guide that's now used for training, helped with root cause analysis on test results, and made GD&T drawings in Creo."
+        "h": "Automated Contact Depression Test Rig",
+        "items": [
+          [
+            "Challenge",
+            "Checking for contact discontinuity meant manual multimeter readings, which were slow and easy to get wrong."
+          ],
+          [
+            "My Role",
+            "I started an automated sensing setup to speed up data collection during contact depression testing."
+          ],
+          "Proposed a Raspberry Pi based test setup.",
+          "Read and integrated a voltage-sensing PCB circuit, my first time reading a PCB circuit and using GPIO.",
+          "Worked out the logic for capturing and exporting voltage-versus-time data.",
+          "Supported UL-489 qualification testing and failure investigations."
+        ],
+        "note": "Outcome: a proposed setup for automated contact depression testing that makes measurements simpler and more repeatable for future validation."
       },
       {
-        h: "Looking Back",
-        p: "Everyone was willing to share what they knew, so I learned a lot across really different areas.",
-        figs: [["assets/img/abb-nema/team-dinner.jpg", "Dinner with the team"]]
+        "h": "Manufacturing & Documentation Support",
+        "items": [
+          "Wrote a 10-page breaker assembly SOP that's now used to train new employees and manufacturing teams.",
+          "Assembled 20+ breakers for pre-UL and UL testing.",
+          "Made GD&T drawings for legacy parts in Creo."
+        ]
+      },
+      {
+        "h": "Looking Back",
+        "p": "Everyone was willing to share what they knew, so I learned a lot across really different areas.",
+        "figs": [
+          [
+            "assets/img/abb-nema/team-dinner.jpg",
+            "Dinner with the team"
+          ]
+        ]
       }
     ],
     gallery: []
@@ -298,29 +355,61 @@ window.PROJECTS = [
     meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
-      "My summer 2025 internship on ABB's ELSP team, designing and validating mechanisms for high-ampacity safety switches.",
+      "My summer 2025 internship on ABB's ELSP team. The challenge: a reliable switching mechanism inside a tight electromechanical assembly, with precise actuation, durability and compatibility with existing systems.",
     sections: [
       {
-        h: "Auxiliary Switch Kit",
-        p: "I owned the mechanical design of a new cam-follower mechanism, from Creo CAD through prototypes. I used tolerance stack-ups to make sure the cam engaged every time and to slim the design down, and FEA to check the mounting bracket. It passed UL-98 endurance testing and is now a launched product.",
-        figs: [
-          ["CglOge7TlvUCKrTBj3fs8ATacQ0.png", "Auxiliary switch kit on bracket"],
-          ["TluDrIZBcJubKZyrxOC3aui4baA.png", "Cam prototype"],
-          ["hniwRbloibKonKVUSEnFah1YBJU.png", "Polycarbonate cam"]
+        "h": "Auxiliary Switch Kit",
+        "items": [
+          [
+            "Kinematic Design",
+            "Owned the end-to-end mechanical design of a new cam-follower mechanism. Turned the required dwell and displacement into manufacturable Creo geometry, and went through a lot of cams to get there."
+          ],
+          [
+            "Analytical Validation",
+            "Worst-case tolerance stack-ups made sure the cam hit the lever every time and let me shrink the dimensions. ANSYS FEA made sure the mounting bracket held up under thick-cable loading."
+          ],
+          [
+            "The Result",
+            "Passed UL-98 endurance testing for 20,000 cycles with almost zero wear. Delivered production-ready CAD with a thinner bracket and a smaller cam."
+          ],
+          [
+            "Materials",
+            "Cold-rolled low-carbon steel bracket, polycarbonate final cam, 3D-printed PLA test cams."
+          ]
+        ],
+        "note": "Now a fully launched product.",
+        "figs": [
+          [
+            "CglOge7TlvUCKrTBj3fs8ATacQ0.png",
+            "Auxiliary switch kit on bracket"
+          ],
+          [
+            "TluDrIZBcJubKZyrxOC3aui4baA.png",
+            "Cam prototype"
+          ],
+          [
+            "hniwRbloibKonKVUSEnFah1YBJU.png",
+            "Polycarbonate cam"
+          ]
         ]
       },
       {
-        h: "Pivot Pin Redesign",
-        p: "Proposed a fix for a pivot pin that wore down and made the handle stick, and checked the concepts in ANSYS. It didn't end up getting used, but it was good simulation practice.",
-        figs: [["sJsiz2YutTh5ePgA1PDQNp454HE.jpeg", "Pivot pin in launched handle mechanism"]]
+        "h": "Pivot Pin Redesign",
+        "p": "The existing steel pivot pin wore down from metal-on-metal contact (galling), and the rivet force sometimes restricted rotation, so the handle would stick. I worked out running-fit dimensions for a cap over the pin, came up with two concepts, and recommended a stainless steel cap with a larger slot to stop the binding, checked in ANSYS. It didn't end up getting used, but it was good simulation practice.",
+        "figs": [
+          [
+            "sJsiz2YutTh5ePgA1PDQNp454HE.jpeg",
+            "Pivot pin in launched handle mechanism"
+          ]
+        ]
       },
       {
-        h: "Testing",
-        p: "Ran and supported UL-98 certification tests and helped set up short-circuit testing at KEMA for a production launch."
+        "h": "UL-98 Validation Testing",
+        "p": "Ran and supported 10+ UL-98 certification tests, including rotor break, gasket compression, temperature rise, hose down, handle force, pole resistance and overload. At KEMA I helped with short-circuit testing, building and wiring samples for the 1200 A switch production launch."
       },
       {
-        h: "Looking Back",
-        p: "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions, and I left a lot more detail oriented with experience I've carried into a lot of projects since."
+        "h": "Looking Back",
+        "p": "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions, and I left a lot more detail oriented with experience I've carried into a lot of projects since."
       }
     ],
     gallery: []
