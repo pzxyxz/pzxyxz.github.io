@@ -8,6 +8,9 @@
    root, then change IMG_BASE to "assets/img/". */
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
+/* The projects shown big on the home page, in this order (use each project's slug). */
+window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
+
 window.SITE = {
   name: "Preisha Mishra",
   tagline: "Building things that move us forward :)",
@@ -77,10 +80,11 @@ window.PROJECTS = [
   {
     slug: "abb-nema",
     group: "eng",
-    title: "ABB Internship",
+    title: "ABB: Finger-Safe Barrier",
     subtitle: "NEMA Circuit Breakers",
     tag: "Hardware",
-    thumb: "KObvA5lX8vVJAj0S7U4DpwoxD4.jpg",
+    thumb: "assets/img/abb/tmax-breakers.png",
+    object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Product Development Intern", Duration: "3 months" },
     metric: ["UL-67", "compliant accessory shipped"],
     lede:
@@ -156,12 +160,14 @@ window.PROJECTS = [
   {
     slug: "manta-ray",
     group: "eng",
-    title: "ManTaRay",
+    title: "MantaRay",
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
-    thumb: "",
+    thumb: "assets/img/mantaray-render.jpg",
+    cover: "manta",  // animated cover drawn by manta.js
     meta: { Event: "TechStart 2026", Result: "3rd Place" },
-    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
+    metric: ["3rd", "place at TechStart 2026"],
+    lede: "MantaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750–1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. Placed 3rd overall at TechStart 2026 as a team of three.",
     
     sections: [],
     gallery: []
@@ -170,13 +176,14 @@ window.PROJECTS = [
     slug: "fyre",
     group: "eng",
     title: "Fyre",
-    subtitle: "Hackathon × Startup Builder Challenge 2026",
+    subtitle: "RIEEE × RVP Startup Challenge · 1st Place",
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
-    meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "3 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
-    metric: ["3 h", "concept → working aiming prototype"],
+    coverVideo: "assets/img/fyre-cover.mp4",  // loops on the card and at the top of the page
+    meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "2.5 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
+    metric: ["2.5 h", "concept → working aiming prototype"],
     lede:
-      "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in three hours and pitched Fyre as a startup.",
+      "Fyre is a stove-top fire suppression system that watches the pan itself, not the smoke. A thermal sensor flags a burner as it approaches oil's smoke point, a two-motor 5-bar linkage swings a nozzle directly over the hottest spot, and the system cuts power or gas and releases a small dry-chemical burst on that one pan, then alerts you or your family. We built a working prototype in two and a half hours and pitched Fyre as a startup.",
     sections: [
       {
         h: "My Role",
@@ -200,7 +207,7 @@ window.PROJECTS = [
         ]
       },
       {
-        h: "The 3-Hour Prototype",
+        h: "The 2.5-Hour Prototype",
         items: [
           "Two thermistors monitor two burner zones.",
           "When a reading crosses the threshold, the controller computes the target zone's location.",
@@ -224,10 +231,11 @@ window.PROJECTS = [
   {
     slug: "abb-elsp",
     group: "eng",
-    title: "ABB Internship",
+    title: "ABB: Aux Switch Cam",
     subtitle: "ELSP High Ampacity Safety Switches",
     tag: "Hardware",
-    thumb: "BuKSXAXQsatqurv8BCXNDgSnU2k.jpg",
+    thumb: "assets/img/abb/high-ampacity-safety-switch.png",
+    object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Design Intern", Duration: "3 months" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
@@ -324,25 +332,27 @@ window.PROJECTS = [
     title: "VoxVest",
     subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
-    thumb: "aVAMmW6sht4Qpg7loElMDhhaWM.png",
+    thumb: "assets/img/voxvest/cutout.webp",
+    object: true,
+    bleed: true,
     meta: { Role: "Hardware Development, CAD & System Integration", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
-      "Design and build a functional, low-cost wearable system to grant deafblind individuals independent spatial awareness and bidirectional communication — all within a 24-hour design sprint.",
+      "A low-cost wearable that gives deafblind people a sense of what's around them and a way to have a two-way conversation. We designed and built it in 24 hours.",
     sections: [
       {
-        h: "My Role & Core Contributions",
-        p: "Operating under extreme time constraints, I led the physical architecture and hardware integration, transforming a loose network of sensors and microprocessors into an ergonomic, body-worn prototype.",
+        h: "What I did",
+        p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
         items: [
-          ["Rapid Prototyping & Physical Architecture", "Modeled and iterated CAD on the fly for an unobtrusive wearable form factor. Strategically mapped and mounted vibration motors just above the user's shoulders for intuitive, directional haptic feedback."],
-          ["Agile Hardware Development", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a tactile input button into a cohesive unit in under 23 hours."],
-          ["Real-Time System Integration", "Bridged the physical hardware and the Python software architecture — tying together OpenCV obstacle detection, SpeechRecognition APIs, and custom Morse-code translation scripts."]
+          ["Designing it to be worn", "Modeled the CAD as we went so it would sit flat on the body, and placed the vibration motors just above the shoulders so you can tell which direction a buzz is coming from."],
+          ["Wiring it all together", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a button into one unit in under 23 hours."],
+          ["Hooking up the software", "Connected the hardware to our Python code: OpenCV obstacle detection, speech recognition, and the Morse-code translation scripts."]
         ]
       },
       {
-        h: "Impact & Results",
-        p: "Delivered a fully functional, bidirectional prototype before the deadline. The system operates in two states: navigating via varying haptic frequencies, and conversing via haptic/audio Morse code translation. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon for its functional execution and accessible approach to assistive tech."
+        h: "How it went",
+        p: "We had a working two-way prototype before the deadline. It runs in two modes: navigation, where vibrations at different speeds tell you where things are, and conversation, where speech becomes Morse code you can feel and your taps get read out loud. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon."
       }
     ],
     gallery: [
