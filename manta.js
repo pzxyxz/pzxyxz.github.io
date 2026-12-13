@@ -1,4 +1,4 @@
-/* Animated MantaRay cover: a see-through manta swimming in open water, whose fins flap with a wave
+/* Animated MantaRay cover: a see-through manta whose fins flap with a wave
    running front to back, like the crank-rocker mechanism drives them.
    Any <canvas class="manta-cover"> on the page gets it. Pure canvas, no assets.
    Holds still for reduce-motion, and pauses when it's off screen. */
@@ -31,43 +31,12 @@
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const LIGHT = (() => { const l = [-0.35, 0.45, 0.82], n = Math.hypot(...l); return l.map(c => c / n); })();
 
-  // drifting specks in the water, seeded so every load looks the same
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const SPECKS = Array.from({ length: 46 }, () => ({ x: rnd(), y: rnd(), r: .4 + rnd() * 1.3, v: .006 + rnd() * .012, ph: rnd() * 6.28, front: rnd() < .18 }));
-
-  function water(ctx, W, H, t) {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#2b7f9e"); g.addColorStop(.45, "#145377"); g.addColorStop(1, "#0a2645");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // light from the surface, glowing at the top
-    const glow = ctx.createRadialGradient(W * .42, -H * .25, 0, W * .42, -H * .25, H * 1.1);
-    glow.addColorStop(0, "rgba(190, 240, 255, .35)"); glow.addColorStop(1, "rgba(190, 240, 255, 0)");
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    // soft god rays, slowly swaying
-    ctx.save(); ctx.globalCompositeOperation = "lighter";
-    for (let k = 0; k < 5; k++) {
-      const x = W * (.12 + k * .2) + Math.sin(t * .23 + k * 1.7) * W * .04, w = W * (.05 + (k % 3) * .025), lean = W * .22;
-      const a = .05 + .03 * Math.sin(t * .4 + k * 2.1);
-      const rg = ctx.createLinearGradient(0, 0, 0, H * .95);
-      rg.addColorStop(0, `rgba(200, 245, 255, ${a})`); rg.addColorStop(1, "rgba(200, 245, 255, 0)");
-      ctx.fillStyle = rg; ctx.beginPath();
-      ctx.moveTo(x - w * .3, 0); ctx.lineTo(x + w * .3, 0); ctx.lineTo(x + lean + w, H); ctx.lineTo(x + lean - w, H); ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }
-  function specks(ctx, W, H, t, front) {
-    for (const s of SPECKS) {
-      if (s.front !== front) continue;
-      const y = ((s.y - t * s.v) % 1 + 1) % 1, x = s.x + Math.sin(t * .5 + s.ph) * .012;
-      const r = s.r * (front ? 1.8 : 1) * Math.max(1, W / 600);
-      ctx.fillStyle = `rgba(220, 245, 255, ${front ? .22 : .35 * (1 - y * .5)})`;
-      ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, 6.283); ctx.fill();
-    }
-  }
-
   function frame(ctx, W, H, t) {
-    water(ctx, W, H, t); specks(ctx, W, H, t, false);
-    const S = Math.min(W / 3.1, H / 2.05), ox = W * .5 + Math.sin(t * .31) * W * .015, oy = H * .47 + Math.sin(t * .6) * H * .025;
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W * .5, H * .38, 0, W * .5, H * .5, W * .75);   // deep water
+    g.addColorStop(0, "#24407a"); g.addColorStop(1, "#162a55");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const S = Math.min(W / 3.1, H / 2.05), ox = W * .5, oy = H * .47;
     const P = p => { const v = view(p); return [ox + v[0] * S, oy + v[1] * S, v[2]]; };
     const poly = (pts, fill, stroke, lw = 1) => { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
       if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
@@ -75,7 +44,7 @@
     // tail, from the middle of the trailing edge
     const sway = Math.sin(t * 2.2 - 2.6) * 0.07;
     const tail = [[0, te(0) + 0.02, -0.02], [sway * .4, -0.95, -0.05], [sway, -1.4, -0.08]].map(P);
-    ctx.strokeStyle = "#9fc3cc"; ctx.lineWidth = Math.max(1, S * .009); ctx.lineCap = "round";
+    ctx.strokeStyle = "#7d9aa3"; ctx.lineWidth = Math.max(1, S * .009); ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(tail[0][0], tail[0][1]); ctx.quadraticCurveTo(tail[1][0], tail[1][1], tail[2][0], tail[2][1]); ctx.stroke();
 
     // the electronics inside, seen through the skin
@@ -103,14 +72,13 @@
     quads.sort((a, b) => b.depth - a.depth);
     const lw = Math.max(.5, S * .0028);
     for (const q of quads) {
-      const L = 40 + q.lit * 32 + q.dome * 8, alpha = 0.88 - q.dome * 0.45;   // the hood is clearer, so you see inside
-      poly(q.pts, `hsla(${184 + q.dome * 8}, 42%, ${L}%, ${alpha})`, `hsla(190, 45%, ${q.dome > .05 ? 85 : 30}%, ${q.dome > .05 ? .45 : .4})`, lw);
+      const L = 28 + q.lit * 30 + q.dome * 10, alpha = 0.9 - q.dome * 0.45;   // the hood is clearer, so you see inside
+      poly(q.pts, `hsla(${184 + q.dome * 8}, 42%, ${L}%, ${alpha})`, `hsla(190, 45%, ${q.dome > .05 ? 80 : 24}%, ${q.dome > .05 ? .45 : .5})`, lw);
     }
     // leading edge trim
     ctx.strokeStyle = "#e9b56a"; ctx.lineWidth = Math.max(1, S * .008); ctx.beginPath();
     for (let i = 0; i <= NU; i++) { const p = P(grid[i][0].p); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
     ctx.stroke();
-    specks(ctx, W, H, t, true);
   }
 
   for (const cv of canvases) {
