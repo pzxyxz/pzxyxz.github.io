@@ -202,7 +202,7 @@
   const P = window.PROJECTS || [];
   const L = window.LEARN || [];
   const param = k => new URLSearchParams(location.search).get(k);
-  const md = d => { const x = new Date(d + "T12:00:00"); return `${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}`; };
+  const md = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });   // "Dec 10"
   const long = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const inline = t => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
   const renderBody = body => { let out = "", ul = false;
@@ -386,7 +386,7 @@
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
     projList.innerHTML = [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
-      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
+      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards${g === "eng" ? " framed" : ""}">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // old links like projects.html#plasma go to the new page
     if (location.hash && P.some(p => p.slug === location.hash.slice(1))) location.replace(`project.html?p=${location.hash.slice(1)}`);
   }
@@ -406,7 +406,7 @@
       const factGrid = facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       /* optional per-section photos: figs: [[file, caption], ...] shown right under that section */
       const secFigs = s => (s.figs || []).length ? `<div class="figs sec-figs">${s.figs.map(([f, c], k) => { const alt = c || `${s.h}, photo ${k + 1}`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";   // captions are alt text only
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
       const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img${p.object ? ` object${p.bleed ? " bleed" : ""}` : ""}"${p.focus ? ` style="--focus:${esc(p.focus)}"` : ""}>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
