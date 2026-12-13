@@ -21,7 +21,8 @@
   const prefs = {
     size: Math.min(SIZES.length - 1, Math.max(0, +(store.get("a11y-size") || 0))),
     contrast: store.get("a11y-contrast") === "1",
-    calm: store.get("a11y-calm") === null ? sysCalm : store.get("a11y-calm") === "1"
+    calm: store.get("a11y-calm") === null ? sysCalm : store.get("a11y-calm") === "1",
+    figs: store.get("a11y-figs") !== "0"                // the little stick figures on the titles
   };
   const announce = (() => {                            // polite status messages for screen readers
     const live = document.createElement("div");
@@ -34,8 +35,9 @@
     root.style.setProperty("--zoom", SIZES[prefs.size]);
     root.classList.toggle("contrast", prefs.contrast);
     root.classList.toggle("calm", prefs.calm);
+    root.classList.toggle("no-figs", !prefs.figs);
     document.dispatchEvent(new CustomEvent("a11y:change", { detail: { ...prefs } }));
-    window.dispatchEvent(new Event("resize"));        // lets the lightbulb re-find the "i"
+    window.dispatchEvent(new Event("resize"));        // lets the cave people re-find the letters
   };
   apply();
 
@@ -46,6 +48,7 @@
         <span><button type="button" id="a11y-smaller" aria-label="Make text smaller">A−</button><button type="button" id="a11y-bigger" aria-label="Make text larger">A+</button></span></div>
       <div class="row"><span id="a11y-contrast-label">High contrast</span><button type="button" id="a11y-contrast" aria-labelledby="a11y-contrast-label" aria-pressed="false"></button></div>
       <div class="row"><span id="a11y-calm-label">Reduce motion</span><button type="button" id="a11y-calm" aria-labelledby="a11y-calm-label" aria-pressed="false"></button></div>
+      <div class="row"><span id="a11y-figs-label">Little figures</span><button type="button" id="a11y-figs" aria-labelledby="a11y-figs-label" aria-pressed="true"></button></div>
       <div class="row read">
         <button type="button" id="a11y-listen" class="wide">Read this page aloud</button>
         <button type="button" id="a11y-stop" hidden>Stop</button>
@@ -56,7 +59,7 @@
       sizeOut.textContent = Math.round(SIZES[prefs.size] * 100) + "%";
       $("#a11y-smaller").disabled = prefs.size === 0;
       $("#a11y-bigger").disabled = prefs.size === SIZES.length - 1;
-      for (const [id, on] of [["#a11y-contrast", prefs.contrast], ["#a11y-calm", prefs.calm]]) {
+      for (const [id, on] of [["#a11y-contrast", prefs.contrast], ["#a11y-calm", prefs.calm], ["#a11y-figs", prefs.figs]]) {
         const b = $(id); b.setAttribute("aria-pressed", on); b.textContent = on ? "On" : "Off";
       }
     };
@@ -69,11 +72,12 @@
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { setOpen(false); toggle.focus(); } });
     document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false); });
 
-    const save = () => { store.set("a11y-size", prefs.size); store.set("a11y-contrast", prefs.contrast ? "1" : "0"); store.set("a11y-calm", prefs.calm ? "1" : "0"); };
+    const save = () => { store.set("a11y-size", prefs.size); store.set("a11y-contrast", prefs.contrast ? "1" : "0"); store.set("a11y-calm", prefs.calm ? "1" : "0"); store.set("a11y-figs", prefs.figs ? "1" : "0"); };
     $("#a11y-bigger").onclick = () => { prefs.size = Math.min(SIZES.length - 1, prefs.size + 1); save(); apply(); paint(); announce(`Text size ${sizeOut.textContent}`); };
     $("#a11y-smaller").onclick = () => { prefs.size = Math.max(0, prefs.size - 1); save(); apply(); paint(); announce(`Text size ${sizeOut.textContent}`); };
     $("#a11y-contrast").onclick = () => { prefs.contrast = !prefs.contrast; save(); apply(); paint(); announce(`High contrast ${prefs.contrast ? "on" : "off"}`); };
     $("#a11y-calm").onclick = () => { prefs.calm = !prefs.calm; save(); apply(); paint(); announce(`Reduce motion ${prefs.calm ? "on" : "off"}`); };
+    $("#a11y-figs").onclick = () => { prefs.figs = !prefs.figs; save(); apply(); paint(); announce(`Little figures ${prefs.figs ? "shown" : "hidden"}`); };
 
     /* ── read aloud ──────────────────────────────────────────────────
        Reads the page one block at a time (heading, paragraph, list item,
@@ -233,6 +237,44 @@
           <td class="subj">${esc(e.subject)}</td></tr>`).join("") + "</tbody></table>"; }).join("");
   }
 
+  /* ───────── reading list next to iLearn ───────── */
+  const shelf = $("#shelf");
+  // drawn by a function so edit mode can redraw it after moving a book (window.drawShelf("read"))
+  const drawShelf = (open = "next") => { const BK = window.BOOKS || {};
+    const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
+    const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
+    const now = BK.reading;
+    // every book lies flat in a pile; thickness, length and colour come from the title so they stay the same between visits
+    const GILT = "#e6c98a";
+    // blues, purples, whites and pinks: dark covers get gilt titles, pale ones get navy ink
+    const INK = "#1f2547";
+    const INKS = [["#1d2a4a", GILT], ["#e7c3cc", INK], ["#4b2a5e", GILT], ["#b9cbe6", INK], ["#3a4f7a", "#f3eef4"], ["#ece6dc", INK],
+      ["#6b3a5a", "#f6dfe6"], ["#8d9fd6", INK], ["#2e2f6e", GILT], ["#c98aa0", "#2a1530"], ["#a28cc9", INK], ["#f3eef4", "#4b2a5e"],
+      ["#4a6a9a", "#f3eef4"], ["#c6b6e0", INK]];
+    const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+    const book = (b, k, off, list) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
+      return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
+        <span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`; };
+    const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length);
+    const first = Math.max(0, tabs.findIndex(t => t[0] === open));
+    shelf.innerHTML = (now ? `<section class="now" data-book="reading"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span>currently reading</h2>
+        <div class="open-book" aria-hidden="true"><span></span><span></span></div>
+        <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</section>` : "") +
+      (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
+          `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${k === first}" tabindex="${k === first ? 0 : -1}">${name}</button>`).join("")}</div>` +
+        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k !== first ? " hidden" : ""}>${id === "later"
+          ? `<ol class="titles">${list.map((b, i) => `<li data-book="later:${i}"><span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`).join("")}</ol>`   // the backlog is long: a plain list, not a pile
+          : `<ol class="stack">${list.map((b, i) => book(b, i, off, id)).join("")}</ol>`}</div>`).join("") : "");
+    const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
+    const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+    tabBtns.forEach((btn, k) => { btn.addEventListener("click", () => pick(btn));
+      btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+        const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
+    shelf.hidden = !shelf.innerHTML;
+  };
+  if (shelf) { drawShelf(); window.drawShelf = drawShelf; }
+
   /* ───────── single iWannaLearn entry ───────── */
   const entry = $("#entry");
   if (entry) {
@@ -248,14 +290,28 @@
     }
   }
 
+  /* ───────── project cards (home "selected work" + projects page) ─────────
+     Projects whose photos shouldn't be pushed to the front (the NDA thesis)
+     get a plain title tile instead of their thumbnail. */
+  const NO_PHOTO = ["li-ion-soh"];
+  const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
+  // a short silent clip that loops like a gif; holds on its poster for reduce-motion
+  const loopVid = f => { const poster = img(f.replace(/\.mp4$/i, "-poster.jpg"));
+    return `<video class="loop" src="${img(f)}" poster="${poster}" ${reduceMotion() ? "" : "autoplay "}muted loop playsinline preload="metadata" aria-hidden="true"></video>`; };
+  const card = (p, big) => { const t = pic(p);
+    return `<li class="card"><a href="project.html?p=${p.slug}">
+      <span class="card-img${p.object || p.cover ? ` object${p.bleed ? " bleed" : ""}` : t || p.coverVideo ? "" : " blank"}">${p.coverVideo ? loopVid(p.coverVideo) : p.cover === "manta" ? `<canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas>` : t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt=""${p.focus ? ` style="object-position:${esc(p.focus)}"` : ""}>` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
+      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
+
+  const featured = $("#featured");
+  if (featured) featured.innerHTML = (window.FEATURED || []).map(s => P.find(p => p.slug === s)).filter(Boolean).map(p => card(p, true)).join("");
+
   /* ───────── projects list ───────── */
   const projList = $("#project-list");
   if (projList) {
     $("#project-count").textContent = `(${P.length})`;
     projList.innerHTML = [["eng", "engineering"], ["design", "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
-      return `<table class="index"><caption>${name}<span>(${rows.length})</span></caption>
-        <thead><tr><th scope="col">project</th><th scope="col" class="ctx-col">context</th><th scope="col">subject</th></tr></thead><tbody>` +
-        rows.map(p => `<tr><td><a href="project.html?p=${p.slug}">${esc(p.title)}</a></td><td class="ctx ctx-col">${esc(p.subtitle)}</td><td class="subj">${esc((p.tag || "").toLowerCase())}</td></tr>`).join("") + "</tbody></table>"; }).join("");
+      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // old links like projects.html#plasma go to the new page
     if (location.hash && P.some(p => p.slug === location.hash.slice(1))) location.replace(`project.html?p=${location.hash.slice(1)}`);
   }
@@ -268,19 +324,26 @@
     else {
       document.title = `${p.title} — Preisha Mishra`;
       const item = it => Array.isArray(it) ? `<li><strong>${esc(it[0])}.</strong> ${esc(it[1])}</li>` : `<li>${esc(it)}</li>`;
-      const meta = [p.subtitle, p.tag, ...Object.values(p.meta || {})].filter(Boolean).map(esc).join(" · ");
+      // context line, then the key facts as a small grid (labels from the meta keys), no repeats
+      const seen = new Set([String(p.subtitle || "").toLowerCase()]);
+      const facts = Object.entries(p.meta || {}).filter(([, v]) => { const k = String(v).toLowerCase(); if (!v || [...seen].some(x => x.includes(k))) return false; seen.add(k); return true; });
+      const meta = esc(p.subtitle || "");
+      const factGrid = facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       /* optional per-section photos: figs: [[file, caption], ...] shown right under that section */
       const secFigs = s => (s.figs || []).length ? `<div class="figs sec-figs">${s.figs.map(([f, c], k) => { const alt = c || `${s.h}, photo ${k + 1}`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
-      const figs = (p.gallery || []).length ? `<h2>figures</h2><div class="figs">${p.gallery.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
+      const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img${p.object ? ` object${p.bleed ? " bleed" : ""}` : ""}"${p.focus ? ` style="--focus:${esc(p.focus)}"` : ""}>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
+      const hero = p.coverVideo ? `<figure class="hero-img">${loopVid(p.coverVideo)}</figure>` : p.cover === "manta" ? `<figure class="hero-img hero-canvas object"><canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas></figure>` : p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
+      const gal = (p.gallery || []).filter(([f]) => (!heroPic || hero !== heroPic || f !== pic(p)) && f !== p.coverVideo);
+      const figs = gal.length ? `<h2>figures</h2><div class="figs">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 512), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}">${esc(p.link[0])} ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
-        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>
-        <p>${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
+        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${factGrid}
+        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
         ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
     }
   }

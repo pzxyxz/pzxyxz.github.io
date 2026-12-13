@@ -38,7 +38,7 @@ window.LEARN = [
   {
     slug: "quantum-computing-from-zero",
     date: "2026-12-10",
-    title: "quantum computing, from zero",
+    title: "Canyon Magnet x HAX trip: Quantum Computing",
     subject: "physics",
     kind: "rabbit hole",
     star: false,
@@ -103,20 +103,20 @@ window.LEARN = [
   {
     slug: "how-beautiful-things-get-made",
     date: "2026-12-10",
-    title: "design philosophy: curvature, form, and how beautiful things get made",
+    title: "Design Philosophy: curvature, form, and how beautiful things get made",
     subject: "design",
     kind: "essay",
     star: false,
     summary: "I asked my mentor how you design something truly beautiful. His answer: you don't really plan, you just build.",
     sources: [["Daring Fireball: concept cars (Jobs quote)", "https://daringfireball.net/linked/2008/08/12/concept-cars"], ["The Parable of the Concept Car", "https://charliedigital.com/2005/10/20/the-parable-of-the-concept-car"], ["Martin Creed, Work No. 232 (Tate)", "https://www.tate.org.uk/art/artworks/creed-work-no-232-the-whole-world-the-work-the-whole-world-t07769"]],
     body: [
-      "I've been in a very founder-esque headspace lately. If I didn't already question everything, I certainly do now. As I've been playing around with creating and \"product design\" from both the engineering and marketing sides, one question kept coming up, so I sent it to my mentor:",
+      "I've been in a very founder-esque headspace lately. If I didn't already question everything, I certainly do now. As I've been playing around with creating and \"product design\" from both the engineering and marketing sides, I kept coming back to the beauty of a product:",
       "> How do you design? And how do you design well? More specifically, how do you plan a truly beautiful product?",
       "> From my perspective, artists often create self-portraits, whether intentionally or not. Their work reflects how they see the world. But how do you make that self-portrait something that resonates with other people too? Something people admire, use, and come back to? And, in more capitalist terms, how do you make it profitable?",
       "> It feels like there's something deeper there than the obvious usability and human-factors considerations.",
-      "## What I learned from his answer",
+      "## My Mentor & His perspective",
       "I was expecting a framework. What I got was more like a reframe, and it's stuck with me since. These were the big takeaways:",
-      "- You don't really plan, you just build. Sometimes building involves a plan, but the plan isn't the point. I was asking how to plan something beautiful and the honest answer was that I was asking the wrong question.",
+      "- You don't really plan, you just work empirically. Sometimes building involves a plan, but the plan isn't the point.",
       "- Artists build for themselves, designers build for others. An artist's work only has to answer to the work and their intention. A designer's work gets validated outside of themselves, by whether it actually solves a problem for someone. And watch out for the \"designer\" who is really an artist making art that happens to be slightly useful.",
       "- The self-portrait is unavoidable, so be humble with it. You're always going to build a reflection of yourself. What makes it resonate with other people is how humbly you mix your own taste with what they actually need. The more humbly you do it, the more you find a kind of beauty you both share.",
       "- The truly wonderful has broad resonance. Lots of people make things that are stylish and of the moment. Fewer go after the things that last, and those are the ones that end up connecting with almost everyone.",
@@ -167,3 +167,110 @@ body: [
     ]
   }
 ];
+
+/* =========================================================================
+   Reading list (the sidebar on the iLearn page).
+     reading  the book you're on right now
+     next     books you want to read, in order
+     read     books you've finished
+     later    the backlog
+   ("up next", "read" and "backlog" are tabs, so only one list shows at a time)
+   Each book: title, author, and optionally
+     cover  "assets/img/file.jpg"  (a real cover; without one a plain cover is drawn)
+     link   "https://..."          (where the title links to)
+   To clear the "currently reading" spot, write  reading: null,
+   ========================================================================= */
+window.BOOKS = {
+  reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
+  next: [
+    { title: "White Nights", author: "Fyodor Dostoevsky" },
+    { title: "The End of Imagination", author: "Arundhati Roy" },
+    { title: "East of Eden", author: "John Steinbeck" },
+    { title: "The Ministry of Utmost Happiness", author: "Arundhati Roy" },
+    { title: "Le Mythe de Sisyphe", author: "Albert Camus" },
+    { title: "The Question Concerning Technology", author: "Martin Heidegger" },
+    { title: "Games People Play", author: "Eric Berne" },
+    { title: "The Art of Worldly Wisdom", author: "Baltasar Gracián" },
+    { title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche" },
+    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
+  ],
+  // books you've finished (newest first)
+  read: [
+    { title: "Netochka Nezvanova", author: "Fyodor Dostoevsky" },
+    { title: "The Underdog Founder", author: "Edrizio De La Cruz", link: "entry.html?e=the-underdog-founder" },
+    { title: "The Three-Body Problem", author: "Liu Cixin" }
+  ],
+  // the backlog: its own tab in the sidebar
+  later: [
+    { title: "The Art of Seduction", author: "Robert Greene" },
+    { title: "The 48 Laws of Power", author: "Robert Greene" },
+    { title: "The 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Laws of Human Nature", author: "Robert Greene" },
+    { title: "The Psychology of Money", author: "Morgan Housel" },
+    { title: "Atomic Habits", author: "James Clear" },
+    { title: "The Let Them Theory", author: "Mel Robbins" },
+    { title: "The Courage to Be Disliked", author: "Ichiro Kishimi and Fumitake Koga" },
+    { title: "Crime and Punishment", author: "Fyodor Dostoevsky" },
+    { title: "The God of Small Things", author: "Arundhati Roy" },
+    { title: "Thinking, Fast and Slow", author: "Daniel Kahneman" },
+    { title: "The Innovators", author: "Walter Isaacson" },
+    { title: "Meditations", author: "Marcus Aurelius" },
+    { title: "Hacking Growth", author: "Sean Ellis and Morgan Brown" },
+    { title: "The Intelligent Investor", author: "Benjamin Graham" },
+    { title: "The Prince", author: "Niccolò Machiavelli" },
+    { title: "1491", author: "Charles C. Mann" },
+    { title: "Manhattan Passions", author: "Ron Rosenbaum" },
+    { title: "The Righteous Mind", author: "Jonathan Haidt" },
+    { title: "7 Powers", author: "Hamilton W. Helmer" },
+    { title: "Dreaming in Code", author: "Scott Rosenberg" },
+    { title: "Class", author: "Paul Fussell" },
+    { title: "The Story of Art", author: "E.H. Gombrich" },
+    { title: "On the Genealogy of Morals", author: "Friedrich Nietzsche" },
+    { title: "The Visual Display of Quantitative Information", author: "Edward R. Tufte" },
+    { title: "Invent & Wander: The Collected Writings of Jeff Bezos", author: "Jeff Bezos, intro by Walter Isaacson" },
+    { title: "The Outsiders", author: "William Thorndike" },
+    { title: "Ecce Homo", author: "Friedrich Nietzsche" },
+    { title: "The Making of a Manager", author: "Julie Zhuo" },
+    { title: "Surely You're Joking, Mr. Feynman!", author: "Richard P. Feynman and Ralph Leighton" },
+    { title: "The Essays of Warren Buffett", author: "Lawrence Cunningham" },
+    { title: "No Rules Rules: Netflix and the Culture of Reinvention", author: "Reed Hastings and Erin Meyer" },
+    { title: "The Code Breaker", author: "Walter Isaacson" },
+    { title: "The Manager's Path", author: "Camille Fournier" },
+    { title: "Machiavelli: On Politics and Power", author: "Restless Classics" },
+    { title: "Brave New World", author: "Aldous Huxley" },
+    { title: "Positioning", author: "Al Ries and Jack Trout" },
+    { title: "Flatland", author: "Edwin Abbott" },
+    { title: "Capital", author: "Karl Marx" },
+    { title: "A Pattern Language", author: "C. Alexander, M. Silverstein and S. Ishikawa" },
+    { title: "To the Lighthouse", author: "Virginia Woolf" },
+    { title: "The Hard Thing About Hard Things", author: "Ben Horowitz" },
+    { title: "Uncanny Valley", author: "Anna Wiener" },
+    { title: "This Side of Paradise", author: "F. Scott Fitzgerald" },
+    { title: "The Beautiful and Damned", author: "F. Scott Fitzgerald" },
+    { title: "The Mythical Man-Month", author: "Frederick P. Brooks, Jr." },
+    { title: "It Takes a School", author: "Jonathan Starr" },
+    { title: "What It Takes", author: "Stephen Schwarzman" },
+    { title: "An Elegant Puzzle", author: "Will Larson" },
+    { title: "Pachinko", author: "Min Jin Lee" },
+    { title: "Steve Jobs", author: "Walter Isaacson" },
+    { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann" },
+    { title: "Half the Sky", author: "Nicholas Kristof and Sheryl WuDunn" },
+    { title: "The Faster I Walk, the Smaller I Am", author: "Kjersti Skomsvold" },
+    { title: "Men Without Women", author: "Haruki Murakami" },
+    { title: "Master of the Senate", author: "Robert A. Caro" },
+    { title: "Future Ethics", author: "Cennydd Bowles" },
+    { title: "Radical Candor", author: "Kim Scott" },
+    { title: "One of a Kind", author: "Nolan Dalla and Peter Alson" },
+    { title: "Magic and Mystery in Tibet", author: "Alexandra David-Néel" },
+    { title: "Hillbilly Elegy", author: "J. D. Vance" },
+    { title: "The Shock Doctrine", author: "Naomi Klein" },
+    { title: "Never Split the Difference", author: "Chris Voss" },
+    { title: "Justice", author: "Michael J. Sandel" },
+    { title: "Anna Karenina", author: "Leo Tolstoy" },
+    { title: "My Year of Rest and Relaxation", author: "Ottessa Moshfegh" },
+    { title: "Mindset", author: "Carol Dweck" },
+    { title: "The Defining Decade", author: "Meg Jay" },
+    { title: "Principles", author: "Ray Dalio" },
+    { title: "Crucial Conversations", author: "K. Patterson, J. Grenny, R. McMillan and A. Switzler" }
+  ]
+};
