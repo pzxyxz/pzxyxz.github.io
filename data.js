@@ -717,11 +717,32 @@ window.PROJECTS = [
     subtitle: "Rutgers CreativeX Designathon · 2nd Place",
     tag: "UI/UX Design",
     thumb: "qNAqzYlFrKoF6epUHY9eZGzgQ2A.png",
-    meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place" },
+    meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place", Team: "3 people", Tools: "Figma" },
     link: ["Devpost", "https://devpost.com/software/where-s-waldo-04k1v2"],
     lede: "A daily augmented-reality scavenger hunt on campus, built around the CreateRU prompt of bringing back nostalgia in an age of automation. Each day Waldo hides somewhere new; students follow a clue, use their phone as a compass, and find him through the AR camera, which pings friends and updates a daily leaderboard. I worked on ideation, Figma design, and prototyping. 2nd place at CreateRU 2026.",
     
-    sections: [],
+    sections: [
+      {
+        h: "The Idea",
+        p: "We wanted to bring back the feeling of finding Waldo in a crowded book, for college students who feel isolated behind their screens."
+      },
+      {
+        h: "My Role",
+        items: [
+          ["Ideation", "Worked on shaping the concept around the CreateRU prompt."],
+          ["Figma design and prototyping", "Designed the screens and built the prototype in Figma."]
+        ]
+      },
+      {
+        h: "Design Choices",
+        p: "We went with a vintage children's-book look with hand-drawn outlines, so it feels like the original books.",
+        items: [
+          ["Nostalgia vs. usability", "The old-school style had to stay easy to use."],
+          ["Reading on the go", "Text had to stay legible while you're walking around campus."],
+          ["Making Waldo feel real", "He had to look like he's actually standing there in the AR view, not pasted on top."]
+        ]
+      }
+    ],
     gallery: []
   },
   {
