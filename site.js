@@ -336,8 +336,8 @@
       const gal = (p.gallery || []).filter(([f]) => (!heroPic || hero !== heroPic || f !== pic(p)) && f !== p.coverVideo);
       const statBand = p.stats ? `<div class="big-stats">${p.stats.map(([n, l]) => `<div><b data-n="${esc(n)}">${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>` : "";
       const figs = gal.length ? `<h2>${esc(p.mosaic || "figures")}</h2><div class="figs${p.mosaic ? " mosaic" : ""}">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
-        if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+        if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video></figure>`;
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}">${esc(p.link[0])} ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
         <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${statBand}${factGrid}
