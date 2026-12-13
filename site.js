@@ -260,7 +260,9 @@
         <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
           `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${name}<span class="c">${list.length}</span></button>`).join("")}</div>` +
-        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}><ol class="stack">${list.map((b, i) => book(b, i, off)).join("")}</ol></div>`).join("") : "");
+        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k ? " hidden" : ""}>${id === "later"
+          ? `<ol class="titles">${list.map(b => `<li><span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`).join("")}</ol>`   // the backlog is long: a plain list, not a pile
+          : `<ol class="stack">${list.map((b, i) => book(b, i, off)).join("")}</ol>`}</div>`).join("") : "");
     const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
     const pick = btn => tabBtns.forEach(x => { const on = x === btn; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
       $("#" + x.getAttribute("aria-controls")).hidden = !on; });
