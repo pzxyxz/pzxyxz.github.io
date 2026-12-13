@@ -92,74 +92,27 @@ window.PROJECTS = [
     meta: { Industry: "Electrification", Role: "R&D Product Development Engineering Intern", Location: "Bloomfield, CT", When: "Summer 2026" },
     metric: ["UL-67", "compliant accessory shipped"],
     lede:
-      "My summer 2026 internship on ABB's NEMA Circuit Breakers team in Bloomfield, CT (the summer after my ELSP internship). I took a finger-safe barrier from a plain hole in a 3D print to an injection-molded accessory kit, built breakers for pre-UL and UL testing, made a steel force tool for trip testing, and started an automated voltage sensor for contact depression tests.",
+      "My summer 2026 internship on ABB's NEMA Circuit Breakers team. I worked on new product development, design validation, testing and manufacturing support for low-voltage circuit breakers.",
     sections: [
       {
-        h: "Finger-Safe Barrier: The Problem",
-        p: "Sometimes a breaker gets reverse fed inside a lighting panel, so power comes in on the load side. When the breaker is off, the panel's busbars go dead and are safe to work on, but the lugs on the load side are still live. UL-67 (US) and CSA (Canada) need a barrier there so nobody can touch a live part. My job was to design that barrier as an optional accessory for 2-pole and 3-pole breakers that works with every cable size and fits the breaker geometry that already exists.",
-        items: [["My Role", "I owned the barrier from the first concept through production release."]]
+        h: "Finger-Safe Barrier",
+        p: "I owned a new safety accessory for 2- and 3-pole breakers from concept through production release: concepts in Creo, FEA in ANSYS, several rounds of 3D-printed prototypes tested against UL-67 requirements, then DFA and DFMEA before handing off an injection-molded design that met the standard."
       },
       {
-        h: "Six Rounds of Prototypes",
-        items: [
-          ["Round 1: just a hole", "Can one hole fit every wire size? No. It failed the worst case (16 AWG), cracked and deformed a lot, and was hard to assemble."],
-          ["Round 2: plastic knockout", "A knockout you pop out for bigger wires. It worked, but knocking it out was really hard and some hole dimensions needed to change."],
-          ["Round 3: extruded knockout with coring", "Tested with the US and Canada finger probes. ANSYS showed 4.2 mm of total deformation, and the weak spot was where the wall thickness wasn't uniform."],
-          ["Round 4: uniform wall thickness", "Adding an extrusion and evening out the walls dropped the simulated deformation to 1.36 mm under a 5 N whipping-cable load. It passed every probe case, but it was still hard to knock out, the part bowed when assembled, and I hadn't checked it with a multimeter yet."],
-          ["Round 5: new cable range", "Partway through, the requirement changed from 16 AWG to 2/0 AWG down to 3 AWG to 2/0 AWG. I added spacing and three supports so the knockout came out easier. Then I tested every case with a multimeter and found out we didn't need a knockout at all."],
-          ["Round 6: final", "One hole that takes 3 AWG (5.83 mm) up to 2/0 AWG (9.27 mm). It passed the US and Canada probe tests at both ends of the range and fit 2-pole and 3-pole breakers with steel and aluminum lugs."]
-        ]
+        h: "Better Test Methods",
+        p: "Some breaker validation measurements weren't consistent, so I helped track down why and designed a custom tool and fixture for trip force and contact depression testing. The new method got adopted into the test process."
       },
       {
-        h: "Final Design",
-        items: [
-          ["Material", "Durethan BKV25F30, a 25% glass-fiber reinforced, flame-retardant, heat-stabilized polyamide 6. It's rigid, stays tough at moderate temperatures and has good surface hardness for wear."],
-          ["Tooling", "Injection molded."],
-          ["Cable range", "3 AWG (5.83 mm) to 2/0 AWG (9.27 mm), with a 20 mm strip length."],
-          ["Process", "Concepts in Creo, ANSYS static FEA before physical testing, prototypes tested against the finger probes and worst-case cables, then DFA and DFMEA before release. I worked with the engineers on the molded geometry, material and tooling."]
-        ],
-        note: "Outcome: the final injection-molded design met CSA/UL-67 and a quote was put in to add it as an accessory kit for 2-pole and 3-pole breakers. A lot of the progress came from testing things physically instead of trying to work everything out analytically, which was way faster."
+        h: "Automated Test Rig",
+        p: "Proposed a Raspberry Pi based setup to automate part of breaker testing that was being done by hand, and worked out how it would capture and export the data. My first time reading a PCB circuit and using GPIO."
       },
       {
-        h: "Pre-UL and UL Testing",
-        p: "I assembled 20+ 1-pole and 3-pole breakers for pre-UL and UL testing and wrote a 10-page assembly guide for them, which the Arecibo plant and new hires now use. I also helped with root cause analysis when test results came back out of spec.",
-        items: [
-          ["800 A lighting panel simulation", "We compared an STEY breaker with the Tmax XB. The Tmax XB was more current limiting, and with its open vent (an exhaust port for arc chamber outgassing) it had a thinner plume and less debris."],
-          ["High-capacity tests", "Tested a new top cover with coring to avoid sink marks in the plastic."],
-          ["Calibration screw test", "On a 15 A 1-pole breaker."]
-        ]
-      },
-      {
-        h: "Trip Force and Contact Depression Tests",
-        p: "These tests check that a breaker trips safely on an overcurrent or short circuit and that it was made in spec. For trip force, the breaker is on, a tool pushes the trip paddle, and you measure the max force and displacement until it trips. For contact depression, you touch the cradle with a tool, trip it by hand, and measure force against displacement until a multimeter shows the contacts open.",
-        items: [
-          ["The problem", "We were using an Allen wrench as the tool and it kept hitting the mid-cover, which threw off the force readings. Without the top cover screwed down, the handle also had trouble latching and cycling."],
-          ["Force tool", "I designed a custom steel force tool, checked it with an ANSYS elastic strain analysis, and made its drawing."],
-          ["Fixture", "First I reused a fixture to clamp the 1-pole and stand in for the top cover, but the results came out way too low, so we went back to screwing the real cover down."],
-          ["Results", "With the cover screwed down and the new tool, 1-pole trip results got closer to the expected 1.94 to 2.37 mm: 1.615 to 1.91 mm of displacement at 1.05 to 1.37 N (lower force makes sense because the 1-pole mechanism spring is less stiff). Most 3-pole results were in spec. For contact depression at the cradle, 3-pole measured 2.10 to 2.75 mm against an expected 2.25 to 2.75 mm, while 1-pole came in at 1.19 to 1.61 mm."]
-        ],
-        note: "Outcome: the new method made the measurements more accurate and repeatable and got adopted into the test process."
-      },
-      {
-        h: "Contact Depression Voltage Sensor",
-        p: "Checking continuity with multimeters is tedious to set up, especially on 3-pole breakers, and leaves a lot of room for error. I proposed automating it with a voltage sensor, so the test outputs voltage vs. time data you can export and use to find the exact depression for each pole.",
-        items: [
-          "Proposed a Raspberry Pi 5 based setup.",
-          "Read and integrated a custom voltage sensor PCB (I²C communication and ADC measurements). This was my first time reading a PCB circuit and using Raspberry Pi GPIO.",
-          "Worked out the logic for capturing and exporting voltage vs. time data for 1-pole and 3-pole cases."
-        ],
-        note: "Outcome: a proposed architecture for automated contact depression testing that cuts setup and makes measurements more repeatable."
-      },
-      {
-        h: "GD&T Drawings",
-        p: "I made GD&T drawings in Creo for legacy parts and cleaned up old models. That's where I learned surface tolerances and finishes, datums, screw specs, ordinate dimensions, position control frames for holes and material specs."
+        h: "Manufacturing Support",
+        p: "Built breakers for pre-UL and UL testing, wrote an assembly guide that's now used for training, helped with root cause analysis on test results, and made GD&T drawings in Creo."
       },
       {
         h: "Looking Back",
-        items: [
-          ["Hardest part", "Debugging ANSYS when it kept crashing, and reading a PCB circuit and using Raspberry Pi GPIO for the first time."],
-          ["What I appreciated most", "Everyone was willing to share what they knew, so I learned a lot of technical stuff across really different areas."]
-        ],
+        p: "Everyone was willing to share what they knew, so I learned a lot across really different areas.",
         figs: [["assets/img/abb-nema/team-dinner.jpg", "Dinner with the team"]]
       }
     ],
@@ -345,19 +298,11 @@ window.PROJECTS = [
     meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
-      "Challenge: a mechanically reliable switching mechanism was needed within a constrained electromechanical assembly, requiring precise actuation, durability, and compatibility with existing systems.",
+      "My summer 2025 internship on ABB's ELSP team, designing and validating mechanisms for high-ampacity safety switches.",
     sections: [
       {
         h: "Auxiliary Switch Kit",
-        items: [
-          ["Kinematic Design", "Owned the end-to-end mechanical architecture of a new cam-follower mechanism. Translated required dwell and displacement into manufacturable Creo geometry."],
-          ["Prototyping", "I made a lot of cam versions, 3D printing PLA test cams to try each one on the real lever."],
-          ["Tolerance Stack-Up", "This had to be a robust design, so the stack-up was there to prove the cam would hit the metal lever every single time. It also showed me I could shrink the current dimensions, so it ended up being how I optimized the cam-follower design."],
-          ["FEA", "ANSYS static structural FEA to make sure the mounting bracket held up when loaded with thick cables."],
-          ["The Result", "The mechanism passed UL-98 endurance testing for 20,000 operating cycles with virtually zero wear. Delivered production-ready CAD with reduced bracket thickness and a smaller (less material) cam."],
-          ["Materials", "Cold-rolled low-carbon steel (E = 200–205 GPa) for the bracket, polycarbonate (E = 2.0–2.5 GPa) for the final cam, 3D-printed PLA for test cams."]
-        ],
-        note: "Now a fully launched product.",
+        p: "I owned the mechanical design of a new cam-follower mechanism, from Creo CAD through prototypes. I used tolerance stack-ups to make sure the cam engaged every time and to slim the design down, and FEA to check the mounting bracket. It passed UL-98 endurance testing and is now a launched product.",
         figs: [
           ["CglOge7TlvUCKrTBj3fs8ATacQ0.png", "Auxiliary switch kit on bracket"],
           ["TluDrIZBcJubKZyrxOC3aui4baA.png", "Cam prototype"],
@@ -366,18 +311,16 @@ window.PROJECTS = [
       },
       {
         h: "Pivot Pin Redesign",
-        p: "The existing 1215 carbon steel pivot pin wore down easily due to metal-on-metal contact (galling), and the rivet force periodically restricted rotational motion, causing the handle to stick. I determined running-fit dimensions for a cap that could go over the pin, generated two design concepts addressing hoop stress and shoulder geometry, and recommended a stainless steel cap solution with a larger slot to eliminate binding. Validated through ANSYS elastic strain analysis — the non-uniform stress distribution indicates a thick-walled cap. The cap didn't end up getting used, but it was still good simulation practice.",
-        figs: [
-          ["sJsiz2YutTh5ePgA1PDQNp454HE.jpeg", "Pivot pin in launched handle mechanism"]
-        ]
+        p: "Proposed a fix for a pivot pin that wore down and made the handle stick, and checked the concepts in ANSYS. It didn't end up getting used, but it was good simulation practice.",
+        figs: [["sJsiz2YutTh5ePgA1PDQNp454HE.jpeg", "Pivot pin in launched handle mechanism"]]
       },
       {
-        h: "UL-98 Validation Testing",
-        p: "I executed and supported 10+ UL-98 certification tests: rotor break, gasket compression, temperature rise at 640 A, hose down, handle force, pole resistance, and overload. For short-circuit testing at KEMA, I helped set up the RELT with the high-amp safety switches and built and wired samples for the 1200 A switch production launch."
+        h: "Testing",
+        p: "Ran and supported UL-98 certification tests and helped set up short-circuit testing at KEMA for a production launch."
       },
       {
         h: "Looking Back",
-        p: "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions. This internship made me really detail oriented and taught me to notice every single thing, and I left with a lot of hands-on experience and knowledge that I've carried into a lot of projects since."
+        p: "The hardest part was the end-to-end design process itself. I was new to designing and testing, so I went in with a lot of questions, and I left a lot more detail oriented with experience I've carried into a lot of projects since."
       }
     ],
     gallery: []
