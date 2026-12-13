@@ -239,6 +239,73 @@
 
   /* ───────── reading list next to iLearn ───────── */
   const shelf = $("#shelf");
+  /* ── recs: visitors recommend a book. They type however they like; Open Library's search
+        turns that into a real title + author before anything is sent. ── */
+  const RECS_URL = window.SITE?.recsUrl || "";   // where recs are saved and read from (set in data.js once it exists)
+  let recsCache = null;
+  const recsPane = () => `<div class="recs">
+      <ol class="titles rec-list" aria-live="polite"><li class="dim">${RECS_URL ? "loading…" : "no recs yet. be the first."}</li></ol>
+      <form class="rec-form" autocomplete="off">
+        <label class="shelf-label" for="rec-q">recommend me a book</label>
+        <div class="rec-search"><input id="rec-q" type="search" placeholder="title or author, any spelling" aria-describedby="rec-hint" aria-autocomplete="list" aria-controls="rec-opts" aria-expanded="false" role="combobox">
+          <ul class="rec-opts" id="rec-opts" role="listbox" hidden></ul></div>
+        <p class="rec-pick" hidden></p>
+        <input class="rec-name" name="from" placeholder="your name (optional)" maxlength="60" aria-label="Your name (optional)">
+        <input class="rec-why" name="why" placeholder="why should I read it? (optional)" maxlength="200" aria-label="Why should I read it? (optional)">
+        <button type="submit" class="rec-send" disabled>send rec</button>
+        <p class="rec-hint dim" id="rec-hint" role="status"></p>
+      </form></div>`;
+  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from ? `<span class="from">from ${esc(r.from)}</span>` : ""}</li>`;
+  const showRecs = () => { const ol = $(".rec-list"); if (!ol || !recsCache) return;
+    ol.innerHTML = recsCache.length ? recsCache.map(recRow).join("") : `<li class="dim">no recs yet. be the first.</li>`; };
+  const loadRecs = async () => { if (!RECS_URL || recsCache) return showRecs();
+    try { const r = await fetch(RECS_URL, { cache: "no-store" }); recsCache = (await r.json()).recs || []; }
+    catch { recsCache = []; }
+    showRecs(); };
+  const wireRecs = () => {
+    const form = $(".rec-form"); if (!form) return;
+    loadRecs();
+    const q = $("#rec-q"), opts = $("#rec-opts"), pickP = $(".rec-pick", form), send = $(".rec-send", form), hint = $(".rec-hint", form);
+    let picked = null, timer, seq = 0, found = [];
+    const close = () => { opts.hidden = true; q.setAttribute("aria-expanded", "false"); };
+    const choose = b => { picked = b; close(); q.value = "";
+      pickP.hidden = false; pickP.innerHTML = `<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span><button type="button" class="rec-x" aria-label="Pick a different book">×</button>`;
+      $(".rec-x", pickP).onclick = () => { picked = null; pickP.hidden = true; send.disabled = true; q.focus(); };
+      send.disabled = !RECS_URL; hint.textContent = RECS_URL ? "" : "recs open soon"; };
+    const search = async text => {
+      const me = ++seq; hint.textContent = "searching…";
+      try {
+        const u = "https://openlibrary.org/search.json?" + new URLSearchParams({ q: text, fields: "title,author_name,first_publish_year,edition_count", limit: "12" });
+        const docs = (await (await fetch(u)).json()).docs || [];
+        if (me !== seq) return;
+        const seen = new Set();   // most-printed edition first, one row per title + author
+        found = docs.filter(d => d.title && d.author_name).sort((a, b) => (b.edition_count || 0) - (a.edition_count || 0))
+          .map(d => ({ title: d.title, author: d.author_name.slice(0, 2).join(" and "), year: d.first_publish_year }))
+          .filter(b => { const k = (b.title + "|" + b.author).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 6);
+        opts.innerHTML = found.map((b, i) => `<li role="option" id="rec-o${i}" data-i="${i}"><span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}${b.year ? " · " + b.year : ""}</span></li>`).join("");
+        opts.hidden = !found.length; q.setAttribute("aria-expanded", String(!!found.length));
+        hint.textContent = found.length ? "" : "nothing found. try the author's name too.";
+      } catch { if (me === seq) hint.textContent = "search isn't working right now. try again in a bit."; }
+    };
+    q.addEventListener("input", () => { clearTimeout(timer); const t = q.value.trim();
+      if (t.length < 2) { close(); hint.textContent = ""; return; } timer = setTimeout(() => search(t), 280); });
+    opts.addEventListener("mousedown", e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); choose(found[+li.dataset.i]); } });
+    q.addEventListener("keydown", e => { const items = [...opts.children]; if (opts.hidden || !items.length) return;
+      let i = items.findIndex(li => li.getAttribute("aria-selected") === "true");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        items.forEach((li, k) => li.setAttribute("aria-selected", k === i)); q.setAttribute("aria-activedescendant", items[i].id); }
+      else if (e.key === "Enter" && i >= 0) { e.preventDefault(); choose(found[i]); }
+      else if (e.key === "Escape") close(); });
+    q.addEventListener("blur", () => setTimeout(close, 150));
+    form.addEventListener("submit", async e => { e.preventDefault(); if (!picked || !RECS_URL) return;
+      send.disabled = true; hint.textContent = "sending…";
+      const rec = { title: picked.title, author: picked.author, from: $(".rec-name", form).value.trim(), why: $(".rec-why", form).value.trim() };
+      try { await fetch(RECS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) });
+        hint.textContent = "thank you! it'll show up here once I've seen it.";
+        picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
+      catch { hint.textContent = "that didn't send. try again?"; send.disabled = false; } });
+  };
+
   // drawn by a function so edit mode can redraw it after moving a book (window.drawShelf("read"))
   const drawShelf = (open = "next") => { const BK = window.BOOKS || {};
     const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210);
@@ -255,14 +322,15 @@
     const book = (b, k, off, list) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
       return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
         <span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`; };
-    const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length);
+    const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length)
+      .concat([["recs", "recs", [], 0]]);   // recs: books other people recommend, filled in by drawRecs()
     const first = Math.max(0, tabs.findIndex(t => t[0] === open));
     shelf.innerHTML = (now ? `<section class="now" data-book="reading"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span><span>${esc(window.SITE?.labels?.reading || "currently reading")}</span></h2>
         <div class="open-book" aria-hidden="true"><span></span><span></span></div>
         <p class="bt">${named(now)}</p>${now.author ? `<p class="ba">${esc(now.author)}</p>` : ""}</section>` : "") +
       (tabs.length ? `<div class="seg" role="tablist" aria-label="Reading lists">${tabs.map(([id, name, list], k) =>
           `<button role="tab" id="tab-${id}" aria-controls="pane-${id}" aria-selected="${k === first}" tabindex="${k === first ? 0 : -1}">${name}</button>`).join("")}</div>` +
-        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k !== first ? " hidden" : ""}>${id === "later"
+        tabs.map(([id, , list, off], k) => `<div class="pane pane-${id}" role="tabpanel" id="pane-${id}" aria-labelledby="tab-${id}" tabindex="0"${k !== first ? " hidden" : ""}>${id === "recs" ? recsPane() : id === "later"
           ? `<ol class="titles">${list.map((b, i) => `<li data-book="later:${i}"><span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`).join("")}</ol>`   // the backlog is long: a plain list, not a pile
           : `<ol class="stack">${list.map((b, i) => book(b, i, off, id)).join("")}</ol>`}</div>`).join("") : "");
     const tabBtns = [...shelf.querySelectorAll('[role="tab"]')];
@@ -272,6 +340,7 @@
       btn.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
         const to = tabBtns[(k + d + tabBtns.length) % tabBtns.length]; pick(to); to.focus(); e.preventDefault(); }); });
     shelf.hidden = !shelf.innerHTML;
+    wireRecs();
   };
   if (shelf) { drawShelf(); window.drawShelf = drawShelf; }
 
