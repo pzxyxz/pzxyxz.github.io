@@ -328,7 +328,7 @@ window.PROJECTS = [
     title: "VoxVest",
     subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
-    thumb: "aVAMmW6sht4Qpg7loElMDhhaWM.png",
+    thumb: "assets/img/voxvest/chest-unit.jpg",
     meta: { Role: "Hardware Development, CAD & System Integration", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
