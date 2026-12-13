@@ -183,15 +183,15 @@ body: [
 window.BOOKS = {
   reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
   next: [
-    { title: "The Art of Seduction", author: "Robert Greene" },
-    { title: "The 48 Laws of Power", author: "Robert Greene" },
-    { title: "The 33 Strategies of War", author: "Robert Greene" },
-    { title: "The Laws of Human Nature", author: "Robert Greene" },
-    { title: "The Psychology of Money", author: "Morgan Housel" },
-    { title: "Atomic Habits", author: "James Clear" },
-    { title: "The Let Them Theory", author: "Mel Robbins" },
-    { title: "The Courage to Be Disliked", author: "Ichiro Kishimi and Fumitake Koga" },
     { title: "White Nights", author: "Fyodor Dostoevsky" },
+    { title: "The End of Imagination", author: "Arundhati Roy" },
+    { title: "East of Eden", author: "John Steinbeck" },
+    { title: "The Ministry of Utmost Happiness", author: "Arundhati Roy" },
+    { title: "Le Mythe de Sisyphe", author: "Albert Camus" },
+    { title: "The Question Concerning Technology", author: "Martin Heidegger" },
+    { title: "Games People Play", author: "Eric Berne" },
+    { title: "The Art of Worldly Wisdom", author: "Baltasar Gracián" },
+    { title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche" },
     { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
   ],
   // books you've finished (newest first)
@@ -202,6 +202,19 @@ window.BOOKS = {
   ],
   // the backlog: its own tab in the sidebar
   later: [
+    { title: "The Art of Seduction", author: "Robert Greene" },
+    { title: "The 48 Laws of Power", author: "Robert Greene" },
+    { title: "The 33 Strategies of War", author: "Robert Greene" },
+    { title: "The Laws of Human Nature", author: "Robert Greene" },
+    { title: "The Psychology of Money", author: "Morgan Housel" },
+    { title: "Atomic Habits", author: "James Clear" },
+    { title: "The Let Them Theory", author: "Mel Robbins" },
+    { title: "The Courage to Be Disliked", author: "Ichiro Kishimi and Fumitake Koga" },
+    { title: "Crime and Punishment", author: "Fyodor Dostoevsky" },
+    { title: "The God of Small Things", author: "Arundhati Roy" },
+    { title: "Thinking, Fast and Slow", author: "Daniel Kahneman" },
+    { title: "The Innovators", author: "Walter Isaacson" },
+    { title: "Meditations", author: "Marcus Aurelius" },
     { title: "Hacking Growth", author: "Sean Ellis and Morgan Brown" },
     { title: "The Intelligent Investor", author: "Benjamin Graham" },
     { title: "The Prince", author: "Niccolò Machiavelli" },
