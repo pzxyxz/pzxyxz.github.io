@@ -395,7 +395,7 @@ window.PROJECTS = [
     thumb: "assets/img/voxvest/cutout.webp",
     object: true,
     bleed: true,
-    meta: { Role: "Hardware Development, CAD & System Integration", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
+    meta: { Role: "Ideation, design, CAD, parts sourcing", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
@@ -403,12 +403,11 @@ window.PROJECTS = [
     sections: [
       {
         h: "What I did",
-        p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
+        p: "My main part was the idea and the design: figuring out what the wearable should be, then finding the electronic parts to build it with.",
         items: [
-          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders for haptic feedback."],
-          ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
-          ["", ""],
-          ["", ""]
+          ["Ideation and parts", "Helped come up with the concept and tracked down the electronic parts we built it from."],
+          ["CAD", "CADed the 3D-printed housing for the electronics, with the haptic motors attached to an actual vest, and helped work out where everything went, like putting the vibration motors just above the shoulders."],
+          ["Designing for the wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."]
         ],
         figs: [
           ["assets/img/voxvest/wearing-it.jpg", "A teammate wearing VoxVest, holding the Morse button"],
@@ -605,22 +604,54 @@ window.PROJECTS = [
     subtitle: "Rutgers Blueprint Design Fellowship",
     tag: "UI/UX Design",
     thumb: "NU2MBsCuMWBT1kgEMvbQrpcsc.png",
-    meta: { Role: "Team Lead", Duration: "2 months", Tools: "Figma" },
+    meta: { Role: "Team Lead", Team: "5 people", Duration: "2 months", Tools: "Figma · Google Forms" },
     metric: ["81%", "of users schedule chats via back-and-forth DMs"],
     lede:
       "Conceived the original product concept and led a cross-functional design team to reimagine LinkedIn's professional networking experience. After identifying major friction points in how people set up informal professional meetings, we designed and prototyped an integrated \"Coffee Chat\" feature directly within the platform — taking it from concept to an interactive Figma prototype.",
     sections: [
       {
+        h: "The Problem",
+        p: "LinkedIn has over a billion members in 200 countries, but actually networking on it is clunky. You have to line up availability with people you don't know, deal with getting ghosted, and figure out who's even worth reaching out to. Following up ends up feeling like a logistics chore instead of a normal career step."
+      },
+      {
+        h: "Our Idea",
+        p: "A coffee chat feature built into LinkedIn. It recommends people to connect with based on your interests, lets you accept or decline coffee chat requests, set when you're free, and pick in-person or virtual."
+      },
+      {
         h: "My Role",
         items: [
           ["Leadership & Project Management", "Conceived the initial idea and acted as group lead — managing timelines and delegating research and design tasks across the team."],
-          ["UX Research & Problem Validation", "Drafted the vast majority of the user survey questions. Our research validated three critical platform barriers:"],
-          ["Coordination Friction", "81% of users rely on inefficient back-and-forth messaging to schedule chats."],
-          ["Platform Fragmentation", "Users constantly switch between LinkedIn and external video tools (Zoom, Google Meet, Teams)."],
-          ["Low Authenticity", "75% of users rated LinkedIn's connection authenticity at 3/5 or lower due to frequent ghosting."],
+          ["UX Research & Problem Validation", "Drafted most of the survey questions (see the results below)."],
           ["Collaborative Design", "Had every team member sketch independent lo-fi wireframes, then shared, critiqued, and synthesized them before moving to high fidelity."],
           ["Figma Prototyping", "Contributed hands-on to UI design and interactive prototyping, building out the end-to-end user flow."]
         ]
+      },
+      {
+        h: "Research",
+        p: "We ran a Google Form for college students and professionals: 16 questions, 33 responses over 5 days. It got us both numbers and real quotes, so we could check the problem was real and not just something we assumed.",
+        items: [
+          ["50%", "had never set up a coffee chat."],
+          ["81%", "schedule them by messaging back and forth."],
+          ["78%", "use LinkedIn at least weekly."],
+          ["75%", "rated LinkedIn's authenticity 3/5 or lower."],
+          ["Where chats happen", "Zoom, then Google Meet, then Teams. None of them are inside LinkedIn."]
+        ],
+        note: "\"It's hard because you have to switch between so many platforms, and it is hard communicating back and forth to try and set up a Zoom calendar invite.\" (survey response)"
+      },
+      {
+        h: "Who We Designed For",
+        p: "A 20-year-old college student in New Jersey who uses LinkedIn for networking, internships and jobs, wants to figure out their end-goal career and build their resume, and keeps running into professionals who don't respond and conversations that die after the first message."
+      },
+      {
+        h: "Challenges",
+        items: [
+          ["Cutting a feature", "We started with two features, coffee chats and a digital business card. The research showed basically nobody uses business cards, so we cut it and put everything into the coffee chat."],
+          ["Making it end to end", "It was hard to figure out how the feature should fit with what LinkedIn already has and cover everything that goes into setting up a chat. We held extra meetings to plan every screen and function and how it plugs into the app."]
+        ]
+      },
+      {
+        h: "What I Learned",
+        p: "How to go from paper wireframes to lo-fi to hi-fi, designing app screens and interactive prototypes in Figma, and how to write survey questions and actually use the results. Next time I'd look at it from the recruiter side too and get feedback from real LinkedIn users on the prototype."
       }
     ],
     gallery: []
@@ -632,11 +663,32 @@ window.PROJECTS = [
     subtitle: "Rutgers CreativeX Designathon · 2nd Place",
     tag: "UI/UX Design",
     thumb: "qNAqzYlFrKoF6epUHY9eZGzgQ2A.png",
-    meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place" },
+    meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place", Team: "3 people", Tools: "Figma" },
     link: ["Devpost", "https://devpost.com/software/where-s-waldo-04k1v2"],
     lede: "A daily augmented-reality scavenger hunt on campus, built around the CreateRU prompt of bringing back nostalgia in an age of automation. Each day Waldo hides somewhere new; students follow a clue, use their phone as a compass, and find him through the AR camera, which pings friends and updates a daily leaderboard. I worked on ideation, Figma design, and prototyping. 2nd place at CreateRU 2026.",
     
-    sections: [],
+    sections: [
+      {
+        h: "The Idea",
+        p: "We wanted to bring back the feeling of finding Waldo in a crowded book, for college students who feel isolated behind their screens."
+      },
+      {
+        h: "My Role",
+        items: [
+          ["Ideation", "Worked on shaping the concept around the CreateRU prompt."],
+          ["Figma design and prototyping", "Designed the screens and built the prototype in Figma."]
+        ]
+      },
+      {
+        h: "Design Choices",
+        p: "We went with a vintage children's-book look with hand-drawn outlines, so it feels like the original books.",
+        items: [
+          ["Nostalgia vs. usability", "The old-school style had to stay easy to use."],
+          ["Reading on the go", "Text had to stay legible while you're walking around campus."],
+          ["Making Waldo feel real", "He had to look like he's actually standing there in the AR view, not pasted on top."]
+        ]
+      }
+    ],
     gallery: []
   },
   {
