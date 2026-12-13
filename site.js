@@ -286,9 +286,9 @@
   }
 
   /* ───────── project cards (home "selected work" + projects page) ─────────
-     Projects whose photos shouldn't be pushed to the front (ABB work, the NDA thesis)
+     Projects whose photos shouldn't be pushed to the front (the NDA thesis)
      get a plain title tile instead of their thumbnail. */
-  const NO_PHOTO = ["abb-nema", "abb-elsp", "li-ion-soh"];
+  const NO_PHOTO = ["li-ion-soh"];
   const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
