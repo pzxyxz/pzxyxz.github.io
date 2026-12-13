@@ -522,7 +522,7 @@ window.PROJECTS = [
     ],
     gallery: [
       ["assets/img/push-up-line.jpg", "A round of push-ups on the Yard, with the dashboard on the board behind"],
-      ["assets/img/push-up-tarp.jpg", "Setting up for the next round"],
+      ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],
       ["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]
     ]
   },
