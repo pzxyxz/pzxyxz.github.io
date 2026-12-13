@@ -182,20 +182,20 @@ window.PROJECTS = [
   {
     slug: "manta-ray",
     group: "eng",
-    title: "ManTaRay",
+    title: "MantaRay",
     subtitle: "TechStart 2026 · 3rd Place",
     tag: "Robotics",
     thumb: "assets/img/manta/techstart-pitch.jpg",
     meta: { Role: "Idea, technical concept, fin mechanism design & CAD", Event: "TechStart 2026", Result: "3rd Place", Stage: "Early-stage startup" },
     metric: ["62° / 52°", "front and rear fin swing from one motor"],
-    lede: "ManTaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750 to $1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. It placed 3rd at TechStart 2026, and I'm now working on turning it into a real startup. We're at the idea stage with a CAD design of the fin mechanism, and applying to Tie-U next.",
+    lede: "MantaRay is a low-mass robot that swims like a manta ray under docks and hulls, picks up sunken plastic only when its camera sees debris and no animal, and returns to a floating station that empties its basket and recharges it. We pitched it as a $750 to $1,500/month cleanup service at about half the per-ton cost of paid divers, aimed at marinas and under-resourced harbors internationally. It placed 3rd at TechStart 2026, and I'm now working on turning it into a real startup. We're at the idea stage with a CAD design of the fin mechanism, and applying to Tie-U next.",
     sections: [
       {
         h: "TechStart",
         p: "Most of my original team left before TechStart, so while other teams had 6 or 7 people, we were down to two and had to pivot. I came up with the idea, the whole technical concept and the pitch. Our freshman teammate researched competitors, and another teammate presented the finance numbers on pitch day. We made it through two rounds of judging and placed 3rd.",
         figs: [
           ["assets/img/manta/techstart-3rd-place.jpg", "After placing 3rd at TechStart 2026"],
-          ["assets/img/manta/techstart-pitch.jpg", "Pitching ManTaRay"],
+          ["assets/img/manta/techstart-pitch.jpg", "Pitching MantaRay"],
           ["assets/img/manta/techstart-pitch-2.jpg", "Going through the competitor comparison"]
         ]
       },
