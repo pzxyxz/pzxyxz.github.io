@@ -292,7 +292,7 @@
   const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
-      <span class="card-img${t ? "" : " blank"}">${t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
+      <span class="card-img${t ? "" : " blank"}">${t ? `<span class="fill" style="background-image:url('${img(t, 320)}')"></span><img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
       <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
 
   const featured = $("#featured");
@@ -323,7 +323,7 @@
       const factGrid = facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "")).join("");
-      const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img">${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
+      const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img"><span class="fill" style="background-image:url('${img(pic(p), 320)}')"></span>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
       const hero = p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
       const gal = (p.gallery || []).filter(([f]) => !heroPic || f !== pic(p));
       const figs = gal.length ? `<h2>figures</h2><div class="figs">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;

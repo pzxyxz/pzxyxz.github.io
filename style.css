@@ -221,8 +221,9 @@ dl.skills dd { margin: 0; }
 .crumb a:hover { color: var(--ink); }
 .single .meta { margin: 0 0 24px; font-size: 16px; color: var(--soft); }
 .single .lede { font-size: 18px; line-height: 1.6; color: var(--ink); margin: 0 0 8px; }
-.hero-img { margin: 0 0 24px; }
-.hero-img img { width: 100%; max-height: 520px; object-fit: cover; border-radius: 14px; display: block; background: #1a2f5c; }
+.hero-img { position: relative; overflow: hidden; margin: 0 0 24px; border-radius: 14px; background: #1a2f5c; }
+.hero-img button.zoom { position: relative; border-radius: 0; }
+.hero-img img { width: 100%; height: min(560px, 70vh); object-fit: contain; display: block; }
 .hero-video { margin: 0 0 24px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px 20px; margin: 0 0 28px; padding: 16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .facts div { margin: 0; }
@@ -412,8 +413,9 @@ h1 .sig { position: relative; }
 .cards { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
 .cards li { margin: 0; }
 .card a { display: block; text-decoration: none; color: var(--ink); }
-.card-img { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #1a2f5c; }
-.card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.card-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #1a2f5c; }
+.card-img .fill, .hero-img .fill { position: absolute; inset: -20px; background: center / cover no-repeat; filter: blur(24px) brightness(.55) saturate(1.1); }
+.card-img img { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .card a:hover .card-img img { transform: scale(1.03); }
 .card-img.blank { display: flex; align-items: flex-end; padding: 16px; background: linear-gradient(160deg, #22386a, #142853); }
 .card-img.blank span { font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1.05; color: rgba(255, 255, 255, .9); }
