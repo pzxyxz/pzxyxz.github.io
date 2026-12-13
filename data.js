@@ -13,6 +13,8 @@ window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
+  // section names on the projects page and project pages
+  labels: { eng: "engineering", design: "product design", figures: "figures", date: "date", title: "title", subject: "subject", reading: "currently reading", sources: "sources" },
   tagline: "Building things that move us forward :)",
   role: "Mechanical Engineer · Rutgers University",
   headshot: "kz869j81BmHrBGPgJPBhJcfjQ.jpg",
