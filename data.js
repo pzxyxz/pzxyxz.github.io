@@ -153,8 +153,16 @@ window.PROJECTS = [
     thumb: "Rqmp5mvdy06X5WdlLDhAhRTwLAA.jpg",
     meta: { Program: "JJ Slade Thesis", PI: "Dr. Amin Reihani", Domain: "Heat Transfer" },
     lede: "Probing Anisotropic Thermal Transport in Batteries via Rapid Optical Sensing — J.J. Slade Scholar thesis in the TEAMS Lab with Prof. Amin Reihani. The idea: map how heat moves through a lithium-ion cell, and use that thermal signature to estimate its state of health. Thesis and poster in progress.",
-    
-    sections: [],
+    link: ["The lab's paper", "https://mae.rutgers.edu/news/mae-professors-paper-introduces-real-time-thermal-transport-sensor-track-battery-degradation"],
+    sections: [
+      { h: "Where it starts", p: "My thesis is the next step after a recent paper from Prof. Reihani's lab in Advanced Functional Materials. That paper introduced a thin, flexible sensor that sits on the outside of a battery and measures how heat moves through it in different directions, in real time, without pulling the cell out of its pack." },
+      { h: "Why heat says something about health", items: [
+        "As a cell ages, lithium plates onto the anode. Lithium conducts heat well, so heat moves more easily along the layers (in-plane).",
+        "At the same time, a thicker SEI layer and cracked cathode particles block heat going through the layers (through-plane).",
+        "So the ratio of in-plane to through-plane conductivity climbs as the battery's state of health drops, which gives a clear thermal signature of degradation."
+      ] },
+      { h: "Why it matters", p: "Voltage-based methods get unreliable when cells are wired in parallel, like in an EV pack, and impedance testing needs the cell isolated. A thermal reading can check each cell where it sits, which matters for EVs, electric aviation, grid storage, and reusing old EV batteries." }
+    ],
     gallery: []
   },
   {
