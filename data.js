@@ -450,7 +450,7 @@ window.PROJECTS = [
     thumb: "assets/img/voxvest/cutout.webp",
     object: true,
     bleed: true,
-    meta: { Role: "Hardware Development, CAD & System Integration", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
+    meta: { Role: "Ideation, design, CAD, parts sourcing", Team: "2 MechE · 1 ECE · 1 CS", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],
     lede:
@@ -458,12 +458,11 @@ window.PROJECTS = [
     sections: [
       {
         h: "What I did",
-        p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
+        p: "My main part was the idea and the design: figuring out what the wearable should be, then finding the electronic parts to build it with.",
         items: [
-          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders for haptic feedback."],
-          ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
-          ["", ""],
-          ["", ""]
+          ["Ideation and parts", "Helped come up with the concept and tracked down the electronic parts we built it from."],
+          ["CAD", "CADed the 3D-printed housing for the electronics, with the haptic motors attached to an actual vest, and helped work out where everything went, like putting the vibration motors just above the shoulders."],
+          ["Designing for the wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."]
         ],
         figs: [
           ["assets/img/voxvest/wearing-it.jpg", "A teammate wearing VoxVest, holding the Morse button"],
