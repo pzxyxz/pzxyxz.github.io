@@ -507,24 +507,45 @@ window.PROJECTS = [
     subtitle: "Design of Mechanical Components",
     tag: "Biomechanics",
     thumb: "SsI5UzkGtNfngO1LRlbRvYXwo.png",
-    meta: { Role: "Team Final Project", Duration: "4 months", Material: "Al 7075-T6" },
+    meta: { Role: "Cam & hinge CAD, all calculations", Team: "7 people", When: "Sophomore year, spring", Material: "Al 7075-T6" },
     metric: ["SF 9.9", "bearing stress @ 2030 N"],
     lede:
       "Designed a purely mechanical, spring-loaded knee brace to assist osteoarthritis patients and post-surgical athletes — an electronics-free mechanism that provides biomechanical support at lower cost and weight.",
     sections: [
       {
         h: "My Role & Core Contributions",
-        p: "I owned the end-to-end design and mechanical analysis of the core torque-transfer mechanism: the cam, hinge pin, and joint assemblies.",
+        p: "This was a 7-person team project, and it stayed in CAD and simulation (no physical build). I CADed the cam and the hinge points and did all of the calculations.",
         items: [
           ["Kinematic Cam Design", "Engineered a custom cam profile to create a non-linear torque curve — peak assistance at high flexion angles (when the quadriceps are weakest), tapering off toward full extension for a natural gait."],
           ["Material Selection & Optimization", "Selected Aluminum 7075-T6 for the hinge pin, cam, and load-bearing brackets to maximize strength-to-weight while surviving cyclic daily use."],
           ["Engineering Validation", "Static failure analysis (shear, bending, bearing) with free-body diagrams against a peak compressive spring force of 2030 N."],
           ["Precision Sizing", "Modeled the hinge pin in a clevis joint (double shear). Optimized the pin diameter to 8 mm, achieving a bearing-stress safety factor of 9.9 to prevent hole elongation or shear failure."]
+        ],
+        figs: [
+          ["assets/img/knee-brace/cam-front.png", "The main cam with its base plates"],
+          ["assets/img/knee-brace/cam-back.png", "The cam assembly from the other side"],
+          ["assets/img/knee-brace/spring-system.png", "The compression spring system"],
+          ["assets/img/knee-brace/frame.png", "Assembly of the outer frame"]
         ]
       },
       {
+        h: "Load Case & Sizing",
+        p: "I based the loads on a peak knee extensor moment of about 1.6 Nm/kg during strenuous activity, for a 75 kg person. When we changed the design to two cams pulling on the tension member, I redid the calculations to find the minimum size of each part for a safety factor of 1.4.",
+        items: [
+          ["Carbon fiber frame (bending)", "15 cm arm, 30 mm wide → at least 9.91 mm thick."],
+          ["Cam and wire contact (bearing)", "4 mm wire at 10 MPa allowable → cam at least 35 mm in diameter."],
+          ["Spring mount (bending)", "20 mm track, 30 mm wide → at least 3.94 mm thick."],
+          ["Hinge pin (double shear)", "At least 2.07 mm, before the final sizing to 8 mm above."]
+        ],
+        figs: [["assets/img/knee-brace/hand-calcs.jpg", "My hand calcs for the load case"]]
+      },
+      {
+        h: "Materials",
+        p: "Carbon fiber for the frame, polypropylene for the plastic parts, an ultra-high molecular weight polyethylene wire as the tension member (stronger than a steel cable and lighter), medical-grade EVA foam padding, high-tensile nylon straps, Aluminum 7075-T6 for the joints, bracket and cam, and a beta titanium alloy spring that could be calibrated for different weight classes."
+      },
+      {
         h: "Impact & Results",
-        p: "Validated via SolidWorks static and kinematic simulations. Under worst-case loading the assembly showed a maximum deformation of only 3.24 mm. The module integrated into a cohesive $500 prototype — a reliable, low-maintenance alternative to complex electromechanical mobility aids."
+        p: "Validated via SolidWorks static and kinematic simulations. Under worst-case loading the assembly showed a maximum deformation of only 3.24 mm. The goal was a reliable, low-maintenance alternative to electromechanical mobility aids: minimal parts and nothing to charge."
       }
     ],
     gallery: [
