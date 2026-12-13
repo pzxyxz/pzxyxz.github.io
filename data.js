@@ -9,7 +9,7 @@
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
 /* The projects shown big on the home page, in this order (use each project's slug). */
-window.FEATURED = ["fyre", "manta-ray", "abb-elsp", "abb-nema"];
+window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
@@ -332,7 +332,9 @@ window.PROJECTS = [
     title: "VoxVest",
     subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
-    thumb: "assets/img/voxvest/wearing-it.jpg",
+    thumb: "assets/img/voxvest/cutout.webp",
+    object: true,
+    bleed: true,
     meta: { Role: "Hardware Development, CAD & System Integration", Duration: "24 hours", Result: "Best Social Good" },
     metric: ["24 h", "concept → working wearable"],
     link: ["Devpost", "https://devpost.com/software/voxvest"],

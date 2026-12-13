@@ -449,9 +449,14 @@ h1 .sig { position: relative; }
 }
 .contrast .card-img.blank { background: #000; border: 1px solid #fff; }
 
-/* object covers (product cut-outs, the MantaRay model): the thing itself, whole, on one plain studio tile */
-.card-img.object, .hero-img.object { background: radial-gradient(120% 90% at 50% 35%, #f6f7f9, #e2e5ea); }
-.card-img.object img { object-fit: contain; padding: 8%; }
-.hero-img.object img { object-fit: contain; padding: 6% 10%; }
-.contrast .card-img.object, .contrast .hero-img.object { background: #fff; }
-.card-img.water, .hero-img.water { background: #1d3568; }
+/* every cover is one cut-out subject on the same deep navy tile (the MantaRay's water),
+   lit from above, with a soft pool of light under it */
+.card-img.object, .hero-img.object {
+  background:
+    radial-gradient(50% 22% at 50% 92%, rgba(140, 175, 235, .22), transparent 70%),
+    radial-gradient(75% 120% at 50% 38%, #24407a, #162a55);
+}
+.card-img.object img { object-fit: contain; padding: 9% 10% 11%; filter: drop-shadow(0 14px 18px rgba(4, 12, 32, .45)); }
+.hero-img.object img { object-fit: contain; padding: 6% 12% 8%; filter: drop-shadow(0 18px 24px rgba(4, 12, 32, .45)); }
+.card-img.object.bleed img, .hero-img.object.bleed img { padding: 4% 0 0; object-position: 50% 100%; }
+.contrast .card-img.object, .contrast .hero-img.object { background: #000; }

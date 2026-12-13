@@ -33,9 +33,6 @@
 
   function frame(ctx, W, H, t) {
     ctx.clearRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W * .5, H * .38, 0, W * .5, H * .5, W * .75);   // deep water
-    g.addColorStop(0, "#24407a"); g.addColorStop(1, "#162a55");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const S = Math.min(W / 3.1, H / 2.05), ox = W * .5, oy = H * .47;
     const P = p => { const v = view(p); return [ox + v[0] * S, oy + v[1] * S, v[2]]; };
     const poly = (pts, fill, stroke, lw = 1) => { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
