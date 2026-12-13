@@ -48,7 +48,7 @@
     bg.width = W * dpr; bg.height = H * dpr;
     const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sky = c.createLinearGradient(0, 0, W * .3, H);
-    sky.addColorStop(0, "#060a1c"); sky.addColorStop(.5, "#0b1333"); sky.addColorStop(1, "#091029");
+    sky.addColorStop(0, "#03050d"); sky.addColorStop(.5, "#060918"); sky.addColorStop(1, "#040712");
     c.fillStyle = sky; c.fillRect(0, 0, W, H);
     // band axis: upper left to lower right, like the photo
     const ax = -.05 * W, ay = -.02 * H, bx = .95 * W, by = 1.05 * H;
@@ -62,10 +62,10 @@
     const layer = (blur, op, fn) => { t2.clearRect(0, 0, tmp.width, tmp.height); t2.save(); t2.scale(1 / q, 1 / q); fn(t2); t2.restore();
       c.save(); c.globalCompositeOperation = op; c.filter = `blur(${blur}px)`; c.drawImage(tmp, 0, 0, W, H); c.restore(); };
     // 1. broad blue haze
-    layer(18, "lighter", t => { for (let i = 0; i < 1400; i++) { const u = r(), [x, y] = at(u, g() * bw * 1.1); t.fillStyle = `rgba(60,85,180,${.010 + .010 * core(u)})`; t.beginPath(); t.arc(x, y, 30 + 50 * r(), 0, 6.29); t.fill(); } });
+    layer(18, "lighter", t => { for (let i = 0; i < 1400; i++) { const u = r(), [x, y] = at(u, g() * bw * 1.1); t.fillStyle = `rgba(55,70,150,${.005 + .006 * core(u)})`; t.beginPath(); t.arc(x, y, 30 + 50 * r(), 0, 6.29); t.fill(); } });
     // 2. brighter cloudy body + warm pink/peach core
     layer(9, "lighter", t => { for (let i = 0; i < 2200; i++) { const u = r(), k = core(u), [x, y] = at(u, g() * bw * .55);
-      const warm = r() < k * .8; t.fillStyle = warm ? (r() < .5 ? `rgba(225,150,185,${.018 + .022 * k})` : `rgba(240,190,160,${.014 + .02 * k})`) : `rgba(140,155,230,${.010 + .010 * k})`;
+      const warm = r() < k * .8; t.fillStyle = warm ? (r() < .5 ? `rgba(225,150,185,${.018 + .022 * k})` : `rgba(240,190,160,${.014 + .02 * k})`) : `rgba(130,140,210,${.005 + .006 * k})`;
       t.beginPath(); t.arc(x, y, 8 + 26 * r(), 0, 6.29); t.fill(); } });
     // 3. dark dust lanes, clumpy, slightly off the band's center line
     layer(12, "source-over", t => { for (let lane = 0; lane < 5; lane++) { let n = (lane - 2) * bw * .14, u = .02 + r() * .15;
@@ -81,7 +81,7 @@
     }
     // soft vignette
     const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) * .6);
-    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(2,4,12,.45)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(1,2,6,.6)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
 
   let lst = rnd() * 360;
