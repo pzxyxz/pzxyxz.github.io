@@ -510,19 +510,22 @@ window.PROJECTS = [
     title: "Push-Up For Charity",
     subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
     tag: "UI/UX Design",
-    thumb: "assets/img/push-up-dashboard.jpg",
-    focus: "50% 4%",
-    meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Result: "5,000+ push-ups, $1,500+ raised" },
+    thumb: "assets/img/push-up-yard.jpg",
+    stats: [["5,000+", "push-ups, done together on the Yard"], ["$1,500+", "raised, every dollar to Embrace Kids"]],
+    mosaic: "the day",
+    meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Partner: "Embrace Kids Foundation" },
     metric: ["$1,500+", "raised for kids fighting cancer"],
     lede: "A charity push-up event run by the Rutgers Calisthenics Club for the Embrace Kids Foundation, which supports kids in New Brunswick fighting cancer and other serious illnesses. Everyone did push-ups, and every dollar raised went straight to the foundation.",
     sections: [
       { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. The front end was Framer and HTML/CSS." },
-      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." },
-      { h: "How it went", p: "Together we did over 5,000 push-ups and raised over $1,500 for Embrace Kids." }
+      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
     ],
     gallery: [
-      ["assets/img/push-up-line.jpg", "A round of push-ups on the Yard, with the dashboard on the board behind"],
+      ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
+      ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
       ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],
+      ["assets/img/push-up-cans.jpg", "A one-arm push-up on a stack of Celsius"],
+      ["assets/img/push-up-crew.jpg", "Club members at the event"],
       ["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]
     ]
   },
