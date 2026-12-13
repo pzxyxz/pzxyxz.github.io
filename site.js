@@ -178,7 +178,7 @@
       ["project.html?p=li-ion-soh", "Reading battery health from heat flow", "thesis, in progress"] ] },
     curious: { note: "The fun ones.", items: [
       ["project.html?p=voxvest", "VoxVest, a wearable we built in 24 hours for deafblind people", ""],
-      ["project.html?p=manta-ray", "ManTaRay, a robot manta ray that collects marina plastic", ""],
+      ["project.html?p=manta-ray", "MantaRay, a robot manta ray that collects marina plastic", ""],
       ["art.html", "Things I make for fun", ""],
       ["learn.html", "iWannaLearn: one new thing every week", ""] ] }
   };
