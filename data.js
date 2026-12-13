@@ -13,6 +13,8 @@ window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
+  // book recs from visitors are saved in a Google Sheet through this Apps Script web app
+  recsUrl: "https://script.google.com/macros/s/AKfycbzR70KPXP1vGRaQ83g2dn6TaaVIbQUrUIGz37fK6Yjb5mWAYaeNAdipHsFw78iUALasvw/exec",
   // section names on the projects page and project pages
   labels: { eng: "engineering", design: "product design", figures: "figures", date: "date", title: "title", subject: "subject", reading: "currently reading", sources: "sources" },
   tagline: "Building things that move us forward :)",
