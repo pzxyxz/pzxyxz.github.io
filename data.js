@@ -13,6 +13,8 @@ window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
+  // book recs from visitors are saved in a Google Sheet through this Apps Script web app
+  recsUrl: "https://script.google.com/macros/s/AKfycbzR70KPXP1vGRaQ83g2dn6TaaVIbQUrUIGz37fK6Yjb5mWAYaeNAdipHsFw78iUALasvw/exec",
   // section names on the projects page and project pages
   labels: { eng: "engineering", design: "product design", figures: "figures", date: "date", title: "title", subject: "subject", reading: "currently reading", sources: "sources" },
   tagline: "Building things that move us forward :)",
@@ -46,7 +48,7 @@ window.SITE = {
     { n: 3, suffix: "", label: "competition awards: Best Social Good, 2nd Place, 3rd Place", unit: "awards" }
   ],
   featured: [
-    { kind: "Award", title: "VoxVest", sub: "R IEEE × RU HART Build-a-thon — Best Social Good", href: "https://devpost.com/software/voxvest" },
+    { kind: "Award", title: "VoxVest", sub: "RIEEE × RU HART Build-a-thon — Best Social Good", href: "https://devpost.com/software/voxvest" },
     { kind: "Award", title: "Where's Waldo?", sub: "CreateRU Design-a-thon — Second Place", href: "https://devpost.com/software/where-s-waldo-04k1v2" },
     { kind: "Publication", title: "Antibacterial efficacy of combined atmospheric cold plasma and hydrogen peroxide treatment on a wound surrogate", sub: "Biochemistry and Biophysics Reports · Oct 2025", href: "https://www.sciencedirect.com/science/article/pii/S2405580825003838" },
     { kind: "Talk", title: "PPPL Graduate Summer School of Microelectronics", sub: "Flash Talk — Princeton Plasma Physics Laboratory", href: "https://drive.google.com/file/d/1N7bkVFWSc3u7Q5PRSx1ruJ6B2C8jUXfc/view" }
@@ -443,7 +445,7 @@ window.PROJECTS = [
     slug: "voxvest",
     group: "eng",
     title: "VoxVest",
-    subtitle: "R IEEE × RU HART Build-a-thon · Best Social Good",
+    subtitle: "RIEEE × RU HART Build-a-thon · Best Social Good",
     tag: "Hardware",
     thumb: "assets/img/voxvest/cutout.webp",
     object: true,
@@ -458,10 +460,10 @@ window.PROJECTS = [
         h: "What I did",
         p: "I led the hardware: turning a pile of sensors and a Raspberry Pi into something a person could actually wear.",
         items: [
-          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders so you can tell which direction a buzz is coming from."],
+          ["Designing it to be worn", "Designed and 3D printed a housing for all the electronics, with the haptic motors attached to an actual vest. I placed the vibration motors just above the shoulders for haptic feedback."],
           ["Designing for the Wearer", "I laid it out around which way the user's body would be facing, since the camera had to sit on the front. I also kept the hardware as minimal as I could so it would be comfortable to wear, using whatever parts and materials we could find."],
-          ["Wiring it all together", "Wired and mounted a Raspberry Pi, camera, microphone, speaker, vibration motors, and a button into one unit in under 23 hours."],
-          ["Hooking up the software", "Connected the hardware to our Python code: OpenCV obstacle detection, speech recognition, and the Morse-code translation scripts."]
+          ["", ""],
+          ["", ""]
         ],
         figs: [
           ["assets/img/voxvest/wearing-it.jpg", "A teammate wearing VoxVest, holding the Morse button"],
@@ -751,7 +753,8 @@ window.PROJECTS = [
     title: "Push-Up For Charity",
     subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
     tag: "UI/UX Design",
-    thumb: "assets/img/push-up-yard.jpg",
+    thumb: "assets/img/push-up-dashboard-ui.webp",
+    object: true, screen: true,
     stats: [["5,000+", "push-ups, done together on the Yard"], ["$1,500+", "raised, every dollar to Embrace Kids"]],
     mosaic: "the day",
     meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Partner: "Embrace Kids Foundation" },
@@ -762,6 +765,7 @@ window.PROJECTS = [
       { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
     ],
     gallery: [
+      ["assets/img/push-up-yard.jpg", "The Yard on College Ave during the event"],
       ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
       ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
       ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],

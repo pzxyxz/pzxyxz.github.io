@@ -2,6 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics. Visit any page with ?notrack once to stop counting your own visits on that browser (?track turns it back on). -->
+<script>
+  (function () {
+    var id = 'G-PHRT804R3G', q = location.search;
+    try {
+      if (/[?&]notrack\b/.test(q)) localStorage.setItem('notrack', '1');
+      if (/[?&]track\b/.test(q)) localStorage.removeItem('notrack');
+      if (localStorage.getItem('notrack') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window['ga-disable-' + id] = true;
+    } catch (e) {}
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', id, { send_page_view: false });
+    // wait for site.js to set the real title (project/entry pages share one HTML file)
+    document.addEventListener('DOMContentLoaded', function () { gtag('event', 'page_view'); });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preisha Mishra</title>
 <meta name="theme-color" content="#11244a">
@@ -18,7 +39,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body id="top" class="cover">
+<body id="top" class="cover sky">
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header>
@@ -38,7 +59,7 @@
 <main id="main" tabindex="-1">
 
 <!-- ============ HEADER ============ -->
-<img class="photo" width="168" height="168" src="assets/img/profile.jpg" onerror="this.onerror=null;this.src='https://framerusercontent.com/images/kz869j81BmHrBGPgJPBhJcfjQ.jpg?scale-down-to=512'" alt="Portrait of Preisha Mishra">
+<img class="photo cutout" width="168" height="168" src="assets/img/profile-cutout.webp" onerror="this.onerror=null;this.src='assets/img/profile.jpg';this.className='photo'" alt="Portrait of Preisha Mishra">
 <p class="kicker"><span>mechE &amp; math @ rutgers–nb</span></p>
 <h1><span class="sig">preisha .m</span></h1>
 <p class="sub">lighting first fires to build the light switch</p>
@@ -99,7 +120,7 @@
         <p class="q">“Preisha possesses a rare combination of independence, efficiency, and creative problem-solving skills that make her an invaluable asset to any team.”</p>
         <p class="more">“One of Preisha’s standout traits is her sense of ownership—not only in her responsibilities but also in her mistakes.”</p>
       </blockquote>
-      <figcaption><b>Dhirendra Tiwari</b> · Chapter Leader, NEMA Solutions Engineering Switches · ABB</figcaption>
+      <figcaption>Chapter Leader, NEMA Solutions Engineering Switches · ABB</figcaption>
     </figure>
   </li>
 </ul>
@@ -113,6 +134,8 @@
 <script src="manta.js"></script>
 <script src="figures.js"></script>
 <script src="cavemen.js"></script>
+<script src="sky-data.js"></script>
+<script src="sky.js"></script>
 <script src="edit.js"></script>
 </body>
 </html>

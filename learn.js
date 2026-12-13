@@ -196,6 +196,7 @@ window.BOOKS = {
   ],
   // books you've finished (newest first)
   read: [
+    { title: "The Outsiders", author: "William Thorndike" },
     { title: "Netochka Nezvanova", author: "Fyodor Dostoevsky" },
     { title: "The Underdog Founder", author: "Edrizio De La Cruz", link: "entry.html?e=the-underdog-founder" },
     { title: "The Three-Body Problem", author: "Liu Cixin" }
@@ -228,7 +229,6 @@ window.BOOKS = {
     { title: "On the Genealogy of Morals", author: "Friedrich Nietzsche" },
     { title: "The Visual Display of Quantitative Information", author: "Edward R. Tufte" },
     { title: "Invent & Wander: The Collected Writings of Jeff Bezos", author: "Jeff Bezos, intro by Walter Isaacson" },
-    { title: "The Outsiders", author: "William Thorndike" },
     { title: "Ecce Homo", author: "Friedrich Nietzsche" },
     { title: "The Making of a Manager", author: "Julie Zhuo" },
     { title: "Surely You're Joking, Mr. Feynman!", author: "Richard P. Feynman and Ralph Leighton" },

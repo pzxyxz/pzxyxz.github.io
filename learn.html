@@ -2,6 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics. Visit any page with ?notrack once to stop counting your own visits on that browser (?track turns it back on). -->
+<script>
+  (function () {
+    var id = 'G-PHRT804R3G', q = location.search;
+    try {
+      if (/[?&]notrack\b/.test(q)) localStorage.setItem('notrack', '1');
+      if (/[?&]track\b/.test(q)) localStorage.removeItem('notrack');
+      if (localStorage.getItem('notrack') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window['ga-disable-' + id] = true;
+    } catch (e) {}
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', id, { send_page_view: false });
+    // wait for site.js to set the real title (project/entry pages share one HTML file)
+    document.addEventListener('DOMContentLoaded', function () { gtag('event', 'page_view'); });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iLearn — Preisha Mishra</title>
 <meta name="theme-color" content="#11244a">
@@ -12,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- fallbacks only; your licensed Amorisa + ID Grotesk files go in assets/fonts/ -->
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body id="top" class="cover">
