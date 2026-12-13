@@ -189,7 +189,8 @@
      so "My Role" in one project and "My Role" in another are told apart */
   const strings = () => {
     const out = [];
-    const walk = (v, owner, file) => { if (typeof v === "string") out.push({ raw: v, owner, file }); else if (v && typeof v === "object") Object.values(v).forEach(x => walk(x, owner, file)); };
+    const walk = (v, owner, file) => { if (typeof v === "string") out.push({ raw: v, owner, file }); else if (v && typeof v === "object")
+      Object.entries(v).forEach(([k, x]) => { if (k === "meta" && x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(key => out.push({ raw: key, owner, file, key: true })); walk(x, owner, file); }); };
     walk(window.SITE, null, "data.js");
     (window.PROJECTS || []).forEach(p => walk(p, p.slug || null, "data.js"));
     (window.LEARN || []).forEach(e => walk(e, e.slug || null, "learn.js"));
@@ -205,7 +206,10 @@
     return [start[0], end];
   };
   // where the nth copy of `find` sits inside that stretch (null if the file no longer looks like what we expect)
-  const locate = (text, d, find = JSON.stringify(d.raw)) => {
+  // a label in a project's facts (`meta: { Role: … }`) is an object key, written bare or in quotes
+  const keyFind = k => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)) + ":";
+  const findOf = d => d.key ? keyFind(d.raw) : JSON.stringify(d.raw);
+  const locate = (text, d, find = findOf(d)) => {
     const r = block(text, d.owner); if (!r) return null;
     const at = spots(text, find).filter(i => i >= r[0] && i < r[1]);
     return at.length === d.total ? at[d.nth] : null;
@@ -220,13 +224,13 @@
 
   const scanData = () => {
     const all = strings(), tally = {}, byText = new Map();
-    for (const it of all) { const k = it.file + "|" + it.owner + "|" + it.raw; it.nth = tally[k] = (tally[k] ?? -1) + 1; }
+    for (const it of all) { const k = it.file + "|" + it.owner + "|" + (it.key ? "key:" : "") + it.raw; it.nth = tally[k] = (tally[k] ?? -1) + 1; }
     for (const it of all) {
       const { raw, owner, file } = it;
       if (raw.length < 2 || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw) || !files[file]) continue;
-      it.total = tally[file + "|" + owner + "|" + raw] + 1;
+      it.total = tally[file + "|" + owner + "|" + (it.key ? "key:" : "") + raw] + 1;
       if (locate(files[file].text, it) == null) continue;
-      const parts = split(raw), key = plain(parts.text);
+      const parts = it.key ? { pre: "", text: raw, post: "" } : split(raw), key = plain(parts.text);
       if (!key) continue;
       if (!byText.has(key)) byText.set(key, []);
       byText.get(key).push({ ...it, ...parts });
@@ -257,6 +261,7 @@
     // whole elements first (titles, paragraphs, captions…)
     for (const el of document.querySelectorAll("main *")) {
       if (el.closest(SKIP) || el.closest(".ed-able") || el.querySelector(".ed-able") || /^(IMG|VIDEO|TIME|BR)$/.test(el.tagName) || el.querySelector("img,video,button,svg,input,time")) continue;
+      if (el.querySelector("[aria-hidden='true']")) continue;   // e.g. a title tile that only repeats the card title for looks
       if (!has(el.textContent)) continue;
       let t = el;                           // go down to the innermost element holding all of the text, e.g. <td><a>title</a></td> → <a>
       while (t.children.length === 1 && norm(t.firstElementChild.textContent) === norm(t.textContent) && !/^(IMG|VIDEO)$/.test(t.firstElementChild.tagName)) t = t.firstElementChild;
@@ -313,7 +318,7 @@
       el._shown = false;
       const text = norm(el.textContent);   // not innerText: that would pick up CSS uppercase el._ed.cur = text;
       el.innerHTML = (el._ed.pre === "![" ? esc(text) : inline(text)) + (el._ed.dot || "");
-      track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: JSON.stringify(el._ed.raw), replace: JSON.stringify(el._ed.pre + text + el._ed.post), d: el._ed }));
+      track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: findOf(el._ed), replace: el._ed.key ? keyFind(text) : JSON.stringify(el._ed.pre + text + el._ed.post), d: el._ed }));
     } else {
       const now = clean(el);
       track(el, now !== el._ed.before, () => ({ file: PAGE, find: el._ed.find, replace: `>${now}<` }));
@@ -555,6 +560,7 @@ ${(B.later || []).map(b => "    " + bookLine(b)).join(",\n")}
       got.forEach((r, i) => { if (r.status === "fulfilled") files[names[i]] = r.value; });
       if (got[0].status === "rejected") throw got[0].reason;
     } catch (e) { msg(why(e)); return; }
+    document.querySelectorAll(".big-stats b[data-n]").forEach(b => { b.textContent = b.dataset.n; });   // undo the count-up so the numbers match
     scanStatic(); scanData();
     editing = true; document.body.classList.add("ed-on"); setEditable(true); ss.set(ON_KEY, "1");
     document.addEventListener("focusin", onFocus); document.addEventListener("focusout", onBlur);
