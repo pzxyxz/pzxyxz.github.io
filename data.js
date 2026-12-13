@@ -517,7 +517,7 @@ window.PROJECTS = [
     metric: ["$1,500+", "raised for kids fighting cancer"],
     lede: "A charity push-up event run by the Rutgers Calisthenics Club for the Embrace Kids Foundation, which supports kids in New Brunswick fighting cancer and other serious illnesses. Everyone did push-ups, and every dollar raised went straight to the foundation.",
     sections: [
-      { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. The front end was Framer and HTML/CSS." },
+      { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. It also tracked milestones from 2.5K up to 50K push-ups and had a control panel for adding push-ups as people finished their sets. The front end was Framer and HTML/CSS." },
       { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
     ],
     gallery: [
@@ -548,15 +548,29 @@ window.PROJECTS = [
   {
     slug: "cutiv-ad",
     group: "design",
-    title: "CutIV Advertisement",
-    subtitle: "HUSTLE Project",
+    title: "CutIV",
+    subtitle: "Rutgers HUSTLE · 12-day startup sprint",
     tag: "Marketing",
     thumb: "assets/img/cutiv-ad-poster.jpg",
-    meta: { Role: "Creator", Format: "Landscape spot", Length: "0:29" },
-    lede: "A 30-second ad for CutIV, a box of 16 pre-measured electrolyte pouches for wrestlers during weigh-in week. It opens on wrestling footage, then walks through the pouch schedule from five days out to after the match.",
+    meta: { Role: "Product & ops: kit design, launch video, Instagram", Timeline: "12 days", Team: "5 students" },
+    stats: [["7 of 8", "people surveyed would pre-order"], ["$32.50", "median price they'd pay for a box"]],
+    lede: "CutIV is a competition-week kit for wrestlers: one box, 16 pre-measured pouches, from five days out to the last match. We had 12 days to come up with it, test whether anyone wanted it, and decide what's next. Below is the 30-second ad I made for it.",
+    link: ["Interest site", "https://cutiv.framer.website/"],
     video: "assets/img/cutiv-ad.mp4",
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
-    gallery: []
+    sections: [
+      { h: "The problem", p: "Wrestlers cut weight with different supplements at different points of the week, and it's unclear how much to take and when. Two of our teammates wrestle and deal with this every season." },
+      { h: "The product", p: "Every pouch is labeled with its day and moment, so there's nothing to measure. Five formulas, in the order you use them:",
+        items: [["Hydrate ×8", "D-5 to D-2, morning and night. Electrolytes, zero sugar."], ["Rehydrate ×2", "First hour after weigh-in."], ["Fuel ×2", "30 to 90 minutes after weigh-in. Fast carbs."], ["Sustain ×3", "Between matches."], ["Recover ×1", "After the last match. Protein and carbs."]],
+        note: "Hydration and fuel only, no diuretics, laxatives or fat burners. Priced at $30 a box or 4 for $100. Formula amounts are prototype values." },
+      { h: "What I did", p: "I designed the kit, made the launch video (using Claude as my editor), and ran our Instagram." },
+      { h: "Testing it", p: "We put up an interest site with a short survey: role, sport, how useful CutIV would be, what you'd pay, and whether you'd pre-order. Group chat outreach alone didn't get many responses, so we started an Instagram and reached out face to face and in DMs, which got more people to fill it out. The ad got 228 views. One lesson: people who said yes in person didn't always follow through." },
+      { h: "What we heard", items: ["8 responses (7 athletes, 4 of them wrestlers).", "Usefulness averaged 3.75 out of 5, and 4.0 among wrestlers.", "Median price was $32.50, and $35 among wrestlers. 5 of 8 would pay $30 or more.", "7 of 8 would pre-order: 4 yes, 3 maybe, 1 no."] },
+      { h: "What's next", p: "Selling team orders to coaches and programs, growing the Instagram, and expanding to other weight-class sports like boxing, jiu-jitsu and MMA." }
+    ],
+    gallery: [
+      ["assets/img/cutiv-box.jpg", "The box on our interest site"],
+      ["assets/img/cutiv-pouches.jpg", "Each formula is color-coded by phase"]
+    ]
   },
   {
     slug: "rucc-wrapped",
