@@ -13,6 +13,8 @@ window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
+  // section names on the projects page and project pages
+  labels: { eng: "engineering", design: "product design", figures: "figures", date: "date", title: "title", subject: "subject", reading: "currently reading", sources: "sources" },
   tagline: "Building things that move us forward :)",
   role: "Mechanical Engineer · Rutgers University",
   headshot: "kz869j81BmHrBGPgJPBhJcfjQ.jpg",
@@ -170,8 +172,15 @@ window.PROJECTS = [
     thumb: "Rqmp5mvdy06X5WdlLDhAhRTwLAA.jpg",
     meta: { Program: "JJ Slade Thesis", PI: "Dr. Amin Reihani", Domain: "Heat Transfer" },
     lede: "Probing Anisotropic Thermal Transport in Batteries via Rapid Optical Sensing — J.J. Slade Scholar thesis in the TEAMS Lab with Prof. Amin Reihani. The idea: map how heat moves through a lithium-ion cell, and use that thermal signature to estimate its state of health. Thesis and poster in progress.",
-    
+    link: ["The lab's paper", "https://mae.rutgers.edu/news/mae-professors-paper-introduces-real-time-thermal-transport-sensor-track-battery-degradation"],
     sections: [
+      { h: "Where it starts", p: "My thesis is the next step after a recent paper from Prof. Reihani's lab in Advanced Functional Materials. That paper introduced a thin, flexible sensor that sits on the outside of a battery and measures how heat moves through it in different directions, in real time, without pulling the cell out of its pack." },
+      { h: "Why heat says something about health", items: [
+        "As a cell ages, lithium plates onto the anode. Lithium conducts heat well, so heat moves more easily along the layers (in-plane).",
+        "At the same time, a thicker SEI layer and cracked cathode particles block heat going through the layers (through-plane).",
+        "So the ratio of in-plane to through-plane conductivity climbs as the battery's state of health drops, which gives a clear thermal signature of degradation."
+      ] },
+      { h: "Why it matters", p: "Voltage-based methods get unreliable when cells are wired in parallel, like in an EV pack, and impedance testing needs the cell isolated. A thermal reading can check each cell where it sits, which matters for EVs, electric aviation, grid storage, and reusing old EV batteries." },
       {
         h: "My Role",
         items: [
@@ -687,14 +696,26 @@ window.PROJECTS = [
     slug: "push-up-for-charity",
     group: "design",
     title: "Push-Up For Charity",
-    subtitle: "Rutgers Calisthenics Club EOY Charity Event",
+    subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
     tag: "UI/UX Design",
-    thumb: "Fw1amUZrHHO5XFgOrFgdTmrATA.png",
-    meta: { Organization: "Rutgers Calisthenics Club" },
-    lede: "Design work for the Rutgers Calisthenics Club end-of-year charity event. Full case study coming soon.",
-    comingSoon: true,
-    sections: [],
-    gallery: []
+    thumb: "assets/img/push-up-yard.jpg",
+    stats: [["5,000+", "push-ups, done together on the Yard"], ["$1,500+", "raised, every dollar to Embrace Kids"]],
+    mosaic: "the day",
+    meta: { Role: "Built the live dashboard", Stack: "Framer, HTML/CSS, Firebase", Partner: "Embrace Kids Foundation" },
+    metric: ["$1,500+", "raised for kids fighting cancer"],
+    lede: "A charity push-up event run by the Rutgers Calisthenics Club for the Embrace Kids Foundation, which supports kids in New Brunswick fighting cancer and other serious illnesses. Everyone did push-ups, and every dollar raised went straight to the foundation.",
+    sections: [
+      { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. It also tracked milestones from 2.5K up to 50K push-ups and had a control panel for adding push-ups as people finished their sets. The front end was Framer and HTML/CSS." },
+      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
+    ],
+    gallery: [
+      ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
+      ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
+      ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],
+      ["assets/img/push-up-cans.jpg", "A one-arm push-up on a stack of Celsius"],
+      ["assets/img/push-up-crew.jpg", "Club members at the event"],
+      ["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]
+    ]
   },
 
   /* ---------------- Marketing (also under product design) ---------------- */
@@ -706,24 +727,38 @@ window.PROJECTS = [
     tag: "Marketing",
     thumb: "assets/img/ru-strong-streetlifting-poster.jpg",
     meta: { Role: "Creator", Format: "Vertical reel", Length: "0:19" },
-    lede: "Reel for RUCC's streetlifting tryouts. It's cut from practice footage of weighted dips and weighted muscle-ups and ends on the tryouts card.",
+    lede: "RUCC competes in USCCO's college competitions. For this, we want to bring the best from our school. Along with building community, our mission is to also inspire others and show what's possible! My love for RUCC and its mission goes beyond what can be put simply. This reel was created for the purpose of marketing tryouts and showing what our club can do!",
     video: "assets/img/ru-strong-streetlifting.mp4",
     vertical: true,
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
+    sections: [{ h: "My Role", p: "I created this video with Claude as my motion editor!" }],
     gallery: []
   },
   {
     slug: "cutiv-ad",
     group: "design",
-    title: "CutIV Advertisement",
-    subtitle: "HUSTLE Project",
+    title: "CutIV",
+    subtitle: "Rutgers HUSTLE startup project",
     tag: "Marketing",
     thumb: "assets/img/cutiv-ad-poster.jpg",
-    meta: { Role: "Creator", Format: "Landscape spot", Length: "0:29" },
-    lede: "A 30-second ad for CutIV, a box of 16 pre-measured electrolyte pouches for wrestlers during weigh-in week. It opens on wrestling footage, then walks through the pouch schedule from five days out to after the match.",
+    meta: { Role: "Product & ops: kit design, launch video, Instagram", Timeline: "About 5 days", Team: "5 students" },
+    stats: [["7 of 8", "people surveyed would pre-order"], ["$32.50", "median price they'd pay for a box"]],
+    lede: "CutIV is a competition-week kit for wrestlers: one box, 16 pre-measured pouches, from five days out to the last match. We came up with it, tested whether anyone wanted it, and decided what's next in about five days. Below is the 30-second ad I made for it.",
+    link: ["Interest site", "https://cutiv.framer.website/"],
     video: "assets/img/cutiv-ad.mp4",
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
-    gallery: []
+    sections: [
+      { h: "The problem", p: "Wrestlers cut weight with different supplements at different points of the week, and it's unclear how much to take and when. Two of our teammates wrestle and deal with this every season." },
+      { h: "The product", p: "Every pouch is labeled with its day and moment, so there's nothing to measure. Five formulas, in the order you use them:",
+        items: [["Hydrate ×8", "D-5 to D-2, morning and night. Electrolytes, zero sugar."], ["Rehydrate ×2", "First hour after weigh-in."], ["Fuel ×2", "30 to 90 minutes after weigh-in. Fast carbs."], ["Sustain ×3", "Between matches."], ["Recover ×1", "After the last match. Protein and carbs."]],
+        note: "Hydration and fuel only, no diuretics, laxatives or fat burners. Priced at $30 a box or 4 for $100. Formula amounts are prototype values." },
+      { h: "What I did", p: "I designed the kit, made the launch video (using Claude as my editor), and ran our Instagram." },
+      { h: "Testing it", p: "We put up an interest site with a short survey: role, sport, how useful CutIV would be, what you'd pay, and whether you'd pre-order. Group chat outreach alone didn't get many responses, so we started an Instagram and reached out face to face and in DMs, which got more people to fill it out. The ad got 228 views. One lesson: people who said yes in person didn't always follow through." },
+      { h: "What we heard", items: ["8 responses (7 athletes, 4 of them wrestlers).", "Usefulness averaged 3.75 out of 5, and 4.0 among wrestlers.", "Median price was $32.50, and $35 among wrestlers. 5 of 8 would pay $30 or more.", "7 of 8 would pre-order: 4 yes, 3 maybe, 1 no."] },
+      { h: "What's next", p: "Selling team orders to coaches and programs, growing the Instagram, and expanding to other weight-class sports like boxing, jiu-jitsu and MMA." }
+    ],
+    gallery: [
+      ["assets/img/cutiv-box.jpg", "The box on our interest site"],
+      ["assets/img/cutiv-pouches.jpg", "Each formula is color-coded by phase"]
+    ]
   },
   {
     slug: "rucc-wrapped",
@@ -735,7 +770,7 @@ window.PROJECTS = [
     meta: { Role: "Creator", Format: "Landscape version", Length: "1:41" },
     lede: "A Wrapped-style recap of RUCC's semester: practicing every Friday and Sunday rain or shine, the year's collabs, new gear, Instagram views and Substack growth, and a thank-you to everyone who kept showing up.",
     video: "assets/img/rucc-wrapped.mp4",
-    sections: [{ h: "My Role", p: "I created this video, using Claude as my editor." }],
+    sections: [{ h: "My Role", p: "I created this video and used Claude as my motion editor!" }],
     gallery: []
   }
 ];
