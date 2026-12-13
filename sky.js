@@ -1,38 +1,25 @@
 /* The homepage night sky. Real stars (sky-data.js: Yale Bright Star Catalog,
    mag <= 5.8, with real colors and constellations) on a sky that slowly turns,
-   plus the Milky Way along the galactic plane and shooting stars.
+   over a painted Milky Way (deep blue sky, diagonal band, warm core, dust lanes,
+   dense faint stars), plus shooting stars.
    Flipping the light switch dims the stars, like light pollution. */
 (() => {
   const stars = window.SKY_STARS, lines = window.SKY_LINES;
   if (!stars || !document.body.classList.contains("sky")) return;
 
   const LAT = 28;                 // a generic mid-latitude view, not any one town
-  const TURN = .35;               // degrees of sky rotation per second
+  const TURN = .06;               // degrees of sky rotation per second
   const R = Math.PI / 180;
   const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const cv = document.createElement("canvas");
   cv.className = "sky-canvas"; cv.setAttribute("aria-hidden", "true");
   document.body.prepend(cv);
+  const bg = document.createElement("canvas"), bctx = bg.getContext("2d");      // the painted Milky Way, drawn once per size
   const ctx = cv.getContext("2d");
-  const low = document.createElement("canvas"), lctx = low.getContext("2d");
-  const soft = document.createElement("canvas"), sctx = soft.getContext("2d");
 
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
-
-  // Milky Way: points along the galactic plane, converted once to RA/Dec
-  const T = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]];
-  const milky = [];
-  for (let i = 0; i < 3000; i++) {
-    let l = rnd() * 360; if (rnd() < .45) l = gauss() * 50;
-    const b = gauss() * (4 + 3 * rnd()) * R; l *= R;
-    const g = [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)];
-    const e = [0, 1, 2].map(j => T[0][j] * g[0] + T[1][j] * g[1] + T[2][j] * g[2]);
-    const near = Math.exp(-((((l / R + 540) % 360) - 180) ** 2) / (2 * 70 ** 2));
-    milky.push([Math.atan2(e[1], e[0]) / R, Math.asin(e[2]) / R, .5 + near]);
-  }
-
+  
   const tint = bv => bv < 0 ? [176, 196, 255] : bv < .4 ? [214, 226, 255] : bv < .8 ? [255, 250, 240] : bv < 1.2 ? [255, 232, 204] : [255, 210, 168];
   const look = stars.map(([, , m, bv]) => ({
     r: Math.max(.4, 2.2 - .36 * m), a: Math.min(1, Math.max(.28, 1.2 - .15 * m)), c: tint(bv),
@@ -44,7 +31,6 @@
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
-    low.width = soft.width = Math.ceil(W / 4); low.height = soft.height = Math.ceil(H / 4);
     const half = (W > H ? 60 : 47.5) * R;
     k = (W / 2) / (2 * Math.tan(half / 2));
     const halfV = 2 * Math.atan((H / 2) / k / 2) / R;
@@ -52,6 +38,50 @@
     basis = { f: [0, -Math.cos(alt0), Math.sin(alt0)], r: [-1, 0, 0], u: [0, Math.sin(alt0), Math.cos(alt0)] };
     cx = W / 2; cy = H / 2;
     horizonY = cy + k * 2 * Math.sin(alt0) / (1 + Math.cos(alt0));
+    paint();
+  }
+
+  // ---- the painted Milky Way (static, seeded so it looks the same every visit) ----
+  function paint() {
+    let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const g = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2832 * r());
+    bg.width = W * dpr; bg.height = H * dpr;
+    const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sky = c.createLinearGradient(0, 0, W * .3, H);
+    sky.addColorStop(0, "#03050d"); sky.addColorStop(.5, "#060918"); sky.addColorStop(1, "#040712");
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // band axis: upper left to lower right, like the photo
+    const ax = -.05 * W, ay = -.02 * H, bx = .95 * W, by = 1.05 * H;
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), px = -dy / L, py = dx / L;
+    const bw = Math.min(W, H) * .16;                                  // band half-width
+    const at = (t, n) => [ax + dx * t + px * n, ay + dy * t + py * n];
+    const core = t => Math.exp(-((t - .42) ** 2) / (2 * .12 ** 2));    // warm bright core
+    // layers are painted small, then blurred once while scaling up
+    const tmp = document.createElement("canvas"), q = 4; tmp.width = Math.ceil(W / q); tmp.height = Math.ceil(H / q);
+    const t2 = tmp.getContext("2d");
+    const layer = (blur, op, fn) => { t2.clearRect(0, 0, tmp.width, tmp.height); t2.save(); t2.scale(1 / q, 1 / q); fn(t2); t2.restore();
+      c.save(); c.globalCompositeOperation = op; c.filter = `blur(${blur}px)`; c.drawImage(tmp, 0, 0, W, H); c.restore(); };
+    // 1. broad blue haze
+    layer(18, "lighter", t => { for (let i = 0; i < 1400; i++) { const u = r(), [x, y] = at(u, g() * bw * 1.1); t.fillStyle = `rgba(55,70,150,${.005 + .006 * core(u)})`; t.beginPath(); t.arc(x, y, 30 + 50 * r(), 0, 6.29); t.fill(); } });
+    // 2. brighter cloudy body + warm pink/peach core
+    layer(9, "lighter", t => { for (let i = 0; i < 2200; i++) { const u = r(), k = core(u), [x, y] = at(u, g() * bw * .55);
+      const warm = r() < k * .8; t.fillStyle = warm ? (r() < .5 ? `rgba(225,150,185,${.018 + .022 * k})` : `rgba(240,190,160,${.014 + .02 * k})`) : `rgba(130,140,210,${.005 + .006 * k})`;
+      t.beginPath(); t.arc(x, y, 8 + 26 * r(), 0, 6.29); t.fill(); } });
+    // 3. dark dust lanes, clumpy, slightly off the band's center line
+    layer(12, "source-over", t => { for (let lane = 0; lane < 5; lane++) { let n = (lane - 2) * bw * .14, u = .02 + r() * .15;
+      while (u < .98) { n += g() * bw * .04; n *= .97; u += .003 + .006 * r(); const [x, y] = at(u, n + g() * bw * .05); t.fillStyle = `rgba(5,8,22,${.07 + .08 * r()})`; t.beginPath(); t.arc(x, y, 6 + 16 * r() * (.4 + core(u)), 0, 6.29); t.fill(); } } });
+    // 4. dense faint star field, thicker in the band
+    c.filter = "none";
+    for (let i = 0; i < 7000; i++) {
+      let x, y, u; if (r() < .55) { u = r(); [x, y] = at(u, g() * bw * .8); } else { x = r() * W; y = r() * H; u = 0; }
+      const m = r(), s = m < .9 ? .35 + .4 * r() : .7 + .7 * r(), a = (m < .9 ? .25 + .35 * r() : .6 + .4 * r());
+      const tint = r(); c.fillStyle = tint < .2 ? `rgba(255,225,205,${a})` : tint < .5 ? `rgba(200,215,255,${a})` : `rgba(245,247,255,${a})`;
+      c.beginPath(); c.arc(x, y, s, 0, 6.29); c.fill();
+      if (m > .985) { c.fillStyle = `rgba(200,215,255,${a * .12})`; c.beginPath(); c.arc(x, y, s * 4, 0, 6.29); c.fill(); }
+    }
+    // soft vignette
+    const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) * .6);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(1,2,6,.6)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
 
   let lst = rnd() * 360;
@@ -80,12 +110,8 @@
     last = t;
     dim += ((document.body.classList.contains("lights-on") ? .35 : 1) - dim) * .06;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.globalAlpha = .45 + .55 * dim; ctx.drawImage(bg, 0, 0); ctx.globalAlpha = 1;
 
-    // Milky Way: dots at quarter size, blurred small, then scaled up
-    lctx.clearRect(0, 0, low.width, low.height);
-    for (const [ra, dec, w] of milky) { const q = project(ra, dec); if (!q) continue; lctx.fillStyle = `rgba(205,200,235,${.05 * w})`; lctx.beginPath(); lctx.arc(q[0] / 4, q[1] / 4, (7 + 5 * w) / 4, 0, 6.29); lctx.fill(); }
-    sctx.clearRect(0, 0, soft.width, soft.height); sctx.filter = "blur(3px)"; sctx.drawImage(low, 0, 0); sctx.filter = "none";
-    ctx.globalAlpha = dim; ctx.drawImage(soft, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // faint constellation lines
