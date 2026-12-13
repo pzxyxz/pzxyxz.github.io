@@ -178,6 +178,7 @@ window.PROJECTS = [
     subtitle: "RIEEE × RVP Startup Challenge · 1st Place",
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
+    coverVideo: "assets/img/fyre-demo.mp4",  // loops on the card and at the top of the page
     meta: { Role: "Idea originator · Mechanism design · Pitch deck", Build: "2.5 hours", Stack: "Thermistors · motor-driven 5-bar linkage · serial" },
     metric: ["2.5 h", "concept → working aiming prototype"],
     lede:
