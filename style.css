@@ -153,8 +153,8 @@ dl.skills dd { margin: 0; }
 .index .subj { white-space: nowrap; }
 
 /* ---------- reading list beside iLearn ---------- */
-.learn-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-.learn-grid .shelf { position: static; max-width: 360px; width: 100%; margin: 12px auto 0; }
+.wrap:has(.learn-grid) { max-width: 1040px; }
+.learn-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
 .shelf { position: sticky; top: 28px; padding: 22px 22px 8px; border-radius: 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .025));
   border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 20px 50px rgba(0, 0, 0, .18);
@@ -212,6 +212,30 @@ dl.skills dd { margin: 0; }
 .shelf ol.titles li { margin: 0; padding: 6px 2px 5px; border-bottom: 1px solid var(--rule); }
 .shelf ol.titles .t { display: block; font: var(--pen-style, normal) 400 15px/1.2 var(--pen); color: var(--ink); }
 .shelf ol.titles .a { display: block; margin-top: 2px; font: 600 8px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+
+/* recs: other people's suggestions + a search box that finds the real title and author */
+.shelf .recs .rec-list { margin-bottom: 18px; }
+.shelf .recs .rec-list li.dim { font: italic 400 15px/1.3 var(--pen); border-bottom: 0; padding-left: 0; }
+.shelf .recs .rec-list .from { display: block; margin-top: 2px; font: italic 400 13px/1.2 var(--pen); color: var(--label); }
+.shelf .rec-form { display: grid; gap: 8px; padding-bottom: 4px; }
+.shelf .rec-form .shelf-label { margin: 0 0 2px; }
+.shelf .rec-form input { width: 100%; box-sizing: border-box; font: 400 14px/1.3 var(--sans); color: var(--ink); background: rgba(0, 0, 0, .22);
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; padding: 9px 11px; outline: none; transition: border-color .2s, background .2s; }
+.shelf .rec-form input::placeholder { color: rgba(255, 255, 255, .45); }
+.shelf .rec-form input:focus { border-color: var(--label); background: rgba(0, 0, 0, .3); }
+.shelf .rec-search { position: relative; }
+.shelf .rec-opts { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; border-radius: 12px;
+  background: #16295a; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); max-height: 260px; overflow-y: auto; }
+.shelf .rec-opts li { margin: 0; padding: 7px 9px; border-radius: 8px; cursor: pointer; }
+.shelf .rec-opts li:hover, .shelf .rec-opts li[aria-selected="true"] { background: rgba(255, 255, 255, .1); }
+.shelf .rec-opts .t, .shelf .rec-pick .t { display: block; font: var(--pen-style, normal) 400 16px/1.2 var(--pen); color: var(--ink); }
+.shelf .rec-opts .a, .shelf .rec-pick .a { display: block; margin-top: 2px; font: 600 8px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.shelf .rec-pick { position: relative; margin: 0; padding: 9px 34px 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); }
+.shelf .rec-x { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, .12); color: var(--ink); font: 400 15px/1 var(--sans); }
+.shelf .rec-send { justify-self: start; font: 600 12.5px/1 var(--sans); color: #1f2547; background: #e6c98a; border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: opacity .2s; }
+.shelf .rec-send:disabled { opacity: .35; cursor: default; }
+.shelf .rec-hint { margin: 0; min-height: 1.2em; font-size: 12px; }
 
 @media (max-width: 860px) {
   .learn-grid { grid-template-columns: 1fr; gap: 8px; }
