@@ -479,37 +479,6 @@ window.PROJECTS = [
     ]
   },
   {
-    slug: "recycling-sorter",
-    group: "eng",
-    title: "Automatic Recycling Sorter",
-    subtitle: "Intro to Mechatronics",
-    tag: "Electronics",
-    thumb: "9WlahSO5HkGVJUWPpKY0vqC8oo.png",
-    meta: { Role: "Team Final Project", Duration: "4 months", Stack: "Arduino C++ · H-bridge · ultrasonic" },
-    metric: ["2.2 cm/s", "empirically calibrated actuator"],
-    lede:
-      "Co-led system ideation and sensor-to-actuator configuration for an autonomous bin that dynamically sorts waste into three streams (Metal, Organic, Paper/Plastic). I personally owned the firmware architecture, sensor-fusion algorithm development, and kinematic calibration.",
-    sections: [
-      {
-        h: "My Role",
-        items: [
-          ["System Ideation & Layout", "Co-led concept development, planning the physical placement of sensors and motorized gates to isolate and route metal, organic waste, and paper/plastic."],
-          ["Firmware Architecture", "Developed and debugged the primary Arduino C++ codebase managing data flow between the sensor array, linear actuators, and status LEDs."],
-          ["Acoustic Ranging — getUltrasonicDistance()", "Triggers a 10 µs ultrasonic pulse, measures the echo return time in microseconds, and converts it to centimeters using the speed of sound."],
-          ["Capacity Signal Filtering — checkBinLevels()", "Dual-stage verification that prevents falling debris from causing false positives: the sensor must read 6.5 cm twice across a strict 3 s window before the bin is marked full."],
-          ["State-Based Alarm Control — activateBuzzer()", "A boolean flag (buzzerActive) gates the audio output so the full-bin alarm triggers properly without getting trapped in a repetitive loop."],
-          ["Motor Speed Calibration", "Physically tested unmapped linear actuators to isolate their velocity under load, establishing an empirical constant of 0.00022 cm/µs (2.2 cm/s)."],
-          ["Timed Gate Actuation — moveActuatorA/B()", "Computes the exact millisecond duration (moveTime) to run the H-bridge drivers from the gate's current to target position — alignment without position encoders."]
-        ]
-      }
-    ],
-    gallery: [
-      ["vYOplZIHLfQ2fvmLnoYD68iBmM.png", ""],
-      ["YghhWlY7uXg0uWrJPrTDb7bBnI.jpg", ""],
-      ["fs89QYT229LlAFlGkiqlV5n2oHU.png", ""]
-    ]
-  },
-  {
     slug: "knee-brace",
     group: "eng",
     title: "Knee Brace",
@@ -591,6 +560,69 @@ window.PROJECTS = [
           ["Thermoelastic Damping (TED)", "As the structure flexes millions of times a second, compressed regions heat up and regions in tension cool. That gradient drives heat across the part and leaks energy from the vibration. Minimizing it raises the Quality Factor (Q)."],
           ["Application", "Phones, Wi-Fi routers, and radios are bombarded with signals; a filter must pass one exact frequency and block the rest. High Q means a narrow, sharp filter — low Q lets neighboring frequencies leak in, causing static, dropped calls, or cross-talk."]
         ]
+      }
+    ],
+    gallery: []
+  },
+  {
+    slug: "recycling-sorter",
+    group: "eng",
+    title: "Automatic Recycling Sorter",
+    subtitle: "Intro to Mechatronics",
+    tag: "Electronics",
+    thumb: "9WlahSO5HkGVJUWPpKY0vqC8oo.png",
+    meta: { Role: "Firmware, sensor logic, actuator calibration", Team: "5 people", When: "Sophomore year, spring", Stack: "Arduino Mega · L298N H-bridge · 6 sensors" },
+    metric: ["$73.50", "in parts for 6 sensors and 2 actuators"],
+    link: ["Demo video", "https://youtube.com/shorts/dkjxEGjc8xU"],
+    lede:
+      "A bin that figures out what you put on it and sorts it into metal, organic waste or paper/plastic, then beeps when a bin is full. I co-led the concept and how the sensors and actuators were laid out, and I owned the firmware, the sorting logic and calibrating the actuators.",
+    sections: [
+      {
+        h: "How It Sorts",
+        p: "You put something on the platform and an ultrasonic sensor notices it. Only then do the other two sensors turn on: an inductive sensor that picks up metal and a raindrop sensor that picks up moisture.",
+        items: [
+          ["Metal", "Inductive on, raindrop off. The LED turns blue and actuator A tilts the platform right."],
+          ["Organic", "Inductive off, raindrop on. The LED turns red and actuator A tilts it left."],
+          ["Paper or plastic", "Both off. The LED turns green and actuator B pushes it forward into the middle bin."],
+          ["Full bin", "Each bin has its own ultrasonic sensor. If something stays within 6.5 cm for 3 seconds, the buzzer goes off until you press the button. The 3-second wait stops it from going off just because something is falling past."]
+        ],
+        figs: [
+          ["assets/img/recycling-sorter/platform-cad.png", "The input platform, with a slot for the raindrop sensor"],
+          ["assets/img/recycling-sorter/ultrasonic-mount-cad.png", "The ultrasonic sensor mount used in each bin"],
+          ["assets/img/recycling-sorter/bins.jpg", "The platform over the three bins, with an ultrasonic sensor in each"]
+        ]
+      },
+      {
+        h: "Why These Sensors",
+        p: "Our first plan was an RC servo platform with a capacitive sensor. After reading more, we realized a capacitive sensor probably couldn't reliably tell materials apart, and we also wanted to use parts we hadn't covered in class. So we switched to a raindrop sensor and an inductive sensor to classify things, and linear actuators to move them."
+      },
+      {
+        h: "The Firmware",
+        items: [
+          ["getUltrasonicDistance()", "Sends a short pulse, times the echo, and turns that into a distance using the speed of sound."],
+          ["checkBinLevels()", "Takes two readings 3 seconds apart and only calls the bin full if both are at or under 6.5 cm."],
+          ["activateBuzzer()", "Uses a flag so the buzzer turns on once and stays on, instead of getting re-triggered every loop."],
+          ["moveActuatorA/B()", "The actuators have no position feedback, so I tested them to measure how fast they move and then run them for exactly as long as it takes to get from where they are to where they need to be."]
+        ],
+        figs: [
+          ["assets/img/recycling-sorter/flowchart.png", "The main loop"],
+          ["assets/img/recycling-sorter/schematic.png", "Schematic"],
+          ["assets/img/recycling-sorter/wiring-diagram.png", "Wiring diagram: Arduino Mega, L298N driver, boost converter, sensors and actuators"]
+        ]
+      },
+      {
+        h: "What Went Wrong",
+        items: [
+          ["Actuators froze once everything was connected", "They worked fine on their own, but not with the whole system. After a lot of testing we figured out we'd been treating the actuator code like a closed loop when it was really open loop, so the code had no idea where the actuators actually were. We fixed it by tracking each actuator's position in software with a currentPosition variable."],
+          ["The raindrop sensor was backwards", "We assumed it acted like a normally open switch, but testing showed it acted normally closed, so we flipped the HIGH and LOW logic."],
+          ["Power", "The motor driver needed 12 V for the motors and 5 V for logic, so we used a boost converter and tuned it with its potentiometer while measuring the voltage."]
+        ],
+        figs: [["assets/img/recycling-sorter/wiring-it-up.jpg", "Debugging the wiring"]]
+      },
+      {
+        h: "How It Went",
+        p: "We tested every sensor and actuator on its own first with small scripts and the serial monitor, then put it all together. It hit all of our goals and cost $73.50 in parts. The weak spot was the structure: we 3D printed the platform and sensor mounts and used recycled materials for the rest, and sometimes things got stuck while sorting.",
+        note: "If I did it again: sturdier machined and printed parts, a load cell to split paper from plastic by weight, and a housing with an automatic lid."
       }
     ],
     gallery: []
