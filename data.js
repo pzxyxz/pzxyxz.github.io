@@ -247,6 +247,9 @@ window.PROJECTS = [
           ["Startup Idea", "Fyre was my idea: watch the pan's heat and act before a fire starts, instead of waiting for smoke."],
           ["Mechanism Design", "Helped design the 5-bar linkage: choosing materials from what we had, placing the bars, screws and motor so the nozzle could sweep its full range of motion."],
           ["Pitch Deck", "Created the investor pitch deck covering the problem, solution, prototype, business model and market size."]
+        ],
+        figs: [
+          ["assets/img/fyre-team.jpg", "Building Fyre with the team"]
         ]
       },
       {
@@ -270,19 +273,19 @@ window.PROJECTS = [
           "A motor drives the 5-bar linkage (the ‘Y’ in the Fyre logo) to aim the nozzle.",
           "The nozzle reaches the hotspot and the controller confirms on the serial monitor, e.g. Thermistor 2 at 163.7 °C against a 120 °C threshold → target zone 2, aim 0.0° → 78.2°, suppress."
         ],
-        note: "Next — a thermal camera array in place of the thermistors, on-device AI that learns how each household cooks to cut false alarms, and a replaceable dry-chemical cartridge."
+        note: "Next — a thermal camera array in place of the thermistors, on-device AI that learns how each household cooks to cut false alarms, and a replaceable dry-chemical cartridge.",
+        figs: [
+          ["assets/img/fyre-prototype.jpg", "The prototype: thermistors, breadboard and microcontroller driving a 5-bar linkage over two burner zones"],
+          ["assets/img/fyre-demo.mp4", "The 5-bar linkage swinging the nozzle to aim"],
+          ["assets/img/fyre-wiring.jpg", "Wiring the motor leads into the build"]
+        ]
       },
       {
         h: "The Pitch",
         p: "Our edge is predicting rather than reacting: acting at the smoke point instead of the smoke alarm, and aiming at one pan instead of coating the whole kitchen. We proposed a direct-to-consumer model (a $299 home device, a $4.99/month monitoring app and $39 replacement cartridges), first sold to adult children protecting aging parents, with a roadmap from a 50-home beta through UL certification to retail, senior living and insurer partnerships. Our vision: a Fyre above every stove in America."
       }
     ],
-    gallery: [
-      ["assets/img/fyre-prototype.jpg", "The prototype: thermistors, breadboard and microcontroller driving a 5-bar linkage over two burner zones"],
-      ["assets/img/fyre-demo.mp4", "The 5-bar linkage swinging the nozzle to aim"],
-      ["assets/img/fyre-wiring.jpg", "Wiring the motor leads into the build"],
-      ["assets/img/fyre-team.jpg", "Building Fyre with the team"]
-    ]
+    gallery: []
   },
   {
     slug: "abb-elsp",
@@ -347,11 +350,18 @@ window.PROJECTS = [
           ["On chicken", "Way harder. After 10 minutes, plasma alone got a 0.88 log reduction and 3% H₂O₂ alone got 1.06, while the two together got 1.69. At 20 minutes that went up to 2.30 combined, compared to 1.35 and 1.49."],
           ["Why it matters", "The combination beat either treatment alone, and it's a fast way to screen treatments before moving to animal studies."]
         ],
-        note: "Results published in Biochemistry and Biophysics Reports, October 2025. Presented at the PPPL Graduate Summer School and IWOPA-5. Drive signal: 2.5 kHz sinusoid at ±2.5 V, amplified to ±2.5 kV at the electrodes."
+        note: "Results published in Biochemistry and Biophysics Reports, October 2025. Presented at the PPPL Graduate Summer School and IWOPA-5. Drive signal: 2.5 kHz sinusoid at ±2.5 V, amplified to ±2.5 kV at the electrodes.",
+        figs: [
+          ["FRhQ71lcZelq1jOkfrPj2kjJfwk.png", "Experimental setup"],
+          ["QXIkTcZBpDqEfsHuPY0UCu3WE.png", "Signal chain: function generator → HV amplifier → electrodes"]
+        ]
       },
       {
         h: "Material Degradation & Selection",
-        p: "I fabricated 30+ SDBD devices across 9 material combinations — Kapton, PET, and paper dielectrics against aluminum, copper, and steel electrodes — systematically mapping how material choice affected performance. Kapton with aluminum held up the best. An unexpected pH decrease of 3 on treated tissue (which could cause chemical burns on open wounds) led us to investigate what was deposited on the agar during treatment. Energy-dispersive X-ray spectroscopy (EDX) detected traces of fluorine on the agar, indicating degradation of the Kapton dielectric coating or PTFE tape during operation. Because fluorine is highly electronegative, gaseous fluorine atoms trap free electrons, producing non-uniform ionization — the discharge becomes constricted and filamentary, lowering efficiency and device life. This study informed the lab's future device-optimization focus."
+        p: "I fabricated 30+ SDBD devices across 9 material combinations — Kapton, PET, and paper dielectrics against aluminum, copper, and steel electrodes — systematically mapping how material choice affected performance. Kapton with aluminum held up the best. An unexpected pH decrease of 3 on treated tissue (which could cause chemical burns on open wounds) led us to investigate what was deposited on the agar during treatment. Energy-dispersive X-ray spectroscopy (EDX) detected traces of fluorine on the agar, indicating degradation of the Kapton dielectric coating or PTFE tape during operation. Because fluorine is highly electronegative, gaseous fluorine atoms trap free electrons, producing non-uniform ionization — the discharge becomes constricted and filamentary, lowering efficiency and device life. This study informed the lab's future device-optimization focus.",
+        figs: [
+          ["V2xVUTpJaOk3q3Zr23Ji0IoPpw.png", "SDBD layer stack"]
+        ]
       },
       {
         h: "Manufacturing Process Development",
@@ -359,6 +369,10 @@ window.PROJECTS = [
           ["The Challenge", "Hand-assembled SDBD devices yielded erratic plasma fields. I isolated the root cause to two factors: geometric variability in individual electrode cuts and human error during layer-stack alignment and pressing."],
           ["What I Did", "CAD-ed a custom die-cut and mechanical stamping fixture to press the material layers together uniformly. While validating, I realized the lab already had a press mechanism, so I adapted the workflow to leverage existing tooling, creating a minimum manufacturing process framework."],
           ["Result", "Presented the standardized process and handed it off to the lab team before I left the lab."]
+        ],
+        figs: [
+          ["aPXWVvbDfYAe5YHuSY4ANlXi1kQ.png", "Die-cut fixture CAD"],
+          ["9wGRqCLp197r9p258JyoublkRc.png", "Stamping fixture CAD"]
         ]
       },
       {
@@ -375,16 +389,7 @@ window.PROJECTS = [
         p: "The plasma forms via a capacitive network. When a high-voltage, high-frequency AC signal is applied to the copper wire, a large electric field builds across the dielectric layer. Because the aluminum nozzle acts as an asymmetric ground, the field eventually exceeds the breakdown voltage of the process gas (O₂), triggering surface micro-discharges that ionize the gas into a stable, non-thermal atmospheric plasma. The tape acts as a capacitor, building an opposing surface charge that self-terminates the arc within nanoseconds to preserve cold-plasma uniformity. Applying Bernoulli's principle, the nozzle acts as a convergent restriction: gas velocity rises as static pressure drops through the neck, accelerating the plasma flow into a concentrated, directional discharge — yielding a 20× increase in localized ozone output, measured with an ozonometer. Even so, the jet didn't yet look like those run with gases other than O₂."
       }
     ],
-    gallery: [
-      ["FRhQ71lcZelq1jOkfrPj2kjJfwk.png", "Experimental setup"],
-      ["V2xVUTpJaOk3q3Zr23Ji0IoPpw.png", "SDBD layer stack"],
-      ["iKYdjOiRo6YkJXDBNcN6sDV1awQ.png", ""],
-      ["QXIkTcZBpDqEfsHuPY0UCu3WE.png", "Signal chain: function generator → HV amplifier → electrodes"],
-      ["aPXWVvbDfYAe5YHuSY4ANlXi1kQ.png", "Die-cut fixture CAD"],
-      ["9wGRqCLp197r9p258JyoublkRc.png", "Stamping fixture CAD"],
-      ["eEGQiVdZAzB2oLn0iGnxEo9vg.png", ""],
-      ["ZPiWXj1achh2cFT6nnvAnT6OwPc.png", ""]
-    ]
+    gallery: []
   },
   {
     slug: "voxvest",
@@ -437,14 +442,7 @@ window.PROJECTS = [
         p: "We had a working two-way prototype before the deadline. It runs in two modes: navigation, where vibrations at different speeds tell you where things are, and conversation, where speech becomes Morse code you can feel and your taps get read out loud. VoxVest won the Social Good Challenge at the Rutgers IEEE × RU HART Build-a-thon."
       }
     ],
-    gallery: [
-      ["YDB2OzAfhmm7HX2Df03kfMSE.png", ""],
-      ["DkEU6BSuAszIdcvU8Uwr0WGmVg0.png", ""],
-      ["mpElYLBJrttDay4bIXaosRqsrA.png", ""],
-      ["6DJu8jVAT0WtCVXvxkJ2pzKj4.png", ""],
-      ["VrLOw6FN3rsp0ww9Evlx1lLPGBo.png", ""],
-      ["yigB36lLsQD1KRTMHT4wOYJ0Gk.png", ""]
-    ]
+    gallery: []
   },
   {
     slug: "knee-brace",
@@ -469,7 +467,6 @@ window.PROJECTS = [
         ],
         figs: [
           ["assets/img/knee-brace/cam-front.png", "The main cam with its base plates"],
-          ["assets/img/knee-brace/cam-back.png", "The cam assembly from the other side"],
           ["assets/img/knee-brace/spring-system.png", "The compression spring system"],
           ["assets/img/knee-brace/frame.png", "Assembly of the outer frame"]
         ]
@@ -494,12 +491,7 @@ window.PROJECTS = [
         p: "CADed in Onshape and validated with SolidWorks static and kinematic simulations. Under worst-case loading the assembly showed a maximum deformation of only 3.24 mm. The goal was a reliable, low-maintenance alternative to electromechanical mobility aids: minimal parts and nothing to charge."
       }
     ],
-    gallery: [
-      ["Z7qtSHbywI3OoOGJ0pNzO8VJhkg.png", ""],
-      ["GILvePhCDNgNwV5DjSVJn3d194.png", ""],
-      ["gbgDCH06Nn20OKwSux3aygydA7o.png", ""],
-      ["OGmst46q2C4Jk0lRvyr6cGHtxo.png", ""]
-    ]
+    gallery: []
   },
   {
     slug: "mems",
@@ -556,7 +548,6 @@ window.PROJECTS = [
         ],
         figs: [
           ["assets/img/recycling-sorter/platform-cad.png", "The input platform, with a slot for the raindrop sensor"],
-          ["assets/img/recycling-sorter/ultrasonic-mount-cad.png", "The ultrasonic sensor mount used in each bin"],
           ["assets/img/recycling-sorter/bins.jpg", "The platform over the three bins, with an ultrasonic sensor in each"]
         ]
       },
@@ -573,8 +564,6 @@ window.PROJECTS = [
           ["moveActuatorA/B()", "The actuators have no position feedback, so I tested them to measure how fast they move and then run them for exactly as long as it takes to get from where they are to where they need to be."]
         ],
         figs: [
-          ["assets/img/recycling-sorter/flowchart.png", "The main loop"],
-          ["assets/img/recycling-sorter/schematic.png", "Schematic"],
           ["assets/img/recycling-sorter/wiring-diagram.png", "Wiring diagram: Arduino Mega, L298N driver, boost converter, sensors and actuators"]
         ]
       },
@@ -706,17 +695,13 @@ window.PROJECTS = [
     lede: "A charity push-up event run by the Rutgers Calisthenics Club for the Embrace Kids Foundation, which supports kids in New Brunswick fighting cancer and other serious illnesses. Everyone did push-ups, and every dollar raised went straight to the foundation.",
     sections: [
       { h: "What I did", p: "I built the event's live dashboard with another club organizer. It showed total money raised, total push-ups done, and a leaderboard of the top contributors, all updating in real time from a Firebase database. It also tracked milestones from 2.5K up to 50K push-ups and had a control panel for adding push-ups as people finished their sets. The front end was Framer and HTML/CSS." },
-      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups." }
+      { h: "On the big screen", p: "We put the dashboard up on the big board at the Yard on College Ave, so everyone could watch the numbers climb while they did their push-ups.", figs: [
+          ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
+          ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
+          ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"]
+      ] }
     ],
-    gallery: [
-      ["assets/img/push-up-yard.jpg", "The Yard on College Ave during the event"],
-      ["assets/img/push-up-dashboard.jpg", "Our live dashboard on the big board at the Yard"],
-      ["assets/img/push-up-line.jpg", "A round of push-ups, with the dashboard behind"],
-      ["assets/img/push-up-tarp.jpg", "The tarp on the Yard during the event"],
-      ["assets/img/push-up-cans.jpg", "A one-arm push-up on a stack of Celsius"],
-      ["assets/img/push-up-crew.jpg", "Club members at the event"],
-      ["Fw1amUZrHHO5XFgOrFgdTmrATA.png", ""]
-    ]
+    gallery: []
   },
 
   /* ---------------- Marketing (also under product design) ---------------- */
@@ -750,16 +735,18 @@ window.PROJECTS = [
       { h: "The problem", p: "Wrestlers cut weight with different supplements at different points of the week, and it's unclear how much to take and when. Two of our teammates wrestle and deal with this every season." },
       { h: "The product", p: "Every pouch is labeled with its day and moment, so there's nothing to measure. Five formulas, in the order you use them:",
         items: [["Hydrate ×8", "D-5 to D-2, morning and night. Electrolytes, zero sugar."], ["Rehydrate ×2", "First hour after weigh-in."], ["Fuel ×2", "30 to 90 minutes after weigh-in. Fast carbs."], ["Sustain ×3", "Between matches."], ["Recover ×1", "After the last match. Protein and carbs."]],
-        note: "Hydration and fuel only, no diuretics, laxatives or fat burners. Priced at $30 a box or 4 for $100. Formula amounts are prototype values." },
+        note: "Hydration and fuel only, no diuretics, laxatives or fat burners. Priced at $30 a box or 4 for $100. Formula amounts are prototype values.",
+        figs: [
+          ["assets/img/cutiv-box.jpg", "The box on our interest site"],
+          ["assets/img/cutiv-pouches.jpg", "Each formula is color-coded by phase"]
+        ]
+      },
       { h: "What I did", p: "I designed the kit, made the launch video (using Claude as my editor), and ran our Instagram." },
       { h: "Testing it", p: "We put up an interest site with a short survey: role, sport, how useful CutIV would be, what you'd pay, and whether you'd pre-order. Group chat outreach alone didn't get many responses, so we started an Instagram and reached out face to face and in DMs, which got more people to fill it out. The ad got 228 views. One lesson: people who said yes in person didn't always follow through." },
       { h: "What we heard", items: ["8 responses (7 athletes, 4 of them wrestlers).", "Usefulness averaged 3.75 out of 5, and 4.0 among wrestlers.", "Median price was $32.50, and $35 among wrestlers. 5 of 8 would pay $30 or more.", "7 of 8 would pre-order: 4 yes, 3 maybe, 1 no."] },
       { h: "What's next", p: "Selling team orders to coaches and programs, growing the Instagram, and expanding to other weight-class sports like boxing, jiu-jitsu and MMA." }
     ],
-    gallery: [
-      ["assets/img/cutiv-box.jpg", "The box on our interest site"],
-      ["assets/img/cutiv-pouches.jpg", "Each formula is color-coded by phase"]
-    ]
+    gallery: []
   },
   {
     slug: "rucc-wrapped",
