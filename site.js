@@ -292,7 +292,7 @@
   const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
-      <span class="card-img${t ? "" : " blank"}">${t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
+      <span class="card-img${t ? "" : " blank"}">${t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt="">` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
       <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
 
   const featured = $("#featured");
