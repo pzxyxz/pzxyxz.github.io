@@ -70,7 +70,8 @@ body.cover::before {
 
 /* ---------- homepage night sky (sky.js) ---------- */
 :root:has(body.sky) { --cover: #050813; --deep: #04060e; --label: #c9c2dd; --pill: rgba(255, 255, 255, .10); }
-.sky-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.sky-canvas { position: absolute; left: 0; top: 0; width: 100%; height: clamp(420px, 72vh, 720px); z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }   /* the sky only over the hero, like the cavewomen are looking up at it */
 /* selected work on the night sky: charcoal tiles with a soft pool of light, instead of navy */
 html:not(.contrast) body.sky .card-img { background: #0b0f22; }
 html:not(.contrast) body.sky .card-img.object,

@@ -29,7 +29,7 @@
   let W, H, dpr, k, cx, cy, basis, horizonY;
   function size() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
+    W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const half = (W > H ? 60 : 47.5) * R;
     k = (W / 2) / (2 * Math.tan(half / 2));
@@ -51,10 +51,11 @@
     sky.addColorStop(0, "#03050d"); sky.addColorStop(.5, "#060918"); sky.addColorStop(1, "#040712");
     c.fillStyle = sky; c.fillRect(0, 0, W, H);
     // band axis: upper left to lower right, like the photo
-    const ax = -.05 * W, ay = -.02 * H, bx = .95 * W, by = 1.05 * H;
+    const ax = -.05 * W, ay = .08 * H, bx = 1.05 * W, by = ay + Math.min(.7 * H, .45 * W);   // a shallow arc across the top, over the fire
     const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), px = -dy / L, py = dx / L;
-    const bw = Math.min(W, H) * .16;                                  // band half-width
+    const bw = Math.min(W, H) * .14;                                  // band half-width
     const at = (t, n) => [ax + dx * t + px * n, ay + dy * t + py * n];
+    const dens = Math.max(.25, Math.min(1.4, W * H / 864000));      // fewer clouds on small screens
     const core = t => Math.exp(-((t - .42) ** 2) / (2 * .12 ** 2));    // warm bright core
     // layers are painted small, then blurred once while scaling up
     const tmp = document.createElement("canvas"), q = 4; tmp.width = Math.ceil(W / q); tmp.height = Math.ceil(H / q);
@@ -62,9 +63,9 @@
     const layer = (blur, op, fn) => { t2.clearRect(0, 0, tmp.width, tmp.height); t2.save(); t2.scale(1 / q, 1 / q); fn(t2); t2.restore();
       c.save(); c.globalCompositeOperation = op; c.filter = `blur(${blur}px)`; c.drawImage(tmp, 0, 0, W, H); c.restore(); };
     // 1. broad blue haze
-    layer(18, "lighter", t => { for (let i = 0; i < 1400; i++) { const u = r(), [x, y] = at(u, g() * bw * 1.1); t.fillStyle = `rgba(55,70,150,${.005 + .006 * core(u)})`; t.beginPath(); t.arc(x, y, 30 + 50 * r(), 0, 6.29); t.fill(); } });
+    layer(18, "lighter", t => { for (let i = 0; i < 1400 * dens; i++) { const u = r(), [x, y] = at(u, g() * bw * 1.1); t.fillStyle = `rgba(55,70,150,${.005 + .006 * core(u)})`; t.beginPath(); t.arc(x, y, 30 + 50 * r(), 0, 6.29); t.fill(); } });
     // 2. brighter cloudy body + warm pink/peach core
-    layer(9, "lighter", t => { for (let i = 0; i < 2200; i++) { const u = r(), k = core(u), [x, y] = at(u, g() * bw * .55);
+    layer(9, "lighter", t => { for (let i = 0; i < 2200 * dens; i++) { const u = r(), k = core(u), [x, y] = at(u, g() * bw * .55);
       const warm = r() < k * .8; t.fillStyle = warm ? (r() < .5 ? `rgba(225,150,185,${.018 + .022 * k})` : `rgba(240,190,160,${.014 + .02 * k})`) : `rgba(130,140,210,${.005 + .006 * k})`;
       t.beginPath(); t.arc(x, y, 8 + 26 * r(), 0, 6.29); t.fill(); } });
     // 3. dark dust lanes, clumpy, slightly off the band's center line
@@ -72,7 +73,7 @@
       while (u < .98) { n += g() * bw * .04; n *= .97; u += .003 + .006 * r(); const [x, y] = at(u, n + g() * bw * .05); t.fillStyle = `rgba(5,8,22,${.07 + .08 * r()})`; t.beginPath(); t.arc(x, y, 6 + 16 * r() * (.4 + core(u)), 0, 6.29); t.fill(); } } });
     // 4. dense faint star field, thicker in the band
     c.filter = "none";
-    for (let i = 0; i < 7000; i++) {
+    for (let i = 0; i < Math.round(W * H / 420); i++) {
       let x, y, u; if (r() < .55) { u = r(); [x, y] = at(u, g() * bw * .8); } else { x = r() * W; y = r() * H; u = 0; }
       const m = r(), s = m < .9 ? .35 + .4 * r() : .7 + .7 * r(), a = (m < .9 ? .25 + .35 * r() : .6 + .4 * r());
       const tint = r(); c.fillStyle = tint < .2 ? `rgba(255,225,205,${a})` : tint < .5 ? `rgba(200,215,255,${a})` : `rgba(245,247,255,${a})`;
@@ -100,7 +101,7 @@
   const meteors = []; let nextMeteor = performance.now() + 1500;
   function spawn(t) {
     const a = (rnd() < .5 ? 200 + rnd() * 35 : 305 + rnd() * 35) * R;     // down-left or down-right
-    meteors.push({ x: W * (.1 + .8 * rnd()), y: H * (.03 + .4 * rnd()), dx: Math.cos(a), dy: -Math.sin(a), t0: t, dur: 700 + rnd() * 600, len: 120 + rnd() * 170, b: .6 + .4 * rnd() });
+    meteors.push({ x: W * (.1 + .8 * rnd()), y: H * (.03 + .3 * rnd()), dx: Math.cos(a), dy: -Math.sin(a), t0: t, dur: 700 + rnd() * 600, len: 90 + rnd() * 130, b: .6 + .4 * rnd() });
   }
 
   let dim = document.body.classList.contains("lights-on") ? .35 : 1, last = performance.now();
