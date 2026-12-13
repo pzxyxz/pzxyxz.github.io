@@ -202,7 +202,7 @@
   const P = window.PROJECTS || [];
   const L = window.LEARN || [];
   const param = k => new URLSearchParams(location.search).get(k);
-  const md = d => { const x = new Date(d + "T12:00:00"); return `${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}`; };
+  const md = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });   // "Dec 10"
   const long = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const inline = t => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
   const renderBody = body => { let out = "", ul = false;
@@ -244,10 +244,12 @@
   const RECS_URL = window.SITE?.recsUrl || "";   // where recs are saved and read from (set in data.js once it exists)
   let recsCache = null;
   const recsPane = () => `<div class="recs">
-      <ol class="titles rec-list" aria-live="polite"><li class="dim">${RECS_URL ? "loading…" : "no recs yet. be the first."}</li></ol>
-      <form class="rec-form" autocomplete="off">
-        <label class="shelf-label" for="rec-q">recommend me a book</label>
-        <div class="rec-search"><input id="rec-q" type="search" placeholder="title or author, any spelling" aria-describedby="rec-hint" aria-autocomplete="list" aria-controls="rec-opts" aria-expanded="false" role="combobox">
+      <div class="rec-view"><select class="rec-switch" aria-label="Recs view">
+        <option value="list">recommended books</option><option value="form">recommend a book</option></select></div>
+      <div class="rec-pane-list"><ol class="titles rec-list" aria-live="polite"><li class="dim">${RECS_URL ? "loading…" : "no recs yet. be the first."}</li></ol>
+        <button type="button" class="rec-go">recommend a book →</button></div>
+      <form class="rec-form" autocomplete="off" hidden>
+        <div class="rec-search"><input id="rec-q" type="search" placeholder="title or author, any spelling" aria-label="Search for a book" aria-describedby="rec-hint" aria-autocomplete="list" aria-controls="rec-opts" aria-expanded="false" role="combobox">
           <ul class="rec-opts" id="rec-opts" role="listbox" hidden></ul></div>
         <p class="rec-pick" hidden></p>
         <input class="rec-name" name="from" placeholder="your name (optional)" maxlength="60" aria-label="Your name (optional)">
@@ -255,7 +257,7 @@
         <button type="submit" class="rec-send" disabled>send rec</button>
         <p class="rec-hint dim" id="rec-hint" role="status"></p>
       </form></div>`;
-  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from ? `<span class="from">from ${esc(r.from)}</span>` : ""}</li>`;
+  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from || r.why ? `<span class="from">${r.from ? "from " + esc(r.from) : ""}${r.from && r.why ? ": " : ""}${r.why ? "“" + esc(r.why) + "”" : ""}</span>` : ""}</li>`;
   const showRecs = () => { const ol = $(".rec-list"); if (!ol || !recsCache) return;
     ol.innerHTML = recsCache.length ? recsCache.map(recRow).join("") : `<li class="dim">no recs yet. be the first.</li>`; };
   const loadRecs = async () => { if (!RECS_URL || recsCache) return showRecs();
@@ -265,6 +267,9 @@
   const wireRecs = () => {
     const form = $(".rec-form"); if (!form) return;
     loadRecs();
+    const sw = $(".rec-switch"), listP = $(".rec-pane-list");
+    const view = v => { sw.value = v; listP.hidden = v !== "list"; form.hidden = v !== "form"; if (v === "form") $("#rec-q").focus({ preventScroll: true }); };
+    sw.onchange = () => view(sw.value); $(".rec-go").onclick = () => view("form");
     const q = $("#rec-q"), opts = $("#rec-opts"), pickP = $(".rec-pick", form), send = $(".rec-send", form), hint = $(".rec-hint", form);
     let picked = null, timer, seq = 0, found = [];
     const close = () => { opts.hidden = true; q.setAttribute("aria-expanded", "false"); };
@@ -301,8 +306,8 @@
       send.disabled = true; hint.textContent = "sending…";
       const rec = { title: picked.title, author: picked.author, from: $(".rec-name", form).value.trim(), why: $(".rec-why", form).value.trim() };
       try { await fetch(RECS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) });
-        hint.textContent = "thank you! it'll show up here once I've seen it.";
-        picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
+        (recsCache ||= []).unshift(rec); showRecs(); view("list");   // shows up straight away in "recommended books"
+        hint.textContent = ""; picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
       catch { hint.textContent = "that didn't send. try again?"; send.disabled = false; } });
   };
 
@@ -381,7 +386,10 @@
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
     projList.innerHTML = [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
-      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
+      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards${g === "eng" ? " framed" : ""}">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
+    // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
+    const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
+    projList.querySelectorAll(".group").forEach(h => stick.observe(h));
     // old links like projects.html#plasma go to the new page
     if (location.hash && P.some(p => p.slug === location.hash.slice(1))) location.replace(`project.html?p=${location.hash.slice(1)}`);
   }
@@ -401,7 +409,7 @@
       const factGrid = facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       /* optional per-section photos: figs: [[file, caption], ...] shown right under that section */
       const secFigs = s => (s.figs || []).length ? `<div class="figs sec-figs">${s.figs.map(([f, c], k) => { const alt = c || `${s.h}, photo ${k + 1}`;
-        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "";
+        return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";   // captions are alt text only
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
         (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
       const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img${p.object ? ` object${p.bleed ? " bleed" : ""}` : ""}"${p.focus ? ` style="--focus:${esc(p.focus)}"` : ""}>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
@@ -437,17 +445,59 @@
     art.innerHTML = (window.SITE?.art || []).map((f, i) => zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")).join(""); }
 
 
-  /* ───────── image viewer (accessible dialog) ───────── */
+  /* ───────── card cover → project hero morph (cross-document view transitions; style in style.css) ─────────
+     only the card you opened carries the name, so going forward it grows into the hero and coming back it shrinks into place */
+  const coverOf = url => { const m = /[?&]p=([^&#]+)/.exec(url || ""); return m && document.querySelector(`.card a[href="project.html?p=${m[1]}"] .card-img`); };
+  const nameCover = (el, vt) => { if (!el || reduceMotion()) return; el.style.viewTransitionName = "cover"; vt?.finished.finally(() => el.style.viewTransitionName = ""); };
+  addEventListener("pageswap", e => { if (e.viewTransition) nameCover(coverOf(e.activation?.entry?.url), e.viewTransition); });
+  addEventListener("pagereveal", e => { if (e.viewTransition) nameCover(coverOf(window.navigation?.activation?.from?.url), e.viewTransition); });
+
+  /* ───────── image viewer (accessible dialog) ─────────
+     grows out of the thumbnail you tapped (300ms ease-out), shrinks back faster (150ms ease-in),
+     locks page scroll while open, no caption (alt text stays on the img) */
   const v = document.createElement("div");
   v.className = "viewer"; v.hidden = true; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Enlarged image");
-  v.innerHTML = `<button class="viewer-close">Close ✕</button><img alt=""><p class="viewer-cap"></p>`;
+  v.innerHTML = `<button class="viewer-close">Close ✕</button><img alt="">`;
   document.body.appendChild(v);
-  let opener = null;
-  const close = () => { v.hidden = true; opener?.focus(); };
+  const vim = v.querySelector("img");
+  let opener = null, closing = false;
+  const fromThumb = thumb => {   // transform + crop that put the big image exactly over the thumbnail
+    const a = thumb.getBoundingClientRect(), z = vim.getBoundingClientRect();
+    if (!a.width || !z.width) return { transform: "scale(.9)", clipPath: "inset(0 round 12px)", opacity: 0 };
+    const k = Math.max(a.width / z.width, a.height / z.height);
+    const x = Math.max(0, (z.width * k - a.width) / 2 / k), y = Math.max(0, (z.height * k - a.height) / 2 / k);
+    return { transform: `translate(${a.left + a.width / 2 - (z.left + z.width / 2)}px, ${a.top + a.height / 2 - (z.top + z.height / 2)}px) scale(${k})`,
+             clipPath: `inset(${y}px ${x}px round ${8 / k}px)` };
+  };
+  const big = { transform: "none", clipPath: "inset(0px 0px round 12px)" };
+  const open = t => {
+    opener = t; closing = false;
+    const th = t.querySelector("img");
+    vim.alt = th.alt; vim.src = th.currentSrc || th.src;            // show the loaded thumbnail right away…
+    const big = new Image(); big.onload = () => { if (opener === t && !v.hidden) vim.src = t.dataset.full; }; big.src = t.dataset.full;   // …then swap in the full size
+    const root = document.documentElement, gap = innerWidth - root.clientWidth;   // keep the page from shifting when the scrollbar goes away
+    if (gap > 0) root.style.paddingRight = gap + "px";
+    root.classList.add("viewer-open");
+    v.hidden = false; v.querySelector(".viewer-close").focus({ preventScroll: true });
+    if (reduceMotion()) return;
+    v.animate([{ backgroundColor: "rgba(8,16,36,0)" }, { backgroundColor: "rgba(8,16,36,.96)" }], { duration: 200, easing: "ease-out" });
+    v.querySelector(".viewer-close").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 100, fill: "backwards" });
+    vim.animate([fromThumb(th), big], { duration: 300, easing: "cubic-bezier(.16, 1, .3, 1)" });
+  };
+  const close = () => {
+    if (v.hidden || closing) return;
+    const done = () => { v.hidden = true; closing = false; document.documentElement.classList.remove("viewer-open"); document.documentElement.style.paddingRight = ""; opener?.focus({ preventScroll: true }); };
+    if (reduceMotion()) return done();
+    closing = true;
+    const th = opener?.querySelector("img");
+    v.animate([{ backgroundColor: "rgba(8,16,36,.96)" }, { backgroundColor: "rgba(8,16,36,0)" }], { duration: 150, easing: "ease-in", fill: "forwards" });
+    v.querySelector(".viewer-close").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" });
+    const an = vim.animate([big, th ? fromThumb(th) : { transform: "scale(.9)", clipPath: "inset(0 round 12px)", opacity: 0 }], { duration: 150, easing: "cubic-bezier(.7, 0, .84, 0)", fill: "forwards" });
+    an.onfinish = () => { done(); v.getAnimations({ subtree: true }).forEach(x => x.cancel()); };
+  };
   document.addEventListener("click", e => {
     const t = e.target.closest("button.zoom");
-    if (t) { opener = t; const alt = t.querySelector("img").alt; const im = v.querySelector("img"); im.src = t.dataset.full; im.alt = alt;
-      v.querySelector(".viewer-cap").textContent = alt; v.hidden = false; v.querySelector(".viewer-close").focus(); return; }
+    if (t) { open(t); return; }
     if (!v.hidden && (e.target === v || e.target.closest(".viewer-close"))) close();
   });
   document.addEventListener("keydown", e => {
