@@ -295,7 +295,7 @@ window.PROJECTS = [
     tag: "Hardware",
     thumb: "assets/img/abb/high-ampacity-safety-switch.png",
     object: true,  // product cut-out: shown whole on a plain tile
-    meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
+    meta: { Industry: "Electrification", Role: "R&D Product Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
       "My summer 2025 internship on ABB's High Ampacity Safety Switch's team, designing and validating mechanisms for high-ampacity safety switches.",
