@@ -432,8 +432,11 @@ h1 .sig { position: relative; }
 .light-switch { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; visibility: hidden; }
 .light-switch:disabled { cursor: default; }
 .light-switch .plate { display: block; width: 100%; height: 100%; border-radius: 22%/16%; background: #f3f1f8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.35); position: relative; }
-.light-switch .rocker { position: absolute; left: 30%; right: 30%; top: 22%; bottom: 22%; border-radius: 3px; background: linear-gradient(#fff 0 50%, #d9d5e6 50%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); transition: background .15s; }
-.light-switch[aria-pressed="true"] .rocker { background: linear-gradient(#d9d5e6 0 50%, #fff 50%); }
+/* a toggle: the lever sits UP when the light is on, DOWN when it's off (like a US wall switch) */
+.light-switch .rocker { position: absolute; left: 32%; right: 32%; top: 20%; bottom: 20%; border-radius: 3px; background: #dcd8e8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+.light-switch .rocker::after { content: ""; position: absolute; left: -12%; right: -12%; top: 52%; bottom: 0; border-radius: 3px; background: #fff;
+  box-shadow: 0 1px 1.5px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.12); transition: top .15s ease-out, bottom .15s ease-out; }
+.light-switch[aria-pressed="true"] .rocker::after { top: 0; bottom: 52%; }
 .light-switch:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; border-radius: 3px; }
 .has-cave h1::before { content: ""; position: absolute; left: calc(var(--lamp-x, 50%) - 60vmax); top: -60vmax; width: 120vmax; height: 120vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 140, .16), rgba(255, 214, 140, .05) 45%, transparent 70%); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: -1; }
 .lights-on.has-cave h1::before { opacity: 1; }

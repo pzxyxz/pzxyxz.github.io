@@ -81,6 +81,7 @@
     const r = Math.min(E * .055, Math.max(E * .035, (ascI - ascStem) * .3));
     const rise = ascI - r;
     const dot = { x: ci.x + ci.w * 0.5 + SLANT * rise + E * .01, y: base - rise, r };
+    const stem = { x: ci.x + ci.w * 0.5, y: base - ascStem };   // top of the i's stem (measured: the italic stem tops out right about the glyph's middle)
     const h = Math.max(20, E * 0.5);                    // figure height
     const lp = left[left.length - 1], rp = right[0];
     const A = { from: left[0].x0 + E * 0.05, to: lp.x1 - E * 0.08, y: lp.y };
@@ -95,7 +96,7 @@
     A.seat = Math.min(lp.x0 + E * .16, A.to - E * .4);
     B.seat = rp2 ? Math.min(rp2.x1 - E * .08, (rp2.x0 + rp2.x1) / 2 + E * .05) : B.back;
     A.sy = A.y; B.sy = rp2 ? rp2.y : B.y;
-    return { E, base, plats, dot, h, A, B, sigX: sig.offsetLeft, sigY: sig.offsetTop };
+    return { E, base, plats, dot, stem, h, A, B, sigX: sig.offsetLeft, sigY: sig.offsetTop };
   }
 
   // feet height at x: on a letter, or mid-hop between two letters
@@ -594,10 +595,11 @@
   });
   function placeSwitch(op, scale, ready) {
     const E = G.E, w = E * .2, hh = E * .3;
-    Object.assign(btn.style, { width: w + "px", height: hh + "px", left: (G.sigX + G.dot.x - w / 2) + "px", top: (G.sigY + G.dot.y + G.dot.r - hh) + "px", opacity: op, transform: `scale(${scale})`, visibility: op > 0 ? "visible" : "hidden" });
+    // stands right on top of the i's stem, like its dot
+    Object.assign(btn.style, { width: w + "px", height: hh + "px", left: (G.sigX + G.stem.x + E * .02 - w / 2) + "px", top: (G.sigY + G.stem.y - E * .01 - hh) + "px", opacity: op, transform: `scale(${scale})`, visibility: op > 0 ? "visible" : "hidden" });
     btn.disabled = !ready; btn.tabIndex = ready ? 0 : -1;
     // the warm light spreads from the switch
-    document.documentElement.style.setProperty("--lamp-x", (h1.offsetLeft + G.sigX + G.dot.x) + "px");
+    document.documentElement.style.setProperty("--lamp-x", (h1.offsetLeft + G.sigX + G.stem.x) + "px");
   }
 
   /* ---------- 9. playback ---------- */
