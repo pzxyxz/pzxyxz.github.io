@@ -507,4 +507,26 @@
     if (e.key === "Tab") { e.preventDefault(); v.querySelector(".viewer-close").focus(); }
   });
 
+  /* ───────── **bold** and *italic* in text from data.js / learn.js ─────────
+     Write **words** for bold and *words* for italic anywhere in a project or
+     iLearn entry (or use the B / I buttons in edit mode).                    */
+  const FMT = /\*\*([^\s*](?:[^*]*?[^\s*])?)\*\*|(^|[^\w*])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![\w*])/g;
+  window.fmtText = root => {
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      n.textContent.includes("*") && !n.parentElement.closest("script,style,code,textarea") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const t = n.textContent, f = document.createDocumentFragment(); let last = 0, hit = false;
+      t.replace(FMT, (m, b, pre, it, at) => {
+        hit = true; const start = at + (pre ? pre.length : 0);
+        f.append(t.slice(last, start));
+        const el = document.createElement(b ? "strong" : "em"); el.textContent = b || it; f.append(el);
+        last = at + m.length; return m;
+      });
+      if (hit) { f.append(t.slice(last)); n.replaceWith(f); }
+    }
+  };
+  window.fmtText(document.querySelector("main"));
+
 })();
