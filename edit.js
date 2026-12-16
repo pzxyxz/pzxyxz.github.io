@@ -57,6 +57,11 @@
   const css = document.createElement("style");
   css.textContent = `
     .ed-bar, .ed-box { font: 500 14px/1.4 var(--sans, system-ui, sans-serif); color: #fff; }
+    .ed-fmt { position: fixed; z-index: 9999; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #0c1a38;
+      border: 1px solid rgba(255,255,255,.3); box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+    .ed-fmt[hidden] { display: none; }
+    .ed-fmt button { font: 600 14px/1 system-ui, sans-serif; color: #fff; background: none; border: 0; border-radius: 7px; min-width: 32px; height: 30px; cursor: pointer; }
+    .ed-fmt button:hover, .ed-fmt button:focus-visible { background: rgba(255,214,107,.25); }
     .ed-pen { position: fixed; right: 14px; bottom: 14px; z-index: 9998; width: 40px; height: 40px; border-radius: 50%;
       border: 1px solid rgba(255,255,255,.35); background: #0c1a38; color: #fff; font-size: 18px; cursor: pointer; opacity: .55; }
     .ed-pen:hover, .ed-pen:focus-visible { opacity: 1; }
@@ -233,7 +238,8 @@
     const p = (raw.match(/^(## |- |> )/) || [""])[0];
     return { pre: p, text: raw.slice(p.length), post: "" };
   };
-  const plain = t => norm(t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1"));
+  const plain = t => norm(t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1")
+    .replace(/\*\*([^\s*](?:[^*]*?[^\s*])?)\*\*/g, "$1").replace(/(^|[^\w*])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![\w*])/g, "$1$2"));
 
   const scanData = () => {
     const all = strings(), tally = {}, byText = new Map();
@@ -277,7 +283,7 @@
       if (el.querySelector("[aria-hidden='true']")) continue;   // e.g. a title tile that only repeats the card title for looks
       if (!has(el.textContent)) continue;
       let t = el;                           // go down to the innermost element holding all of the text, e.g. <td><a>title</a></td> → <a>
-      while (t.children.length === 1 && norm(t.firstElementChild.textContent) === norm(t.textContent) && !/^(IMG|VIDEO)$/.test(t.firstElementChild.tagName)) t = t.firstElementChild;
+      while (t.children.length === 1 && norm(t.firstElementChild.textContent) === norm(t.textContent) && !/^(IMG|VIDEO|STRONG|EM|B|I)$/.test(t.firstElementChild.tagName)) t = t.firstElementChild;
       const d = lookup(el.textContent, el); if (!d) continue;
       if (d.text.includes("](") && t !== el) t = el;   // keep links inside a paragraph editable as one piece
       markData(t, d);
@@ -312,7 +318,7 @@
     if (c.nodeType !== 1) return "";
     const tag = c.tagName;
     if (tag === "DIV" || tag === "P") return (c.previousSibling ? "<br>" : "") + serialize(c);   // Enter inside the box
-    if (!ALLOWED[tag]) return serialize(c);
+    if (!ALLOWED[tag] || (tag === "SPAN" && !c.getAttribute("class"))) return serialize(c);
     if (tag === "BR") return "<br>";
     const attrs = ALLOWED[tag].filter(a => c.getAttribute(a)).map(a => ` ${a}="${esc(c.getAttribute(a))}"`).join("");
     const t = tag.toLowerCase();
@@ -329,8 +335,10 @@
     const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
     if (el.dataset.edKind === "data") {
       el._shown = false;
-      const text = norm(el.textContent);   // not innerText: that would pick up CSS uppercase el._ed.cur = text;
+      const text = norm(el.textContent);   // not innerText: that would pick up CSS uppercase
+      el._ed.cur = text;
       el.innerHTML = (el._ed.pre === "![" ? esc(text) : inline(text)) + (el._ed.dot || "");
+      window.fmtText?.(el);                 // **bold** and *italic*, same as the live page
       track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: findOf(el._ed), replace: el._ed.key ? keyFind(text) : JSON.stringify(el._ed.pre + text + el._ed.post), d: el._ed }));
     } else {
       const now = clean(el);
@@ -345,11 +353,64 @@
     const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
     if (e.key === "Escape") { el.blur(); return; }
     if (e.key === "Enter" && !(e.shiftKey && el.dataset.edKind === "html")) { e.preventDefault(); el.blur(); return; }   // Shift+Enter = new line (page text only)
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && el.dataset.edKind === "html") {
-      e.preventDefault(); const url = window.prompt("Link to (paste a web address):", "https://");
-      if (url && url !== "https://") document.execCommand("createLink", false, url);
-    }
+    const k = (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase();
+    if (k === "k" || k === "b" || k === "i") { e.preventDefault(); doFmt(el, k === "k" ? "a" : k); }
   };
+  /* ── little B / I / link buttons that float above the box you're typing in ──
+     Page text gets real bold/italic. Project and iLearn text gets **bold**, *italic*
+     and [words](https://…), which the site turns into formatting.               */
+  const fmtBar = document.createElement("div");
+  fmtBar.className = "ed-fmt"; fmtBar.hidden = true; fmtBar.setAttribute("role", "toolbar"); fmtBar.setAttribute("aria-label", "Text formatting");
+  fmtBar.innerHTML = `<button type="button" data-f="b" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="i" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="a" title="Link (Cmd/Ctrl+K)" aria-label="Link">🔗</button>`;
+  let fmtFor = null;
+  const placeFmt = el => {
+    fmtFor = el; if (!el || el._ed?.pre === "![") { fmtBar.hidden = true; return; }
+    if (!fmtBar.isConnected) document.body.appendChild(fmtBar);
+    fmtBar.hidden = false;
+    const r = el.getBoundingClientRect();
+    fmtBar.style.left = Math.max(8, Math.min(innerWidth - fmtBar.offsetWidth - 8, r.left)) + "px";
+    fmtBar.style.top = Math.max(8, r.top - fmtBar.offsetHeight - 8) + "px";
+  };
+  const wrapSel = (el, mark) => {           // wrap / unwrap the selected words in **…** or *…*
+    const sel = getSelection(); if (!sel.rangeCount || !el.contains(sel.anchorNode)) return;
+    let t = sel.toString();
+    if (!t) { document.execCommand("insertText", false, mark + "text" + mark); return; }
+    const lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0]; t = t.trim();
+    const on = t.startsWith(mark) && t.endsWith(mark) && t.length > mark.length * 2 && !(mark === "*" && t.startsWith("**") && !t.startsWith("***"));
+    document.execCommand("insertText", false, lead + (on ? t.slice(mark.length, -mark.length) : mark + t + mark) + trail);
+  };
+  const wrapHtml = (el, tags) => {          // page text: wrap the selection in <strong>/<em>, or take it off if it's already there
+    const sel = getSelection(); if (!sel.rangeCount) return;
+    const r = sel.getRangeAt(0); if (!el.contains(r.commonAncestorContainer)) return;
+    let on = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+    while (on && on !== el && !tags.includes(on.tagName)) on = on.parentElement;
+    if (on && on !== el) { on.replaceWith(...on.childNodes); return; }
+    if (r.collapsed) return;
+    const w = document.createElement(tags[0].toLowerCase()); w.append(r.extractContents()); r.insertNode(w);
+    sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(w); sel.addRange(nr);
+  };
+  const doFmt = (el, f) => {
+    if (!el) return;
+    if (el.dataset.edKind === "html") {
+      if (f === "a") { const url = window.prompt("Link to (paste a web address):", "https://"); if (url && url !== "https://") document.execCommand("createLink", false, url); }
+      else wrapHtml(el, f === "b" ? ["STRONG", "B"] : ["EM", "I"]);
+      return;
+    }
+    if (f === "a") {
+      const words = getSelection().toString().trim() || "words";
+      const url = window.prompt("Link to (paste a web address):", "https://");
+      if (url && url !== "https://") document.execCommand("insertText", false, `[${words}](${url.trim()})`);
+      return;
+    }
+    wrapSel(el, f === "b" ? "**" : "*");
+  };
+  fmtBar.addEventListener("mousedown", e => e.preventDefault());   // keep the cursor in the text box
+  fmtBar.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (b) doFmt(fmtFor, b.dataset.f); });
+  document.addEventListener("focusin", e => { if (editing) placeFmt(e.target.closest?.(".ed-able") || null); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement?.closest?.(".ed-able")) placeFmt(null); }, 0));
+  addEventListener("scroll", () => fmtFor && placeFmt(fmtFor), { passive: true });
+  addEventListener("resize", () => fmtFor && placeFmt(fmtFor));
+
   const onPaste = e => {                    // paste as plain text so no stray formatting sneaks in
     const el = e.target.closest?.(".ed-able"); if (!el || !editing) return;
     e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
@@ -393,7 +454,7 @@
   const moreMenu = () => dialog(`
     <h2>Edit mode</h2>
     <p>Outlined text can be changed. Click it, type, then press <b>Save</b>. Each save goes straight to your live site (about a minute to show up).</p>
-    <p class="hint">Enter finishes a box. On page text you can also use Cmd/Ctrl + B for bold, I for italics, K to add a link, and Shift + Enter for a new line. In project and iLearn text, links look like [words](https://…).</p>
+    <p class="hint">Enter finishes a box. Select words and use the B / I / 🔗 buttons above the box (or Cmd/Ctrl + B, I, K) for bold, italics and links. On page text, Shift + Enter adds a new line. In project and iLearn text the formatting shows as **bold**, *italic* and [words](https://…) while you type, and turns into the real thing when you click away.</p>
     <p class="hint">Anything without an outline (dates, photos, the animated name) still has to be changed on GitHub: <a href="https://github.com/${REPO}" target="_blank" rel="noopener">open the repo</a>.</p>
     <div class="row"><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
     (box, close) => {
