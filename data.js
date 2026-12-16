@@ -298,11 +298,11 @@ window.PROJECTS = [
     meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
-      "My summer 2025 internship on ABB's ELSP team, designing and validating mechanisms for high-ampacity safety switches.",
+      "My summer 2025 internship on ABB's High Ampacity Safety Switch's team, designing and validating mechanisms for high-ampacity safety switches.",
     sections: [
       {
         h: "Auxiliary Switch Kit",
-        p: "I owned the mechanical design of a new cam-follower mechanism, from Creo CAD through prototypes. I used tolerance stack-ups to make sure the cam engaged every time and to slim the design down, and FEA to check the mounting bracket. It passed UL-98 endurance testing and is now a launched product.",
+        p: "I owned the mechanical design of a new cam-follower mechanism, from Creo CAD through prototypes. I used tolerance stack-ups to make sure the cam engaged every time and to slim the design down, and FEA to check the mounting bracket. It passed UL-98 endurance testing and is now a launched product shown below.",
         figs: [
           ["CglOge7TlvUCKrTBj3fs8ATacQ0.png", "Auxiliary switch kit on bracket"],
           ["TluDrIZBcJubKZyrxOC3aui4baA.png", "Cam prototype"],
@@ -311,12 +311,12 @@ window.PROJECTS = [
       },
       {
         h: "Pivot Pin Redesign",
-        p: "Proposed a fix for a pivot pin that wore down and made the handle stick, and checked the concepts in ANSYS. It didn't end up getting used, but it was good simulation practice.",
+        p: "Proposed a fix for a pivot pin that wore down and made the handle stick, and checked the concepts in ANSYS. It didn't end up getting used, but it was good simulation and root cause/failure analysis practice.",
         figs: [["sJsiz2YutTh5ePgA1PDQNp454HE.jpeg", "Pivot pin in launched handle mechanism"]]
       },
       {
         h: "Testing",
-        p: "Ran and supported UL-98 certification tests and helped set up short-circuit testing at KEMA for a production launch."
+        p: "Ran and supported 10+ UL-98 certification tests for the new product and helped set up short-circuit testing at KEMA for RELT integrated Safety Switch."
       },
       {
         h: "Looking Back",
