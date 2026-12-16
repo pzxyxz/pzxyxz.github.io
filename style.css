@@ -68,21 +68,32 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* ---------- homepage night sky (sky.js) ---------- */
-:root:has(body.sky) { --cover: #050813; --deep: #04060e; --label: #c9c2dd; --pill: rgba(255, 255, 255, .10); }
-.sky-canvas { position: absolute; left: 0; top: 0; width: 100%; height: clamp(420px, 72vh, 720px); z-index: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }   /* the sky only over the hero, like the cavewomen are looking up at it */
-/* selected work on the night sky: charcoal tiles with a soft pool of light, instead of navy */
-html:not(.contrast) body.sky .card-img { background: #0b0f22; }
-html:not(.contrast) body.sky .card-img.object,
-html:not(.contrast) body.sky .cards.framed .card-img:not(.object) {
-  background:
-    radial-gradient(50% 22% at 50% 92%, rgba(200, 215, 255, .10), transparent 70%),
-    radial-gradient(75% 120% at 50% 38%, #121731, #080b1a);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+/* ---------- homepage: deep purple to match the profile photo's backdrop ---------- */
+:root:has(body.dusk) { --cover: #1a1238; --pill: rgba(255, 255, 255, .10); }
+body.dusk {
+  background-color: var(--cover);
+  background-image:
+    radial-gradient(60% 55% at 80% 0%, rgba(120, 52, 170, .45), transparent 70%),    /* the purple rim light from the photo */
+    radial-gradient(70% 60% at 10% 100%, rgba(84, 36, 132, .35), transparent 70%),
+    linear-gradient(180deg, #1d1542, #1a1238 45%, #170f30);
 }
-html:not(.contrast) body.sky .card-img.blank { background: linear-gradient(160deg, #121731, #080b1a); }
-html:not(.contrast) body.sky .card-img.object img { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
+/* selected work tiles: violet instead of navy so they sit in the purple */
+html:not(.contrast) body.dusk .card-img.object,
+html:not(.contrast) body.dusk .cards.framed .card-img:not(.object) {
+  background:
+    radial-gradient(50% 22% at 50% 92%, rgba(210, 180, 255, .16), transparent 70%),
+    radial-gradient(75% 120% at 50% 38%, #36256e, #1c1442);
+}
+html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #24123d, #0b0817 70%); }
+
+/* light switch on the i (cavemen.js sets body.lights-on): the top-left corner of the page lights up warm */
+.corner-light { position: fixed; left: 0; top: 0; width: min(70vw, 760px); height: min(70vh, 620px); z-index: 0; pointer-events: none;
+  background: radial-gradient(farthest-side at 0 0, rgba(255, 190, 110, .42), rgba(255, 170, 90, .14) 40%, transparent 80%); mix-blend-mode: screen;
+  opacity: 0; transition: opacity .6s ease-out; }
+.lights-on .corner-light { opacity: 1; }
+.calm .corner-light { transition: none; }
+.contrast .corner-light { display: none; }
+body.dusk.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
 
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
