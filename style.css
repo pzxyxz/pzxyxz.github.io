@@ -68,41 +68,32 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* ---------- homepage: navy fading into the purple of the profile card ---------- */
-:root:has(body.dusk) { --cover: #121a3f; --pill: rgba(255, 255, 255, .10); }
+/* ---------- homepage: deep purple to match the profile photo's backdrop ---------- */
+:root:has(body.dusk) { --cover: #1a1238; --pill: rgba(255, 255, 255, .10); }
 body.dusk {
   background-color: var(--cover);
   background-image:
-    radial-gradient(60% 55% at 78% 0%, rgba(92, 46, 140, .42), transparent 70%),     /* purple light, like the photo's backdrop */
-    radial-gradient(70% 60% at 10% 100%, rgba(58, 34, 104, .35), transparent 70%),
-    linear-gradient(180deg, #16204a, #121a3f 45%, #151338);
+    radial-gradient(60% 55% at 80% 0%, rgba(120, 52, 170, .45), transparent 70%),    /* the purple rim light from the photo */
+    radial-gradient(70% 60% at 10% 100%, rgba(84, 36, 132, .35), transparent 70%),
+    linear-gradient(180deg, #1d1542, #1a1238 45%, #170f30);
 }
-/* selected work tiles: indigo instead of plain navy so they sit in the purple */
+/* selected work tiles: violet instead of navy so they sit in the purple */
 html:not(.contrast) body.dusk .card-img.object,
 html:not(.contrast) body.dusk .cards.framed .card-img:not(.object) {
   background:
-    radial-gradient(50% 22% at 50% 92%, rgba(190, 170, 255, .16), transparent 70%),
-    radial-gradient(75% 120% at 50% 38%, #2a2f6e, #171a45);
+    radial-gradient(50% 22% at 50% 92%, rgba(210, 180, 255, .16), transparent 70%),
+    radial-gradient(75% 120% at 50% 38%, #36256e, #1c1442);
 }
-html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #3a2063, #15123a 75%); }
+html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #24123d, #0b0817 70%); }
 
-/* the pendant light over the name: it hangs from the top of the page above the i,
-   and the light switch on the i turns it on (body.lights-on, set by cavemen.js) */
-.pendant { position: absolute; top: 0; left: var(--lamp-x, 50%); width: 0; height: var(--bulb-y, 120px); z-index: 0; pointer-events: none; }
-.pendant .cord { position: absolute; left: -.5px; top: 0; width: 1px; height: 100%; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .32) 40%); }
-.pendant svg { position: absolute; left: -11px; top: 100%; width: 22px; height: 30px; overflow: visible; }
-.pendant .glass { fill: rgba(255, 255, 255, .04); stroke: rgba(255, 255, 255, .55); stroke-width: 1.1; transition: fill .4s, stroke .4s; }
-.pendant .cap { fill: rgba(255, 255, 255, .6); }
-.pendant .wire { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1; transition: stroke .4s; }
-.pendant .halo { position: absolute; left: -160px; top: calc(100% - 140px); width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 214, 140, .30), rgba(255, 214, 140, .08) 45%, transparent 75%); opacity: 0; transition: opacity .5s; }
-.lights-on .pendant .glass { fill: #ffe7b0; stroke: #ffe1a0; }
-.lights-on .pendant .wire { stroke: #fff6dc; }
-.lights-on .pendant .halo { opacity: 1; }
-.calm .pendant * { transition: none; }
-.contrast .pendant, .no-figs .pendant { display: none; }
-/* phones: the nav runs right across the cord, so it hangs from just under the nav instead */
-@media (max-width: 640px) { .pendant .cord { top: var(--nav-bottom, 0px); height: calc(100% - var(--nav-bottom, 0px)); } }
+/* light switch on the i (cavemen.js sets body.lights-on): the top-left corner of the page lights up warm */
+.corner-light { position: fixed; left: 0; top: 0; width: min(70vw, 760px); height: min(70vh, 620px); z-index: 0; pointer-events: none;
+  background: radial-gradient(farthest-side at 0 0, rgba(255, 190, 110, .42), rgba(255, 170, 90, .14) 40%, transparent 80%); mix-blend-mode: screen;
+  opacity: 0; transition: opacity .6s ease-out; }
+.lights-on .corner-light { opacity: 1; }
+.calm .corner-light { transition: none; }
+.contrast .corner-light { display: none; }
+body.dusk.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
 
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
