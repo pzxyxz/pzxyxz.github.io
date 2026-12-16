@@ -578,6 +578,11 @@
   btn.setAttribute("aria-label", "Light switch");
   btn.innerHTML = '<span class="plate" aria-hidden="true"><span class="rocker"></span></span>';
   h1.append(btn);
+  // a pendant bulb hangs over the i on a thin cord; the switch turns it on (style.css .pendant)
+  const pend = document.createElement("div");
+  pend.className = "pendant"; pend.setAttribute("aria-hidden", "true");
+  pend.innerHTML = '<span class="cord"></span><span class="halo"></span><svg viewBox="-11 0 22 30"><rect class="cap" x="-3.2" y="0" width="6.4" height="5" rx="1"/><path class="glass" d="M-3 5 C-3 9 -9 11 -9 18 A9 9 0 0 0 9 18 C9 11 3 9 3 5 Z"/><path class="wire" d="M-2.2 9 L-2.2 15 Q0 19 2.2 15 L2.2 9"/></svg>';
+  (h1.offsetParent || document.body).prepend(pend);
   const store = { get: () => { try { const v = localStorage.getItem("lights"); return v === null ? null : v === "on"; } catch { return null; } }, set: v => { try { localStorage.setItem("lights", v ? "on" : "off"); } catch {} } };
   const setLights = on => { document.body.classList.toggle("lights-on", on); btn.setAttribute("aria-pressed", on); };
   setLights(!!store.get());
@@ -598,6 +603,10 @@
     btn.disabled = !ready; btn.tabIndex = ready ? 0 : -1;
     // the warm light spreads from the switch
     document.documentElement.style.setProperty("--lamp-x", (h1.offsetLeft + G.sigX + G.dot.x) + "px");
+    // the bulb hangs in the gap above the line of small caps, so it never covers text
+    const kick = h1.previousElementSibling, gapTop = kick ? kick.offsetTop : h1.offsetTop;
+    pend.style.setProperty("--bulb-y", Math.max(40, gapTop - 40) + "px");
+    const nav = document.querySelector("nav"); if (nav) pend.style.setProperty("--nav-bottom", (nav.getBoundingClientRect().bottom - pend.parentElement.getBoundingClientRect().top + 4) + "px");
   }
 
   /* ---------- 9. playback ---------- */

@@ -68,21 +68,41 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* ---------- homepage night sky (sky.js) ---------- */
-:root:has(body.sky) { --cover: #050813; --deep: #04060e; --label: #c9c2dd; --pill: rgba(255, 255, 255, .10); }
-.sky-canvas { position: absolute; left: 0; top: 0; width: 100%; height: clamp(420px, 72vh, 720px); z-index: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }   /* the sky only over the hero, like the cavewomen are looking up at it */
-/* selected work on the night sky: charcoal tiles with a soft pool of light, instead of navy */
-html:not(.contrast) body.sky .card-img { background: #0b0f22; }
-html:not(.contrast) body.sky .card-img.object,
-html:not(.contrast) body.sky .cards.framed .card-img:not(.object) {
-  background:
-    radial-gradient(50% 22% at 50% 92%, rgba(200, 215, 255, .10), transparent 70%),
-    radial-gradient(75% 120% at 50% 38%, #121731, #080b1a);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+/* ---------- homepage: navy fading into the purple of the profile card ---------- */
+:root:has(body.dusk) { --cover: #121a3f; --pill: rgba(255, 255, 255, .10); }
+body.dusk {
+  background-color: var(--cover);
+  background-image:
+    radial-gradient(60% 55% at 78% 0%, rgba(92, 46, 140, .42), transparent 70%),     /* purple light, like the photo's backdrop */
+    radial-gradient(70% 60% at 10% 100%, rgba(58, 34, 104, .35), transparent 70%),
+    linear-gradient(180deg, #16204a, #121a3f 45%, #151338);
 }
-html:not(.contrast) body.sky .card-img.blank { background: linear-gradient(160deg, #121731, #080b1a); }
-html:not(.contrast) body.sky .card-img.object img { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
+/* selected work tiles: indigo instead of plain navy so they sit in the purple */
+html:not(.contrast) body.dusk .card-img.object,
+html:not(.contrast) body.dusk .cards.framed .card-img:not(.object) {
+  background:
+    radial-gradient(50% 22% at 50% 92%, rgba(190, 170, 255, .16), transparent 70%),
+    radial-gradient(75% 120% at 50% 38%, #2a2f6e, #171a45);
+}
+html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #3a2063, #15123a 75%); }
+
+/* the pendant light over the name: it hangs from the top of the page above the i,
+   and the light switch on the i turns it on (body.lights-on, set by cavemen.js) */
+.pendant { position: absolute; top: 0; left: var(--lamp-x, 50%); width: 0; height: var(--bulb-y, 120px); z-index: 0; pointer-events: none; }
+.pendant .cord { position: absolute; left: -.5px; top: 0; width: 1px; height: 100%; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .32) 40%); }
+.pendant svg { position: absolute; left: -11px; top: 100%; width: 22px; height: 30px; overflow: visible; }
+.pendant .glass { fill: rgba(255, 255, 255, .04); stroke: rgba(255, 255, 255, .55); stroke-width: 1.1; transition: fill .4s, stroke .4s; }
+.pendant .cap { fill: rgba(255, 255, 255, .6); }
+.pendant .wire { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1; transition: stroke .4s; }
+.pendant .halo { position: absolute; left: -160px; top: calc(100% - 140px); width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 140, .30), rgba(255, 214, 140, .08) 45%, transparent 75%); opacity: 0; transition: opacity .5s; }
+.lights-on .pendant .glass { fill: #ffe7b0; stroke: #ffe1a0; }
+.lights-on .pendant .wire { stroke: #fff6dc; }
+.lights-on .pendant .halo { opacity: 1; }
+.calm .pendant * { transition: none; }
+.contrast .pendant, .no-figs .pendant { display: none; }
+/* phones: the nav runs right across the cord, so it hangs from just under the nav instead */
+@media (max-width: 640px) { .pendant .cord { top: var(--nav-bottom, 0px); height: calc(100% - var(--nav-bottom, 0px)); } }
 
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
