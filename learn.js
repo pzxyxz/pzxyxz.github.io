@@ -192,14 +192,14 @@ window.BOOKS = {
     { title: "Games People Play", author: "Eric Berne" },
     { title: "The Art of Worldly Wisdom", author: "Baltasar Gracián" },
     { title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche" },
-    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" },
-    { title: "A Thousand Splendid Suns", author: "Khaled Hosseini" },
-    { title: "The Sun Also Rises", author: "Ernest Hemingway" },
-    { title: "The Great Gatsby", author: "F. Scott Fitzgerald" }
+    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
   ],
   // books you've finished (newest first)
   read: [
     { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
+    { title: "A Thousand Splendid Suns", author: "Khaled Hosseini" },
+    { title: "The Sun Also Rises", author: "Ernest Hemingway" },
+    { title: "The Great Gatsby", author: "F. Scott Fitzgerald" },
     { title: "The Outsiders", author: "William Thorndike" },
     { title: "Netochka Nezvanova", author: "Fyodor Dostoevsky" },
     { title: "The Underdog Founder", author: "Edrizio De La Cruz", link: "entry.html?e=the-underdog-founder" },
