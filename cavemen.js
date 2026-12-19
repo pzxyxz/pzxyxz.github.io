@@ -56,12 +56,13 @@
 
   /* ---------- 2. measuring the name ---------- */
   const ctx = document.createElement("canvas").getContext("2d");
-  const SLANT = Math.tan(13 * Math.PI / 180);           // Instrument Serif italic lean
+  let SLANT = 0;                                        // the lean of the name's letters (0 for an upright face)
   let G = null;
   function measure() {
     const cs = getComputedStyle(sig);
     const E = parseFloat(cs.fontSize);
-    ctx.font = `italic 400 ${E}px ${cs.fontFamily}`;
+    SLANT = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
     const asc = c => c.trim() ? ctx.measureText(c).actualBoundingBoxAscent : 0;
     const base = baseMark.offsetTop;
     const ch = spans.map((s, n) => ({ n, x: s.offsetLeft, w: s.offsetWidth, asc: asc(n === iAt ? "ı" : text[n]) }));
@@ -516,7 +517,7 @@
     const heat = clamp(prog(t, T.sparks, T.catch) * .6 + grow);
     const fireOp = t < T.catch ? 0 : 1 - prog(t, T.diya, T.diya + .3);
     const dotOp = 1 - prog(t, T.diya, T.diya + .3);
-    if (dotOp > 0) light += `<circle class="dot" cx="${f(cx)}" cy="${f(dot.y)}" r="${f(dot.r)}" style="fill:rgb(255,${Math.round(255 - 120 * heat)},${Math.round(255 - 200 * heat)})" opacity="${f(dotOp)}"/>`;
+    if (dotOp > 0) light += `<circle class="dot" cx="${f(cx)}" cy="${f(dot.y)}" r="${f(dot.r)}" style="fill:rgb(${Math.round(246 + 9 * heat)},${Math.round(239 - 104 * heat)},${Math.round(220 - 165 * heat)})" opacity="${f(dotOp)}"/>`;
     if (fireOp > 0) {
       const logs = ease(prog(t, T.laugh, T.laugh + .4));      // a couple of little logs appear under it
       light += `<g opacity="${f(fireOp)}"><path class="log" opacity="${f(logs)}" stroke-width="${f(E * .03)}" d="M${P(cx - E * .09, by + E * .005)} L${P(cx + E * .07, by - E * .035)} M${P(cx - E * .07, by - E * .035)} L${P(cx + E * .09, by + E * .005)}"/>${flame(t, cx, dot.y + dot.r * .3, E * (.06 + .3 * grow))}</g>`;

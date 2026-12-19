@@ -68,24 +68,6 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* ---------- homepage: deep purple to match the profile photo's backdrop ---------- */
-:root:has(body.dusk) { --cover: #1a1238; --pill: rgba(255, 255, 255, .10); }
-body.dusk {
-  background-color: var(--cover);
-  background-image:
-    radial-gradient(60% 55% at 80% 0%, rgba(120, 52, 170, .45), transparent 70%),    /* the purple rim light from the photo */
-    radial-gradient(70% 60% at 10% 100%, rgba(84, 36, 132, .35), transparent 70%),
-    linear-gradient(180deg, #1d1542, #1a1238 45%, #170f30);
-}
-/* selected work tiles: violet instead of navy so they sit in the purple */
-html:not(.contrast) body.dusk .card-img.object,
-html:not(.contrast) body.dusk .cards.framed .card-img:not(.object) {
-  background:
-    radial-gradient(50% 22% at 50% 92%, rgba(210, 180, 255, .16), transparent 70%),
-    radial-gradient(75% 120% at 50% 38%, #36256e, #1c1442);
-}
-html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #24123d, #0b0817 70%); }
-
 /* light switch on the i (cavemen.js sets body.lights-on): the top-left corner of the page lights up warm */
 .corner-light { position: fixed; left: 0; top: 0; width: min(70vw, 760px); height: min(70vh, 620px); z-index: 0; pointer-events: none;
   background: radial-gradient(farthest-side at 0 0, rgba(255, 190, 110, .42), rgba(255, 170, 90, .14) 40%, transparent 80%); mix-blend-mode: screen;
@@ -93,7 +75,7 @@ html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg
 .lights-on .corner-light { opacity: 1; }
 .calm .corner-light { transition: none; }
 .contrast .corner-light { display: none; }
-body.dusk.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
+.home.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
 
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
@@ -597,3 +579,155 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
 .shelf .rec-edit { display: block; margin-top: 4px; font-size: 13px; }
 .shelf .rec-opts li.typed { border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 0 0 8px 8px; }
 .shelf .rec-opts li.typed .t { font-family: var(--hand); font-style: italic; }
+
+/* =====================================================================
+   THE POND — after Arundhati Roy's covers (Dec 2026)
+   cover pages (about, projects, iLearn, art): The God of Small Things — a sage
+     lily pond, cream type, lotus red + marigold only in the drawings
+   paper pages (a project, an iLearn entry): Azadi — cream paper, ink text,
+     brick-red wood-type titles
+   type: Rokkitt (wood-type slab, for the name + titles), Marcellus SC
+         (widely spaced caps, for headings + labels), Newsreader (reading)
+   ===================================================================== */
+:root {
+  --cover: #434b3a;  --deep: #343b2d;  --paper: #f2e9d4;
+  --ink: #f6efdc;  --text: #ece4ce;  --soft: #d3cbb3;  --label: #f0c674;
+  --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
+  --brick: #b8382a;  --marigold: #e9a63a;
+  --water: radial-gradient(50% 22% at 50% 92%, rgba(243, 234, 212, .13), transparent 70%), radial-gradient(75% 120% at 50% 38%, #56664f, #2f3a2b);
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans:  "Newsreader", Georgia, "Times New Roman", serif;
+  --slab:  "Rokkitt", "Rockwell", "Roboto Slab", Georgia, serif;
+  --caps:  "Marcellus SC", "Marcellus", Georgia, serif;
+  /* wood-type wear: little flecks of the page showing through the letters */
+  --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .24 0 0 0 0 .18 0 0 0 7 -4.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+html { background: var(--cover); }
+body { font-size: calc(17.5px * var(--scale, 1)); line-height: 1.62; font-optical-sizing: auto; }
+::selection { background: var(--label); color: #2a2a22; }
+a { text-decoration-color: rgba(246, 239, 220, .45); }
+a:hover { text-decoration-color: var(--label); }
+:focus-visible { outline-color: var(--label); }
+
+/* the pond: lily pads, lotus, a dragonfly, at the top corners; leaf-vein grain over everything */
+body.cover {
+  background-color: var(--cover);
+  background-image:
+    url("assets/img/pond-l.svg"), url("assets/img/pond-r.svg"),
+    radial-gradient(90% 60% at 50% -10%, rgba(246, 239, 220, .07), transparent 60%),
+    radial-gradient(140% 100% at 50% 120%, rgba(20, 24, 16, .35), transparent 60%);
+  background-repeat: no-repeat;
+  background-position: left -40px top -60px, right -40px top -40px, 0 0, 0 0;
+  background-size: 300px auto, 340px auto, auto, auto;
+  background-attachment: scroll;
+}
+body.cover.home { background-position: left -30px top -30px, right -30px top -20px, 0 0, 0 0; background-size: clamp(260px, 27vw, 420px) auto, clamp(300px, 31vw, 480px) auto, auto, auto; }
+body.cover::before { opacity: .55; }
+@media (max-width: 1100px) {   /* narrower screens: the pads drift up and out so they never sit under text */
+  body.cover, body.cover.home { background-position: left -150px top -150px, right -150px top -140px, 0 0, 0 0; background-size: 300px auto, 320px auto, auto, auto; }
+}
+body.cover:has(.learn-grid) { background-position: left -190px top -170px, right -210px top -90px, 0 0, 0 0; }
+@media (max-width: 640px) {
+  body.cover, body.cover.home { background-position: left -170px top -170px, right -170px top -190px, 0 0, 0 0; background-size: 260px auto, 280px auto, auto, auto; }
+}
+
+/* ---------- type ---------- */
+nav .me { font-family: var(--serif); font-style: italic; font-size: 28px; }
+nav .links { font-size: 16px; }
+.kicker, .rows .d, .index th, .facts dt, dl.skills dt, .feedback figcaption, .pager span, .shelf-label {
+  font-family: var(--caps); font-weight: 400; font-size: 13px; letter-spacing: .16em; text-transform: lowercase; color: var(--label);
+}
+.feedback figcaption b, .feedback figcaption strong { font-weight: 400; color: var(--ink); }
+h2 { font-family: var(--caps); font-weight: 400; font-size: 17px; letter-spacing: .24em; text-transform: lowercase; color: var(--ink); margin-top: 60px; }
+.work-head .all, .group span { font-family: var(--serif); letter-spacing: 0; text-transform: none; }
+.group { font-family: var(--caps); font-weight: 400; letter-spacing: .2em; text-transform: lowercase; }
+.index caption { font-family: var(--caps); font-weight: 400; letter-spacing: .2em; text-transform: lowercase; }
+
+/* the name + page titles: wood type, worn at the edges */
+h1 .sig, .page-title, .single h1 {
+  font-family: var(--slab); font-style: normal; font-weight: 900; letter-spacing: -.01em; line-height: .95; color: var(--ink);
+  background: var(--worn) 0 0 / 180px 180px, linear-gradient(var(--ink), var(--ink));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; word-spacing: -.14em; white-space: nowrap; }
+.page-title { font-size: 72px; }
+.single h1 { font-size: 56px; text-wrap: balance; margin-bottom: 14px; }
+.sub { font-style: italic; font-size: 19px; color: var(--text); }
+.feedback .q { font-size: 22px; line-height: 1.4; letter-spacing: 0; }
+.card-t { font-weight: 600; font-size: 18px; }
+.card-s { font-size: 15px; }
+.big-stats b { font-family: var(--slab); font-weight: 900; }
+.card-img.blank span, .card-img.blank .stat b { font-family: var(--slab); font-style: normal; font-weight: 900; }
+@media (max-width: 640px) {
+  h1 .sig { font-size: 60px; }
+  .page-title { font-size: 54px; }
+  .single h1 { font-size: 40px; }
+  h2 { font-size: 15.5px; letter-spacing: .2em; }
+  .feedback .q { font-size: 19.5px; }
+  .card-t { font-size: 16px; }
+}
+
+/* ---------- surfaces: everything that was navy is pond water now ---------- */
+.photo, .photo.cutout { background: linear-gradient(160deg, #5a6650, #2a3224 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
+.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #2f3a2b; }
+.card-img.object, .hero-img.object, .cards.framed .card-img:not(.object), .card-img.blank { background: var(--water); }
+.card-img.object img, .hero-img.object img, .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: drop-shadow(0 14px 18px rgba(16, 22, 14, .45)); }
+.cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: none; box-shadow: 0 14px 24px rgba(16, 22, 14, .45); }
+.card-img { border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(246, 239, 220, .06); }
+.card a:hover .card-t { text-decoration-color: var(--label); }
+.big-stats div { background: var(--water); border-color: rgba(246, 239, 220, .08); }
+.a11y-panel { background: var(--deep); border-color: rgba(246, 239, 220, .2); }
+.paths button, .a11y-panel button, .a11y-btn, .viewer-close { border-color: rgba(246, 239, 220, .35); }
+.paths button:hover, .a11y-panel button:hover, .a11y-btn:hover { border-color: var(--ink); }
+.paths button[aria-pressed="true"], .a11y-panel button[aria-pressed="true"], .a11y-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #2a2a22; }
+.viewer { background: rgba(26, 30, 20, .96); }
+.skip { background: var(--ink); color: #2a2a22; }
+.group::before { background: color-mix(in srgb, var(--cover) 88%, transparent); }
+.shelf { background: linear-gradient(180deg, rgba(246, 239, 220, .07), rgba(246, 239, 220, .025)); border-color: rgba(246, 239, 220, .14); }
+.shelf .open-book::after { background: var(--brick); }
+.shelf .rec-switch option, .shelf .rec-opts { background: var(--deep); }
+.shelf .rec-send { background: var(--label); color: #2a2a22; }
+
+/* drawings: lavender bits become marigold and cream */
+.fig .book path, .cave .book path { fill: var(--marigold); }
+.fig .paint { fill: var(--marigold); }
+.cave .cap, .cave .cap:nth-of-type(2), .fig .tool-head { fill: #efe6cc; }
+.fig .tool-head { fill: none; stroke: #efe6cc; }
+.cave .notebook { fill: #f3ead4; }
+
+/* ---------- paper: a single project or iLearn entry, like the Azadi cover ---------- */
+body.paper {
+  --cover: #f2e9d4; --deep: #fbf6ea;
+  --ink: #26261f; --text: #34352c; --soft: #5d5b4e; --label: #a3361f;
+  --rule: rgba(38, 38, 31, .16); --pill: rgba(38, 38, 31, .08);
+  background: var(--cover);
+}
+html:has(body.paper) { background: #f2e9d4; }
+body.paper::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .35 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
+body.paper .single h1 { --ink-title: var(--brick); color: var(--brick); background: var(--worn) 0 0 / 180px 180px, linear-gradient(var(--brick), var(--brick)); -webkit-background-clip: text; background-clip: text; }
+body.paper a { text-decoration-color: rgba(38, 38, 31, .4); }
+body.paper a:hover { text-decoration-color: var(--brick); }
+body.paper ::selection { background: #e9b85a; color: #26261f; }
+body.paper :focus-visible { outline-color: var(--brick); }
+body.paper .paths button, body.paper .a11y-panel button, body.paper .a11y-btn { border-color: rgba(38, 38, 31, .35); }
+body.paper .paths button:hover, body.paper .a11y-panel button:hover, body.paper .a11y-btn:hover { border-color: var(--ink); }
+body.paper .a11y-panel { border-color: rgba(38, 38, 31, .18); box-shadow: 0 20px 40px -12px rgba(60, 50, 30, .35); }
+body.paper .a11y-btn[aria-expanded="true"], body.paper .a11y-panel button[aria-pressed="true"] { background: var(--ink); color: var(--cover); }
+body.paper .skip { background: var(--ink); color: var(--cover); }
+body.paper kbd { border-color: rgba(38, 38, 31, .35); }
+body.paper .hero-img, body.paper .figs img, body.paper .figs video, body.paper .hero-video video { background: #e3d8bd; }
+body.paper .hero-img.object { background: var(--water); }
+body.paper .big-stats b { color: #f6efdc; }
+body.paper .big-stats span { color: #e3dbc3; }
+body.paper .reading { background: rgba(233, 184, 90, .3); box-shadow: 0 0 0 6px rgba(233, 184, 90, .3); }
+body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rgba(30, 30, 22, .75)); }
+
+/* ---------- high contrast: plain black and white, no texture ---------- */
+.contrast { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; }
+.contrast body, .contrast body.paper, .contrast body.cover { background: #0d0f0a !important; }
+.contrast body.paper { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; --cover: #0d0f0a; --deep: #000; }
+.contrast body::before { display: none; }
+.contrast h1 .sig, .contrast .page-title, .contrast .single h1 { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
+.contrast .card-img.object, .contrast .hero-img.object, .contrast .cards.framed .card-img:not(.object), .contrast .big-stats div { background: #000; }
+.contrast .ko-color { flood-color: #0d0f0a; }
