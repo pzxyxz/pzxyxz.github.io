@@ -68,33 +68,6 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* ---------- homepage: deep purple to match the profile photo's backdrop ---------- */
-:root:has(body.dusk) { --cover: #1a1238; --pill: rgba(255, 255, 255, .10); }
-body.dusk {
-  background-color: var(--cover);
-  background-image:
-    radial-gradient(60% 55% at 80% 0%, rgba(120, 52, 170, .45), transparent 70%),    /* the purple rim light from the photo */
-    radial-gradient(70% 60% at 10% 100%, rgba(84, 36, 132, .35), transparent 70%),
-    linear-gradient(180deg, #1d1542, #1a1238 45%, #170f30);
-}
-/* selected work tiles: violet instead of navy so they sit in the purple */
-html:not(.contrast) body.dusk .card-img.object,
-html:not(.contrast) body.dusk .cards.framed .card-img:not(.object) {
-  background:
-    radial-gradient(50% 22% at 50% 92%, rgba(210, 180, 255, .16), transparent 70%),
-    radial-gradient(75% 120% at 50% 38%, #36256e, #1c1442);
-}
-html:not(.contrast) body.dusk .photo.cutout { background: linear-gradient(160deg, #24123d, #0b0817 70%); }
-
-/* light switch on the i (cavemen.js sets body.lights-on): the top-left corner of the page lights up warm */
-.corner-light { position: fixed; left: 0; top: 0; width: min(70vw, 760px); height: min(70vh, 620px); z-index: 0; pointer-events: none;
-  background: radial-gradient(farthest-side at 0 0, rgba(255, 190, 110, .42), rgba(255, 170, 90, .14) 40%, transparent 80%); mix-blend-mode: screen;
-  opacity: 0; transition: opacity .6s ease-out; }
-.lights-on .corner-light { opacity: 1; }
-.calm .corner-light { transition: none; }
-.contrast .corner-light { display: none; }
-body.dusk.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
-
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
 nav .me { font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1; color: var(--ink); text-decoration: none; text-transform: lowercase; }
@@ -428,22 +401,6 @@ h1 .sig { position: relative; }
 .cave .chair { fill: none; stroke: #c9b8a0; stroke-linecap: round; stroke-linejoin: round; }
 .cave .log { fill: none; stroke: #8a5a34; stroke-linecap: round; }
 
-/* the light switch that's left on the i once they've gone */
-.light-switch { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; visibility: hidden; }
-.light-switch:disabled { cursor: default; }
-.light-switch .plate { display: block; width: 100%; height: 100%; border-radius: 22%/16%; background: #f3f1f8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.35); position: relative; }
-/* a toggle: the lever sits UP when the light is on, DOWN when it's off (like a US wall switch) */
-.light-switch .rocker { position: absolute; left: 32%; right: 32%; top: 20%; bottom: 20%; border-radius: 3px; background: #dcd8e8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
-.light-switch .rocker::after { content: ""; position: absolute; left: -12%; right: -12%; top: 52%; bottom: 0; border-radius: 3px; background: #fff;
-  box-shadow: 0 1px 1.5px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.12); transition: top .15s ease-out, bottom .15s ease-out; }
-.light-switch[aria-pressed="true"] .rocker::after { top: 0; bottom: 52%; }
-.light-switch:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; border-radius: 3px; }
-.has-cave h1::before { content: ""; position: absolute; left: calc(var(--lamp-x, 50%) - 60vmax); top: -60vmax; width: 120vmax; height: 120vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 140, .16), rgba(255, 214, 140, .05) 45%, transparent 70%); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: -1; }
-.lights-on.has-cave h1::before { opacity: 1; }
-.lights-on .ko-color { flood-opacity: .5; }
-.lights-on.has-cave .sig { text-shadow: 0 0 18px rgba(255, 214, 140, .45); }
-.calm .light-switch .rocker, .calm .has-cave h1::before { transition: none; }
-
 /* figures on the page titles (figures.js) */
 .page-title.has-fig { position: relative; }
 .fig-read .ink { margin-right: .3em; }        /* a little room at the foot of the L */
@@ -578,7 +535,6 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
   .shelf .seg button { position: relative; }
   .shelf .seg button::after { content: ""; position: absolute; inset: -9px 0; }
 }
-.light-switch::after { content: ""; position: absolute; inset: -16px -18px; }
 
 /* ---------- card → project page: the cover grows into the hero (cross-document view transition) ---------- */
 @view-transition { navigation: auto; }
@@ -599,12 +555,253 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
 .shelf .rec-opts li.typed { border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 0 0 8px 8px; }
 .shelf .rec-opts li.typed .t { font-family: var(--hand); font-style: italic; }
 
+/* =====================================================================
+   THE POND — after Arundhati Roy's covers (Dec 2026)
+   cover pages (about, projects, iLearn, art): The God of Small Things — a sage
+     lily pond, cream type, lotus red + marigold only in the drawings
+   paper pages (a project, an iLearn entry): Azadi — cream paper, ink text,
+     brick-red wood-type titles
+   type: Rokkitt (wood-type slab, for the name + titles), Marcellus SC
+         (widely spaced caps, for headings + labels), Newsreader (reading)
+   ===================================================================== */
+:root {
+  --cover: #10343d;  --deep: #0c2a32;  --paper: #f2e9d4;
+  --ink: #f6efdc;  --text: #ece4ce;  --soft: #d3cbb3;  --label: #f0c674;
+  --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
+  --brick: #b8382a;  --marigold: #e9a63a;
+  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #2a6b70, #0f3340);
+  --serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  --sans:  "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  --slab:  "Cormorant Garamond", Garamond, Georgia, serif;   /* the name + titles */
+  --caps:  "Cormorant SC", "Cormorant Garamond", Georgia, serif;
+  /* wood-type wear: little flecks of the page showing through the letters */
+  --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .24 0 0 0 0 .18 0 0 0 7 -4.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+html { background: var(--cover); }
+body { font-size: calc(17.5px * var(--scale, 1)); line-height: 1.62; font-optical-sizing: auto; }
+::selection { background: var(--label); color: #2a2a22; }
+a { text-decoration-color: rgba(246, 239, 220, .45); }
+a:hover { text-decoration-color: var(--label); }
+:focus-visible { outline-color: var(--label); }
+
+/* the pond: deep blue-green water, lit unevenly like the koi pond, with lily pads,
+   koi and white flowers drawn at the top corners */
+html:has(body.cover) {
+  background-color: #10343d;
+  background-image:
+    radial-gradient(55% 45% at 18% 0%, rgba(40, 122, 124, .85), transparent 70%),
+    radial-gradient(45% 40% at 88% 6%, rgba(34, 108, 128, .8), transparent 70%),
+    radial-gradient(60% 50% at 55% 45%, rgba(22, 80, 100, .7), transparent 75%),
+    radial-gradient(55% 45% at 6% 75%, rgba(34, 92, 74, .7), transparent 70%),
+    radial-gradient(55% 45% at 96% 88%, rgba(26, 64, 104, .75), transparent 70%),
+    linear-gradient(180deg, #123a44, #0e2e3a);
+  background-attachment: fixed;
+}
+body.cover { position: relative; background: transparent; }
+body.cover::before { opacity: .45; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
+
+/* the pond layer (site.js builds it): two corner clusters that sway, lotus that bob, koi that swim,
+   rings on the water, and light drifting through it. Reduce motion stops all of it. */
+.pond { position: absolute; inset: 0 0 auto 0; height: 900px; overflow: hidden; pointer-events: none; z-index: 0; }
+.pond .cluster { position: absolute; top: -24px; width: 480px; height: 620px; }
+.pond .cluster.l { left: -30px; width: 420px; transform-origin: 0 0; animation: sway-l 15s ease-in-out infinite alternate; }
+.pond .cluster.r { right: -30px; transform-origin: 100% 0; animation: sway-r 18s ease-in-out infinite alternate; }
+.pond .art { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.pond .lotus, .pond .bud { position: absolute; height: auto; transform-origin: 50% 80%; animation: bob 6s ease-in-out infinite alternate; }
+.pond .bud { animation-duration: 4.5s; }
+.pond .koi { position: absolute; left: 0; top: 0; width: 34px; offset-rotate: auto 90deg; opacity: .92;
+  animation: swim 40s linear infinite, wag 1.3s ease-in-out infinite alternate; filter: drop-shadow(4px 8px 4px rgba(2, 20, 26, .35)); }
+.pond .rip { position: absolute; width: 90px; height: 22px; margin: -11px 0 0 -45px; border: 1.2px solid rgba(230, 244, 240, .5); border-radius: 50%;
+  opacity: 0; animation: rip 6.5s ease-out infinite; }
+.caustics { position: fixed; inset: -12%; z-index: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .007' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  animation: drift 38s ease-in-out infinite alternate; }
+.caustics.two { opacity: .22; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.006 .005' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); animation: drift2 46s ease-in-out infinite alternate; }
+.contrast .caustics { display: none; }
+@keyframes sway-l { from { rotate: -.7deg; translate: 0 0; } to { rotate: .6deg; translate: 5px 7px; } }
+@keyframes sway-r { from { rotate: .7deg; translate: 0 0; } to { rotate: -.6deg; translate: -6px 6px; } }
+@keyframes bob { from { rotate: -2.5deg; translate: 0 0; } to { rotate: 2.5deg; translate: 2px 5px; } }
+@keyframes swim { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes wag { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes rip { 0% { opacity: 0; scale: .2; } 12% { opacity: .9; } 100% { opacity: 0; scale: 1.7; } }
+@keyframes drift { to { translate: 4% 3%; } }
+@keyframes drift2 { to { translate: -5% 2%; } }
+
+/* inner pages: just a corner of each cluster */
+body.cover:not(.home) .pond .cluster { scale: .62; top: -110px; }
+body.cover:not(.home) .pond .cluster.l { left: -90px; }
+body.cover:not(.home) .pond .cluster.r { right: -80px; }
+body.cover:has(.learn-grid) .pond .cluster.r { right: -170px; }
+@media (max-width: 1400px) { body.home .pond .cluster { scale: .82; } }
+@media (max-width: 1100px) {   /* narrower screens: the clusters drift up and out so they never sit under text */
+  body.cover .pond .cluster { scale: .62; top: -150px; }
+  body.cover .pond .cluster.l { left: -150px; }
+  body.cover .pond .cluster.r { right: -150px; }
+}
+@media (max-width: 640px) {
+  body.cover .pond .cluster { scale: .46; top: -230px; }
+  body.cover .pond .cluster.l { left: -190px; }
+  body.cover .pond .cluster.r { right: -180px; }
+  .index { font-size: 14.5px; }
+  .index td { padding-right: 8px; }
+}
+.contrast .pond { display: none; }
+
+/* ---------- type ---------- */
+nav .me { font-family: var(--serif); font-style: italic; font-size: 28px; }
+nav .links { font-size: 16px; }
+.kicker, .rows .d, .index th, .facts dt, dl.skills dt, .feedback figcaption, .pager span, .shelf-label {
+  font-family: var(--caps); font-weight: 400; font-size: 13px; letter-spacing: .16em; text-transform: lowercase; color: var(--label);
+}
+.feedback figcaption b, .feedback figcaption strong { font-weight: 400; color: var(--ink); }
+h2 { font-family: var(--caps); font-weight: 400; font-size: 17px; letter-spacing: .24em; text-transform: lowercase; color: var(--ink); margin-top: 60px; }
+.work-head .all, .group span { font-family: var(--serif); letter-spacing: 0; text-transform: none; }
+.group { font-family: var(--caps); font-weight: 400; letter-spacing: .2em; text-transform: lowercase; }
+.index caption { font-family: var(--caps); font-weight: 400; letter-spacing: .2em; text-transform: lowercase; }
+
+/* the name + page titles: wood type, worn at the edges */
+h1 .sig, .page-title, .single h1 {
+  font-family: var(--slab); font-style: normal; font-weight: 900; letter-spacing: -.01em; line-height: .95; color: var(--ink);
+  background: var(--worn) 0 0 / 180px 180px, linear-gradient(var(--ink), var(--ink));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; word-spacing: -.14em; white-space: nowrap; }
+.page-title { font-size: 72px; }
+.single h1 { font-size: 56px; text-wrap: balance; margin-bottom: 14px; }
+.sub { font-style: italic; font-size: 19px; color: var(--text); }
+.feedback .q { font-size: 22px; line-height: 1.4; letter-spacing: 0; }
+.card-t { font-weight: 600; font-size: 18px; }
+.card-s { font-size: 15px; }
+.big-stats b { font-family: var(--slab); font-weight: 900; }
+.card-img.blank span, .card-img.blank .stat b { font-family: var(--slab); font-style: normal; font-weight: 900; }
+@media (max-width: 640px) {
+  h1 .sig { font-size: 56px; }
+  .page-title { font-size: 54px; }
+  .single h1 { font-size: 40px; }
+  h2 { font-size: 15.5px; letter-spacing: .2em; }
+  .feedback .q { font-size: 19.5px; }
+  .card-t { font-size: 16px; }
+}
+
+/* ---------- surfaces: everything that was navy is pond water now ---------- */
+.photo, .photo.cutout { background: linear-gradient(160deg, #2b6a72, #0b2630 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
+.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #0f3340; }
+.card-img.object, .hero-img.object, .cards.framed .card-img:not(.object), .card-img.blank { background: var(--water); }
+.card-img.object img, .hero-img.object img, .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: drop-shadow(0 14px 18px rgba(16, 22, 14, .45)); }
+.cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: none; box-shadow: 0 14px 24px rgba(16, 22, 14, .45); }
+.card-img { border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(246, 239, 220, .06); }
+.card a:hover .card-t { text-decoration-color: var(--label); }
+.big-stats div { background: var(--water); border-color: rgba(246, 239, 220, .08); }
+.a11y-panel { background: var(--deep); border-color: rgba(246, 239, 220, .2); }
+.paths button, .a11y-panel button, .a11y-btn, .viewer-close { border-color: rgba(246, 239, 220, .35); }
+.paths button:hover, .a11y-panel button:hover, .a11y-btn:hover { border-color: var(--ink); }
+.paths button[aria-pressed="true"], .a11y-panel button[aria-pressed="true"], .a11y-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #2a2a22; }
+.viewer { background: rgba(6, 26, 32, .96); }
+.skip { background: var(--ink); color: #2a2a22; }
+.group::before { background: color-mix(in srgb, var(--cover) 88%, transparent); }
+.shelf { background: linear-gradient(180deg, rgba(246, 239, 220, .07), rgba(246, 239, 220, .025)); border-color: rgba(246, 239, 220, .14); }
+.shelf .open-book::after { background: var(--brick); }
+.shelf .rec-switch option, .shelf .rec-opts { background: var(--deep); }
+.shelf .rec-send { background: var(--label); color: #2a2a22; }
+
+/* drawings: lavender bits become marigold and cream */
+.fig .book path, .cave .book path { fill: var(--marigold); }
+.fig .paint { fill: var(--marigold); }
+.cave .cap, .cave .cap:nth-of-type(2), .fig .tool-head { fill: #efe6cc; }
+.fig .tool-head { fill: none; stroke: #efe6cc; }
+.cave .notebook { fill: #f3ead4; }
+
+/* ---------- paper: a single project or iLearn entry, like the Azadi cover ---------- */
+body.paper {
+  --cover: #f2e9d4; --deep: #fbf6ea;
+  --ink: #26261f; --text: #34352c; --soft: #5d5b4e; --label: #a3361f;
+  --rule: rgba(38, 38, 31, .16); --pill: rgba(38, 38, 31, .08);
+  background: var(--cover);
+}
+html:has(body.paper) { background: #f2e9d4; }
+body.paper::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .35 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
+body.paper .single h1 { --ink-title: var(--brick); color: var(--brick); background: var(--worn) 0 0 / 180px 180px, linear-gradient(var(--brick), var(--brick)); -webkit-background-clip: text; background-clip: text; }
+body.paper a { text-decoration-color: rgba(38, 38, 31, .4); }
+body.paper a:hover { text-decoration-color: var(--brick); }
+body.paper ::selection { background: #e9b85a; color: #26261f; }
+body.paper :focus-visible { outline-color: var(--brick); }
+body.paper .paths button, body.paper .a11y-panel button, body.paper .a11y-btn { border-color: rgba(38, 38, 31, .35); }
+body.paper .paths button:hover, body.paper .a11y-panel button:hover, body.paper .a11y-btn:hover { border-color: var(--ink); }
+body.paper .a11y-panel { border-color: rgba(38, 38, 31, .18); box-shadow: 0 20px 40px -12px rgba(60, 50, 30, .35); }
+body.paper .a11y-btn[aria-expanded="true"], body.paper .a11y-panel button[aria-pressed="true"] { background: var(--ink); color: var(--cover); }
+body.paper .skip { background: var(--ink); color: var(--cover); }
+body.paper kbd { border-color: rgba(38, 38, 31, .35); }
+body.paper .hero-img, body.paper .figs img, body.paper .figs video, body.paper .hero-video video { background: #e3d8bd; }
+body.paper .hero-img.object { background: var(--water); }
+body.paper .big-stats b { color: #f6efdc; }
+body.paper .big-stats span { color: #e3dbc3; }
+body.paper .reading { background: rgba(233, 184, 90, .3); box-shadow: 0 0 0 6px rgba(233, 184, 90, .3); }
+body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rgba(30, 30, 22, .75)); }
+
+/* ---------- high contrast: plain black and white, no texture ---------- */
+.contrast { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; }
+.contrast, .contrast body, .contrast body.paper, .contrast body.cover { background: #0d0f0a !important; }
+.contrast body.paper { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; --cover: #0d0f0a; --deep: #000; }
+.contrast body::before { display: none; }
+.contrast h1 .sig, .contrast .page-title, .contrast .single h1 { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
+.contrast .card-img.object, .contrast .hero-img.object, .contrast .cards.framed .card-img:not(.object), .contrast .big-stats div { background: #000; }
+.contrast .ko-color { flood-color: #0d0f0a; }
+
+/* profile: no card, just her, graded into the pond's teal and fading into the water at the shoulders */
+.photo.cutout.pond-pfp { width: 184px; height: 269px; background: none; box-shadow: none; border-radius: 0; object-fit: contain; object-position: 50% 0%;
+  margin-top: -12px; filter: none;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 135px; margin: -4px -6px 8px 8px; } }
+
+/* the dive (divers.js): splash and rings on the water under the name */
+.dive .drop { fill: #e6f4f1; }
+.dive .crown { fill: none; stroke: #e6f4f1; stroke-width: 1.4px; stroke-linecap: round; }
+.dive .ring { fill: none; stroke: #e6f4f1; stroke-width: 1.1px; }
+.contrast .dive .ring, .contrast .dive .crown { stroke: #fff; }
+.home.has-cave h1 { margin-bottom: 30px; }   /* room under the name for the water they dive into */
+
+/* typography, version 3 (preisha's pick): literary — Cormorant Garamond italic for the name and titles,
+   widely spaced Cormorant small caps for headings and labels, EB Garamond to read */
+body { font-size: calc(18.5px * var(--scale, 1)); line-height: 1.6; }
+h1 .sig, .page-title, .single h1 { font-style: italic; font-weight: 600; letter-spacing: -.01em; line-height: 1; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); }
+h1 .sig { font-size: 112px; word-spacing: -.1em; padding-bottom: 0; }
+.page-title { font-size: 80px; }
+.single h1 { font-size: 60px; }
+body.paper .single h1 { background: none; color: var(--brick); -webkit-text-fill-color: var(--brick); }
+h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
+.kicker, .rows .d, .index th, .facts dt, dl.skills dt, .feedback figcaption, .pager span, .shelf-label { font-weight: 600; font-size: 14px; letter-spacing: .2em; }
+.group, .index caption { font-weight: 600; letter-spacing: .26em; }
+.sub { font-size: 21px; }
+.feedback .q { font-size: 23px; }
+.big-stats b, .card-img.blank span, .card-img.blank .stat b { font-family: var(--slab); font-style: italic; font-weight: 600; }
+@media (max-width: 640px) {
+  h1 .sig { font-size: 64px; }
+  .page-title { font-size: 58px; }
+  .single h1 { font-size: 42px; }
+  h2 { font-size: 16.5px; letter-spacing: .24em; }
+}
+.home.has-cave h1 { margin-top: 64px; }   /* the tall h: room above it for them to stand and dive */
+@media (max-width: 640px) { .home.has-cave h1 { margin-top: 44px; } }
 /* photo heroes match the cards: the whole image, never cropped, framed on the same tile */
-.hero-img:not(.object):not(.hero-canvas) {
-  background: radial-gradient(50% 22% at 50% 92%, rgba(140, 175, 235, .22), transparent 70%), radial-gradient(75% 120% at 50% 38%, #24407a, #162a55); }
+.hero-img:not(.object):not(.hero-canvas) { background: var(--water); }
 .hero-img:not(.object) > button.zoom { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 70vh; }
 .hero-img:not(.object) > button.zoom img {
   position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 88%; max-height: 86%; aspect-ratio: auto;
   object-fit: contain; border-radius: 10px; box-shadow: 0 18px 28px rgba(4, 12, 32, .45); }
 .contrast .hero-img:not(.object) { background: #000; }
 .hero-img:not(.object) > video.loop { width: auto; height: auto; aspect-ratio: auto; max-width: 88%; max-height: 60vh; margin: 4% auto; object-fit: contain; border-radius: 10px; box-shadow: 0 18px 28px rgba(4, 12, 32, .45); }
+
+/* circle portrait on the left; the name starts just behind it */
+.photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
+  margin: 30px 36px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
+  background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
+  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
+  -webkit-mask-image: none; mask-image: none; filter: none; }
+.home .kicker, .home h1, .home .sub, .home .hero-links { padding-left: 4px; }
+@media (min-width: 641px) { .home .hero-links { padding-left: 272px; } }
+.home .work-head { clear: both; }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
+.home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
+@media (max-width: 640px) { .home .kicker { white-space: nowrap; letter-spacing: .2em; } }

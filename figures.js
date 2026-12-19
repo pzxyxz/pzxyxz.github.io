@@ -145,13 +145,14 @@
     t.append(pre, ink, post, mark, svg);
 
     const ctx = document.createElement("canvas").getContext("2d");
-    const SL = Math.tan(13 * Math.PI / 180);
+    let SL = 0;
     const ease = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
     const prog = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
     let g;
     function measure() {
       const cs = getComputedStyle(t), E = parseFloat(cs.fontSize);
-      ctx.font = `italic 400 ${E}px ${cs.fontFamily}`;
+      SL = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
       const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
       g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth };
     }

@@ -354,11 +354,11 @@
     const now = BK.reading;
     // every book lies flat in a pile; thickness, length and colour come from the title so they stay the same between visits
     const GILT = "#e6c98a";
-    // blues, purples, whites and pinks: dark covers get gilt titles, pale ones get navy ink
-    const INK = "#1f2547";
-    const INKS = [["#1d2a4a", GILT], ["#e7c3cc", INK], ["#4b2a5e", GILT], ["#b9cbe6", INK], ["#3a4f7a", "#f3eef4"], ["#ece6dc", INK],
-      ["#6b3a5a", "#f6dfe6"], ["#8d9fd6", INK], ["#2e2f6e", GILT], ["#c98aa0", "#2a1530"], ["#a28cc9", INK], ["#f3eef4", "#4b2a5e"],
-      ["#4a6a9a", "#f3eef4"], ["#c6b6e0", INK]];
+    const INK = "#26261f";
+    // the pond palette (sage, cream, brick, marigold, teal, rust): dark covers get gilt titles, pale ones get dark ink
+    const INKS = [["#2f3a2b", GILT], ["#efe6cc", INK], ["#9c3324", "#f6efdc"], ["#5e6a55", "#f6efdc"], ["#d99a3a", INK], ["#2f5f66", "#f6efdc"],
+      ["#e9dcbc", "#7d2a1e"], ["#6e4a2a", GILT], ["#8a9478", INK], ["#b8562f", "#f6efdc"], ["#3d4a3e", GILT], ["#c9b98f", INK],
+      ["#4a5d63", "#f6efdc"], ["#7d2a1e", GILT]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
     const book = (b, k, off, list) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
       return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
@@ -565,4 +565,30 @@
   };
   window.fmtText(document.querySelector("main"));
 
+})();
+
+/* ---------- the pond (cover pages): lily pads that sway, lotus that bob, koi that swim, rings on the water ---------- */
+(() => {
+  if (!document.body.classList.contains("cover")) return;
+  const koi = (kind, path, dur, delay) => `<img class="koi" src="assets/img/koi-${kind}.svg" alt="" style="offset-path:path('${path}');animation-duration:${dur}s,1.3s;animation-delay:${delay}s,0s">`;
+  const rip = (x, y, d) => `<i class="rip" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`;
+  const pond = document.createElement("div");
+  pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
+  pond.innerHTML = `<div class="cluster l">
+      ${rip(250, 300, 0)}${rip(120, 520, 3.1)}
+      ${koi("ogon", "M300 560 C 200 600, 80 560, 120 460 S 330 380, 300 250 S 120 120, 220 60 S 420 200, 360 400 S 380 520, 300 560", 46, -12)}
+      <img class="art" src="assets/img/pond-l.svg" alt="">
+      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:195px;top:118px;width:40px">
+      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:58px;top:262px;width:112px;animation-delay:-2s">
+    </div>
+    <div class="cluster r">
+      ${rip(200, 250, 1.2)}${rip(330, 560, 4.4)}
+      ${koi("kohaku", "M220 440 C 120 380, 120 230, 200 170 S 400 140, 360 300 S 300 560, 220 440", 38, 0)}
+      ${koi("ogon", "M120 300 C 60 200, 160 80, 260 110 S 280 330, 180 360 S 160 360, 120 300", 30, -9)}
+      <img class="art" src="assets/img/pond-r.svg" alt="">
+      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:140px;top:62px;width:42px;animation-delay:-1s">
+      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
+    </div>`;
+  document.body.prepend(pond);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
 })();
