@@ -793,8 +793,14 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .contrast .hero-img:not(.object) { background: #000; }
 .hero-img:not(.object) > video.loop { width: auto; height: auto; aspect-ratio: auto; max-width: 88%; max-height: 60vh; margin: 4% auto; object-fit: contain; border-radius: 10px; box-shadow: 0 18px 28px rgba(4, 12, 32, .45); }
 
-/* the name tucks behind her: photo sits over the end of ".m", like a magazine cover */
-.photo.cutout.pond-pfp { position: relative; z-index: 3; width: 236px; height: 345px; margin: -40px -20px 0 0; translate: -96px 0; }
-@media (max-width: 1100px) { .photo.cutout.pond-pfp { translate: -84px 0; } }
-@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 112px; height: 164px; margin: -6px -10px 0 -34px; translate: -48px 0; } }
+/* circle portrait on the left; the name starts just behind it */
+.photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
+  margin: 6px -22px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 4%;
+  background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
+  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
+  -webkit-mask-image: none; mask-image: none; filter: none; }
+.home .kicker, .home h1, .home .sub, .home .hero-links { padding-left: 4px; }
+@media (min-width: 641px) { .home .hero-links { padding-left: 214px; } }
+.home .work-head { clear: both; }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 104px; height: 104px; margin: 4px -10px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
 .home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
