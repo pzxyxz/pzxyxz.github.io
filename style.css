@@ -792,3 +792,9 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
   object-fit: contain; border-radius: 10px; box-shadow: 0 18px 28px rgba(4, 12, 32, .45); }
 .contrast .hero-img:not(.object) { background: #000; }
 .hero-img:not(.object) > video.loop { width: auto; height: auto; aspect-ratio: auto; max-width: 88%; max-height: 60vh; margin: 4% auto; object-fit: contain; border-radius: 10px; box-shadow: 0 18px 28px rgba(4, 12, 32, .45); }
+
+/* the name tucks behind her: photo sits over the end of ".m", like a magazine cover */
+.photo.cutout.pond-pfp { position: relative; z-index: 3; width: 236px; height: 345px; margin: -40px -20px 0 0; translate: -96px 0; }
+@media (max-width: 1100px) { .photo.cutout.pond-pfp { translate: -84px 0; } }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 112px; height: 164px; margin: -6px -10px 0 -34px; translate: -48px 0; } }
+.home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
