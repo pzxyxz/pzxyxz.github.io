@@ -181,7 +181,7 @@ body: [
    To clear the "currently reading" spot, write  reading: null,
    ========================================================================= */
 window.BOOKS = {
-  reading: { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
+  reading: { title: "The Art of Seduction", author: "Robert Greene" },
   next: [
     { title: "White Nights", author: "Fyodor Dostoevsky" },
     { title: "The End of Imagination", author: "Arundhati Roy" },
@@ -192,10 +192,14 @@ window.BOOKS = {
     { title: "Games People Play", author: "Eric Berne" },
     { title: "The Art of Worldly Wisdom", author: "Baltasar Gracián" },
     { title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche" },
-    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" }
+    { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky" },
+    { title: "A Thousand Splendid Suns", author: "Khaled Hosseini" },
+    { title: "The Sun Also Rises", author: "Ernest Hemingway" },
+    { title: "The Great Gatsby", author: "F. Scott Fitzgerald" }
   ],
   // books you've finished (newest first)
   read: [
+    { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
     { title: "The Outsiders", author: "William Thorndike" },
     { title: "Netochka Nezvanova", author: "Fyodor Dostoevsky" },
     { title: "The Underdog Founder", author: "Edrizio De La Cruz", link: "entry.html?e=the-underdog-founder" },
@@ -203,7 +207,6 @@ window.BOOKS = {
   ],
   // the backlog: its own tab in the sidebar
   later: [
-    { title: "The Art of Seduction", author: "Robert Greene" },
     { title: "The 48 Laws of Power", author: "Robert Greene" },
     { title: "The 33 Strategies of War", author: "Robert Greene" },
     { title: "The Laws of Human Nature", author: "Robert Greene" },
