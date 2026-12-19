@@ -68,15 +68,6 @@ body.cover::before {
   opacity: .5; mix-blend-mode: soft-light;
 }
 
-/* light switch on the i (cavemen.js sets body.lights-on): the top-left corner of the page lights up warm */
-.corner-light { position: fixed; left: 0; top: 0; width: min(70vw, 760px); height: min(70vh, 620px); z-index: 0; pointer-events: none;
-  background: radial-gradient(farthest-side at 0 0, rgba(255, 190, 110, .42), rgba(255, 170, 90, .14) 40%, transparent 80%); mix-blend-mode: screen;
-  opacity: 0; transition: opacity .6s ease-out; }
-.lights-on .corner-light { opacity: 1; }
-.calm .corner-light { transition: none; }
-.contrast .corner-light { display: none; }
-.home.has-cave h1::before { display: none; }   /* the corner does the lighting here, not a glow around the name */
-
 /* ---------- nav ---------- */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 56px; }
 nav .me { font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1; color: var(--ink); text-decoration: none; text-transform: lowercase; }
@@ -410,22 +401,6 @@ h1 .sig { position: relative; }
 .cave .chair { fill: none; stroke: #c9b8a0; stroke-linecap: round; stroke-linejoin: round; }
 .cave .log { fill: none; stroke: #8a5a34; stroke-linecap: round; }
 
-/* the light switch that's left on the i once they've gone */
-.light-switch { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; visibility: hidden; }
-.light-switch:disabled { cursor: default; }
-.light-switch .plate { display: block; width: 100%; height: 100%; border-radius: 22%/16%; background: #f3f1f8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.35); position: relative; }
-/* a toggle: the lever sits UP when the light is on, DOWN when it's off (like a US wall switch) */
-.light-switch .rocker { position: absolute; left: 32%; right: 32%; top: 20%; bottom: 20%; border-radius: 3px; background: #dcd8e8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
-.light-switch .rocker::after { content: ""; position: absolute; left: -12%; right: -12%; top: 52%; bottom: 0; border-radius: 3px; background: #fff;
-  box-shadow: 0 1px 1.5px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.12); transition: top .15s ease-out, bottom .15s ease-out; }
-.light-switch[aria-pressed="true"] .rocker::after { top: 0; bottom: 52%; }
-.light-switch:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; border-radius: 3px; }
-.has-cave h1::before { content: ""; position: absolute; left: calc(var(--lamp-x, 50%) - 60vmax); top: -60vmax; width: 120vmax; height: 120vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 140, .16), rgba(255, 214, 140, .05) 45%, transparent 70%); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: -1; }
-.lights-on.has-cave h1::before { opacity: 1; }
-.lights-on .ko-color { flood-opacity: .5; }
-.lights-on.has-cave .sig { text-shadow: 0 0 18px rgba(255, 214, 140, .45); }
-.calm .light-switch .rocker, .calm .has-cave h1::before { transition: none; }
-
 /* figures on the page titles (figures.js) */
 .page-title.has-fig { position: relative; }
 .fig-read .ink { margin-right: .3em; }        /* a little room at the foot of the L */
@@ -559,7 +534,6 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
   .shelf .seg button { position: relative; }
   .shelf .seg button::after { content: ""; position: absolute; inset: -9px 0; }
 }
-.light-switch::after { content: ""; position: absolute; inset: -16px -18px; }
 
 /* ---------- card → project page: the cover grows into the hero (cross-document view transition) ---------- */
 @view-transition { navigation: auto; }
@@ -622,24 +596,56 @@ html:has(body.cover) {
     linear-gradient(180deg, #123a44, #0e2e3a);
   background-attachment: fixed;
 }
-body.cover {
-  background: url("assets/img/pond-l.svg") left -40px top -60px / 300px auto no-repeat, url("assets/img/pond-r.svg") right -40px top -40px / 340px auto no-repeat;
+body.cover { position: relative; background: transparent; }
+body.cover::before { opacity: .45; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
+
+/* the pond layer (site.js builds it): two corner clusters that sway, lotus that bob, koi that swim,
+   rings on the water, and light drifting through it. Reduce motion stops all of it. */
+.pond { position: absolute; inset: 0 0 auto 0; height: 900px; overflow: hidden; pointer-events: none; z-index: 0; }
+.pond .cluster { position: absolute; top: -24px; width: 480px; height: 620px; }
+.pond .cluster.l { left: -30px; width: 420px; transform-origin: 0 0; animation: sway-l 15s ease-in-out infinite alternate; }
+.pond .cluster.r { right: -30px; transform-origin: 100% 0; animation: sway-r 18s ease-in-out infinite alternate; }
+.pond .art { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.pond .lotus, .pond .bud { position: absolute; height: auto; transform-origin: 50% 80%; animation: bob 6s ease-in-out infinite alternate; }
+.pond .bud { animation-duration: 4.5s; }
+.pond .koi { position: absolute; left: 0; top: 0; width: 34px; offset-rotate: auto 90deg; opacity: .92;
+  animation: swim 40s linear infinite, wag 1.3s ease-in-out infinite alternate; filter: drop-shadow(4px 8px 4px rgba(2, 20, 26, .35)); }
+.pond .rip { position: absolute; width: 90px; height: 22px; margin: -11px 0 0 -45px; border: 1.2px solid rgba(230, 244, 240, .5); border-radius: 50%;
+  opacity: 0; animation: rip 6.5s ease-out infinite; }
+.caustics { position: fixed; inset: -12%; z-index: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .007' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  animation: drift 38s ease-in-out infinite alternate; }
+.caustics.two { opacity: .22; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.006 .005' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); animation: drift2 46s ease-in-out infinite alternate; }
+.contrast .caustics { display: none; }
+@keyframes sway-l { from { rotate: -.7deg; translate: 0 0; } to { rotate: .6deg; translate: 5px 7px; } }
+@keyframes sway-r { from { rotate: .7deg; translate: 0 0; } to { rotate: -.6deg; translate: -6px 6px; } }
+@keyframes bob { from { rotate: -2.5deg; translate: 0 0; } to { rotate: 2.5deg; translate: 2px 5px; } }
+@keyframes swim { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes wag { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes rip { 0% { opacity: 0; scale: .2; } 12% { opacity: .9; } 100% { opacity: 0; scale: 1.7; } }
+@keyframes drift { to { translate: 4% 3%; } }
+@keyframes drift2 { to { translate: -5% 2%; } }
+
+/* inner pages: just a corner of each cluster */
+body.cover:not(.home) .pond .cluster { scale: .62; top: -110px; }
+body.cover:not(.home) .pond .cluster.l { left: -90px; }
+body.cover:not(.home) .pond .cluster.r { right: -80px; }
+body.cover:has(.learn-grid) .pond .cluster.r { right: -170px; }
+@media (max-width: 1400px) { body.home .pond .cluster { scale: .82; } }
+@media (max-width: 1100px) {   /* narrower screens: the clusters drift up and out so they never sit under text */
+  body.cover .pond .cluster { scale: .62; top: -150px; }
+  body.cover .pond .cluster.l { left: -150px; }
+  body.cover .pond .cluster.r { right: -150px; }
 }
-body.cover.home { background-position: left -30px top -30px, right -30px top -20px; background-size: clamp(260px, 27vw, 420px) auto, clamp(300px, 31vw, 480px) auto; }
-/* light moving through water: soft caustic veins instead of the leather grain */
-body.cover::before {
-  opacity: .5; mix-blend-mode: soft-light; background-size: cover, 240px 240px; background-repeat: no-repeat, repeat;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .007' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-@media (max-width: 1100px) {   /* narrower screens: the art drifts up and out so it never sits under text */
-  body.cover, body.cover.home { background-position: left -150px top -150px, right -150px top -140px; background-size: 300px auto, 320px auto; }
-}
-body.cover:has(.learn-grid) { background-position: left -190px top -170px, right -210px top -90px; }
 @media (max-width: 640px) {
-  body.cover, body.cover.home { background-position: left -170px top -170px, right -170px top -190px; background-size: 260px auto, 280px auto; }
+  body.cover .pond .cluster { scale: .46; top: -230px; }
+  body.cover .pond .cluster.l { left: -190px; }
+  body.cover .pond .cluster.r { right: -180px; }
+  .index { font-size: 14.5px; }
+  .index td { padding-right: 8px; }
 }
+.contrast .pond { display: none; }
 
 /* ---------- type ---------- */
 nav .me { font-family: var(--serif); font-style: italic; font-size: 28px; }
@@ -669,7 +675,7 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 .big-stats b { font-family: var(--slab); font-weight: 900; }
 .card-img.blank span, .card-img.blank .stat b { font-family: var(--slab); font-style: normal; font-weight: 900; }
 @media (max-width: 640px) {
-  h1 .sig { font-size: 60px; }
+  h1 .sig { font-size: 56px; }
   .page-title { font-size: 54px; }
   .single h1 { font-size: 40px; }
   h2 { font-size: 15.5px; letter-spacing: .2em; }
@@ -742,7 +748,15 @@ body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rg
 .contrast .card-img.object, .contrast .hero-img.object, .contrast .cards.framed .card-img:not(.object), .contrast .big-stats div { background: #000; }
 .contrast .ko-color { flood-color: #0d0f0a; }
 
-/* profile: black and white, low contrast, on cream paper (after the Mother Mary Comes to Me cover) */
-.photo.cutout.bw { background: #eee8da; border-radius: 4px; object-position: 35% 18%;
-  box-shadow: 0 14px 34px rgba(4, 18, 24, .45), inset 0 0 0 1px rgba(0, 0, 0, .05); filter: none; }
-.contrast .photo.cutout.bw { background: #fff; }
+/* profile: no card, just her, graded into the pond's teal and fading into the water at the shoulders */
+.photo.cutout.pond-pfp { width: 200px; height: 220px; background: none; box-shadow: none; border-radius: 0; object-fit: cover; object-position: 50% 12%;
+  margin-top: -12px; filter: drop-shadow(0 10px 24px rgba(4, 22, 28, .5));
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 112px; margin: -4px -6px 8px 8px; } }
+
+/* the dive (divers.js): splash and rings on the water under the name */
+.dive .drop { fill: #e6f4f1; }
+.dive .crown { fill: none; stroke: #e6f4f1; stroke-width: 1.4px; stroke-linecap: round; }
+.dive .ring { fill: none; stroke: #e6f4f1; stroke-width: 1.1px; }
+.contrast .dive .ring, .contrast .dive .crown { stroke: #fff; }
+.home.has-cave h1 { margin-bottom: 30px; }   /* room under the name for the water they dive into */

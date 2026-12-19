@@ -566,3 +566,29 @@
   window.fmtText(document.querySelector("main"));
 
 })();
+
+/* ---------- the pond (cover pages): lily pads that sway, lotus that bob, koi that swim, rings on the water ---------- */
+(() => {
+  if (!document.body.classList.contains("cover")) return;
+  const koi = (kind, path, dur, delay) => `<img class="koi" src="assets/img/koi-${kind}.svg" alt="" style="offset-path:path('${path}');animation-duration:${dur}s,1.3s;animation-delay:${delay}s,0s">`;
+  const rip = (x, y, d) => `<i class="rip" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`;
+  const pond = document.createElement("div");
+  pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
+  pond.innerHTML = `<div class="cluster l">
+      ${rip(250, 300, 0)}${rip(120, 520, 3.1)}
+      ${koi("ogon", "M300 560 C 200 600, 80 560, 120 460 S 330 380, 300 250 S 120 120, 220 60 S 420 200, 360 400 S 380 520, 300 560", 46, -12)}
+      <img class="art" src="assets/img/pond-l.svg" alt="">
+      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:195px;top:118px;width:40px">
+      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:58px;top:262px;width:112px;animation-delay:-2s">
+    </div>
+    <div class="cluster r">
+      ${rip(200, 250, 1.2)}${rip(330, 560, 4.4)}
+      ${koi("kohaku", "M220 440 C 120 380, 120 230, 200 170 S 400 140, 360 300 S 300 560, 220 440", 38, 0)}
+      ${koi("ogon", "M120 300 C 60 200, 160 80, 260 110 S 280 330, 180 360 S 160 360, 120 300", 30, -9)}
+      <img class="art" src="assets/img/pond-r.svg" alt="">
+      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:140px;top:62px;width:42px;animation-delay:-1s">
+      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
+    </div>`;
+  document.body.prepend(pond);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
+})();
