@@ -569,10 +569,10 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
   --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
   --brick: #b8382a;  --marigold: #e9a63a;
   --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #2a6b70, #0f3340);
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans:  "Newsreader", Georgia, "Times New Roman", serif;
-  --slab:  "Rokkitt", "Rockwell", "Roboto Slab", Georgia, serif;
-  --caps:  "Marcellus SC", "Marcellus", Georgia, serif;
+  --serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  --sans:  "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  --slab:  "Cormorant Garamond", Garamond, Georgia, serif;   /* the name + titles */
+  --caps:  "Cormorant SC", "Cormorant Garamond", Georgia, serif;
   /* wood-type wear: little flecks of the page showing through the letters */
   --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .24 0 0 0 0 .18 0 0 0 7 -4.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
 }
@@ -760,3 +760,26 @@ body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rg
 .dive .ring { fill: none; stroke: #e6f4f1; stroke-width: 1.1px; }
 .contrast .dive .ring, .contrast .dive .crown { stroke: #fff; }
 .home.has-cave h1 { margin-bottom: 30px; }   /* room under the name for the water they dive into */
+
+/* typography, version 3 (preisha's pick): literary — Cormorant Garamond italic for the name and titles,
+   widely spaced Cormorant small caps for headings and labels, EB Garamond to read */
+body { font-size: calc(18.5px * var(--scale, 1)); line-height: 1.6; }
+h1 .sig, .page-title, .single h1 { font-style: italic; font-weight: 600; letter-spacing: -.01em; line-height: 1; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); }
+h1 .sig { font-size: 112px; word-spacing: -.1em; padding-bottom: 0; }
+.page-title { font-size: 80px; }
+.single h1 { font-size: 60px; }
+body.paper .single h1 { background: none; color: var(--brick); -webkit-text-fill-color: var(--brick); }
+h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
+.kicker, .rows .d, .index th, .facts dt, dl.skills dt, .feedback figcaption, .pager span, .shelf-label { font-weight: 600; font-size: 14px; letter-spacing: .2em; }
+.group, .index caption { font-weight: 600; letter-spacing: .26em; }
+.sub { font-size: 21px; }
+.feedback .q { font-size: 23px; }
+.big-stats b, .card-img.blank span, .card-img.blank .stat b { font-family: var(--slab); font-style: italic; font-weight: 600; }
+@media (max-width: 640px) {
+  h1 .sig { font-size: 64px; }
+  .page-title { font-size: 58px; }
+  .single h1 { font-size: 42px; }
+  h2 { font-size: 16.5px; letter-spacing: .24em; }
+}
+.home.has-cave h1 { margin-top: 64px; }   /* the tall h: room above it for them to stand and dive */
+@media (max-width: 640px) { .home.has-cave h1 { margin-top: 44px; } }

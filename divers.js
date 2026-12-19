@@ -61,7 +61,7 @@
     const hp = plats.find(p => p.n1 <= hAt && p.n2 >= hAt);
     if (!hp || hp === plats[0]) return null;
     const h = Math.max(20, E * 0.5);                      // figure height
-    const water = base + E * 0.3;                         // the pond's surface, in the gap under the name
+    const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
     const edge = hp.x1 - E * 0.06;                        // where she stands to dive, right at the h's shoulder
     const A = { from: plats[0].x0 - E * 0.25, to: edge, splash: edge + E * 0.62, head: edge + E * 0.72 };
     const B = { from: plats[0].x0 - E * 0.55, to: edge - E * 0.02, splash: edge + E * 0.82, head: edge + E * 1.08 };
