@@ -9,7 +9,7 @@
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
 /* The projects shown big on the home page, in this order (use each project's slug). */
-window.FEATURED = ["voxvest", "manta-ray", "abb-elsp", "abb-nema"];
+window.FEATURED = ["plasma", "manta-ray", "abb-elsp", "abb-nema"];
 
 window.SITE = {
   name: "Preisha Mishra",
@@ -421,7 +421,8 @@ window.PROJECTS = [
     title: "Plasma Research",
     subtitle: "Mazzeo Tech Group · PI: Dr. Aaron Mazzeo",
     tag: "Energy",
-    thumb: "GWeu80H49FpphScqj6L1zQ934o.png",
+    thumb: "assets/img/plasma/electrode-cutout.webp",
+    object: true,  // the glowing DBD electrode, cut out on the shared tile
     meta: { Role: "Undergraduate Research Assistant", Industry: "Plasma / Energy", When: "Jan 2023 to May 2024" },
     metric: ["Published", "Biochem. & Biophys. Reports"],
     lede:
