@@ -422,7 +422,7 @@
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
     projList.innerHTML = [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
-      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards${g === "eng" ? " framed" : ""}">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
+      return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
     const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
     projList.querySelectorAll(".group").forEach(h => stick.observe(h));
