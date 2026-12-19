@@ -559,13 +559,11 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
 .hero-img.object.screen img { padding: 5% 5% 7%; }
 .contrast .card-img.object, .contrast .hero-img.object { background: #000; }
 
-/* tall (9:16) video posters sit on the tile like a phone screen instead of being cropped */
-.cards.framed .card-img.tall:not(.object):not(.blank) > img { inset: 8% auto 10%; left: 50%; width: auto; height: 82%; aspect-ratio: 9 / 16; transform: translateX(-50%); }
-
 /* project grids: every cover sits on the same navy tile as the cut-outs; photos are framed in it */
 .cards.framed .card-img:not(.object) { background: radial-gradient(50% 22% at 50% 92%, rgba(140, 175, 235, .22), transparent 70%), radial-gradient(75% 120% at 50% 38%, #24407a, #162a55); }
+/* the whole image is shown at its own shape, never cropped */
 .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video {
-  position: absolute; inset: 9% 10% 13%; width: 80%; height: 78%; border-radius: 8px; object-fit: cover; box-shadow: 0 14px 24px rgba(4, 12, 32, .45); }
+  position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 84%; max-height: 80%; border-radius: 8px; object-fit: contain; box-shadow: 0 14px 24px rgba(4, 12, 32, .45); }
 .contrast .cards.framed .card-img:not(.object) { background: #000; }
 
 /* ---------- tap targets: 44px hit areas on phones, same look ---------- */
