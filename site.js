@@ -403,7 +403,7 @@
   /* ───────── project cards (home "selected work" + projects page) ─────────
      Projects whose photos shouldn't be pushed to the front (the NDA thesis)
      get a plain title tile instead of their thumbnail. */
-  const NO_PHOTO = ["li-ion-soh"];
+  const NO_PHOTO = [];
   const pic = p => NO_PHOTO.includes(p.slug) ? "" : p.thumb;
   // a short silent clip that loops like a gif; holds on its poster for reduce-motion
   const loopVid = f => { const poster = img(f.replace(/\.mp4$/i, "-poster.jpg"));

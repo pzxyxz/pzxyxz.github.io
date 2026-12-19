@@ -181,10 +181,11 @@ window.PROJECTS = [
     title: "Li-Ion Battery SOH",
     subtitle: "JJ Slade Thesis · PI: Dr. Amin Reihani",
     tag: "Heat Transfer",
-    thumb: "Rqmp5mvdy06X5WdlLDhAhRTwLAA.jpg",
+    thumb: "assets/img/li-ion/sensor-cover.svg",
+    object: true,  // redrawn from Fig. 1c of the lab's AFM paper
     meta: { Program: "JJ Slade Thesis", PI: "Dr. Amin Reihani", Domain: "Heat Transfer" },
     lede: "Probing Anisotropic Thermal Transport in Batteries via Rapid Optical Sensing — J.J. Slade Scholar thesis in the TEAMS Lab with Prof. Amin Reihani. The idea: map how heat moves through a lithium-ion cell, and use that thermal signature to estimate its state of health. Thesis and poster in progress.",
-    link: ["The lab's paper", "https://mae.rutgers.edu/news/mae-professors-paper-introduces-real-time-thermal-transport-sensor-track-battery-degradation"],
+    link: ["The lab's paper", "https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/adfm.77921"],
     sections: [
       { h: "Where it starts", p: "My thesis is the next step after a recent paper from Prof. Reihani's lab in Advanced Functional Materials. That paper introduced a thin, flexible sensor that sits on the outside of a battery and measures how heat moves through it in different directions, in real time, without pulling the cell out of its pack." },
       { h: "Why heat says something about health", items: [
