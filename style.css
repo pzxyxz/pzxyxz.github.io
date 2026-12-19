@@ -590,11 +590,11 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
          (widely spaced caps, for headings + labels), Newsreader (reading)
    ===================================================================== */
 :root {
-  --cover: #434b3a;  --deep: #343b2d;  --paper: #f2e9d4;
+  --cover: #10343d;  --deep: #0c2a32;  --paper: #f2e9d4;
   --ink: #f6efdc;  --text: #ece4ce;  --soft: #d3cbb3;  --label: #f0c674;
   --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
   --brick: #b8382a;  --marigold: #e9a63a;
-  --water: radial-gradient(50% 22% at 50% 92%, rgba(243, 234, 212, .13), transparent 70%), radial-gradient(75% 120% at 50% 38%, #56664f, #2f3a2b);
+  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #2a6b70, #0f3340);
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans:  "Newsreader", Georgia, "Times New Roman", serif;
   --slab:  "Rokkitt", "Rockwell", "Roboto Slab", Georgia, serif;
@@ -609,26 +609,36 @@ a { text-decoration-color: rgba(246, 239, 220, .45); }
 a:hover { text-decoration-color: var(--label); }
 :focus-visible { outline-color: var(--label); }
 
-/* the pond: lily pads, lotus, a dragonfly, at the top corners; leaf-vein grain over everything */
-body.cover {
-  background-color: var(--cover);
+/* the pond: deep blue-green water, lit unevenly like the koi pond, with lily pads,
+   koi and white flowers drawn at the top corners */
+html:has(body.cover) {
+  background-color: #10343d;
   background-image:
-    url("assets/img/pond-l.svg"), url("assets/img/pond-r.svg"),
-    radial-gradient(90% 60% at 50% -10%, rgba(246, 239, 220, .07), transparent 60%),
-    radial-gradient(140% 100% at 50% 120%, rgba(20, 24, 16, .35), transparent 60%);
-  background-repeat: no-repeat;
-  background-position: left -40px top -60px, right -40px top -40px, 0 0, 0 0;
-  background-size: 300px auto, 340px auto, auto, auto;
-  background-attachment: scroll;
+    radial-gradient(55% 45% at 18% 0%, rgba(40, 122, 124, .85), transparent 70%),
+    radial-gradient(45% 40% at 88% 6%, rgba(34, 108, 128, .8), transparent 70%),
+    radial-gradient(60% 50% at 55% 45%, rgba(22, 80, 100, .7), transparent 75%),
+    radial-gradient(55% 45% at 6% 75%, rgba(34, 92, 74, .7), transparent 70%),
+    radial-gradient(55% 45% at 96% 88%, rgba(26, 64, 104, .75), transparent 70%),
+    linear-gradient(180deg, #123a44, #0e2e3a);
+  background-attachment: fixed;
 }
-body.cover.home { background-position: left -30px top -30px, right -30px top -20px, 0 0, 0 0; background-size: clamp(260px, 27vw, 420px) auto, clamp(300px, 31vw, 480px) auto, auto, auto; }
-body.cover::before { opacity: .55; }
-@media (max-width: 1100px) {   /* narrower screens: the pads drift up and out so they never sit under text */
-  body.cover, body.cover.home { background-position: left -150px top -150px, right -150px top -140px, 0 0, 0 0; background-size: 300px auto, 320px auto, auto, auto; }
+body.cover {
+  background: url("assets/img/pond-l.svg") left -40px top -60px / 300px auto no-repeat, url("assets/img/pond-r.svg") right -40px top -40px / 340px auto no-repeat;
 }
-body.cover:has(.learn-grid) { background-position: left -190px top -170px, right -210px top -90px, 0 0, 0 0; }
+body.cover.home { background-position: left -30px top -30px, right -30px top -20px; background-size: clamp(260px, 27vw, 420px) auto, clamp(300px, 31vw, 480px) auto; }
+/* light moving through water: soft caustic veins instead of the leather grain */
+body.cover::before {
+  opacity: .5; mix-blend-mode: soft-light; background-size: cover, 240px 240px; background-repeat: no-repeat, repeat;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .007' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2.2 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+@media (max-width: 1100px) {   /* narrower screens: the art drifts up and out so it never sits under text */
+  body.cover, body.cover.home { background-position: left -150px top -150px, right -150px top -140px; background-size: 300px auto, 320px auto; }
+}
+body.cover:has(.learn-grid) { background-position: left -190px top -170px, right -210px top -90px; }
 @media (max-width: 640px) {
-  body.cover, body.cover.home { background-position: left -170px top -170px, right -170px top -190px, 0 0, 0 0; background-size: 260px auto, 280px auto, auto, auto; }
+  body.cover, body.cover.home { background-position: left -170px top -170px, right -170px top -190px; background-size: 260px auto, 280px auto; }
 }
 
 /* ---------- type ---------- */
@@ -668,8 +678,8 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 }
 
 /* ---------- surfaces: everything that was navy is pond water now ---------- */
-.photo, .photo.cutout { background: linear-gradient(160deg, #5a6650, #2a3224 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
-.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #2f3a2b; }
+.photo, .photo.cutout { background: linear-gradient(160deg, #2b6a72, #0b2630 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
+.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #0f3340; }
 .card-img.object, .hero-img.object, .cards.framed .card-img:not(.object), .card-img.blank { background: var(--water); }
 .card-img.object img, .hero-img.object img, .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: drop-shadow(0 14px 18px rgba(16, 22, 14, .45)); }
 .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: none; box-shadow: 0 14px 24px rgba(16, 22, 14, .45); }
@@ -680,7 +690,7 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 .paths button, .a11y-panel button, .a11y-btn, .viewer-close { border-color: rgba(246, 239, 220, .35); }
 .paths button:hover, .a11y-panel button:hover, .a11y-btn:hover { border-color: var(--ink); }
 .paths button[aria-pressed="true"], .a11y-panel button[aria-pressed="true"], .a11y-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #2a2a22; }
-.viewer { background: rgba(26, 30, 20, .96); }
+.viewer { background: rgba(6, 26, 32, .96); }
 .skip { background: var(--ink); color: #2a2a22; }
 .group::before { background: color-mix(in srgb, var(--cover) 88%, transparent); }
 .shelf { background: linear-gradient(180deg, rgba(246, 239, 220, .07), rgba(246, 239, 220, .025)); border-color: rgba(246, 239, 220, .14); }
@@ -725,9 +735,14 @@ body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rg
 
 /* ---------- high contrast: plain black and white, no texture ---------- */
 .contrast { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; }
-.contrast body, .contrast body.paper, .contrast body.cover { background: #0d0f0a !important; }
+.contrast, .contrast body, .contrast body.paper, .contrast body.cover { background: #0d0f0a !important; }
 .contrast body.paper { --ink: #fff; --text: #fff; --soft: #f2f2f2; --label: #ffe08a; --cover: #0d0f0a; --deep: #000; }
 .contrast body::before { display: none; }
 .contrast h1 .sig, .contrast .page-title, .contrast .single h1 { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
 .contrast .card-img.object, .contrast .hero-img.object, .contrast .cards.framed .card-img:not(.object), .contrast .big-stats div { background: #000; }
 .contrast .ko-color { flood-color: #0d0f0a; }
+
+/* profile: black and white, low contrast, on cream paper (after the Mother Mary Comes to Me cover) */
+.photo.cutout.bw { background: #eee8da; border-radius: 4px; object-position: 35% 18%;
+  box-shadow: 0 14px 34px rgba(4, 18, 24, .45), inset 0 0 0 1px rgba(0, 0, 0, .05); filter: none; }
+.contrast .photo.cutout.bw { background: #fff; }
