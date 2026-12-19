@@ -591,3 +591,9 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
 /* reduce motion: no zoom, just the page crossfade */
 .calm .single .hero-img, .calm .single .hero-video { view-transition-name: none; }
 @media (prefers-reduced-motion: reduce) { .single .hero-img, .single .hero-video { view-transition-name: none; } }
+.shelf .rec-actions { display: flex; align-items: center; gap: 14px; }
+.shelf .rec-cancel, .shelf .rec-edit { padding: 0; border: 0; background: none; cursor: pointer; font: italic 400 14px/1 var(--hand); color: var(--label); }
+.shelf .rec-cancel:hover, .shelf .rec-edit:hover { color: var(--ink); }
+.shelf .rec-edit { display: block; margin-top: 4px; font-size: 13px; }
+.shelf .rec-opts li.typed { border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 0 0 8px 8px; }
+.shelf .rec-opts li.typed .t { font-family: var(--hand); font-style: italic; }
