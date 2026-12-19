@@ -589,7 +589,8 @@ window.PROJECTS = [
     title: "MEMS Research",
     subtitle: "M-TED Lab · PI: Dr. Amin Reihani",
     tag: "Energy",
-    thumb: "gN32SZQSXx1mNPQRNx1sxgMA.png",
+    thumb: "assets/img/mems/mems-beam-poster.jpg",
+    coverVideo: "assets/img/mems/mems-beam.mp4",  // illustration of thermoelastic damping in a 100 µm beam, loops
     meta: { Role: "Research Assistant", When: "Spring 2026", Tools: "COMSOL" },
     lede: "Thermal measurement at extreme temperatures and the physics of energy loss in micro-resonators.",
     sections: [
