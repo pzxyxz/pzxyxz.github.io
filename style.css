@@ -795,7 +795,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 
 /* circle portrait on the left; the name starts just behind it */
 .photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
-  margin: 6px -22px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 4%;
+  margin: 30px -22px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
   background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
   box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
   -webkit-mask-image: none; mask-image: none; filter: none; }
