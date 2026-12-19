@@ -422,7 +422,6 @@ window.PROJECTS = [
     subtitle: "Mazzeo Tech Group · PI: Dr. Aaron Mazzeo",
     tag: "Energy",
     thumb: "GWeu80H49FpphScqj6L1zQ934o.png",
-    focus: "58% 50%",  // crop the "2.2 kHz" label off the card, keep the electrode centered
     meta: { Role: "Undergraduate Research Assistant", Industry: "Plasma / Energy", When: "Jan 2023 to May 2024" },
     metric: ["Published", "Biochem. & Biophys. Reports"],
     lede:
