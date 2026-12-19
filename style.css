@@ -795,12 +795,13 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 
 /* circle portrait on the left; the name starts just behind it */
 .photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
-  margin: 30px -22px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
+  margin: 30px 36px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
   background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
   box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
   -webkit-mask-image: none; mask-image: none; filter: none; }
 .home .kicker, .home h1, .home .sub, .home .hero-links { padding-left: 4px; }
-@media (min-width: 641px) { .home .hero-links { padding-left: 214px; } }
+@media (min-width: 641px) { .home .hero-links { padding-left: 272px; } }
 .home .work-head { clear: both; }
-@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 104px; height: 104px; margin: 4px -10px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
 .home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
+@media (max-width: 640px) { .home .kicker { white-space: nowrap; letter-spacing: .2em; } }
