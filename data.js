@@ -352,10 +352,10 @@ window.PROJECTS = [
     tag: "Hardware",
     thumb: "assets/img/abb/high-ampacity-safety-switch.png",
     object: true,  // product cut-out: shown whole on a plain tile
-    meta: { Industry: "Electrification", Role: "R&D Design Intern", When: "Summer 2025" },
+    meta: { Industry: "Electrification", Role: "R&D Product Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
     lede:
-      "My summer 2025 internship on ABB's ELSP team. The challenge: a reliable switching mechanism inside a tight electromechanical assembly, with precise actuation, durability and compatibility with existing systems.",
+      "My summer 2025 internship on ABB's High Ampacity Safety Switch team. The challenge: a reliable switching mechanism inside a tight electromechanical assembly, with precise actuation, durability and compatibility with existing systems.",
     sections: [
       {
         "h": "Auxiliary Switch Kit",
@@ -395,7 +395,7 @@ window.PROJECTS = [
       },
       {
         "h": "Pivot Pin Redesign",
-        "p": "The existing steel pivot pin wore down from metal-on-metal contact (galling), and the rivet force sometimes restricted rotation, so the handle would stick. I worked out running-fit dimensions for a cap over the pin, came up with two concepts, and recommended a stainless steel cap with a larger slot to stop the binding, checked in ANSYS. It didn't end up getting used, but it was good simulation practice.",
+        "p": "The existing steel pivot pin wore down from metal-on-metal contact (galling), and the rivet force sometimes restricted rotation, so the handle would stick. I worked out running-fit dimensions for a cap over the pin, came up with two concepts, and recommended a stainless steel cap with a larger slot to stop the binding, checked in ANSYS. It didn't end up getting used, but it was good simulation and root cause/failure analysis practice.",
         "figs": [
           [
             "sJsiz2YutTh5ePgA1PDQNp454HE.jpeg",
@@ -405,7 +405,7 @@ window.PROJECTS = [
       },
       {
         "h": "UL-98 Validation Testing",
-        "p": "Ran and supported 10+ UL-98 certification tests, including rotor break, gasket compression, temperature rise, hose down, handle force, pole resistance and overload. At KEMA I helped with short-circuit testing, building and wiring samples for the 1200 A switch production launch."
+        "p": "Ran and supported 10+ UL-98 certification tests for the new product, including rotor break, gasket compression, temperature rise, hose down, handle force, pole resistance and overload. At KEMA I helped set up short-circuit testing for the RELT integrated safety switch, building and wiring samples."
       },
       {
         "h": "Looking Back",

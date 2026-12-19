@@ -241,7 +241,10 @@
   const shelf = $("#shelf");
   /* ── recs: visitors recommend a book. They type however they like; Open Library's search
         turns that into a real title + author before anything is sent. ── */
-  const RECS_URL = window.SITE?.recsUrl || "";   // where recs are saved and read from (set in data.js once it exists)
+  const RECS_URL = window.SITE?.recsUrl || "";   // where recs are saved and read from (set in data.js)
+  // the browser remembers a half-written rec ("rec-draft") and the edit keys of recs this visitor sent ("my-recs")
+  const jstore = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   let recsCache = null;
   const recsPane = () => `<div class="recs">
       <div class="rec-view"><select class="rec-switch" aria-label="Recs view">
@@ -253,62 +256,95 @@
           <ul class="rec-opts" id="rec-opts" role="listbox" hidden></ul></div>
         <p class="rec-pick" hidden></p>
         <input class="rec-name" name="from" placeholder="your name (optional)" maxlength="60" aria-label="Your name (optional)">
-        <input class="rec-why" name="why" placeholder="why should I read it? (optional)" maxlength="200" aria-label="Why should I read it? (optional)">
-        <button type="submit" class="rec-send" disabled>send rec</button>
+        <input class="rec-why" name="why" placeholder="why should I read it? (optional)" maxlength="280" aria-label="Why should I read it? (optional)">
+        <div class="rec-actions"><button type="submit" class="rec-send" disabled>send rec</button><button type="button" class="rec-cancel" hidden>cancel</button></div>
         <p class="rec-hint dim" id="rec-hint" role="status"></p>
       </form></div>`;
-  const recRow = r => `<li><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from || r.why ? `<span class="from">${r.from ? "from " + esc(r.from) : ""}${r.from && r.why ? ": " : ""}${r.why ? "“" + esc(r.why) + "”" : ""}</span>` : ""}</li>`;
+  const recRow = r => `<li${r.id ? ` data-rec="${esc(r.id)}"` : ""}><span class="t">${esc(r.title)}</span>${r.author ? `<span class="a">${esc(r.author)}</span>` : ""}${r.from || r.why ? `<span class="from">${r.from ? "from " + esc(r.from) : ""}${r.from && r.why ? ": " : ""}${r.why ? "“" + esc(r.why) + "”" : ""}</span>` : ""}${r.id && jstore.get("my-recs", {})[r.id] ? `<button type="button" class="rec-edit" data-id="${esc(r.id)}">edit</button>` : ""}</li>`;
   const showRecs = () => { const ol = $(".rec-list"); if (!ol || !recsCache) return;
     ol.innerHTML = recsCache.length ? recsCache.map(recRow).join("") : `<li class="dim">no recs yet. be the first.</li>`; };
   const loadRecs = async () => { if (!RECS_URL || recsCache) return showRecs();
     try { const r = await fetch(RECS_URL, { cache: "no-store" }); recsCache = (await r.json()).recs || []; }
-    catch { recsCache = []; }
+    catch { recsCache = []; const ol = $(".rec-list"); if (ol) { ol.innerHTML = `<li class="dim">couldn't load recs right now.</li>`; return; } }
     showRecs(); };
+  // the Apps Script answers a text/plain POST with JSON, so no preflight and we still learn if it saved
+  const postRec = async body => { const r = await fetch(RECS_URL, { method: "POST", body: JSON.stringify(body) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || "not saved"); return j; };
   const wireRecs = () => {
     const form = $(".rec-form"); if (!form) return;
     loadRecs();
-    const sw = $(".rec-switch"), listP = $(".rec-pane-list");
-    const view = v => { sw.value = v; listP.hidden = v !== "list"; form.hidden = v !== "form"; if (v === "form") $("#rec-q").focus({ preventScroll: true }); };
-    sw.onchange = () => view(sw.value); $(".rec-go").onclick = () => view("form");
+    const sw = $(".rec-switch"), listP = $(".rec-pane-list"), go = $(".rec-go");
     const q = $("#rec-q"), opts = $("#rec-opts"), pickP = $(".rec-pick", form), send = $(".rec-send", form), hint = $(".rec-hint", form);
-    let picked = null, timer, seq = 0, found = [];
+    const nameI = $(".rec-name", form), whyI = $(".rec-why", form), cancel = $(".rec-cancel", form);
+    let picked = null, editing = null, timer, seq = 0, found = [];
+    const view = v => { sw.value = v; listP.hidden = v !== "list"; form.hidden = v !== "form"; if (v === "form" && !picked) q.focus({ preventScroll: true }); };
+    // save progress: anything typed or picked is kept in this browser until the rec is sent
+    const saveDraft = () => { if (editing) return;
+      const d = { picked, q: q.value, from: nameI.value, why: whyI.value };
+      jstore.set("rec-draft", picked || d.q.trim() || d.from.trim() || d.why.trim() ? d : null);
+      go.textContent = jstore.get("rec-draft") ? "finish your rec →" : "recommend a book →"; };
+    const ready = () => { send.disabled = !picked || !RECS_URL; if (!RECS_URL) hint.textContent = "recs open soon"; };
     const close = () => { opts.hidden = true; q.setAttribute("aria-expanded", "false"); };
-    const choose = b => { picked = b; close(); q.value = "";
-      pickP.hidden = false; pickP.innerHTML = `<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span><button type="button" class="rec-x" aria-label="Pick a different book">×</button>`;
-      $(".rec-x", pickP).onclick = () => { picked = null; pickP.hidden = true; send.disabled = true; q.focus(); };
-      send.disabled = !RECS_URL; hint.textContent = RECS_URL ? "" : "recs open soon"; };
+    const choose = (b, quiet) => { picked = { title: b.title, author: b.author || "" }; close(); q.value = "";
+      pickP.hidden = false; pickP.innerHTML = `<span class="t">${esc(picked.title)}</span>${picked.author ? `<span class="a">${esc(picked.author)}</span>` : ""}<button type="button" class="rec-x" aria-label="Pick a different book">×</button>`;
+      $(".rec-x", pickP).onclick = () => { picked = null; pickP.hidden = true; ready(); saveDraft(); q.focus(); };
+      ready(); if (!quiet) { saveDraft(); hint.textContent = ""; } };
+    const reset = () => { editing = null; picked = null; pickP.hidden = true; q.value = ""; nameI.value = ""; whyI.value = "";
+      send.textContent = "send rec"; cancel.hidden = true; ready(); };
+    const startEdit = id => { const r = (recsCache || []).find(x => x.id === id); if (!r) return;
+      editing = id; choose(r, true); nameI.value = r.from || ""; whyI.value = r.why || "";
+      send.textContent = "save changes"; cancel.hidden = false; hint.textContent = ""; view("form"); };
+    cancel.onclick = () => { reset(); restore(); view("list"); };
+    sw.onchange = () => { if (editing && sw.value === "list") { reset(); restore(); } view(sw.value); };
+    go.onclick = () => view("form");
+    listP.addEventListener("click", e => { const b = e.target.closest(".rec-edit"); if (b) startEdit(b.dataset.id); });
+    // a typed title can always be sent as is, in case search doesn't know the book
+    const asTyped = text => `<li role="option" id="rec-o${found.length}" data-i="${found.length}" class="typed"><span class="t">use “${esc(text)}”</span><span class="a">as I typed it</span></li>`;
     const search = async text => {
       const me = ++seq; hint.textContent = "searching…";
-      try {
-        const u = "https://openlibrary.org/search.json?" + new URLSearchParams({ q: text, fields: "title,author_name,first_publish_year,edition_count", limit: "12" });
-        const docs = (await (await fetch(u)).json()).docs || [];
-        if (me !== seq) return;
-        const seen = new Set();   // most-printed edition first, one row per title + author
-        found = docs.filter(d => d.title && d.author_name).sort((a, b) => (b.edition_count || 0) - (a.edition_count || 0))
-          .map(d => ({ title: d.title, author: d.author_name.slice(0, 2).join(" and "), year: d.first_publish_year }))
-          .filter(b => { const k = (b.title + "|" + b.author).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 6);
-        opts.innerHTML = found.map((b, i) => `<li role="option" id="rec-o${i}" data-i="${i}"><span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}${b.year ? " · " + b.year : ""}</span></li>`).join("");
-        opts.hidden = !found.length; q.setAttribute("aria-expanded", String(!!found.length));
-        hint.textContent = found.length ? "" : "nothing found. try the author's name too.";
-      } catch { if (me === seq) hint.textContent = "search isn't working right now. try again in a bit."; }
+      let docs = [];
+      try { const u = "https://openlibrary.org/search.json?" + new URLSearchParams({ q: text, fields: "title,author_name,first_publish_year,edition_count", limit: "12" });
+        docs = (await (await fetch(u)).json()).docs || []; } catch {}
+      if (me !== seq) return;
+      const seen = new Set();   // most-printed edition first, one row per title + author
+      found = docs.filter(d => d.title && d.author_name).sort((a, b) => (b.edition_count || 0) - (a.edition_count || 0))
+        .map(d => ({ title: d.title, author: d.author_name.slice(0, 2).join(" and "), year: d.first_publish_year }))
+        .filter(b => { const k = (b.title + "|" + b.author).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 6);
+      opts.innerHTML = found.map((b, i) => `<li role="option" id="rec-o${i}" data-i="${i}"><span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}${b.year ? " · " + b.year : ""}</span></li>`).join("") + asTyped(text);
+      found.push({ title: text, author: "" });
+      opts.hidden = false; q.setAttribute("aria-expanded", "true");
+      hint.textContent = found.length > 1 ? "" : "no matches, but you can still send it as typed.";
     };
-    q.addEventListener("input", () => { clearTimeout(timer); const t = q.value.trim();
+    q.addEventListener("input", () => { clearTimeout(timer); saveDraft(); const t = q.value.trim();
       if (t.length < 2) { close(); hint.textContent = ""; return; } timer = setTimeout(() => search(t), 280); });
+    [nameI, whyI].forEach(i => i.addEventListener("input", saveDraft));
     opts.addEventListener("mousedown", e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); choose(found[+li.dataset.i]); } });
-    q.addEventListener("keydown", e => { const items = [...opts.children]; if (opts.hidden || !items.length) return;
+    q.addEventListener("keydown", e => { const items = [...opts.children];
+      if (e.key === "Enter" && (opts.hidden || !items.length)) { e.preventDefault(); return; }
+      if (opts.hidden || !items.length) return;
       let i = items.findIndex(li => li.getAttribute("aria-selected") === "true");
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
         items.forEach((li, k) => li.setAttribute("aria-selected", k === i)); q.setAttribute("aria-activedescendant", items[i].id); }
-      else if (e.key === "Enter" && i >= 0) { e.preventDefault(); choose(found[i]); }
+      else if (e.key === "Enter") { e.preventDefault(); choose(found[i >= 0 ? i : 0]); }
       else if (e.key === "Escape") close(); });
     q.addEventListener("blur", () => setTimeout(close, 150));
+    const restore = () => { const d = jstore.get("rec-draft"); if (!d) return saveDraft();
+      if (d.picked) choose(d.picked, true); q.value = d.q || ""; nameI.value = d.from || ""; whyI.value = d.why || ""; saveDraft(); };
+    restore();
     form.addEventListener("submit", async e => { e.preventDefault(); if (!picked || !RECS_URL) return;
-      send.disabled = true; hint.textContent = "sending…";
-      const rec = { title: picked.title, author: picked.author, from: $(".rec-name", form).value.trim(), why: $(".rec-why", form).value.trim() };
-      try { await fetch(RECS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) });
-        (recsCache ||= []).unshift(rec); showRecs(); view("list");   // shows up straight away in "recommended books"
-        hint.textContent = ""; picked = null; pickP.hidden = true; form.querySelectorAll(".rec-name, .rec-why").forEach(i => i.value = ""); }
-      catch { hint.textContent = "that didn't send. try again?"; send.disabled = false; } });
+      send.disabled = true; hint.textContent = editing ? "saving…" : "sending…";
+      const rec = { title: picked.title, author: picked.author, from: nameI.value.trim(), why: whyI.value.trim() };
+      try {
+        if (editing) { const mine = jstore.get("my-recs", {});
+          await postRec({ action: "edit", id: editing, key: mine[editing], ...rec });
+          Object.assign((recsCache || []).find(x => x.id === editing) || {}, rec);
+        } else {
+          const j = await postRec({ action: "add", ...rec });
+          jstore.set("my-recs", { ...jstore.get("my-recs", {}), [j.id]: j.key });
+          (recsCache ||= []).unshift({ id: j.id, ...rec }); jstore.set("rec-draft", null);
+        }
+        reset(); saveDraft(); showRecs(); view("list"); hint.textContent = "";
+      } catch { hint.textContent = "that didn't save. your rec is still here, try again?"; send.disabled = false; } });
   };
 
   // drawn by a function so edit mode can redraw it after moving a book (window.drawShelf("read"))
@@ -506,5 +542,27 @@
     if (e.key === "Escape") close();
     if (e.key === "Tab") { e.preventDefault(); v.querySelector(".viewer-close").focus(); }
   });
+
+  /* ───────── **bold** and *italic* in text from data.js / learn.js ─────────
+     Write **words** for bold and *words* for italic anywhere in a project or
+     iLearn entry (or use the B / I buttons in edit mode).                    */
+  const FMT = /\*\*([^\s*](?:[^*]*?[^\s*])?)\*\*|(^|[^\w*])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![\w*])/g;
+  window.fmtText = root => {
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      n.textContent.includes("*") && !n.parentElement.closest("script,style,code,textarea") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const t = n.textContent, f = document.createDocumentFragment(); let last = 0, hit = false;
+      t.replace(FMT, (m, b, pre, it, at) => {
+        hit = true; const start = at + (pre ? pre.length : 0);
+        f.append(t.slice(last, start));
+        const el = document.createElement(b ? "strong" : "em"); el.textContent = b || it; f.append(el);
+        last = at + m.length; return m;
+      });
+      if (hit) { f.append(t.slice(last)); n.replaceWith(f); }
+    }
+  };
+  window.fmtText(document.querySelector("main"));
 
 })();
