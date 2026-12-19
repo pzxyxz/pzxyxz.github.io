@@ -682,7 +682,7 @@ window.PROJECTS = [
     title: "LinkedIn Coffee Chat",
     subtitle: "Rutgers Blueprint Design Fellowship",
     tag: "UI/UX Design",
-    thumb: "NU2MBsCuMWBT1kgEMvbQrpcsc.png",
+    thumb: "assets/img/linkedin/request-screen.webp",
     meta: { Role: "Team Lead", Team: "5 people", Duration: "2 months", Tools: "Figma · Google Forms" },
     metric: ["81%", "of users schedule chats via back-and-forth DMs"],
     lede:
@@ -741,7 +741,7 @@ window.PROJECTS = [
     title: "Where's Waldo?",
     subtitle: "Rutgers CreativeX Designathon · 2nd Place",
     tag: "UI/UX Design",
-    thumb: "qNAqzYlFrKoF6epUHY9eZGzgQ2A.png",
+    thumb: "assets/img/waldo/home-screen.webp",
     meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place", Team: "3 people", Tools: "Figma" },
     link: ["Devpost", "https://devpost.com/software/where-s-waldo-04k1v2"],
     lede: "A daily augmented-reality scavenger hunt on campus, built around the CreateRU prompt of bringing back nostalgia in an age of automation. Each day Waldo hides somewhere new; students follow a clue, use their phone as a compass, and find him through the AR camera, which pings friends and updates a daily leaderboard. I worked on ideation, Figma design, and prototyping. 2nd place at CreateRU 2026.",
