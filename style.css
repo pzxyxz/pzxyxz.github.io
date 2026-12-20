@@ -1113,3 +1113,45 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
   body.home .pond .cluster.l { left: -175px; }
   body.home .pond .cluster.r { right: -200px; }
 }
+
+/* ===== Dec 20: reading card as an impressionist library in autumn light (preisha's reference painting).
+   Warm plum-to-mahogany room, a slanted sunbeam, brush-stroke texture on the books (colours in site.js INKS).
+   Type follows the site: Instrument Serif titles, Plex Mono labels. ===== */
+.shelf { border-color: rgba(255, 214, 150, .18);
+  background:
+    linear-gradient(118deg, transparent 22%, rgba(255, 210, 140, .16) 34%, rgba(255, 226, 170, .07) 44%, transparent 56%),
+    radial-gradient(120% 60% at 0% 0%, rgba(240, 160, 70, .28), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, rgba(110, 60, 150, .35), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .55 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, rgba(58, 30, 52, .92), rgba(46, 22, 26, .92));
+  box-shadow: 0 30px 60px -30px rgba(10, 4, 4, .7), inset 0 1px 0 rgba(255, 220, 170, .12);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.shelf .open-book::after { background: #9b3a2a; }
+.shelf .pulse { background: #f2b65a; box-shadow: 0 0 0 0 rgba(242, 182, 90, .6); }
+.shelf ol.stack { border-bottom: 5px solid #6b3a22; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.shelf .hb { border-radius: 2px 6px 6px 2px;
+  background:
+    linear-gradient(rgba(255, 236, 200, .22), transparent 40%, rgba(30, 10, 0, .25)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .35' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 -.9 0 .5'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23b)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='50'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .5' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 -.38'/%3E%3C/filter%3E%3Crect width='140' height='50' filter='url(%23d)'/%3E%3C/svg%3E"),
+    var(--bg); }
+.shelf .seg { background: rgba(20, 8, 10, .35); }
+.shelf ol.titles li { border-bottom-color: rgba(255, 214, 150, .14); }
+:root body .shelf .shelf-label, :root body .shelf .shelf-label * { font-family: var(--mono) !important; font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+:root body .shelf .bt, :root body .shelf .bt * { font-family: var(--serif) !important; font-style: italic; font-size: 30px; line-height: 1.08; letter-spacing: -.005em; }
+:root body .shelf .hb .t, :root body .shelf .hb .t *, :root body .shelf ol.titles .t,
+:root body .shelf .rec-opts .t, :root body .shelf .rec-pick .t { font-family: var(--serif) !important; font-style: normal; letter-spacing: 0; }
+:root body .shelf .hb .t { font-size: 18.5px; }
+:root body .shelf ol.titles .t { font-size: 17px; }
+:root body .shelf .ba, :root body .shelf .hb .a, :root body .shelf ol.titles .a,
+:root body .shelf .rec-opts .a, :root body .shelf .rec-pick .a { font-family: var(--mono) !important; font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+:root body .shelf .ba { font-size: 11px; margin-top: 8px; }
+:root body .shelf .hb .a { font-size: 8px; opacity: .75; }
+:root body .shelf ol.titles .a { font-size: 9px; }
+:root body .shelf .seg button { font-family: var(--sans) !important; font-size: 12.5px; }
+:root body .shelf .rec-switch { font-family: var(--mono) !important; font-style: normal; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; }
+:root body .shelf .rec-go, :root body .shelf .rec-cancel, :root body .shelf .rec-edit,
+:root body .shelf .recs .rec-list .from, :root body .shelf .recs .rec-list li.dim,
+:root body .shelf .rec-opts li.typed .t { font-family: var(--serif) !important; font-style: italic; }
+:root body .shelf .rec-send { font-family: var(--mono) !important; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; background: #f0c76a; color: #2a1510; }
+:root body .shelf .hb .t { text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }

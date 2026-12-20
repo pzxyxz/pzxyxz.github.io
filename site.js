@@ -354,12 +354,12 @@
     const named = b => b.link ? `<a href="${esc(b.link)}">${esc(b.title)}</a>` : esc(b.title);
     const now = BK.reading;
     // every book lies flat in a pile; thickness, length and colour come from the title so they stay the same between visits
-    const GILT = "#e6c98a";
-    const INK = "#26261f";
-    // the pond palette (sage, cream, brick, marigold, teal, rust): dark covers get gilt titles, pale ones get dark ink
-    const INKS = [["#2f3a2b", GILT], ["#efe6cc", INK], ["#9c3324", "#f6efdc"], ["#5e6a55", "#f6efdc"], ["#d99a3a", INK], ["#2f5f66", "#f6efdc"],
-      ["#e9dcbc", "#7d2a1e"], ["#6e4a2a", GILT], ["#8a9478", INK], ["#b8562f", "#f6efdc"], ["#3d4a3e", GILT], ["#c9b98f", INK],
-      ["#4a5d63", "#f6efdc"], ["#7d2a1e", GILT]];
+    // colours from an impressionist library in autumn light: burnt orange, amber, wine, violet, window blue, rose
+    const LACE = "#fbeed3";
+    const INK = "#2a1510";
+    const INKS = [["#c9572a", LACE], ["#f0c76a", INK], ["#6e2436", LACE], ["#9cc5e4", INK], ["#5b3f8c", LACE], ["#e7a0b2", INK],
+      ["#2d6f74", LACE], ["#e8913a", INK], ["#4a2318", "#f0c76a"], ["#b7a3dc", INK], ["#8a9a52", LACE], ["#f4e2bd", "#6e2436"],
+      ["#9b3a2a", LACE], ["#3b4f8f", "#f0c76a"]];
     const seed = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
     const book = (b, k, off, list) => { const h = seed(b.title), [bg, fg] = INKS[(k + off) % INKS.length];
       return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
