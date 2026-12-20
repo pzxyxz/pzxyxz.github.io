@@ -578,14 +578,12 @@
   const pond = document.createElement("div");
   pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
   pond.innerHTML = `<div class="cluster l">
-      <img class="art" src="assets/img/pond-l.webp?v=5" alt="">
-      <img class="bud" src="assets/img/lily-bud.webp?v=5" alt="" style="left:145px;top:86px;width:40px">
-      <img class="lotus" src="assets/img/lily.webp?v=5" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
+      <img class="art" src="assets/img/pond-l.webp?v=6" alt="">
+      <img class="lotus" src="assets/img/lily.webp?v=6" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
     </div>
     <div class="cluster r">
-      <img class="art" src="assets/img/pond-r.webp?v=5" alt="">
-      <img class="bud" src="assets/img/lily-bud.webp?v=5" alt="" style="left:259px;top:190px;width:42px;animation-delay:-1s">
-      <img class="lotus" src="assets/img/lily.webp?v=5" alt="" style="left:335px;top:80px;width:150px">
+      <img class="art" src="assets/img/pond-r.webp?v=6" alt="">
+      <img class="lotus" src="assets/img/lily.webp?v=6" alt="" style="left:335px;top:80px;width:150px">
     </div>`;
   document.body.prepend(pond);
   // boats drawn in code so people can ride them: waterline is the bottom of each viewBox
