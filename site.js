@@ -1,3 +1,4 @@
+(() => { const v = new URLSearchParams(location.search).get("pfp"); if (v) document.documentElement.classList.add("pfp-" + v); })();
 /* Shared behaviour for every page. Content lives in data.js (projects, art) and learn.js (iWannaLearn). */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -573,14 +574,14 @@
   const pond = document.createElement("div");
   pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
   pond.innerHTML = `<div class="cluster l">
-      <img class="art" src="assets/img/pond-l.svg" alt="">
-      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:195px;top:118px;width:40px">
-      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:58px;top:262px;width:112px;animation-delay:-2s">
+      <img class="art" src="assets/img/pond-l.webp" alt="">
+      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:145px;top:86px;width:40px">
+      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
     </div>
     <div class="cluster r">
-      <img class="art" src="assets/img/pond-r.svg" alt="">
-      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:140px;top:62px;width:42px;animation-delay:-1s">
-      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
+      <img class="art" src="assets/img/pond-r.webp" alt="">
+      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:259px;top:190px;width:42px;animation-delay:-1s">
+      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:335px;top:80px;width:150px">
     </div>`;
   document.body.prepend(pond);
   // the homepage opens on a painted mountain lake; the pond below is its near water
@@ -599,27 +600,14 @@
     // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
     // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      { at: [1150, 520], off: [-12, -172], ink: "ink", rot: -4, fig: "clausius", side: "right",
-        lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)", "ΔH<sub>vap</sub> ≈ 40.7 kJ/mol", "cools to T<sub>dew</sub> → cloud"] },
-      { at: [2150, 205], off: [-262, -6], ink: "chalk", rot: 3, fig: "sun", side: "right",
-        lines: ["q = σT<sup>4</sup>"], box: 0 },
-      { at: [760, 290], off: [-62, -48], ink: "ink", rot: -7, fig: "hill", side: "left",
-        lines: ["U = mgh", "uplift stores it,", "erosion spends it"] },
-      { at: [1720, 575], off: [26, -92], ink: "ink", rot: 5, fig: "lapse", side: "right",
-        lines: ["dT/dz ≈ −6.5 K/km", "so the peaks keep", "their snow"] },
-      { at: [170, 420], off: [24, -112], ink: "chalk", rot: -3,
-        lines: ["6CO<sub>2</sub> + 6H<sub>2</sub>O + hν →", "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub>"], box: 1 },
-      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right",
-        lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>", "floats when F<sub>b</sub> = mg"] },
-      { at: [520, 900], off: [-80, 34], ink: "chalk", rot: -5, fig: "parabola", side: "right",
-        lines: ["x(t) = x<sub>0</sub> + v<sub>0</sub>t − ½gt<sup>2</sup>", "the dive: v<sub>y</sub> = 0 at the top"] },
-      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, fig: "stream", side: "below",
-        lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u", "∇·u = 0  (incompressible)"], box: 0 },
-      { at: [420, 830], off: [12, -44], ink: "chalk", rot: 5, fig: "snell", side: "left",
-        lines: ["n<sub>1</sub> sinθ<sub>1</sub> = n<sub>2</sub> sinθ<sub>2</sub>", "why the water glints"] },
+      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", lines: ["P/A = σT<sup>4</sup>"], box: 0 },
+      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
     ];
-    // dashed arrows from one idea to the next, like the loops on the cover: [from, to, bend]
-    const LINKS = [[1, 0, -.3], [0, 3, .25]];
+    // dashed arrows between ideas: [from, to, bend]
+    const LINKS = [];
 
     // hand-drawn strokes: every line wobbles a little, the same way each time
     let seed = 7;
@@ -665,6 +653,87 @@
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
+    // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
+    (() => {
+      const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+      cv.className = "birds"; cv.dataset.depth = ".1"; cv.setAttribute("aria-hidden", "true");
+      sc.insertBefore(cv, sc.querySelector(".layer.far"));
+      let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+      const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = sc.offsetWidth; H = sc.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; };
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const birds = [];
+      const spawn = (delay, lead) => {
+        const dir = Math.random() < .7 ? 1 : -1, s = rnd(.8, 1.15);
+        return { x: dir > 0 ? -60 : W + 60, y: H * rnd(.14, .34), v: rnd(70, 95) * s, dir, s, ph: rnd(0, 6.3), mode: "flap", left: rnd(.8, 1.4), wait: delay, lead, note: 0 };
+      };
+      const calmB = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+      function step(b, dt) {
+        if (b.wait > 0) { b.wait -= dt; return; }
+        b.left -= dt;
+        const hi = H * .1, lo = H * .4;
+        if (b.left <= 0 || (b.mode === "glide" && b.y > lo) || (b.mode === "flap" && b.y < hi)) {
+          b.mode = b.mode === "flap" ? "glide" : "flap"; b.left = b.mode === "flap" ? rnd(.7, 1.3) : rnd(1.6, 2.8);
+        }
+        // flapping: ~5 beats a second, thrust and lift > weight, so she climbs; gliding: wings held out,
+        // sinking along the glide slope tan(γ) = D/L, about 1:7 for a small bird
+        const climb = b.mode === "flap" ? -b.v / 5 : b.v / 7;
+        b.vy = (b.vy || 0) + (climb - (b.vy || 0)) * Math.min(1, dt * 2.5);
+        b.ph += (b.mode === "flap" ? 2 * Math.PI * 5 : 0) * dt;
+        b.x += b.dir * b.v * dt; b.y += b.vy * dt;
+        b.note += ((b.lead && b.mode === "glide" ? 1 : 0) - b.note) * Math.min(1, dt * 2);
+        if (b.x < -80 || b.x > W + 80) Object.assign(b, spawn(rnd(6, 14), b.lead));
+      }
+      function drawBird(b) {
+        if (b.wait > 0) return;
+        const s = 13 * b.s;
+        // wing angle: beating sinusoidally while flapping, held a little above level while gliding
+        const flap = b.mode === "flap" ? Math.sin(b.ph) : .15 + .05 * Math.sin(b.ph * .2);
+        const e = s * .55 * flap, t = s * 1.05 * flap + s * .1;          // elbow and tip lift
+        const pitch = Math.atan2(b.vy, b.v) * b.dir;
+        cx.save(); cx.translate(b.x, b.y); cx.rotate(pitch); cx.scale(b.dir, 1);
+        cx.fillStyle = "rgba(20, 28, 70, .85)";
+        cx.beginPath();
+        // body and forked tail
+        cx.ellipse(0, 0, s * .45, s * .13, 0, 0, Math.PI * 2);
+        cx.moveTo(-s * .35, 0); cx.lineTo(-s * .95, -s * .12); cx.lineTo(-s * .62, 0); cx.lineTo(-s * .95, s * .14); cx.closePath();
+        cx.fill();
+        // two swept wings (near and far), a curved leading edge and a thinner trailing edge
+        for (const side of [1, -.7]) {
+          cx.beginPath();
+          cx.moveTo(s * .12, 0);
+          cx.quadraticCurveTo(s * .05, -e * side - s * .05, -s * .35, -t * side * 1.0 - s * .02);
+          cx.quadraticCurveTo(-s * .2, -e * side * .5, -s * .12, s * .02);
+          cx.closePath();
+          cx.globalAlpha = side > 0 ? 1 : .7; cx.fill();
+        }
+        cx.restore();
+        if (b.note > .02) {
+          cx.save(); cx.globalAlpha = b.note * .55; cx.fillStyle = "#141826";
+          cx.font = '14px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.fillText("L = ½ρv²S·C_L", b.x + 14, b.y + 26);
+          cx.font = '12px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.fillText("gliding: tan γ = D/L", b.x + 14, b.y + 42);
+          cx.restore();
+        }
+      }
+      function tick(now) {
+        const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+        for (const b of birds) { step(b, dt); drawBird(b); }
+        raf = requestAnimationFrame(tick);
+      }
+      function startB() {
+        cancelAnimationFrame(raf); cx.clearRect(0, 0, cv.width, cv.height);
+        if (calmB()) return;
+        last = performance.now(); raf = requestAnimationFrame(tick);
+      }
+      size();
+      birds.push(spawn(.6, true), spawn(1, false));
+      birds[1].y = birds[0].y + 30; birds[1].x = birds[0].x - 50 * birds[0].dir; birds[1].dir = birds[0].dir;
+      addEventListener("resize", size);
+      document.addEventListener("a11y:change", startB);
+      startB();
+    })();
     const linkSvg = nl.querySelector(".nlinks");
     const noteEls = [...nl.querySelectorAll(".note")];
     function placeNotes() {
@@ -999,10 +1068,10 @@ function koiPond(cv) {
   // little equations written next to what just happened, in the notebook hand, then they fade
   let labels = [], clickN = 0, chaseNoteAt = -1e9;
   const CLICK_NOTES = [
-    ["ω² = gk + σk³/ρ", "ripples: surface tension + gravity"],
+    ["ω² = gk + γk³/ρ", "ripples: surface tension + gravity"],
     ["A ∝ 1/√r", "the same energy, spread over 2πr"],
-    ["c = ω/k,  c_g = ½c", "the wave group lags its crests"],
-    ["impulse J = mΔv", "so the koi bolt away"],
+    ["c = ω/k,  c_g = dω/dk", "deep water: c_g = c/2"],
+    ["J = Δp = mΔv", "so the koi bolt away"],
   ];
   function note(x, y, lines, life) { labels.push({ x, y, lines, t: 0, life: life || 3.6 }); if (labels.length > 3) labels.shift(); }
   function drawLabels(dt) {
@@ -1037,7 +1106,7 @@ function koiPond(cv) {
     drawRings(dt);
     if (ptr.on && performance.now() - chaseNoteAt > 14000 && performance.now() - ptr.t < 3000) {
       const near = fish.filter(f => f.chase && Math.hypot(f.x - ptr.x, f.y - ptr.y) < f.L * 1.6);
-      if (near.length) { chaseNoteAt = performance.now(); note(ptr.x + 26, ptr.y + 22, ["St = fA/U ≈ 0.3", "the tail beat every efficient swimmer lands on"], 4.5); }
+      if (near.length) { chaseNoteAt = performance.now(); note(ptr.x + 26, ptr.y + 22, ["St = fA/U", "efficient swimmers: 0.2 < St < 0.4"], 4.5); }
     }
     drawLabels(dt || 0);
   }
