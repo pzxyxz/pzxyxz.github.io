@@ -1044,3 +1044,39 @@ a { text-decoration-color: rgba(246, 241, 228, .45); }
 nav { text-shadow: 0 1px 10px rgba(6, 14, 40, .5); }
 /* boats: no blurred reflection (it read as a glow on phones), a soft hull shadow instead */
 .boat .refl { display: none; }
+
+/* ===== Dec 20: type system A. Instrument Serif for display, Inter Tight for text, IBM Plex Mono for labels.
+   The physics notes keep Cormorant (rules above win on specificity). ===== */
+:root { --serif: "Instrument Serif", Georgia, serif; --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --slab: "Instrument Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+html body, html body *:not(svg):not(path):not(circle) { font-family: var(--sans) !important; font-stretch: normal !important; }
+body { font-size: 17px; line-height: 1.6; letter-spacing: -.005em; }
+/* display */
+:root body h1, :root body h1 *, :root body .page-title, :root body .card-t, :root body .feedback .q,
+:root body .contact-h, :root body.home .sub, :root body.home .sub * {
+  font-family: "Instrument Serif", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
+:root body.home h1 .sig { font-style: normal; font-size: 128px; line-height: 1; letter-spacing: -.025em !important; }
+@media (max-width: 900px) { :root body.home h1 .sig { font-size: 92px; } }
+@media (max-width: 640px) { :root body.home h1 .sig { font-size: 64px; } }
+:root body.home .sub { font-style: italic !important; font-size: 26px; letter-spacing: 0 !important; }
+@media (max-width: 640px) { :root body.home .sub { font-size: 22px; } }
+:root body.proj main h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.02; }
+:root body .card-t { font-size: 24px; line-height: 1.1; }
+:root body .cards.feat .card-t { font-size: 30px; font-style: normal; }
+:root body .feedback .q { font-size: 23px; line-height: 1.32; font-style: normal; }
+:root body .contact-h { font-style: italic !important; }
+/* labels: small mono caps, never tracked lowercase */
+:root body h2:not(.contact-h), :root body h2:not(.contact-h) *:not(a), :root body .group, :root body .group *, :root body .kicker, :root body .kicker *,
+:root body .index caption, :root body dt, :root body .count, :root body .feedback figcaption, :root body .feedback figcaption *,
+:root body .crumb a, :root body .contact-quote figcaption {
+  font-family: var(--mono) !important; font-weight: 500 !important; font-style: normal !important; text-transform: uppercase !important;
+  letter-spacing: .12em !important; font-size: 12px !important; }
+:root body.home .kicker, :root body.home .kicker * { font-size: 12.5px !important; letter-spacing: .1em !important; }
+:root body .work-head .all, :root body .work-head .all * { font-family: var(--sans) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; }
+:root body .feedback figcaption b, :root body .feedback figcaption strong { color: var(--ink); }
+nav a { font-size: 15px; letter-spacing: 0; }
+:root body .contact-h { font-size: clamp(34px, 4.4vw, 52px) !important; text-transform: none !important; letter-spacing: -.015em !important; }
+:root body .btn-line { font-family: var(--mono) !important; text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 13px !important; font-weight: 500; }
+@media (max-width: 640px) { :root body.home .kicker, :root body.home .kicker * { font-size: 10.5px !important; letter-spacing: .06em !important; } }
+:root body .d time, :root body .index .date, :root body .index .date * { font-family: var(--mono) !important; text-transform: uppercase !important; letter-spacing: .1em !important; font-size: 11.5px !important; }
+@media (max-width: 640px) { :root body .card-t { font-size: 22px; } }
