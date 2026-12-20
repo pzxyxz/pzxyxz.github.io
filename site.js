@@ -788,7 +788,7 @@ function koiPond(cv) {
       for (let n = 0; n < 3; n++) {
         const age = r.t - n * .28;
         if (age <= 0) continue;
-        const rad = 3 + age * 22;                                   // steady speed outward
+        const rad = 3 + age * (r.sp || 22);                                   // steady speed outward
         const a = r.s * (1 - u) * (1 - u) * (1 - n * .3) / Math.sqrt(1 + rad / 30);   // and weaker as they spread
         if (a <= .01) continue;
         ctx.lineWidth = 1.2;
@@ -830,6 +830,22 @@ function koiPond(cv) {
   let rz = 0;
   addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { const oldW = W; size(); if (Math.abs(W - oldW) > 80) init(); if (calm()) draw(0); }, 150); });
   document.addEventListener("a11y:change", start);
+  // touch the water: a drop's worth of rings where you click, and nearby koi dart away
+  document.addEventListener("pointerdown", e => {
+    if (calm() || e.button > 0) return;
+    if (e.target.closest("a, button, input, textarea, select, label, summary, video, img, .card, .shelf, .a11y-panel, header, p, li, h1, h2, h3, td, th, figure")) return;
+    const x = e.clientX, y = e.clientY;
+    rings.push({ x, y, t: 0, s: 1.25, life: 4.2, sp: 58 });
+    rings.push({ x, y, t: -.15, s: .75, life: 3.8, sp: 46 });
+    for (const f of fish) {
+      const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy);
+      if (d < 260) {
+        const away = Math.atan2(dy, dx);
+        f.want = away; f.mode = "burst"; f.left = rnd(.6, 1.1);
+        f.push = (90 - d * .2) * (f.L / 74); f.v = Math.max(f.v, f.push * .6); f.turn += angDiff(f.a, away) * 1.5; f.dGoal = rnd(.5, .95);
+      }
+    }
+  });
   const t = new URLSearchParams(location.search).get("koi-t");
   if (t) { cancelAnimationFrame(raf); for (let i = 0; i < +t * 30; i++) fish.forEach(f => step(f, 1 / 30)); draw(0); }
 }
