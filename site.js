@@ -423,10 +423,13 @@
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
     // highlights first: a few projects get big cards, then everything else in its group
-    const HL = (window.HIGHLIGHTS || ["manta-ray", "plasma", "li-ion-soh"]).filter(s => P.some(p => p.slug === s));
+    const HL = (window.HIGHLIGHTS || ["abb-elsp", "abb-nema", "voxvest"]).filter(s => P.some(p => p.slug === s));
+    // after the highlights, engineering runs in preisha's order; anything not listed keeps its data.js order
+    const ORDER = ["li-ion-soh", "plasma", "manta-ray", "fyre", "mems"];
+    const rank = p => { const i = ORDER.indexOf(p.slug); return i < 0 ? ORDER.length + P.indexOf(p) : i; };
     const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`);
     projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${HL.map(s => P.find(p => p.slug === s)).map(hlCard).join("")}</ul></section>` +
-      [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug));
+      [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug)).sort((a, b) => rank(a) - rank(b));
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
     const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
