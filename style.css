@@ -1117,25 +1117,24 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
 /* ===== Dec 20: reading card as an impressionist library in autumn light (preisha's reference painting).
    Warm plum-to-mahogany room, a slanted sunbeam, brush-stroke texture on the books (colours in site.js INKS).
    Type follows the site: Instrument Serif titles, Plex Mono labels. ===== */
-.shelf { border-color: rgba(255, 214, 150, .18);
+.shelf { border-color: rgba(255, 220, 170, .28);
   background:
-    linear-gradient(118deg, transparent 22%, rgba(255, 210, 140, .16) 34%, rgba(255, 226, 170, .07) 44%, transparent 56%),
-    radial-gradient(120% 60% at 0% 0%, rgba(240, 160, 70, .28), transparent 60%),
-    radial-gradient(90% 50% at 100% 100%, rgba(110, 60, 150, .35), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .55 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E"),
-    linear-gradient(170deg, rgba(58, 30, 52, .92), rgba(46, 22, 26, .92));
-  box-shadow: 0 30px 60px -30px rgba(10, 4, 4, .7), inset 0 1px 0 rgba(255, 220, 170, .12);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    linear-gradient(180deg, rgba(34, 14, 38, .78) 0, rgba(34, 14, 38, .62) 170px, rgba(34, 14, 38, .2) 300px, rgba(34, 14, 38, .12) 70%, rgba(34, 14, 38, .45)),
+    url("assets/img/library/room.webp?v=1") center top / 100% auto no-repeat,
+    #4a2a4a;
+  box-shadow: 0 30px 60px -30px rgba(10, 4, 4, .7), inset 0 1px 0 rgba(255, 220, 170, .2), inset 0 0 40px rgba(20, 6, 20, .35);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root body .shelf .bt, :root body .shelf .ba, :root body .shelf .shelf-label { text-shadow: 0 1px 12px rgba(20, 6, 20, .7), 0 1px 2px rgba(20, 6, 20, .5); }
 .shelf .open-book::after { background: #9b3a2a; }
 .shelf .pulse { background: #f2b65a; box-shadow: 0 0 0 0 rgba(242, 182, 90, .6); }
 .shelf ol.stack { border-bottom: 5px solid #6b3a22; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
 .shelf .hb { border-radius: 2px 6px 6px 2px;
   background:
-    linear-gradient(rgba(255, 236, 200, .22), transparent 40%, rgba(30, 10, 0, .25)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .35' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 -.9 0 .5'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23b)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='50'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .5' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 -.38'/%3E%3C/filter%3E%3Crect width='140' height='50' filter='url(%23d)'/%3E%3C/svg%3E"),
-    var(--bg); }
-.shelf .seg { background: rgba(20, 8, 10, .35); }
+    linear-gradient(rgba(255, 240, 210, .28), transparent 42%, rgba(30, 10, 0, .28)),
+    url("assets/img/library/dabs.webp?v=1") var(--tx, 0) 50% / 480px 120px repeat-x,
+    var(--bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 1px 0 rgba(255, 240, 210, .25), 0 3px 5px rgba(20, 6, 10, .45); }
+.shelf .seg { background: rgba(28, 10, 28, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shelf ol.titles li { border-bottom-color: rgba(255, 214, 150, .14); }
 :root body .shelf .shelf-label, :root body .shelf .shelf-label * { font-family: var(--mono) !important; font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 :root body .shelf .bt, :root body .shelf .bt * { font-family: var(--serif) !important; font-style: italic; font-size: 30px; line-height: 1.08; letter-spacing: -.005em; }
@@ -1155,3 +1154,6 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
 :root body .shelf .rec-opts li.typed .t { font-family: var(--serif) !important; font-style: italic; }
 :root body .shelf .rec-send { font-family: var(--mono) !important; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; background: #f0c76a; color: #2a1510; }
 :root body .shelf .hb .t { text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+/* text lists sit on a dark glaze so they read over the bright windows */
+.shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
+.shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
