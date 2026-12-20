@@ -895,7 +895,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .home .sig.inking { -webkit-text-fill-color: transparent; text-shadow: none; }
 .pen-ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .pen-ink > path { fill: var(--ink); }
-.home .sig .nib { position: absolute; left: 0; top: 0; width: 72px; height: 72px; opacity: 0; transition: opacity .25s; animation: none; z-index: 6; }
+.home .sig .nib { position: absolute; left: 0; top: 0; width: 60px; height: 60px; transform-origin: 2% 98%; opacity: 0; transition: opacity .25s; animation: none; z-index: 6; }
 
 /* ---------- physics notes: the hand of a well-thumbed mechanics textbook ---------- */
 .notes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
