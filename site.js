@@ -425,7 +425,7 @@
     // highlights first: a few projects get big cards, then everything else in its group
     const HL = (window.HIGHLIGHTS || ["manta-ray", "plasma", "li-ion-soh"]).filter(s => P.some(p => p.slug === s));
     const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`)
-      .replace(/<\/a><\/li>$/, `${p.metric ? `<span class="card-m"><b>${esc(p.metric[0])}</b> ${esc(p.metric[1])}</span>` : ""}${window.PLATE_SLUGS?.includes(p.slug) || ["manta-ray", "li-ion-soh", "fyre", "mems", "plasma", "recycling-sorter", "knee-brace"].includes(p.slug) ? `<span class="card-live">live physics inside</span>` : ""}</a></li>`);
+      .replace(/<\/a><\/li>$/, `${p.metric ? `<span class="card-m"><b>${esc(p.metric[0])}</b> ${esc(p.metric[1])}</span>` : ""}</a></li>`);
     projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${HL.map(s => P.find(p => p.slug === s)).map(hlCard).join("")}</ul></section>` +
       [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug));
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
@@ -465,7 +465,7 @@
       const link = p.link ? ` <a href="${esc(p.link[1])}"><span>${esc(p.link[0])}</span> ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
         <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${statBand}${factGrid}
-        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${window.PLATE_SLUGS?.includes(p.slug) ? `<div class="plate-slot" data-p="${p.slug}"></div>` : ""}${secs}${figs}
+        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
         ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
       // big numbers count up the first time they scroll into view
       const nums = [...proj.querySelectorAll(".big-stats b[data-n]")];
@@ -607,15 +607,15 @@
     const NOTES = [
       // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
       { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight's power and photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
       { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
       { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
       { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
       { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
       { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
-      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the summit", lines: ["U = mgh"] },
+      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the peak", lines: ["U = mgh"] },
       { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [10, -92], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [1404, 434], off: [44, -96], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
       { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
       { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
       { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
@@ -668,7 +668,7 @@
     nl.className = "notes"; nl.dataset.depth = ".38";
     nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}${i > 4 ? " deep" : ""}" data-i="${i}">
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
-        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course">${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
+        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
     // calm intro: the notes stay hidden while the pen writes and the girls dive, then appear one at a time
     {
@@ -733,9 +733,9 @@
         cx.restore();
         if (b.note > .02) {
           cx.save(); cx.globalAlpha = b.note * .55; cx.fillStyle = "#141826";
-          cx.font = '14px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.font = 'italic 500 16px "Cormorant Garamond", serif';
           cx.fillText("L = ½ρv²S·C_L", b.x + 14, b.y + 26);
-          cx.font = '12px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.font = 'italic 500 14px "Cormorant Garamond", serif';
           cx.fillText("gliding: tan γ = D/L", b.x + 14, b.y + 42);
           // controls: pitch settling after a gust, the standard second-order loop
           if (W > 640) cx.fillText("pitch: G(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)", b.x + 14, b.y + 58);
@@ -1108,7 +1108,7 @@ function koiPond(cv) {
       const a = Math.min(1, l.t / .35) * Math.min(1, (l.life - l.t) / .9);
       if (a <= 0) continue;
       l.lines.forEach((txt, i) => {
-        ctx.font = `${i ? 15 : 19}px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive`;
+        ctx.font = `italic 500 ${i ? 16 : 20}px "Cormorant Garamond", serif`;
         const w = ctx.measureText(txt).width, shown = Math.min(txt.length, Math.floor(txt.length * Math.min(1, (l.t - i * .25) / .6)));
         if (shown <= 0) return;
         const x = Math.min(W - w - 12, l.x), y = l.y + i * 19;

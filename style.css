@@ -934,7 +934,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 /* the dive's trajectory, traced in the same hand */
 .dive .phys .arc { fill: none; stroke: #f6f1e4; stroke-width: 1.2; stroke-dasharray: 5 5; }
 .dive .phys .tick { stroke: #f6f1e4; stroke-width: 1.2; }
-.dive .phys text { fill: #f6f1e4; font-family: "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive; }
+.dive .phys text { fill: #f6f1e4; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; }
 
 /* the midnight iris mark, top left (replaces the ∞) */
 nav .me .iris { display: block; width: 38px; height: 38px; filter: drop-shadow(0 1px 6px rgba(6, 14, 40, .5)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 50%; }
@@ -961,35 +961,6 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .notes .note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
 @media (max-width: 640px) { .notes .note.deep { display: none !important; } }
 
-/* ---------- physics plates: a live, numbered simulation on project pages ---------- */
-.plate { position: relative; margin: 44px 0 40px; padding: 26px 28px 18px; background: rgba(7, 13, 34, .62); border-radius: 4px;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--text); }
-.plate .crop { position: absolute; width: 14px; height: 14px; border: 0 solid rgba(246, 241, 228, .45); }
-.plate .tl { left: 8px; top: 8px; border-left-width: 1px; border-top-width: 1px; } .plate .tr { right: 8px; top: 8px; border-right-width: 1px; border-top-width: 1px; }
-.plate .bl { left: 8px; bottom: 8px; border-left-width: 1px; border-bottom-width: 1px; } .plate .br { right: 8px; bottom: 8px; border-right-width: 1px; border-bottom-width: 1px; }
-.plate-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid rgba(246, 241, 228, .14);
-  font-family: var(--caps, "Cormorant SC", serif); letter-spacing: .28em; text-transform: lowercase; font-size: 13px; color: var(--label); }
-.plate-top span:first-child { font-family: "Cormorant Garamond", serif; letter-spacing: .04em; font-size: 16px; color: var(--soft); }
-.plate-title { margin: 16px 0 2px; text-align: center; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: clamp(26px, 3.4vw, 34px); letter-spacing: 0; text-transform: none; color: #f6f1e4; }
-.plate-title em { font-weight: 500; }
-.plate-sub { margin: 0 auto; max-width: 520px; text-align: center; font-style: italic; font-size: 15px; color: var(--soft); opacity: .8; }
-.plate-eq { margin: 16px 0 6px; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 20px; color: #f6f1e4; }
-.plate-eq sub, .plate-eq sup, .plate-out sub { font-size: .65em; }
-.plate-cv { display: block; width: 100%; margin: 6px 0 10px; }
-.plate-out { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-top: 10px; border-top: 1px solid rgba(246, 241, 228, .14); }
-.plate-out b { display: block; font-family: "Cormorant SC", serif; font-weight: 600; font-size: 22px; letter-spacing: .04em; color: #f6f1e4; font-variant-numeric: tabular-nums; }
-.plate-out .k { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; color: var(--soft); }
-.plate-out small { font-size: 13px; color: var(--soft); }
-.plate-out .d { display: block; font-family: "Cormorant SC", serif; font-size: 12px; letter-spacing: .14em; text-transform: lowercase; color: var(--label); opacity: .8; }
-.plate-bar { margin: 16px auto 0; max-width: 320px; text-align: center; font-family: "Cormorant SC", serif; font-size: 12px; letter-spacing: .2em; color: var(--label); }
-.plate-bar i { position: relative; display: block; height: 3px; margin-top: 6px; background: rgba(246, 241, 228, .18); border-radius: 2px; }
-.plate-bar i.heat { background: linear-gradient(90deg, #0d1733, #1c5e82, #e9c46a, #fff6e0); }
-.plate-bar em { position: absolute; top: 0; bottom: 0; background: rgba(233, 196, 106, .55); border-radius: 2px; }
-.plate-bar u { position: absolute; top: -4px; width: 2px; height: 11px; margin-left: -1px; background: #f6f1e4; transition: left .1s linear; }
-.plate-bar i.heat u { display: none; }
-.plate figcaption { margin-top: 14px; text-align: center; font-family: "Cormorant SC", serif; font-size: 11px; letter-spacing: .24em; color: var(--label); opacity: .6; }
-@media (max-width: 640px) { .plate { padding: 22px 16px 14px; } .plate-eq { font-size: 16px; } .plate-out b { font-size: 18px; } }
-
 /* ---------- projects page highlights: a few big cards before the grid ---------- */
 .highlights { margin-bottom: 30px; }
 .cards.feat .card.wide { grid-column: 1 / -1; }
@@ -998,11 +969,22 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .cards.feat .card.wide .card-t { font-size: 36px; }
 .card-m { display: block; margin-top: 6px; font-size: 15px; color: var(--soft); }
 .card-m b { font-family: "Cormorant SC", serif; font-weight: 600; letter-spacing: .04em; color: var(--label); }
-.card-live { display: inline-block; margin-top: 8px; font-family: "Cormorant SC", serif; font-size: 12px; letter-spacing: .22em; color: var(--label); opacity: .8; }
-.card-live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: #7fd1a8; box-shadow: 0 0 8px #7fd1a8; vertical-align: 1px; }
 @media (max-width: 640px) { .cards.feat { grid-template-columns: 1fr; } .cards.feat .card.wide .card-img { aspect-ratio: 4 / 3; } .cards.feat .card-t, .cards.feat .card.wide .card-t { font-size: 26px; } }
 
 /* notes wait for the intro, then fade in one by one */
 .notes .note { visibility: hidden; }
 .notes.on .note { visibility: visible; animation: note-in 1.4s var(--d, 0s) both ease-out; }
 @keyframes note-in { from { opacity: 0; } }
+
+/* scene notes typeset like a physics plate: serif italic equations, spaced small-caps captions, hairlines */
+.notes .note .txt { font-family: "Cormorant Garamond", "EB Garamond", serif; font-style: italic; font-weight: 500; font-size: 16px; letter-spacing: 0; transform: none; }
+.notes .note .lines span:first-child { font-size: 19px; }
+.notes .note .lines .boxed { border: 1px solid currentColor; border-radius: 0; padding: 0 8px; margin: 2px 0 3px -8px; }
+.notes .note .course { margin-top: 3px; font-family: "Cormorant SC", serif; font-style: normal; font-weight: 500; font-size: 10.5px; letter-spacing: .17em; text-transform: lowercase; opacity: .85; }
+.notes .note .course b { font-family: "Cormorant Garamond", serif; font-weight: 600; letter-spacing: .04em; margin-right: 4px; }
+.notes .note .lead path { stroke-width: .8; stroke-dasharray: none; }
+.notes .note .dot { left: -3px; top: -3px; width: 6px; height: 6px; background: none; border: 1px solid currentColor; box-sizing: border-box; }
+.notes .note .fig path, .nlinks path { stroke-width: 1; }
+.notes .note .fig text { font-style: italic; }
+.notes .note.near .txt { animation: none; }
+@media (max-width: 640px) { .notes .note .txt { font-size: 13px; } .notes .note .lines span:first-child { font-size: 15px; } }
