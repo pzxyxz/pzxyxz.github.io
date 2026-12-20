@@ -998,3 +998,5 @@ body.proj main h1 .sig, body.proj main .fig, body.proj main svg text { font-fami
 body.proj main em, body.proj main i { font-style: italic; }
 body.proj main h1, body.proj main .card-t { font-style: normal !important; font-weight: 700; letter-spacing: -.01em; }
 body.proj main h2 { text-transform: uppercase; letter-spacing: .18em; font-weight: 600; font-size: 13px; }
+/* the projects page title alone is in Instrument Serif */
+body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { font-family: "Instrument Serif", serif !important; font-weight: 400 !important; font-stretch: normal; letter-spacing: -.01em; }
