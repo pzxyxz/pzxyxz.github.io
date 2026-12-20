@@ -168,7 +168,7 @@
     const x = lerp(P.head, P.meet, travel(sw)) + (sw >= 1 ? Math.sin(t * .45 + k) * E * .015 : 0);
     const bob = Math.sin(t * 2.1 + k) * h * .025;
     const y = water + lerp(h * 1.12, h * .5, rise) + bob;
-    const facing = swimming ? Math.sign(P.meet - P.head) || d : (t > T.play ? -d : d);   // at play they face each other
+    const facing = swimming ? Math.sign(P.meet - P.head) || d : d;   // at play they face each other: A (from the left) looks right, B looks left
     let p = { x, y, h, dir: facing, ...STAND, l1: [10, 30], l2: [-10, 20], a1: [40 + 10 * Math.sin(t * 2.4 + k + 1), 60], a2: [40 + 10 * Math.sin(t * 2.4 + k), 60], nod: -4 };
     if (swimming) {
       // front crawl: the arms wheel over, half a turn apart

@@ -1011,3 +1011,36 @@ body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { f
 .calm .boat .oar, .calm .boat .wave { animation: none; }
 .boat { width: 7vw; min-width: 56px; } .boat.b2 { width: 5vw; } .boat.b3 { width: 4.8vw; }
 .boat.b3 { left: 75%; }
+
+/* ===== Dec 20: everything in Arial Narrow, text only in white / off-white (the physics notes keep their serif) ===== */
+:root { --serif: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --sans: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --slab: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --caps: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --pen: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --hand: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --ink: #fbf8f1; --text: #f3efe5; --soft: #e6e1d4; --label: #f6f1e4; --brick: #f6f1e4; --marigold: #f6f1e4; }
+html body, html body *:not(svg):not(path):not(circle) { font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif !important; }
+.notes .note .txt, .notes .note .txt *, .dive .phys text { font-family: "Cormorant Garamond", "EB Garamond", serif !important; }
+.notes .note .course, .notes .note .course * { font-family: "Cormorant SC", serif !important; }
+body, body a, body h1, body h2, body h3, body p, body li, body dt, body dd, body span, body time, body small, body label, body button, .card-t, .card-s { color: inherit; }
+body { color: var(--text); }
+h1, h2, h3, .card-t, .page-title, .home h1 .sig { color: var(--ink) !important; }
+dt, .group, .group span, .count, .crumb a, .dim, .meta, .card-s { color: var(--soft) !important; }
+a { text-decoration-color: rgba(246, 241, 228, .45); }
+::selection { background: #f6f1e4; color: #142650; }
+.home h1 .sig { font-weight: 700; letter-spacing: -.01em; font-style: normal; }
+/* readable on any part of the painting */
+.home .kicker, .home h1 .sig, .home .sub, .home .hero-links a { text-shadow: 0 2px 14px rgba(6, 14, 40, .55), 0 1px 2px rgba(6, 14, 40, .45); }
+
+/* ===== light and shadow ===== */
+.scene .light { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.scene .light i { position: absolute; inset: 0; display: block; }
+.scene .light .bloom { background: radial-gradient(38% 46% at 86% 14%, rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
+.scene .light .rays { background: repeating-conic-gradient(from 200deg at 86% 12%, rgba(255, 240, 210, .04) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
+.scene .light .glint { background: radial-gradient(9% 30% at 76% 62%, rgba(255, 244, 220, .28), transparent 70%), repeating-linear-gradient(180deg, rgba(255, 246, 226, .18) 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mix-blend-mode: screen; animation: glint 3.2s ease-in-out infinite alternate; }
+.scene .light .vig { background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 14, 40, .45)); }
+@keyframes bloom { to { opacity: .75; } }
+@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: 86% 12%; } }
+@keyframes glint { from { opacity: .55; } to { opacity: 1; } }
+.calm .scene .light i { animation: none; }
+.home .photo.cutout.pond-pfp { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 6px rgba(255, 255, 255, .06), 0 18px 40px rgba(6, 14, 40, .55), 0 0 60px rgba(255, 228, 236, .25); }
+.card-img { box-shadow: 0 16px 34px -14px rgba(4, 10, 30, .65), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+nav { text-shadow: 0 1px 10px rgba(6, 14, 40, .5); }
+/* boats: no blurred reflection (it read as a glow on phones), a soft hull shadow instead */
+.boat .refl { display: none; }
