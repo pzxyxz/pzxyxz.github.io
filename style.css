@@ -980,7 +980,7 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .notes .note .txt { font-family: "Cormorant Garamond", "EB Garamond", serif; font-style: italic; font-weight: 500; font-size: 16px; letter-spacing: 0; transform: none; }
 .notes .note .lines span:first-child { font-size: 19px; }
 .notes .note .lines .boxed { border: 1px solid currentColor; border-radius: 0; padding: 0 8px; margin: 2px 0 3px -8px; }
-.notes .note .course { margin-top: 3px; font-family: "Cormorant SC", serif; font-style: normal; font-weight: 500; font-size: 10.5px; letter-spacing: .17em; text-transform: lowercase; opacity: .85; }
+.notes .note .course { margin-top: 3px; font-family: "Cormorant SC", serif; font-style: normal; font-weight: 500; font-size: 11.5px; letter-spacing: .12em; text-transform: lowercase; opacity: 1; }
 .notes .note .course b { font-family: "Cormorant Garamond", serif; font-weight: 600; letter-spacing: .04em; margin-right: 4px; }
 .notes .note .lead path { stroke-width: .8; stroke-dasharray: none; }
 .notes .note .dot { left: -3px; top: -3px; width: 6px; height: 6px; background: none; border: 1px solid currentColor; box-sizing: border-box; }
@@ -988,3 +988,15 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .notes .note .fig text { font-style: italic; }
 .notes .note.near .txt { animation: none; }
 @media (max-width: 640px) { .notes .note .txt { font-size: 13px; } .notes .note .lines span:first-child { font-size: 15px; } }
+
+/* inner pages: still water, still lilies */
+body.cover:not(.home) .pond *, body.cover:not(.home) .water-bg { animation: none !important; }
+
+/* projects pages in Arial Narrow (Archivo Narrow where Arial Narrow isn't installed) */
+body.proj main, body.proj main * { font-family: "Arial Narrow", "Archivo Narrow", "Helvetica Neue Condensed", "Roboto Condensed", sans-serif-condensed, sans-serif !important; font-stretch: condensed; }
+body.proj main h1 .sig, body.proj main .fig, body.proj main svg text { font-family: inherit; }
+body.proj main em, body.proj main i { font-style: italic; }
+body.proj main h1, body.proj main .card-t { font-style: normal !important; font-weight: 700; letter-spacing: -.01em; }
+body.proj main h2 { text-transform: uppercase; letter-spacing: .18em; font-weight: 600; font-size: 13px; }
+/* the projects page title alone is in Instrument Serif */
+body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { font-family: "Instrument Serif", serif !important; font-weight: 400 !important; font-stretch: normal; letter-spacing: -.01em; }
