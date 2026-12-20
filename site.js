@@ -1,3 +1,4 @@
+(() => { const v = new URLSearchParams(location.search).get("pfp"); if (v) document.documentElement.classList.add("pfp-" + v); })();
 /* Shared behaviour for every page. Content lives in data.js (projects, art) and learn.js (iWannaLearn). */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -567,28 +568,598 @@
 
 })();
 
-/* ---------- the pond (cover pages): lily pads that sway, lotus that bob, koi that swim, rings on the water ---------- */
+/* ---------- the pond (cover pages): lily pads that sway, lotus that bob ---------- */
 (() => {
   if (!document.body.classList.contains("cover")) return;
-  const koi = (kind, path, dur, delay) => `<img class="koi" src="assets/img/koi-${kind}.svg" alt="" style="offset-path:path('${path}');animation-duration:${dur}s,1.3s;animation-delay:${delay}s,0s">`;
-  const rip = (x, y, d) => `<i class="rip" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`;
   const pond = document.createElement("div");
   pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
   pond.innerHTML = `<div class="cluster l">
-      ${rip(250, 300, 0)}${rip(120, 520, 3.1)}
-      ${koi("ogon", "M300 560 C 200 600, 80 560, 120 460 S 330 380, 300 250 S 120 120, 220 60 S 420 200, 360 400 S 380 520, 300 560", 46, -12)}
-      <img class="art" src="assets/img/pond-l.svg" alt="">
-      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:195px;top:118px;width:40px">
-      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:58px;top:262px;width:112px;animation-delay:-2s">
+      <img class="art" src="assets/img/pond-l.webp" alt="">
+      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:145px;top:86px;width:40px">
+      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
     </div>
     <div class="cluster r">
-      ${rip(200, 250, 1.2)}${rip(330, 560, 4.4)}
-      ${koi("kohaku", "M220 440 C 120 380, 120 230, 200 170 S 400 140, 360 300 S 300 560, 220 440", 38, 0)}
-      ${koi("ogon", "M120 300 C 60 200, 160 80, 260 110 S 280 330, 180 360 S 160 360, 120 300", 30, -9)}
-      <img class="art" src="assets/img/pond-r.svg" alt="">
-      <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:140px;top:62px;width:42px;animation-delay:-1s">
-      <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
+      <img class="art" src="assets/img/pond-r.webp" alt="">
+      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:259px;top:190px;width:42px;animation-delay:-1s">
+      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:335px;top:80px;width:150px">
     </div>`;
   document.body.prepend(pond);
-  document.body.insertAdjacentHTML("afterbegin", `<div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
+  // the homepage opens on a painted mountain lake; the pond below is its near water
+  if (document.body.classList.contains("home")) {
+    const sc = document.createElement("div");
+    sc.className = "scene"; sc.setAttribute("aria-hidden", "true");
+    const L = (n, d) => `<div class="layer ${n}" data-depth="${d}"></div>`;
+    sc.innerHTML = L("sky", .06) + L("clouds", .12) + L("far", .2) + L("near", .38) + L("lake", .3) +
+      `<div class="boats" data-depth=".3">
+         <div class="boat b1"><img src="assets/img/scene/houseboat.webp" alt=""><img class="refl" src="assets/img/scene/houseboat.webp" alt=""></div>
+         <div class="boat b2"><img src="assets/img/scene/houseboat2.webp" alt=""><img class="refl" src="assets/img/scene/houseboat2.webp" alt=""></div>
+         <div class="boat b3"><img src="assets/img/scene/shikara.webp" alt=""><img class="refl" src="assets/img/scene/shikara.webp" alt=""></div>
+       </div>` + L("shore", .5);
+    document.body.prepend(sc);
+    // physics notes, hand-written over the painting the way equations crowd the cover of Susskind's
+    // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
+    // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
+    const NOTES = [
+      // one line from (nearly) every class in the mechanical engineering curriculum, each pinned to the thing it explains
+      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "thermodynamics", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "heat transfer · E&amp;M · modern physics", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "atmospheric thermo", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "fluid statics", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "fluid mechanics", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "statics · machine design", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
+      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "mechanics of materials", lines: ["σ = My/I ,  σ = Eε"] },
+      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "physics I", lines: ["U = mgh"] },
+      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "finite elements", lines: ["[K]{u} = {F}"] },
+      { at: [1404, 434], off: [10, -92], ink: "ink", rot: -3, c: "thermodynamics", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [389, 729], off: [-12, 58], ink: "chalk", rot: 2, c: "heat transfer", lines: ["q = −k dT/dx"] },
+      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "circuits", lines: ["V = IR ,  τ = RC"] },
+      { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "fluid mechanics", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "dynamics", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { at: [500, 1055], off: [12, 6], ink: "chalk", rot: -2, c: "manufacturing", lines: ["VT<sup>n</sup> = C"] },
+      { at: [1670, 754], off: [50, -40], ink: "ink", rot: 3, c: "vibrations", lines: ["mẍ + cẋ + kx = F(t)"] },
+    ];
+    // dashed arrows between ideas: [from, to, bend]
+    const LINKS = [];
+
+    // hand-drawn strokes: every line wobbles a little, the same way each time
+    let seed = 7;
+    const rr = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - .5);
+    const P = n => n.toFixed(1);
+    const wob = (pts, j = .7) => pts.map(([x, y], i) => (i ? "L" : "M") + P(x + rr() * j) + "," + P(y + rr() * j)).join("");
+    const line = (x1, y1, x2, y2, n = 6) => wob(Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]));
+    const curve = (f, a, b, n = 24) => wob(Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n)), .5);
+    const head = (x, y, ang, s = 6) => `M${P(x - s * Math.cos(ang - .45))},${P(y - s * Math.sin(ang - .45))}L${P(x)},${P(y)}L${P(x - s * Math.cos(ang + .45))},${P(y - s * Math.sin(ang + .45))}`;
+    const arrow = (x1, y1, x2, y2) => line(x1, y1, x2, y2) + head(x2, y2, Math.atan2(y2 - y1, x2 - x1));
+    const axes = (w, h) => arrow(4, h - 4, 4, 2) + arrow(4, h - 4, w - 2, h - 4);
+    const T = (x, y, s, cls = "") => `<text x="${x}" y="${y}" class="${cls}">${s}</text>`;
+    const FIGS = {
+      clausius: [86, 66, () => axes(86, 66) + curve(x => [x, 60 - 3.2 * Math.exp(x / 26)], 10, 78) + T(72, 64, "T") + T(10, 12, "p<tspan dy='3' font-size='9'>sat</tspan>")],
+      sun: [56, 56, () => { let d = curve(a => [28 + 11 * Math.cos(a), 28 + 11 * Math.sin(a)], 0, 6.4, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .2; d += line(28 + 16 * Math.cos(a), 28 + 16 * Math.sin(a), 28 + 25 * Math.cos(a), 28 + 25 * Math.sin(a), 2); } return d; }],
+      hill: [92, 62, () => curve(x => [x, 58 - 44 * Math.exp(-(((x - 46) / 22) ** 2))], 2, 90) + `<circle cx="46" cy="9" r="4"/>` + line(64, 12, 64, 56, 5) + head(64, 12, -Math.PI / 2, 5) + head(64, 56, Math.PI / 2, 5) + T(69, 38, "h")],
+      lapse: [80, 70, () => axes(80, 70) + line(66, 60, 16, 10, 8) + T(66, 68, "T") + T(8, 10, "z") + `<path class="dash" d="${line(16, 10, 16, 66, 4)}"/>`],
+      fbd: [70, 84, () => `<path d="${wob([[16, 40], [54, 40], [48, 52], [22, 52], [16, 40]], .6)}"/>` + arrow(35, 38, 35, 6) + arrow(35, 54, 35, 80) + T(40, 14, "F<tspan dy='3' font-size='9'>b</tspan>") + T(40, 78, "mg")],
+      parabola: [104, 70, () => axes(104, 70) + curve(t => [8 + t * 90, 64 - 220 * t * (1 - t) * .25 - (1 - t) * 6], 0, 1) +
+        ["A", "B", "C", "D", "E"].map((s, i) => { const t = i / 4, x = 8 + t * 90, y = 64 - 55 * t * (1 - t) - (1 - t) * 6; return `<circle cx="${P(x)}" cy="${P(y)}" r="1.8"/>` + T(x - 3, y - 6, s, "sm"); }).join("") + T(96, 68, "t", "sm") + T(9, 9, "x", "sm")],
+      stream: [190, 40, () => [8, 20, 32].map((y, i) => curve(x => [x, y + 5 * Math.sin(x / 22 + i * .7)], 4, 170)).join("") + [8, 20, 32].map((y, i) => head(176, y + 5 * Math.sin(176 / 22 + i * .7), .15, 6)).join("")],
+      snell: [86, 86, () => line(2, 43, 84, 43, 8) + `<path class="dash" d="${line(43, 4, 43, 82, 6)}"/>` + arrow(12, 6, 42, 42) + arrow(44, 44, 60, 82) +
+        curve(a => [43 + 14 * Math.cos(a), 43 + 14 * Math.sin(a)], -Math.PI / 2 - .69, -Math.PI / 2, 6) + curve(a => [43 + 16 * Math.cos(a), 43 + 16 * Math.sin(a)], Math.PI / 2 - .4, Math.PI / 2, 6) + T(26, 26, "θ<tspan dy='3' font-size='8'>1</tspan>", "sm") + T(48, 70, "θ<tspan dy='3' font-size='8'>2</tspan>", "sm")],
+    };
+    const figSvg = name => {
+      const [w, h, fn] = FIGS[name];
+      let body = fn();
+      // bare path data becomes one stroked path; elements pass through
+      let out = "";
+      while (body) {
+        let n;
+        if (body.startsWith("<text")) n = body.indexOf("</text>") + 7;
+        else if (body[0] === "<") n = body.indexOf("/>") + 2;
+        else { n = body.indexOf("<"); if (n < 0) n = body.length; out += `<path d="${body.slice(0, n)}"/>`; body = body.slice(n); continue; }
+        out += body.slice(0, n); body = body.slice(n);
+      }
+      body = out;
+      return `<svg class="fig" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+    };
+    const nl = document.createElement("div");
+    nl.className = "notes"; nl.dataset.depth = ".38";
+    nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}${i > 4 ? " deep" : ""}" data-i="${i}">
+        <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
+        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course">${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
+    sc.append(nl);
+    // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
+    (() => {
+      const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+      cv.className = "birds"; cv.dataset.depth = ".1"; cv.setAttribute("aria-hidden", "true");
+      sc.insertBefore(cv, sc.querySelector(".layer.far"));
+      let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+      const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = sc.offsetWidth; H = sc.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; };
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const birds = [];
+      const spawn = (delay, lead) => {
+        const dir = Math.random() < .7 ? 1 : -1, s = rnd(.8, 1.15);
+        return { x: dir > 0 ? -60 : W + 60, y: H * rnd(.14, .34), v: rnd(70, 95) * s, dir, s, ph: rnd(0, 6.3), mode: "flap", left: rnd(.8, 1.4), wait: delay, lead, note: 0 };
+      };
+      const calmB = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+      function step(b, dt) {
+        if (b.wait > 0) { b.wait -= dt; return; }
+        b.left -= dt;
+        const hi = H * .1, lo = H * .4;
+        if (b.left <= 0 || (b.mode === "glide" && b.y > lo) || (b.mode === "flap" && b.y < hi)) {
+          b.mode = b.mode === "flap" ? "glide" : "flap"; b.left = b.mode === "flap" ? rnd(.7, 1.3) : rnd(1.6, 2.8);
+        }
+        // flapping: ~5 beats a second, thrust and lift > weight, so she climbs; gliding: wings held out,
+        // sinking along the glide slope tan(γ) = D/L, about 1:7 for a small bird
+        const climb = b.mode === "flap" ? -b.v / 5 : b.v / 7;
+        b.vy = (b.vy || 0) + (climb - (b.vy || 0)) * Math.min(1, dt * 2.5);
+        b.ph += (b.mode === "flap" ? 2 * Math.PI * 5 : 0) * dt;
+        b.x += b.dir * b.v * dt; b.y += b.vy * dt;
+        b.note += ((b.lead && b.mode === "glide" ? 1 : 0) - b.note) * Math.min(1, dt * 2);
+        if (b.x < -80 || b.x > W + 80) Object.assign(b, spawn(rnd(6, 14), b.lead));
+      }
+      function drawBird(b) {
+        if (b.wait > 0) return;
+        const s = 13 * b.s;
+        // wing angle: beating sinusoidally while flapping, held a little above level while gliding
+        const flap = b.mode === "flap" ? Math.sin(b.ph) : .15 + .05 * Math.sin(b.ph * .2);
+        const e = s * .55 * flap, t = s * 1.05 * flap + s * .1;          // elbow and tip lift
+        const pitch = Math.atan2(b.vy, b.v) * b.dir;
+        cx.save(); cx.translate(b.x, b.y); cx.rotate(pitch); cx.scale(b.dir, 1);
+        cx.fillStyle = "rgba(20, 28, 70, .85)";
+        cx.beginPath();
+        // body and forked tail
+        cx.ellipse(0, 0, s * .45, s * .13, 0, 0, Math.PI * 2);
+        cx.moveTo(-s * .35, 0); cx.lineTo(-s * .95, -s * .12); cx.lineTo(-s * .62, 0); cx.lineTo(-s * .95, s * .14); cx.closePath();
+        cx.fill();
+        // two swept wings (near and far), a curved leading edge and a thinner trailing edge
+        for (const side of [1, -.7]) {
+          cx.beginPath();
+          cx.moveTo(s * .12, 0);
+          cx.quadraticCurveTo(s * .05, -e * side - s * .05, -s * .35, -t * side * 1.0 - s * .02);
+          cx.quadraticCurveTo(-s * .2, -e * side * .5, -s * .12, s * .02);
+          cx.closePath();
+          cx.globalAlpha = side > 0 ? 1 : .7; cx.fill();
+        }
+        cx.restore();
+        if (b.note > .02) {
+          cx.save(); cx.globalAlpha = b.note * .55; cx.fillStyle = "#141826";
+          cx.font = '14px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.fillText("L = ½ρv²S·C_L", b.x + 14, b.y + 26);
+          cx.font = '12px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
+          cx.fillText("gliding: tan γ = D/L", b.x + 14, b.y + 42);
+          // controls: pitch settling after a gust, the standard second-order loop
+          if (W > 640) cx.fillText("pitch: G(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)", b.x + 14, b.y + 58);
+          cx.restore();
+        }
+      }
+      function tick(now) {
+        const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+        for (const b of birds) { step(b, dt); drawBird(b); }
+        raf = requestAnimationFrame(tick);
+      }
+      function startB() {
+        cancelAnimationFrame(raf); cx.clearRect(0, 0, cv.width, cv.height);
+        if (calmB()) return;
+        last = performance.now(); raf = requestAnimationFrame(tick);
+      }
+      size();
+      birds.push(spawn(.6, true), spawn(1, false));
+      birds[1].y = birds[0].y + 30; birds[1].x = birds[0].x - 50 * birds[0].dir; birds[1].dir = birds[0].dir;
+      addEventListener("resize", size);
+      document.addEventListener("a11y:change", startB);
+      startB();
+    })();
+    const linkSvg = nl.querySelector(".nlinks");
+    const noteEls = [...nl.querySelectorAll(".note")];
+    function placeNotes() {
+      const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
+      const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
+      noteEls.forEach((el, i) => {
+        const { at: [x, y], off: [dx, dy] } = NOTES[i];
+        const ax = ox + x * k, ay = oy + y * k;
+        el.style.left = ax + "px"; el.style.top = ay + "px";
+        el.dataset.ax = ax; el.dataset.ay = ay;
+        el.style.display = ax < 10 || ax > sc.offsetWidth - 10 ? "none" : "";
+        const txt = el.querySelector(".txt"); txt.style.left = dx + "px"; txt.style.top = dy + "px";
+        // a label that would run under the nav or off the edge is left out (mostly on phones)
+        const lx = ax + dx, ly = ay + dy;
+        if (txt.offsetWidth && (ly < 62 || lx < 4 || lx + txt.offsetWidth > sc.offsetWidth - 4)) el.style.display = "none";
+        // a hand-drawn dashed leader from the dot to the label, bowed a little
+        const tx = dx + (dx < 0 ? txt.offsetWidth * .5 : 0), ty = dy + (dy < 0 ? txt.offsetHeight : 0);
+        const svg = el.querySelector(".lead"), mx = tx * .5 + ty * .18, my = ty * .5 - tx * .12;
+        svg.querySelector("path").setAttribute("d", `M0,0 Q${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
+      });
+      // the big looping dashed arrows between notes
+      linkSvg.innerHTML = LINKS.map(([a, b, bend]) => {
+        const A = noteEls[a], B = noteEls[b];
+        if (A.style.display === "none" || B.style.display === "none") return "";
+        const ta = A.querySelector(".txt").getBoundingClientRect(), tb = B.querySelector(".txt").getBoundingClientRect(), r = sc.getBoundingClientRect();
+        const x1 = ta.left + ta.width / 2 - r.left, y1 = ta.bottom - r.top + 6;
+        const x2 = tb.left + tb.width / 2 - r.left, y2 = tb.top - r.top - 8;
+        const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+        const ang = Math.atan2(y2 - my, x2 - mx), hs = 9;
+        const hd = `M${(x2 - hs * Math.cos(ang - .45)).toFixed(1)},${(y2 - hs * Math.sin(ang - .45)).toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}L${(x2 - hs * Math.cos(ang + .45)).toFixed(1)},${(y2 - hs * Math.sin(ang + .45)).toFixed(1)}`;
+        return `<g class="${NOTES[b].ink}"><path class="dash" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}"/><path d="${hd}"/></g>`;
+      }).join("");
+    }
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(placeNotes);
+    addEventListener("resize", placeNotes);
+    addEventListener("pointermove", e => {
+      const r = sc.getBoundingClientRect();
+      for (const el of noteEls) {
+        const d = Math.hypot(e.clientX - r.left - el.dataset.ax, e.clientY - r.top - el.dataset.ay);
+        el.classList.toggle("near", d < 230);
+      }
+    }, { passive: true });
+    const layers = [...sc.querySelectorAll("[data-depth]")];
+    const calmS = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    let mx = 0, my = 0, cx = 0, cy = 0, rafS = 0;
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; kick(); } }, { passive: true });
+    addEventListener("scroll", kick, { passive: true });
+    function kick() { if (!rafS && !calmS()) rafS = requestAnimationFrame(move); }
+    function move() {
+      rafS = 0;
+      // a slow drift on top of the mouse, like a boat you're standing on, so the scene never sits dead still
+      const T = performance.now() / 1000, dx = Math.sin(T * .21) * .05 + Math.sin(T * .53) * .012, dy = Math.cos(T * .17) * .03;
+      cx += (mx + dx - cx) * .06; cy += (my + dy - cy) * .06;
+      const sy = scrollY, w = innerWidth;
+      for (const el of layers) {
+        const d = +el.dataset.depth;
+        el.style.translate = `${(-cx * w * .03 * d * 2.4).toFixed(1)}px ${(sy * (.5 - d) * .35 - cy * 14 * d).toFixed(1)}px`;
+      }
+      if (sy < sc.offsetHeight) kick();                                 // keep drifting while the scene is on screen
+    }
+    document.addEventListener("a11y:change", () => { if (calmS()) layers.forEach(el => el.style.translate = ""); else kick(); });
+    kick();
+  }
+  const cv = document.createElement("canvas");
+  cv.className = "koi-pond"; cv.setAttribute("aria-hidden", "true");
+  document.body.prepend(cv);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="water-bg" aria-hidden="true"></div><div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
+  koiPond(cv);
 })();
+
+/* ---------- koi, swimming the way koi do ----------
+   Each fish is a spine of points. A travelling wave runs from head to tail, small at the head and
+   big at the tail (carangiform swimming), so the head barely moves and the tail does the work.
+   They swim in bursts: a few strong tail beats, then a long glide with the tail almost still while
+   drag slows them down. When they turn, the whole body bends into a C first. They drift up and
+   down in the water (deeper = fainter and bluer, shadow further away), and when one comes up to
+   the surface it leaves rings that spread at a steady speed and fade as they grow, like real ripples.
+   They keep to the margins and slip under the lily pads; the text column stays clear. */
+function koiPond(cv) {
+  const ctx = cv.getContext("2d");
+  const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+  let W = 0, H = 0, dpr = 1, colL = 0, colR = 0, fish = [], rings = [], last = 0, raf = 0;
+  const KINDS = [
+    { body: "#f3ede2", belly: "#fffaf0", spots: "#d4432a", fin: "rgba(246,240,228,.62)" },          // kohaku
+    { body: "#f2b13f", belly: "#ffd57a", spots: null,      fin: "rgba(250,196,96,.5)" },            // ogon
+    { body: "#f1ebe0", belly: "#fffaf0", spots: "#cf3b26", fin: "rgba(246,240,228,.62)", tancho: true },
+    { body: "#ec7a2c", belly: "#f59a50", spots: null, fin: "rgba(240,140,70,.5)" },            // orange with white
+    { body: "#f3ede2", belly: "#fffaf0", spots: "#d4432a", fin: "rgba(246,240,228,.62)" },
+  ];
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const m = document.querySelector("main") || document.body, r = m.getBoundingClientRect();
+    colL = r.left - 28; colR = r.right + 28;
+    if (colL < 110) { colL = W * .5; colR = W * .5; }      // phones: no margins to keep to, they go anywhere (and stay faint)
+  }
+  function spawn(i) {
+    const left = i % 2 === 0, narrow = colL === colR;
+    const x = narrow ? rnd(20, W - 20) : left ? rnd(20, Math.max(40, colL - 20)) : rnd(Math.min(W - 40, colR + 20), W - 20);
+    const L = (W < 700 ? 40 : 74) * rnd(.85, 1.15);
+    const k = KINDS[i % KINDS.length];
+    const spots = [];
+    if (k.spots && !k.tancho) for (let n = 0; n < 2 + (i % 2); n++) spots.push({ s: .14 + n * .2 + rnd(0, .08), o: rnd(-.5, .5), r: rnd(.055, .085), sq: rnd(1.3, 2.1) });
+    if (k.tancho) spots.push({ s: .1, o: 0, r: .05, sq: 1 });
+    return { x, y: rnd(Math.max(60, horizon() + 60), H - 60), a: rnd(0, TAU), v: rnd(12, 24), L, k, spots, ph: rnd(0, TAU), amp: .06, turn: 0, want: rnd(0, TAU),
+             mode: "glide", left: rnd(0, 2), d: rnd(.2, .8), dGoal: rnd(.1, .9), home: narrow ? null : left ? "l" : "r", fin: rnd(0, TAU) };
+  }
+  function init() {
+    size();
+    const n = colL === colR ? 2 : W > 1500 ? 6 : 5;
+    fish = Array.from({ length: n }, (_, i) => spawn(i));
+  }
+  const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
+  const scene = document.querySelector(".scene");
+  const horizon = () => scene ? scene.getBoundingClientRect().top + scene.offsetHeight * .58 + 36 : -1e9;
+  // the cursor, when it's over open water: the nearest koi come to it, like fish to a hand at the surface
+  const ptr = { x: 0, y: 0, on: false, t: 0 };
+  addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = performance.now(); ptr.on = e.clientY > horizon() + 10; }, { passive: true });
+  document.addEventListener("pointerleave", () => { ptr.on = false; });
+  function step(f, dt) {
+    const hz = horizon();
+    const chase = f.chase = ptr.on && performance.now() - ptr.t < 4000 && fish.slice().sort((a, b) => Math.hypot(a.x - ptr.x, a.y - ptr.y) - Math.hypot(b.x - ptr.x, b.y - ptr.y)).indexOf(f) < 3;
+    // where it wants to go: a slow wander, pushed away from walls, the text column and other fish
+    f.want += rnd(-1, 1) * .9 * dt;
+    let px = Math.cos(f.want), py = Math.sin(f.want);
+    const m = 70;
+    if (f.x < m) px += (m - f.x) / m * 2.5;
+    if (f.x > W - m) px -= (f.x - (W - m)) / m * 2.5;
+    if (f.y < m) py += (m - f.y) / m * 2.5;
+    if (f.y < hz + m) py += Math.min(4, (hz + m - f.y) / m * 2.5);         // the water starts at the horizon
+    if (f.y > H - m) py -= (f.y - (H - m)) / m * 2.5;
+    if (chase) {
+      // swim toward the cursor; once close, circle it instead of bumping into it
+      const dx = ptr.x - f.x, dy = ptr.y - f.y, d = Math.hypot(dx, dy) || 1, ring = f.L * .9;
+      const pull = d > ring ? Math.min(3.2, (d - ring) / 60 + .8) : -.6;
+      px = px * .3 + dx / d * pull - dy / d * (d < ring * 2 ? 1.2 : .2);
+      py = py * .3 + dy / d * pull + dx / d * (d < ring * 2 ? 1.2 : .2);
+      if (d > ring * 1.5) {                                                       // strong strokes to catch up, faster the farther it is
+        if (f.mode === "glide" && f.left > .15) f.left = .15;
+        if (f.mode === "burst") { f.push = Math.min(120, 45 + d * .22) * (f.L / 58); f.left = Math.max(f.left, .3); }
+      }
+    } else {
+      if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
+      if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
+    }
+    let ax = 0, ay = 0, cx2 = 0, cy2 = 0, nn = 0;
+    for (const g of fish) if (g !== f) {
+      const dx = f.x - g.x, dy = f.y - g.y, d2 = dx * dx + dy * dy, R = (f.L + g.L) * .9;
+      if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2); px += dx / d * (R - d) / R * 1.5; py += dy / d * (R - d) / R * 1.5; }
+      // koi drift in loose company: within a few body lengths they line up a little and keep close
+      if (d2 < (f.L * 4) ** 2) { ax += Math.cos(g.a); ay += Math.sin(g.a); cx2 += g.x; cy2 += g.y; nn++; }
+    }
+    if (nn && !chase) { px += ax / nn * .45; py += ay / nn * .45; const d = Math.hypot(cx2 / nn - f.x, cy2 / nn - f.y) || 1; if (d > f.L * 1.8) { px += (cx2 / nn - f.x) / d * .2; py += (cy2 / nn - f.y) / d * .2; } }
+    if (chase) {
+      // at the cursor they rise to the surface, mouths up, as if being fed, and leave little gulp rings
+      f.dGoal = .02;
+      const d = Math.hypot(ptr.x - f.x, ptr.y - f.y);
+      if (d < f.L * 1.4 && f.d < .12 && Math.random() < dt * 1.1) rings.push({ x: f.x + Math.cos(f.a) * f.L * .05, y: f.y + Math.sin(f.a) * f.L * .05, t: 0, s: .8, life: 3 });
+    }
+    const goal = Math.atan2(py, px);
+    f.want += angDiff(f.want, goal) * Math.min(1, dt * (f.chase ? 3 : 1.2));
+    // turning: limited turn rate, smoothed, so the body has time to bend
+    const need = angDiff(f.a, goal);
+    const maxTurn = .5 + f.v / f.L * 1.4;
+    f.turn += (Math.max(-maxTurn, Math.min(maxTurn, need * 1.6)) - f.turn) * Math.min(1, dt * 2.5);
+    f.a += f.turn * dt;
+    // burst and glide
+    f.left -= dt;
+    if (f.left <= 0) {
+      if (f.mode === "glide") { f.mode = "burst"; f.left = rnd(.7, 1.6) * (Math.abs(need) > 1.2 ? 1.3 : 1); f.push = rnd(28, 46) * (f.L / 58); }
+      else { f.mode = "glide"; f.left = rnd(1.6, 4.2); }
+    }
+    if (f.mode === "burst") { f.v += (f.push - f.v) * dt * 1.6; f.amp += (.13 - f.amp) * dt * 4; }
+    else { f.v -= f.v * .32 * dt; f.amp += (.035 - f.amp) * dt * 1.5; }
+    f.v = Math.max(6, f.v);
+    const freq = f.mode === "burst" ? 1.6 + f.v / f.L * 1.2 : .9;          // tail beats per second
+    f.ph += TAU * freq * dt;
+    f.fin += TAU * (f.mode === "burst" ? .4 : 1.1) * dt;                   // pectoral fins scull while gliding
+    f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+    // remember where the head has been, about a body length and a half of it
+    if (!f.trail) f.trail = [];
+    const lt = f.trail[0];
+    if (!lt || Math.hypot(lt[0] - f.x, lt[1] - f.y) > 1.5) {
+      f.trail.unshift([f.x, f.y]);
+      let len = 0;
+      for (let i = 1; i < f.trail.length; i++) { len += Math.hypot(f.trail[i][0] - f.trail[i - 1][0], f.trail[i][1] - f.trail[i - 1][1]); if (len > f.L * 1.5) { f.trail.length = i + 1; break; } }
+    }
+    // up and down in the water; a gulp at the surface leaves rings
+    if (Math.random() < dt * .08) f.dGoal = Math.random() < .35 ? 0 : rnd(.2, .95);
+    f.d += (f.dGoal - f.d) * dt * .25;
+    if (f.d < .06 && Math.random() < dt * .7) {
+      const hx = f.x + Math.cos(f.a) * f.L * .06, hy = f.y + Math.sin(f.a) * f.L * .06;
+      rings.push({ x: hx, y: hy, t: 0, s: .9, life: 3.6 });
+      f.dGoal = rnd(.3, .9);
+    }
+  }
+
+  // the spine, head first, in screen space
+  function spine(f) {
+    // the head leads and the body follows the path the head actually took (by arc length), the way a
+    // real koi's spine bends into its own wake; the swimming wave rides on top, growing toward the tail
+    const N = 22, pts = [], A = f.amp * f.L, tr = f.trail || [];
+    let j = 0, acc = 0, px = f.x, py = f.y, dirx = -Math.cos(f.a), diry = -Math.sin(f.a);
+    for (let i = 0; i < N; i++) {
+      const s = i / (N - 1), want = s * f.L;
+      while (j < tr.length) {
+        const dx = tr[j][0] - px, dy = tr[j][1] - py, seg = Math.hypot(dx, dy);
+        if (acc + seg >= want) break;
+        acc += seg; px = tr[j][0]; py = tr[j][1]; if (seg > .01) { dirx = dx / seg; diry = dy / seg; } j++;
+      }
+      let bx, by;
+      if (j < tr.length) {
+        const dx = tr[j][0] - px, dy = tr[j][1] - py, seg = Math.hypot(dx, dy) || 1, u = (want - acc) / seg;
+        bx = px + dx * u; by = py + dy * u; dirx = dx / seg; diry = dy / seg;
+      } else { bx = px + dirx * (want - acc); by = py + diry * (want - acc); }
+      const env = (.12 + s * s) / 1.12;
+      const lat = A * env * Math.sin(f.ph - s * TAU * .85) - A * .12 * Math.sin(f.ph) * (1 - s);
+      pts.push([bx - diry * lat, by + dirx * lat]);
+    }
+    return pts;
+  }
+  // half-width along the body (top view): a rounded nose, widest just behind the head, a slim tail stalk
+  const width = s => s < .3 ? .118 * Math.sqrt(Math.max(0, 1 - ((s - .3) / .3) ** 2)) : s < .84 ? .118 - (s - .3) / .54 * .088 : .03 - (s - .84) * .08;
+  function outline(f, pts) {
+    const N = pts.length, L = [], R = [];
+    for (let i = 0; i < N; i++) {
+      const p = pts[i], q = pts[Math.min(N - 1, i + 1)], o = pts[Math.max(0, i - 1)];
+      let tx = q[0] - o[0], ty = q[1] - o[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const w = Math.max(.002, width(i / (N - 1))) * f.L;
+      L.push([p[0] - ty * w, p[1] + tx * w]); R.push([p[0] + ty * w, p[1] - tx * w]);
+    }
+    return { L, R };
+  }
+  function bodyPath(o) {
+    // a smooth curve through the outline points (midpoint quadratics), so the nose is round, not cut off
+    const P = o.L.concat(o.R.slice().reverse());
+    ctx.beginPath();
+    const m0 = [(P[0][0] + P[P.length - 1][0]) / 2, (P[0][1] + P[P.length - 1][1]) / 2];
+    ctx.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i], q = P[(i + 1) % P.length];
+      ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    }
+    ctx.closePath();
+  }
+  // a soft fan-shaped fin from (cx, cy), pointing along ang
+  function fin(cx, cy, ang, len, wid, curl = 0) {
+    const tip = [cx + Math.cos(ang) * len, cy + Math.sin(ang) * len];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.bezierCurveTo(cx + Math.cos(ang - wid) * len * .55, cy + Math.sin(ang - wid) * len * .55,
+                      tip[0] + Math.cos(ang - wid * 1.6 + curl) * len * .25, tip[1] + Math.sin(ang - wid * 1.6 + curl) * len * .25, tip[0], tip[1]);
+    ctx.bezierCurveTo(tip[0] + Math.cos(ang + wid * 1.2 + curl) * len * .2, tip[1] + Math.sin(ang + wid * 1.2 + curl) * len * .2,
+                      cx + Math.cos(ang + wid * .5) * len * .5, cy + Math.sin(ang + wid * .5) * len * .5, cx, cy);
+    ctx.fill();
+  }
+  function drawFish(f, faint) {
+    const pts = spine(f), o = outline(f, pts), N = pts.length, k = f.k;
+    const alpha = (.97 - f.d * .35) * faint;
+    const tail = pts[N - 1], pre = pts[N - 3];
+    const ta = Math.atan2(tail[1] - pre[1], tail[0] - pre[0]);
+    // shadow on the bottom, further away the higher the fish swims
+    const sh = 4 + (1 - f.d) * 8;
+    ctx.save();
+    ctx.globalAlpha = .16 * alpha; ctx.fillStyle = "#06102a";
+    ctx.translate(sh * .6, sh); bodyPath(o); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (f.d > .25) ctx.filter = `blur(${((f.d - .25) * 2.4).toFixed(2)}px)`;   // seen through more water, softer
+    // fins first (under the body): pectorals scull, the tail fin trails the last bend
+    ctx.fillStyle = k.fin;
+    const hd = Math.atan2(pts[6][1] - pts[4][1], pts[6][0] - pts[4][0]);      // pointing tailward at the fins
+    const sc = f.mode === "burst" ? .15 : .55 + .35 * Math.sin(f.fin);          // tucked in a burst, sculling in a glide
+    const pi = Math.round(.2 * (N - 1));
+    fin(o.L[pi][0], o.L[pi][1], hd - .55 - .7 * sc, f.L * .2, .75, -.35);
+    fin(o.R[pi][0], o.R[pi][1], hd + .55 + .7 * sc, f.L * .2, .75, .35);
+    const vi = Math.round(.62 * (N - 1));                                        // small pelvic fins
+    fin(o.L[vi][0], o.L[vi][1], hd - .5, f.L * .08, .5);
+    fin(o.R[vi][0], o.R[vi][1], hd + .5, f.L * .08, .5);
+    // the tail fin lags the body wave, so it sweeps and trails behind each beat
+    const flick = Math.sin(f.ph - 1.6) * .45 * (f.amp / .13) + f.turn * .15;
+    const tl = f.L * .3;
+    fin(tail[0], tail[1], ta - .3 + flick, tl, .6, .35);
+    fin(tail[0], tail[1], ta + .3 + flick * 1.1, tl, .6, -.35);
+    // body
+    const g = ctx.createLinearGradient(o.L[4][0], o.L[4][1], o.R[4][0], o.R[4][1]);
+    g.addColorStop(0, k.body); g.addColorStop(.5, k.belly); g.addColorStop(1, k.body);
+    ctx.fillStyle = g; bodyPath(o); ctx.fill();
+    // markings, clipped to the body, laid along the spine
+    if (f.spots.length) {
+      ctx.save(); bodyPath(o); ctx.clip();
+      ctx.fillStyle = k.spots;
+      for (const s of f.spots) {
+        const i = Math.round(s.s * (N - 1)), p = pts[i], q = pts[Math.min(N - 1, i + 1)];
+        const ang = Math.atan2(q[1] - p[1], q[0] - p[0]), w = width(s.s) * f.L;
+        ctx.beginPath();
+        ctx.ellipse(p[0] - Math.sin(ang) * w * s.o, p[1] + Math.cos(ang) * w * s.o, s.r * f.L * s.sq, s.r * f.L, ang, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // a soft highlight down the back, and the dorsal fin as a darker line
+    ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = f.L * .03; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(pts[2][0], pts[2][1]); for (let i = 3; i < 11; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+    // deeper fish take on the colour of the water
+    if (f.d > .05) { ctx.globalAlpha = alpha * f.d * .32; ctx.fillStyle = "#1f427e"; bodyPath(o); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawRings(dt) {
+    for (const r of rings) {
+      r.t += dt;
+      const u = r.t / r.life;
+      for (let n = 0; n < 3; n++) {
+        const age = r.t - n * .28;
+        if (age <= 0) continue;
+        const rad = 3 + age * (r.sp || 22);                                   // steady speed outward
+        const a = r.s * (1 - u) * (1 - u) * (1 - n * .3) / Math.sqrt(1 + rad / 30);   // and weaker as they spread
+        if (a <= .01) continue;
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(222,234,250,${a * .7})`;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * .94, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = `rgba(8,20,52,${a * .45})`;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, Math.max(1, rad - 2.2), Math.max(1, rad - 2.2) * .94, 0, 0, TAU); ctx.stroke();
+      }
+    }
+    rings = rings.filter(r => r.t < r.life);
+  }
+  // little equations written next to what just happened, in the notebook hand, then they fade
+  let labels = [], clickN = 0, chaseNoteAt = -1e9;
+  const CLICK_NOTES = [
+    ["ω² = gk + γk³/ρ", "ripples: surface tension + gravity"],
+    ["A ∝ 1/√r", "the same energy, spread over 2πr"],
+    ["c = ω/k,  c_g = dω/dk", "deep water: c_g = c/2"],
+    ["J = Δp = mΔv", "so the koi bolt away"],
+  ];
+  function note(x, y, lines, life) { labels.push({ x, y, lines, t: 0, life: life || 3.6 }); if (labels.length > 3) labels.shift(); }
+  function drawLabels(dt) {
+    ctx.save();
+    ctx.textBaseline = "top";
+    for (const l of labels) {
+      l.t += dt;
+      const a = Math.min(1, l.t / .35) * Math.min(1, (l.life - l.t) / .9);
+      if (a <= 0) continue;
+      l.lines.forEach((txt, i) => {
+        ctx.font = `${i ? 15 : 19}px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive`;
+        const w = ctx.measureText(txt).width, shown = Math.min(txt.length, Math.floor(txt.length * Math.min(1, (l.t - i * .25) / .6)));
+        if (shown <= 0) return;
+        const x = Math.min(W - w - 12, l.x), y = l.y + i * 19;
+        ctx.fillStyle = `rgba(246,241,228,${a * (i ? .75 : .95)})`;
+        ctx.fillText(txt.slice(0, shown), x, y);
+      });
+    }
+    ctx.restore();
+    labels = labels.filter(l => l.t < l.life);
+  }
+  function draw(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const faint = colL === colR ? .5 : 1;
+    fish.slice().sort((a, b) => b.d - a.d).forEach(f => drawFish(f, faint));
+    // now and then something touches the surface out in the margins
+    if (dt && Math.random() < dt * .12) {
+      const left = Math.random() < .5 && colL > 120;
+      const ry = rnd(Math.max(40, horizon() + 20), H - 40); if (ry < H - 40) rings.push({ x: colL === colR ? rnd(20, W - 20) : left ? rnd(30, colL - 30) : rnd(colR + 30, W - 30), y: ry, t: 0, s: .55, life: 3 });
+    }
+    drawRings(dt);
+    if (ptr.on && performance.now() - chaseNoteAt > 14000 && performance.now() - ptr.t < 3000) {
+      const near = fish.filter(f => f.chase && Math.hypot(f.x - ptr.x, f.y - ptr.y) < f.L * 1.6);
+      if (near.length) { chaseNoteAt = performance.now(); note(ptr.x + 26, ptr.y + 22, ["St = fA/U", "efficient swimmers: 0.2 < St < 0.4"], 4.5); }
+    }
+    drawLabels(dt || 0);
+  }
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    for (const f of fish) step(f, dt);
+    draw(dt);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    cancelAnimationFrame(raf);
+    if (calm()) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(0); return; }
+    last = performance.now(); raf = requestAnimationFrame(tick);
+  }
+  init();
+  // warm up so they're already mid-swim when the page appears
+  for (let i = 0; i < 120; i++) fish.forEach(f => step(f, 1 / 30));
+  start();
+  let rz = 0;
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { const oldW = W; size(); if (Math.abs(W - oldW) > 80) init(); if (calm()) draw(0); }, 150); });
+  document.addEventListener("a11y:change", start);
+  // touch the water: a drop's worth of rings where you click, and nearby koi dart away
+  document.addEventListener("pointerdown", e => {
+    if (calm() || e.button > 0) return;
+    if (e.target.closest("a, button, input, textarea, select, label, summary, video, img, .card, .shelf, .a11y-panel, header, p, li, h1, h2, h3, td, th, figure")) return;
+    const x = e.clientX, y = e.clientY;
+    if (y < horizon() - 30) return;                                       // that's sky or mountain, not water
+    rings.push({ x, y, t: 0, s: 1.25, life: 4.2, sp: 58 });
+    rings.push({ x, y, t: -.15, s: .75, life: 3.8, sp: 46 });
+    note(x + 34, y - 8, CLICK_NOTES[clickN++ % CLICK_NOTES.length]);
+    for (const f of fish) {
+      const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy);
+      if (d < 260) {
+        const away = Math.atan2(dy, dx);
+        f.want = away; f.mode = "burst"; f.left = rnd(.6, 1.1);
+        f.push = (90 - d * .2) * (f.L / 74); f.v = Math.max(f.v, f.push * .6); f.turn += angDiff(f.a, away) * 1.5; f.dGoal = rnd(.5, .95);
+      }
+    }
+  });
+  const t = new URLSearchParams(location.search).get("koi-t");
+  if (t) { cancelAnimationFrame(raf); for (let i = 0; i < +t * 30; i++) fish.forEach(f => step(f, 1 / 30)); draw(0); }
+}

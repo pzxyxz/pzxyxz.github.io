@@ -565,11 +565,11 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
          (widely spaced caps, for headings + labels), Newsreader (reading)
    ===================================================================== */
 :root {
-  --cover: #10343d;  --deep: #0c2a32;  --paper: #f2e9d4;
+  --cover: #1f427e;  --deep: #16305f;  --paper: #f2e9d4;
   --ink: #f6efdc;  --text: #ece4ce;  --soft: #d3cbb3;  --label: #f0c674;
   --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
   --brick: #b8382a;  --marigold: #e9a63a;
-  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #2a6b70, #0f3340);
+  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #3c6db2, #1a3768);
   --serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
   --sans:  "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
   --slab:  "Cormorant Garamond", Garamond, Georgia, serif;   /* the name + titles */
@@ -586,17 +586,11 @@ a:hover { text-decoration-color: var(--label); }
 
 /* the pond: deep blue-green water, lit unevenly like the koi pond, with lily pads,
    koi and white flowers drawn at the top corners */
-html:has(body.cover) {
-  background-color: #10343d;
-  background-image:
-    radial-gradient(55% 45% at 18% 0%, rgba(40, 122, 124, .85), transparent 70%),
-    radial-gradient(45% 40% at 88% 6%, rgba(34, 108, 128, .8), transparent 70%),
-    radial-gradient(60% 50% at 55% 45%, rgba(22, 80, 100, .7), transparent 75%),
-    radial-gradient(55% 45% at 6% 75%, rgba(34, 92, 74, .7), transparent 70%),
-    radial-gradient(55% 45% at 96% 88%, rgba(26, 64, 104, .75), transparent 70%),
-    linear-gradient(180deg, #123a44, #0e2e3a);
-  background-attachment: fixed;
-}
+html:has(body.cover) { background: #1f427e; }
+/* the painted water sits on its own fixed layer (iOS ignores background-attachment: fixed) */
+.water-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp") center / cover no-repeat; }
+.contrast .water-bg { display: none; }
 body.cover { position: relative; background: transparent; }
 body.cover::before { opacity: .45; mix-blend-mode: soft-light;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
@@ -610,8 +604,9 @@ body.cover::before { opacity: .45; mix-blend-mode: soft-light;
 .pond .art { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
 .pond .lotus, .pond .bud { position: absolute; height: auto; transform-origin: 50% 80%; animation: bob 6s ease-in-out infinite alternate; }
 .pond .bud { animation-duration: 4.5s; }
-.pond .koi { position: absolute; left: 0; top: 0; width: 34px; offset-rotate: auto 90deg; opacity: .92;
-  animation: swim 40s linear infinite, wag 1.3s ease-in-out infinite alternate; filter: drop-shadow(4px 8px 4px rgba(2, 20, 26, .35)); }
+.koi-pond { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+.contrast .koi-pond { display: none; }
+.pond .art { filter: none; }
 .pond .rip { position: absolute; width: 90px; height: 22px; margin: -11px 0 0 -45px; border: 1.2px solid rgba(230, 244, 240, .5); border-radius: 50%;
   opacity: 0; animation: rip 6.5s ease-out infinite; }
 .caustics { position: fixed; inset: -12%; z-index: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
@@ -685,8 +680,8 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 }
 
 /* ---------- surfaces: everything that was navy is pond water now ---------- */
-.photo, .photo.cutout { background: linear-gradient(160deg, #2b6a72, #0b2630 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
-.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #0f3340; }
+.photo, .photo.cutout { background: linear-gradient(160deg, #3a6aae, #142c58 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
+.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #1a3768; }
 .card-img.object, .hero-img.object, .cards.framed .card-img:not(.object), .card-img.blank { background: var(--water); }
 .card-img.object img, .hero-img.object img, .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: drop-shadow(0 14px 18px rgba(16, 22, 14, .45)); }
 .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: none; box-shadow: 0 14px 24px rgba(16, 22, 14, .45); }
@@ -697,7 +692,7 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 .paths button, .a11y-panel button, .a11y-btn, .viewer-close { border-color: rgba(246, 239, 220, .35); }
 .paths button:hover, .a11y-panel button:hover, .a11y-btn:hover { border-color: var(--ink); }
 .paths button[aria-pressed="true"], .a11y-panel button[aria-pressed="true"], .a11y-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #2a2a22; }
-.viewer { background: rgba(6, 26, 32, .96); }
+.viewer { background: rgba(10, 22, 48, .96); }
 .skip { background: var(--ink); color: #2a2a22; }
 .group::before { background: color-mix(in srgb, var(--cover) 88%, transparent); }
 .shelf { background: linear-gradient(180deg, rgba(246, 239, 220, .07), rgba(246, 239, 220, .025)); border-color: rgba(246, 239, 220, .14); }
@@ -796,12 +791,173 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 /* circle portrait on the left; the name starts just behind it */
 .photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
   margin: 30px 36px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
-  background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
-  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
+  background: radial-gradient(circle at 50% 38%, #5a88c6, #2b5596 58%, #17336a);
+  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(6, 16, 40, .45);
   -webkit-mask-image: none; mask-image: none; filter: none; }
 .home .kicker, .home h1, .home .sub, .home .hero-links { padding-left: 4px; }
 @media (min-width: 641px) { .home .hero-links { padding-left: 272px; } }
 .home .work-head { clear: both; }
-@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(6, 16, 40, .45); } }
 .home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
 @media (max-width: 640px) { .home .kicker { white-space: nowrap; letter-spacing: .2em; } }
+
+/* contact: a quiet band with a lotus and a line from Roy, then the ask */
+.contact { margin-top: 96px; text-align: center; }
+.contact-band { position: relative; display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 32px;
+  width: 100vw; margin-left: calc(50% - 50vw); padding: 64px max(24px, calc(50vw - 520px)); box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(10, 24, 56, .0), rgba(10, 24, 56, .55) 18%, rgba(10, 24, 56, .55) 82%, rgba(10, 24, 56, 0)); }
+.contact-art { width: min(300px, 100%); justify-self: center; filter: drop-shadow(0 18px 30px rgba(6, 14, 36, .5)); animation: bob 7s ease-in-out infinite alternate; transform-origin: 50% 80%; }
+.contact-quote { margin: 0; text-align: right; }
+.contact-quote blockquote { margin: 0; }
+.contact-quote p { font-family: var(--slab); font-style: italic; font-weight: 500; font-size: clamp(26px, 3vw, 38px); line-height: 1.22; color: var(--ink); margin: 0; text-wrap: balance; }
+.contact-quote figcaption { margin-top: 16px; font-family: var(--caps); letter-spacing: .3em; text-transform: lowercase; font-size: 15px; color: var(--label); }
+.contact-h { margin: 64px auto 0; max-width: 640px; font-family: var(--slab); font-style: italic; font-weight: 600; font-size: clamp(32px, 4vw, 46px);
+  letter-spacing: 0; text-transform: none; line-height: 1.1; color: var(--ink); text-wrap: balance; }
+.contact-p { max-width: 560px; margin: 22px auto 0; color: var(--text); }
+.contact-cta { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.btn-line { display: inline-block; padding: 12px 30px; border: 1px solid rgba(246, 239, 220, .7); border-radius: 2px; color: var(--ink); text-decoration: none;
+  font-family: var(--caps); letter-spacing: .22em; text-transform: lowercase; font-size: 17px; transition: background .2s, color .2s, border-color .2s; }
+.btn-line:hover { background: var(--ink); color: #1b2c52; border-color: var(--ink); }
+.btn-line:active { transform: translateY(1px); }
+.contact-alt { font-size: 15px; color: var(--soft); }
+.calm .contact-art { animation: none; }
+@media (max-width: 640px) {
+  .contact { margin-top: 64px; }
+  .contact-band { grid-template-columns: 1fr; padding: 40px 24px; gap: 12px; }
+  .contact-art { width: 150px; }
+  .contact-quote { text-align: center; }
+}
+
+/* ---------- the homepage scene: a painted mountain lake, in layers that move a little with you ---------- */
+.home { --scene-h: clamp(340px, 56.25vw, 940px); }
+.scene { position: absolute; left: 0; right: 0; top: 0; height: var(--scene-h); overflow: hidden; z-index: 0; pointer-events: none; }
+.scene .layer, .scene .boats { position: absolute; inset: -3% -3% 0 -3%; background: center 58% / cover no-repeat; will-change: translate; }
+.scene .sky { background-image: url("assets/img/scene/sky.webp"); }
+.scene .clouds { background-image: url("assets/img/scene/clouds.webp"); animation: clouds 90s ease-in-out infinite alternate; }
+.scene .far { background-image: url("assets/img/scene/far.webp"); }
+.scene .near { background-image: url("assets/img/scene/near.webp"); }
+.scene .lake { background-image: url("assets/img/scene/lake.webp"); }
+.scene .shore { background-image: url("assets/img/scene/shore.webp"); }
+.scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
+/* a soft shade behind the nav so it reads against the sky */
+.scene::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; z-index: 2; background: linear-gradient(rgba(14, 30, 70, .45), transparent); }
+.boat { position: absolute; top: calc(58% - 3.1vw); width: 5.2vw; min-width: 44px; animation: boat 70s ease-in-out infinite alternate, bobb 4s ease-in-out infinite alternate; }
+.boat img { display: block; width: 100%; }
+.boat .refl { transform: scaleY(-.7); transform-origin: 50% 0; margin-top: -26%; opacity: .32; filter: blur(1.5px); }
+.boat.b1 { left: 57%; }
+.boat.b2 { left: 66%; width: 3.6vw; top: calc(58% - 2.2vw); animation-duration: 95s, 5s; animation-delay: -30s, -1s; }
+.boat.b3 { left: 81%; width: 3.4vw; top: calc(58% - 1.4vw); animation-duration: 55s, 3.4s; animation-direction: alternate-reverse, alternate; }
+@keyframes clouds { to { translate: 4% 0; } }
+@keyframes boat { to { margin-left: 6vw; } }
+@keyframes bobb { to { margin-top: 2px; } }
+.calm .scene .clouds, .calm .boat { animation: none; }
+.contrast .scene { display: none; }
+/* the hero sits on the lake, just under the far shore */
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 120px)); }
+/* lily pads float in the near water, not on the mountains */
+.home .pond { top: calc(var(--scene-h) * .5); }
+@media (max-width: 640px) {
+  .home { --scene-h: 360px; }
+  .home main { padding-top: 150px; }
+  .boat { top: calc(58% - 26px); }
+}
+
+/* ---------- the hero, centered on the lake; her name in a copperplate hand, written out by a fountain pen ---------- */
+.home .photo.cutout.pond-pfp { float: none; display: block; width: 150px; height: 150px; margin: 0 auto 6px; }
+.home .kicker, .home h1, .home .sub, .home .hero-links { text-align: center; padding-left: 0; }
+@media (min-width: 641px) { .home .hero-links { padding-left: 0; } }
+.home .hero-links { display: flex; justify-content: center; gap: 28px; }
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 150px)); }
+.home h1 .sig { font-family: "Pinyon Script", var(--slab); font-style: normal; font-weight: 400; font-size: 132px; letter-spacing: 0; word-spacing: 0; line-height: 1.15; display: inline-block; text-shadow: 0 2px 18px rgba(8, 18, 48, .35); }
+.home.has-cave h1 { margin-top: 26px; margin-bottom: 40px; }
+.home .sig.writing { -webkit-mask-image: linear-gradient(90deg, #000 46%, transparent 54%); mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
+  -webkit-mask-size: 240% 100%; mask-size: 240% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation: write 2.6s cubic-bezier(.45, .05, .4, 1) forwards; }
+@keyframes write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.nib { position: absolute; left: 0; top: 0; width: 46px; height: 46px; pointer-events: none; z-index: 5; opacity: 0; filter: drop-shadow(2px 6px 6px rgba(6, 14, 36, .5)); }
+.nib.go { animation: nib 2.6s cubic-bezier(.45, .05, .4, 1) forwards, nibbob .32s ease-in-out 8 alternate; }
+@keyframes nib { 0% { opacity: 0; left: var(--x0); } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; left: var(--x1); } }
+@keyframes nibbob { from { translate: 0 -14px; rotate: -6deg; } to { translate: 0 10px; rotate: 6deg; } }
+@media (max-width: 640px) {
+  .home .photo.cutout.pond-pfp { width: 96px; height: 96px; margin: 0 auto 4px; }
+  .home h1 .sig { font-size: 78px; }
+  .home main { padding-top: 120px; }
+  .home.has-cave h1 { margin-top: 16px; margin-bottom: 30px; }
+  .home .kicker { white-space: normal; }
+}
+.home .kicker, .home h1 { justify-content: center; }
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 205px)); }
+.home h1 .sig { font-size: 118px; }
+.home.has-cave h1 { margin-top: 8px; margin-bottom: 34px; }
+.home .kicker { margin-top: 10px; }
+@media (max-width: 640px) { .home main { padding-top: 110px; } .home h1 .sig { font-size: 74px; } }
+.home.has-cave h1 { margin-top: 74px; } @media (max-width: 640px) { .home.has-cave h1 { margin-top: 30px; } }
+/* the pen: real glyph outlines over the (hidden) text while it writes */
+.home .sig.inking { -webkit-text-fill-color: transparent; text-shadow: none; }
+.pen-ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.pen-ink > path { fill: var(--ink); }
+.home .sig .nib { position: absolute; left: 0; top: 0; width: 72px; height: 72px; opacity: 0; transition: opacity .25s; animation: none; z-index: 6; }
+
+/* ---------- physics notes: the hand of a well-thumbed mechanics textbook ---------- */
+.notes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.note { position: absolute; width: 0; height: 0; opacity: .34; transition: opacity .5s; }
+.note.near { opacity: .9; }
+.note .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.note .lead { position: absolute; left: 0; top: 0; overflow: visible; }
+.note .lead path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-dasharray: 7 6; stroke-linecap: round; }
+.note .txt { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 10px;
+  font-family: "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive; font-size: 15px; line-height: 1.2; letter-spacing: .02em;
+  transform: rotate(var(--rot, 0deg)); transform-origin: 0 50%; }
+.note .txt.side-left { flex-direction: row-reverse; }
+.note .txt.side-below { flex-direction: column; align-items: flex-start; gap: 4px; }
+.note .lines span { display: block; width: max-content; }
+.note .lines span:first-child { font-size: 17px; }
+.note .lines .boxed { border: 1.4px solid currentColor; border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px; padding: 1px 8px 0; margin: 2px 0 3px -8px; }
+.note sub, .note sup { font-size: .68em; line-height: 0; }
+.note .over { display: inline-block; font-size: .7em; transform: translate(.9em, -.8em); }
+.note .fig { overflow: visible; flex: none; zoom: .8; }
+.note .fig path, .nlinks path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.note .fig .dash, .nlinks .dash { stroke-dasharray: 5 5; }
+.note .fig circle { fill: currentColor; }
+.note .fig text { fill: currentColor; stroke: none; font-size: 13px; font-family: inherit; }
+.note .fig text.sm { font-size: 11px; }
+.nlinks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nlinks g { opacity: .5; }
+.nlinks .ink { color: #141826; } .nlinks .chalk { color: #f6f1e4; }
+.note.ink { color: #141826; }
+.note.chalk { color: #f6f1e4; text-shadow: 0 1px 6px rgba(8, 16, 40, .5); }
+.note.chalk .fig { filter: drop-shadow(0 1px 3px rgba(8, 16, 40, .5)); }
+.note.near .txt { animation: scrawl .6s ease-out; }
+@keyframes scrawl { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (hover: none) { .note { opacity: .8; } }
+@media (max-width: 640px) { .note .txt { font-size: 12px; } .note .lines span:first-child { font-size: 14px; } .note .fig { zoom: .7; } }
+.contrast .notes { display: none; }
+/* the dive's trajectory, traced in the same hand */
+.dive .phys .arc { fill: none; stroke: #f6f1e4; stroke-width: 1.2; stroke-dasharray: 5 5; }
+.dive .phys .tick { stroke: #f6f1e4; stroke-width: 1.2; }
+.dive .phys text { fill: #f6f1e4; font-family: "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive; }
+
+/* the midnight iris mark, top left (replaces the ∞) */
+nav .me .iris { display: block; width: 38px; height: 38px; filter: drop-shadow(0 1px 6px rgba(6, 14, 40, .5)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 50%; }
+nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
+/* subtitle under the photo: white, bold, in her own words */
+.home .kicker { color: #fff; font-family: "EB Garamond", Georgia, serif; font-weight: 700; font-size: 17px; letter-spacing: .03em; text-transform: none; font-variant: normal; text-shadow: 0 1px 8px rgba(6, 16, 40, .45); }
+@media (max-width: 640px) { .home .kicker { font-size: 14px; letter-spacing: .01em; white-space: normal; } }
+.scene .birds { position: absolute; inset: 0; pointer-events: none; }
+.contrast .scene .birds { display: none; }
+/* the full name is twice as long: a touch smaller so it sits on one line */
+.home h1 .sig { font-size: 104px; white-space: nowrap; }
+@media (max-width: 900px) { .home h1 .sig { font-size: 78px; } }
+@media (max-width: 640px) { .home h1 .sig { font-size: 50px; } }
+/* photo circle backdrops to compare: ?pfp=dark | white | sky | pink */
+.pfp-dark .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #2c427f, #15245a 58%, #0a1434); }
+.pfp-white .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #ffffff, #f3f5f9 58%, #e2e7f0); }
+.pfp-sky .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #e4efff, #c2d8f6 58%, #a5c2ea); }
+.pfp-pink .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
+
+/* her pick (Dec 20): the pastel pink backdrop */
+.home .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
+
+/* course tag under each note: only shows when you get close */
+.note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .08em; text-transform: lowercase; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .4s, max-height .4s; }
+.note.near .course { opacity: .75; max-height: 18px; }
+@media (max-width: 640px) { .note.deep { display: none !important; } }

@@ -1,5 +1,5 @@
 /* =========================================================================
-   divers.js — the two little women walk along the top of the name, climb
+   divers.js — one girl walks in from the left, one from the right; each climbs
    the tall "h", and dive off it one after the other into the pond below
    the name. A splash, rings on the water, and then their heads come up
    and they tread water there, bobbing. Hover or tap the name and they wave.
@@ -15,8 +15,10 @@
   const sig = document.querySelector("h1 .sig");
   if (!sig || !window.Fig) return;
   const text = sig.textContent;
-  const hAt = text.toLowerCase().lastIndexOf("h");
-  if (hAt < 1) return;
+  // one girl dives off the h of the first name, the other off the h of the last name
+  const low = text.toLowerCase(), sp = low.indexOf(" ");
+  const hA = low.indexOf("h"), hB = low.lastIndexOf("h");
+  if (hA < 1 || hB === hA || sp < 0) return;
   document.body.classList.add("has-cave");
 
   /* ---------- 1. wrap each letter so we can find it ---------- */
@@ -58,15 +60,21 @@
       if (last && Math.abs(last.y - y) < E * 0.03 && x0 - last.x1 < E * 0.12 && last.n2 === n - 1) { last.x1 = x1; last.n2 = n; last.y = Math.min(last.y, y); }
       else plats.push({ x0, x1, y, n1: n, n2: n });
     });
-    const hp = plats.find(p => p.n1 <= hAt && p.n2 >= hAt);
-    if (!hp || hp === plats[0]) return null;
+    const hpA = plats.find(p => p.n1 <= hA && p.n2 >= hA), hpB = plats.find(p => p.n1 <= hB && p.n2 >= hB);
+    if (!hpA || !hpB || hpA === plats[0]) return null;
     const h = Math.max(20, E * 0.5);                      // figure height
     const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
-    const edge = hp.x1 - E * 0.06;                        // where she stands to dive, right at the h's shoulder
-    const A = { from: plats[0].x0 - E * 0.25, to: edge, splash: edge + E * 0.62, head: edge + E * 0.72 };
-    const B = { from: plats[0].x0 - E * 0.55, to: edge - E * 0.02, splash: edge + E * 0.82, head: edge + E * 1.08 };
+    const sa = spans[sp - 1], sb = spans[sp + 1];
+    const gap = (sa.offsetLeft + sa.offsetWidth + sb.offsetLeft) / 2;   // the space between first and last name
+    const last = plats[plats.length - 1];
+    // A comes in from the left and dives right off the h of "preisha";
+    // B comes in from the right and dives left off the h of "mishra"; they meet in the gap
+    const eA = hpA.x1 - E * 0.06, eB = hpB.x0 + E * 0.1;
+    const A = { dir: 1, hp: hpA, from: plats[0].x0 - E * 0.3, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
+    const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
+    A.head = A.splash + E * .08; B.head = B.splash - E * .08;
     waterRect.setAttribute("height", 4000 + water);
-    return { E, base, plats, hp, h, water, A, B };
+    return { E, base, plats, h, water, A, B, gap };
   }
 
   // feet height at x: on a letter, or mid-hop between two letters
@@ -88,9 +96,10 @@
 
   /* ---------- 3. timeline (seconds) ---------- */
   const T = {
-    A: { walk: [0, 2.6], ready: 2.75, spring: 3.25, enter: 3.95, up: 5.5 },
-    B: { walk: [0.45, 3.5], ready: 3.65, spring: 4.15, enter: 4.85, up: 6.2 },
-    end: 7.2
+    A: { walk: [0, 2.4], ready: 3.2, spring: 3.7, enter: 4.4, up: 5.3, swim: [5.5, 6.9] },
+    B: { walk: [0.1, 2.5], ready: 4.6, spring: 5.1, enter: 5.8, up: 6.6, swim: [6.8, 7.9] },
+    play: 8.1,
+    end: 8.4
   };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -113,50 +122,113 @@
   const STREAM = { l1: [2, 0], l2: [-3, 0], a1: [178, 0], a2: [176, 0], lean: 0, nod: -12 };        // straight as an arrow
 
   // one diver: the scene for her at time t
-  function diver(t, S, P, hair) {
-    const { E, h, water, hp } = G;
-    // walking in along the letters to the top of the h
+  function diver(t, S, P, hair, other) {
+    const { E, h, water } = G, hp = P.hp, d = P.dir;
+    // walking in along the letters to the top of her h (A from the left, B from the right)
     if (t < S.ready) {
       const u = travel(prog(t, S.walk[0], S.walk[1]));
-      const x = lerp(P.from, P.to, u), g = ground(x);
-      const moving = t > S.walk[0] && t < S.walk[1];
-      const ph = (x - P.from) / (E * .2);
-      let p = { x, y: g.y, h, dir: 1, ...(moving ? walkPose(ph) : STAND) };
+      const x = lerp(P.from, P.to, u), moving = t > S.walk[0] && t < S.walk[1];
+      const g = ground(x);
+      const ph = Math.abs(x - P.from) / (E * .2);
+      // whoever is waiting claps while the other one dives
+      const cheer = !moving && t > other.spring && t < other.enter + 1 ? Math.sin(clamp((t - other.spring) / 1.6) * Math.PI) : 0;
+      let p = { x, y: g.y, h, dir: d, ...(moving ? walkPose(ph) : STAND) };
+      if (cheer > 0) p = { ...p, a1: [lerp(6, 150, cheer) + 8 * Math.sin(t * 14), 10], a2: [lerp(-5, 140, cheer) - 8 * Math.sin(t * 14), 10] };
       if (g.air) p = { ...p, ...Object.fromEntries(Object.entries(HOP).map(([k, v]) => [k, Array.isArray(v) ? v.map((a, i) => lerp(p[k] ? p[k][i] : 0, a, g.k)) : lerp(p[k] || 0, v, g.k)])) };
-      const op = clamp((x - (G.plats[0].x0 - E * .3)) / (E * .25));
+      const op = d > 0 ? clamp((x - (G.plats[0].x0 - E * .35)) / (E * .25)) : clamp(((G.plats[G.plats.length - 1].x1 + E * .35) - x) / (E * .25));
       return Fig.render(J(p), { hair, op, knock: true });
     }
     // on the edge: crouch, swing the arms, rise onto her toes
     if (t < S.spring) {
       const u = prog(t, S.ready, S.spring);
-      const j0 = J({ x: P.to, y: hp.y, h, dir: 1, ...STAND });
-      const j1 = J({ x: P.to, y: hp.y, h, dir: 1, ...CROUCH });
-      const j2 = J({ x: P.to, y: hp.y, h, dir: 1, ...REACH });
+      const j0 = J({ x: P.to, y: hp.y, h, dir: d, ...STAND });
+      const j1 = J({ x: P.to, y: hp.y, h, dir: d, ...CROUCH });
+      const j2 = J({ x: P.to, y: hp.y, h, dir: d, ...REACH });
       const j = u < .55 ? M(j0, j1, ease(u / .55)) : M(j1, j2, ease((u - .55) / .45));
       return Fig.render(j, { hair, knock: true });
     }
-    // the dive: an arc out and down, turning head first, gone under the surface
+    // the dive: a real projectile. She leaves the h with velocity (vx, -vy); gravity g pulls her down:
+    //   x(t) = x0 + vx t,  y(t) = y0 - vy t + g t^2 / 2     ->  a parabola
+    // g, vy and vx are solved so she peaks H above the take-off and enters the water at the splash point
+    // after the flight time T. Her body turns to follow her velocity, so she goes in head first.
     if (t < S.up) {
-      const u = prog(t, S.spring, S.enter) * 1.45;       // keeps going past the surface so she disappears under it
-      if (u > 1.45) return "";
-      const hip0 = { x: P.to, y: hp.y - h * .45 };
-      const x = lerp(hip0.x, P.splash, u), y = lerp(hip0.y, water + h * .2, u) - E * .42 * 4 * u * (1 - u);
-      const turn = 175 * ease(clamp(u / 1.05));
-      const j = M(J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...STREAM }), ease(clamp(u * 2)));
-      return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn)} ${f(x)} ${f(y)})">${Fig.render(j, { hair, knock: true })}</g></g>`;
+      const B = ballistic(P, S);
+      const tt = t - S.spring;
+      if (tt > B.T * 1.35) return "";
+      const x = B.x0 + B.vx * tt, y = B.y0 - B.vy * tt + B.g * tt * tt / 2;
+      const ang = Math.atan2(-B.vy + B.g * tt, B.vx) * 180 / Math.PI;     // direction of travel
+      const turn = ang + 90 * d;                                          // head along the velocity
+      const j = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...STREAM }), ease(clamp(tt / (B.T * .5))));
+      return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn - (d < 0 ? 180 : 0))} ${f(x)} ${f(y)})">${Fig.render(j, { hair, knock: true })}</g></g>`;
     }
-    // treading water: head and shoulders above the surface, bobbing; waving when asked
-    const s = ease(prog(t, S.up, S.up + .7));
-    const k = hair === "pony" ? 0 : 1.7;
+    // up, then swimming over to the gap between the names, then playing: scooping water at each other
+    const k = d > 0 ? 0 : 1.7;
+    const rise = ease(prog(t, S.up, S.up + .6));
+    const sw = prog(t, S.swim[0], S.swim[1]), swimming = sw > 0 && sw < 1;
+    const x = lerp(P.head, P.meet, travel(sw)) + (sw >= 1 ? Math.sin(t * .45 + k) * E * .015 : 0);
     const bob = Math.sin(t * 2.1 + k) * h * .025;
-    const x = P.head + Math.sin(t * .45 + k) * E * .04;
-    const y = water + lerp(h * 1.12, h * .5, s) + bob;
+    const y = water + lerp(h * 1.12, h * .5, rise) + bob;
+    const facing = swimming ? Math.sign(P.meet - P.head) || d : (t > T.play ? -d : d);   // at play they face each other
+    let p = { x, y, h, dir: facing, ...STAND, l1: [10, 30], l2: [-10, 20], a1: [40 + 10 * Math.sin(t * 2.4 + k + 1), 60], a2: [40 + 10 * Math.sin(t * 2.4 + k), 60], nod: -4 };
+    if (swimming) {
+      // front crawl: the arms wheel over, half a turn apart
+      const c = t * 7;
+      p = { ...p, a1: [90 + 110 * Math.sin(c), 20], a2: [90 + 110 * Math.sin(c + Math.PI), 20], nod: 6 };
+    }
+    const sp = splashPlay(t, d);
+    if (sp.throwing > 0) p = { ...p, a1: [lerp(20, 150, sp.throwing), lerp(40, 10, sp.throwing)], a2: [lerp(10, 120, sp.throwing), 30] };
+    if (sp.hit > 0) p = { ...p, nod: -14 * sp.hit, a1: [60 + 60 * sp.hit, 30], a2: [50 + 70 * sp.hit, 30] };
     const w = waveNow(k);
-    const p = { x, y, h, dir: k ? -1 : 1, ...STAND, l1: [10, 30], l2: [-10, 20], a2: [40 + 10 * Math.sin(t * 2.4 + k), 60],
-      a1: w > 0 ? [lerp(40, 160 + 18 * Math.sin(t * 10), w), lerp(60, 25, w)] : [40 + 10 * Math.sin(t * 2.4 + k + 1), 60], nod: -4 };
+    if (w > 0 && sp.throwing <= 0) p = { ...p, a1: [lerp(40, 160 + 18 * Math.sin(t * 10), w), lerp(60, 25, w)] };
     return `<g clip-path="url(#above-water)">${Fig.render(J(p), { hair, knock: true })}</g>`;
   }
-
+  // playtime: every 1.7 s one of them scoops water at the other, who ducks back laughing
+  function splashPlay(t, d) {
+    if (t < T.play) return { throwing: 0, hit: 0 };
+    const per = 1.7, n = Math.floor((t - T.play) / per), u = (t - T.play) / per - n;
+    const mine = (n % 2 === 0) === (d > 0);
+    const throwing = mine ? Math.sin(clamp(u / .35) * Math.PI) : 0;
+    const hit = !mine ? Math.sin(clamp((u - .35) / .4) * Math.PI) : 0;
+    return { throwing, hit, u, mine };
+  }
+  // the scooped water: drops on little parabolas from one girl to the other (gravity again)
+  function playDrops(t) {
+    if (t < T.play) return "";
+    const per = 1.7, n = Math.floor((t - T.play) / per), u = (t - T.play) / per - n;
+    if (u < .18 || u > .75) return "";
+    const fromA = n % 2 === 0, P = fromA ? G.A : G.B, Q = fromA ? G.B : G.A, E = G.E;
+    const x0 = P.meet + (Q.meet - P.meet) * .15, x1 = Q.meet - (Q.meet - P.meet) * .1, y0 = G.water - E * .05;
+    const s = (u - .18) / .57;
+    let out = "";
+    for (let i = 0; i < 10; i++) {
+      const q = clamp(s * (1.08 - i * .045)), x = lerp(x0, x1, q) + (i - 4.5) * E * .01, y = y0 - E * (.2 + i * .02) * 4 * q * (1 - q);
+      out += `<circle class="drop" cx="${f(x)}" cy="${f(y)}" r="${f(E * (.016 + .006 * (i % 3)))}" opacity="${f(1 - s * .5)}"/>`;
+    }
+    return out;
+  }
+  // solve the jump: peak height H above the hip at take-off, flight time T to the water
+  function ballistic(P, S) {
+    const { E, h, water } = G, hp = P.hp;
+    const x0 = P.to, y0 = hp.y - h * .45, xs = P.splash, ys = water + h * .2;
+    const T = S.enter - S.spring, Hp = E * .16, D = ys - y0;
+    const a = T * T / 2, b = -Math.sqrt(2 * Hp) * T, c = -D;
+    const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), g = s * s;
+    return { x0, y0, T, g, vy: Math.sqrt(2 * g * Hp), vx: (xs - x0) / T, Hp };
+  }
+  // the path traced as she flies, with the equation of the parabola, in the notebook hand
+  function trace(t, P, S) {
+    const tt = t - S.spring, B = ballistic(P, S);
+    if (tt < 0 || tt > B.T + 2.2) return "";
+    const fade = tt < B.T ? 1 : clamp(1 - (tt - B.T) / 2.2);
+    const upto = Math.min(tt, B.T);
+    let d = "";
+    for (let k = 0; k <= 30; k++) { const s = upto * k / 30; d += (k ? "L" : "M") + f(B.x0 + B.vx * s) + "," + f(B.y0 - B.vy * s + B.g * s * s / 2); }
+    const tp = B.vy / B.g, ax = B.x0 + B.vx * tp, ay = B.y0 - B.Hp, E = G.E;
+    let out = `<g class="phys" opacity="${f(fade * .95)}"><path class="arc" d="${d}"/>`;
+    if (tt > tp * .6 && P.dir > 0) out += `<text x="${f(ax + E * .32)}" y="${f(ay + E * .12)}" font-size="${f(E * .1)}">y = x tanθ − gx²/(2v₀²cos²θ)</text>`;
+    if (tt > tp && P.dir > 0) out += `<path class="tick" d="M${f(ax)},${f(ay - E * .03)}v${f(E * .06)}"/><text x="${f(ax - E * .1)}" y="${f(ay - E * .07)}" font-size="${f(E * .085)}">v_y = 0</text>`;
+    return out + "</g>";
+  }
   // a splash where she goes in, then rings spreading out on the water
   function splash(t, x, t0) {
     const { E, water } = G;
@@ -189,9 +261,12 @@
     let s = splash(t, G.A.splash, T.A.enter) + splash(t, G.B.splash, T.B.enter);
     // once they're up, a slow ring now and then around each of them
     for (const [P, S, ph] of [[G.A, T.A, 0], [G.B, T.B, 1.6]]) {
-      if (t > S.up) { const per = 3.4, c = Math.floor((t - S.up - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.head, S.up + ph + n * per, 3.2, .32); }
+      // a wake while swimming, slow rings once they've stopped
+      if (t > S.swim[0] && t < S.swim[1] + .5) { for (let n = 0; n < 5; n++) { const t0 = S.swim[0] + n * .3; if (t0 < S.swim[1]) s += ring(t, lerp(P.head, P.meet, travel(prog(t0, S.swim[0], S.swim[1]))), t0, 1.6, .2); } }
+      if (t > S.swim[1]) { const per = 3.4, c = Math.floor((t - S.swim[1] - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.meet, S.swim[1] + ph + n * per, 3.2, .3); }
     }
-    s += diver(t, T.B, G.B, "bun") + diver(t, T.A, G.A, "pony");
+    s += trace(t, G.A, T.A) + trace(t, G.B, T.B);
+    s += diver(t, T.B, G.B, "bun", T.A) + diver(t, T.A, G.A, "pony", T.B) + playDrops(t);
     scene.innerHTML = s;
   }
 
@@ -205,6 +280,7 @@
   let t0 = 0, raf = 0;
   function tick(now) {
     const t = (now - t0) / 1000;
+    if (t < 0) { scene.innerHTML = ""; raf = requestAnimationFrame(tick); return; }   // waiting for the pen to finish her name
     if (t >= T.end) return finish();
     frame(t);
     raf = requestAnimationFrame(tick);
@@ -227,6 +303,10 @@
     done = false; svg.classList.remove("done");
     cancelAnimationFrame(raf);
     t0 = performance.now();
+    if (document.body.classList.contains("pen")) {          // wait for the pen to finish her name, then start walking
+      t0 = Infinity;
+      document.addEventListener("pen:done", () => { t0 = performance.now() + 250; }, { once: true });
+    }
     raf = requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const g = measure(); if (g) { G = g; if (done) frame(T.end); } });
