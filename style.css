@@ -1161,3 +1161,45 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 :root body .phys-toggle[aria-pressed="true"] i { color: #f0c674; }
 @media (max-width: 640px) { :root body .phys-toggle { font-size: 11px !important; } }
 @media (max-width: 640px) { :root body.home .hero-links { flex-wrap: wrap; justify-content: center; row-gap: 14px; } :root body .phys-toggle { flex-basis: 100%; justify-content: center; } :root body .hero-btn { white-space: nowrap; } }
+/* ===== Dec 20: reading card as an impressionist library in autumn light (preisha's reference painting).
+   Warm plum-to-mahogany room, a slanted sunbeam, brush-stroke texture on the books (colours in site.js INKS).
+   Type follows the site: Instrument Serif titles, Plex Mono labels. ===== */
+.shelf { border-color: rgba(255, 220, 170, .28);
+  background:
+    linear-gradient(180deg, rgba(34, 14, 38, .78) 0, rgba(34, 14, 38, .62) 170px, rgba(34, 14, 38, .2) 300px, rgba(34, 14, 38, .12) 70%, rgba(34, 14, 38, .45)),
+    url("assets/img/library/room.webp?v=1") center top / 100% auto no-repeat,
+    #4a2a4a;
+  box-shadow: 0 30px 60px -30px rgba(10, 4, 4, .7), inset 0 1px 0 rgba(255, 220, 170, .2), inset 0 0 40px rgba(20, 6, 20, .35);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root body .shelf .bt, :root body .shelf .ba, :root body .shelf .shelf-label { text-shadow: 0 1px 12px rgba(20, 6, 20, .7), 0 1px 2px rgba(20, 6, 20, .5); }
+.shelf .open-book::after { background: #9b3a2a; }
+.shelf .pulse { background: #f2b65a; box-shadow: 0 0 0 0 rgba(242, 182, 90, .6); }
+.shelf ol.stack { border-bottom: 5px solid #6b3a22; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.shelf .hb { border-radius: 2px 6px 6px 2px;
+  background:
+    linear-gradient(rgba(255, 240, 210, .16), transparent 40%, rgba(30, 10, 0, .16)),
+    var(--bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 1px 0 rgba(255, 240, 210, .25), 0 3px 5px rgba(20, 6, 10, .45); }
+.shelf .seg { background: rgba(28, 10, 28, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.shelf ol.titles li { border-bottom-color: rgba(255, 214, 150, .14); }
+:root body .shelf .shelf-label, :root body .shelf .shelf-label * { font-family: var(--mono) !important; font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+:root body .shelf .bt, :root body .shelf .bt * { font-family: var(--serif) !important; font-style: italic; font-size: 30px; line-height: 1.08; letter-spacing: -.005em; }
+:root body .shelf .hb .t, :root body .shelf .hb .t *, :root body .shelf ol.titles .t,
+:root body .shelf .rec-opts .t, :root body .shelf .rec-pick .t { font-family: var(--serif) !important; font-style: normal; letter-spacing: 0; }
+:root body .shelf .hb .t { font-size: 18.5px; }
+:root body .shelf ol.titles .t { font-size: 17px; }
+:root body .shelf .ba, :root body .shelf .hb .a, :root body .shelf ol.titles .a,
+:root body .shelf .rec-opts .a, :root body .shelf .rec-pick .a { font-family: var(--mono) !important; font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+:root body .shelf .ba { font-size: 11px; margin-top: 8px; }
+:root body .shelf .hb .a { font-size: 8px; opacity: .75; }
+:root body .shelf ol.titles .a { font-size: 9px; }
+:root body .shelf .seg button { font-family: var(--sans) !important; font-size: 12.5px; }
+:root body .shelf .rec-switch { font-family: var(--mono) !important; font-style: normal; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; }
+:root body .shelf .rec-go, :root body .shelf .rec-cancel, :root body .shelf .rec-edit,
+:root body .shelf .recs .rec-list .from, :root body .shelf .recs .rec-list li.dim,
+:root body .shelf .rec-opts li.typed .t { font-family: var(--serif) !important; font-style: italic; }
+:root body .shelf .rec-send { font-family: var(--mono) !important; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; background: #f0c76a; color: #2a1510; }
+:root body .shelf .hb .t { text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+/* text lists sit on a dark glaze so they read over the bright windows */
+.shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
+.shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
