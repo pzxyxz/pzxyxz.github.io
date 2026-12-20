@@ -483,8 +483,8 @@
 
   /* ───────── art page ───────── */
   const art = $("#art");
-  if (art) { const alts = window.SITE?.artAlt || [];
-    art.innerHTML = (window.SITE?.art || []).map((f, i) => zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")).join(""); }
+  if (art) { const alts = window.SITE?.artAlt || [], caps = window.SITE?.artCap || [];
+    art.innerHTML = (window.SITE?.art || []).map((f, i) => `<figure class="art-fig">${zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")}${caps[i] ? `<figcaption>${esc(caps[i])}</figcaption>` : ""}</figure>`).join(""); }
 
 
   /* ───────── card cover → project hero morph (cross-document view transitions; style in style.css) ─────────

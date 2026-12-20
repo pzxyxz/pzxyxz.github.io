@@ -154,7 +154,7 @@
       SL = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
       const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
-      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth };
+      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
     }
     const J = joints, M = mix;
     const walk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 }; };
@@ -164,8 +164,9 @@
 
     /* ----- iLearn: reading on the foot of the L ----- */
     function read(time) {
-      const { E, base, ink: L } = g, h = g.h * 1.2;
-      const x = L.x + L.w - E * .07, y = base - E * .05;
+      const { E, base, xh } = g, h = g.h * 1.05;
+      // sits on the end of the word (the n), feet hanging past it, so no letter is covered
+      const x = g.wordEnd - E * .1 + SL * xh, y = base - xh;
       const s1 = 20 * Math.sin(time * 2.4), s2 = 20 * Math.sin(time * 2.4 + 2.1);
       const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
       const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };
@@ -187,16 +188,16 @@
       const pop = done < FLOORS ? (part > .66 ? ease((part - .66) / .34) : 0) : 0;
       const top = (done + pop) * fh;                                     // tower height right now
       const topX = sx + SL * top;
-      const sTop = base - xh, sX = T.x + T.w + E * .14 + SL * xh;        // standing spot on the next letter
+      const sTop = base, sX = g.wordEnd + E * .16;                       // stands just past the end of the word
       const cX = T.x - E * .1 + SL * xh;                                 // standing spot on the letter before
       let j, o = { ...KO, hair: "pony" };
       const base0 = { h, dir: 1, ...STAND };
       if (time < B.walk) {
         const x = lerp(SL * xh, cX, ease(time / B.walk));
-        j = J({ ...base0, x, y: sTop, ...walk(Math.PI * x / (h * .34)) });
+        j = J({ ...base0, x, y: base - xh, ...walk(Math.PI * x / (h * .34)) });
       } else if (time < B.down) {
         const u = prog(time, B.walk, B.down);
-        const at = { x: lerp(cX, sx, u), y: lerp(sTop, base, u) - h * .35 * 4 * u * (1 - u) };
+        const at = { x: lerp(cX, sx, u), y: lerp(base - xh, base, u) - h * .35 * 4 * u * (1 - u) };
         j = M(J({ ...base0, ...at }), J({ ...base0, ...at, ...HOP }), Math.sin(Math.PI * u));   // tucks mid-air, lands softly
       } else if (time < B.hopS) {
         const swing = done < FLOORS ? part : 1;
@@ -221,8 +222,7 @@
         const stand = J({ ...base0, dir: -1, x: sX, y: sTop });
         if (time < B.glyph) j = M(stand, beamPose(prog(time, B.beam, B.glyph)), ease(prog(time, B.beam, B.beam + .2)));
         else {
-          const tTopX = sx + SL * H;
-          const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: tTopX + E * .05, y: base - H + E * .02 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
+          const lean = J({ ...base0, dir: -1, x: sX, y: sTop, lean: -4, nod: -6, l1: [10, 4], l2: [-14, 6], a1: { to: { x: g.wordEnd + E * .01, y: base - xh * .9 } }, a2: { to: { x: stand.hip.x + h * .07, y: stand.hip.y - h * .02 }, flip: true } });
           j = M(beamPose(1), lean, ease(prog(time, B.glyph + .2, B.end)));
           if (time > B.end) {
             // done building: she wipes her brow once, then pulls out a little fan and cools off for good, hair blowing

@@ -71,7 +71,18 @@ window.SITE = {
   /* Describe each artwork in one sentence, in the same order as above.
      Screen readers read these aloud to blind visitors. */
   artAlt: [
-    "", "", "", "", "", "", ""
+    "Rutgers Calisthenics logo: two athletes in pink line art on black, one holding a front lever on a bar.",
+    "SWELL logo: a rocket and a cartoon character over pastel puzzle pieces.",
+    "Montgomery TEAMS logo in white and red on navy, with a dashed paper-plane path.",
+    "Pink ink drawing of a jellyfish with long trailing tentacles on white.",
+    "Rutgers Calisthenics badge: two athletes in red and white inside a black circle.",
+    "Painting of two orange and white koi swimming in blue water.",
+    "Gold lion head painted on a dark red canvas."
+  ],
+  /* one short title under each piece, same order */
+  artCap: [
+    "Rutgers Calisthenics logo", "SWELL logo", "Montgomery TEAMS logo", "Jellyfish",
+    "Rutgers Calisthenics badge", "Koi", "Lion"
   ]
 };
 

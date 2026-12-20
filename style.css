@@ -403,7 +403,6 @@ h1 .sig { position: relative; }
 
 /* figures on the page titles (figures.js) */
 .page-title.has-fig { position: relative; }
-.fig-read .ink { margin-right: .3em; }        /* a little room at the foot of the L */
 .fig-build { margin-top: 16px; }
 .deco { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .fig .tool { fill: none; stroke: #c9b8a0; stroke-linecap: round; }
@@ -1086,10 +1085,6 @@ body.home .pond .cluster { top: 0; }
 :root body.home .kicker span { text-shadow: 0 0 10px rgba(6, 14, 40, .85), 0 1px 3px rgba(6, 14, 40, .9); }
 
 /* ===== Dec 20 fixes after the B grade ===== */
-/* selected work: a photo cover fills its tile like the cut-outs do, instead of a small framed box */
-:root body #featured .card-img:not(.object):not(.blank) > img { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; object-fit: cover; border-radius: 0; box-shadow: none; position: absolute; inset: 0; }
-:root body #featured .card-img:not(.object):not(.blank) { background: #050304; }
-:root body #featured a[href$="p=plasma"] .card-img > img { object-position: 0% 50%; }
 /* hero: one clear call to action */
 :root body.home .hero-links { align-items: center; gap: 22px; margin-top: 10px; }
 :root body.home .hero-btn { padding: 11px 24px; border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-decoration: none; text-shadow: none; }
@@ -1113,3 +1108,40 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
   body.home .pond .cluster.l { left: -175px; }
   body.home .pond .cluster.r { right: -200px; }
 }
+
+/* ===== Dec 20 PM, fixes after the B+ grade ===== */
+/* 2. wider desktop: project and art grids get three columns; selected work sits in one row of four */
+@media (min-width: 1000px) {
+  .wrap:has(#project-list), .wrap:has(#art) { max-width: 1040px; }
+  #project-list .cards:not(.feat) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 22px; }
+  .gallery { columns: 3 240px; column-gap: 16px; }
+  :root body.home #featured { width: min(1000px, calc(100vw - 64px)); margin-left: 50%; translate: -50% 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  :root body.home #featured .card-t { font-size: 22px; }
+}
+/* 3. a soft dark band behind the major so it reads over the houses */
+:root body.home .kicker span { display: inline-block; padding: 7px 56px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(8, 18, 46, .62) 18%, rgba(8, 18, 46, .62) 82%, transparent); }
+@media (max-width: 640px) { :root body.home .kicker span { padding: 6px 18px; white-space: nowrap; } :root body.home .kicker, :root body.home .kicker * { letter-spacing: .03em !important; } }
+/* 4. one cover treatment: every image, cut-out or photo, sits at the same size on the same navy tile */
+.card-img.object img { padding: 12% 13% 14%; }
+.cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { max-width: 74%; max-height: 72%; }
+/* 5. small text: bigger and brighter */
+:root body .card-s { font-size: 15px; line-height: 1.4; }
+:root body .d time, :root body .index .date, :root body .index .date * { font-size: 12.5px !important; }
+:root body h2:not(.contact-h), :root body h2:not(.contact-h) *:not(a), :root body .group, :root body .group *, :root body .count, :root body dt, :root body .crumb a { font-size: 12.5px !important; }
+:root body.home .kicker, :root body.home .kicker * { font-size: 13.5px !important; }
+@media (max-width: 640px) { :root body.home .kicker, :root body.home .kicker * { font-size: 11px !important; } :root body .card-s { font-size: 13px; } }
+@media (min-width: 641px) { nav a { font-size: 16px !important; } }
+:root body { --soft: rgba(246, 242, 232, .86); }
+/* 6. art: each piece on a cream mount with a short title */
+.art-fig { margin: 0 0 18px; break-inside: avoid; }
+.art-fig button.zoom { display: block; width: 100%; margin: 0; padding: 12px; background: #efe8d8; border-radius: 14px; box-shadow: 0 16px 30px -16px rgba(4, 10, 30, .7); }
+.art-fig button.zoom img { border-radius: 4px; mix-blend-mode: multiply; }
+.art-fig figcaption { margin-top: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.contrast .art-fig button.zoom { background: #fff; }
+/* 7. iLearn intro on the same frosted panel as project pages */
+body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18px 22px; margin-left: -22px; margin-right: -22px; border-radius: 16px;
+  background: rgba(10, 22, 54, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+@media (max-width: 640px) { body.cover:not(.home) main > .sub:not(:empty) { margin-left: -10px; margin-right: -10px; padding: 14px 14px; } }
+/* bold name: Instrument Serif has one weight, so it is thickened with a stroke in its own colour */
+:root body.home h1 .sig { -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
