@@ -609,7 +609,7 @@
       { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
       { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
       { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
-      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
+      { at: [1400, 806], off: [40, 16], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
       { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
       { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
       { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
@@ -621,7 +621,7 @@
       { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
       { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
       { at: [500, 1055], off: [12, 6], ink: "chalk", rot: -2, c: "how fast tools wear", lines: ["VT<sup>n</sup> = C"] },
-      { at: [1670, 754], off: [50, -40], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)"] },
+      { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];
@@ -670,6 +670,21 @@
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
+    // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
+    // into the boats layer, then sit the hull's waterline a little below it (nearer boats lower)
+    {
+      const bl = sc.querySelector(".boats"), WL = { b1: [818, .88], b2: [800, .88], b3: [791, .84] };
+      const seat = () => {
+        const w = bl.offsetWidth, h = bl.offsetHeight; if (!w) return;
+        const k = Math.max(w / 2400, h / 1350), oy = (h - 1350 * k) * .58;
+        bl.querySelectorAll(".boat").forEach(b => {
+          const [y, f] = WL[[...b.classList].find(c => WL[c])] || [800, .88], im = b.querySelector("img");
+          b.style.top = `${(oy + y * k - im.offsetHeight * f).toFixed(1)}px`;
+        });
+      };
+      bl.querySelectorAll("img").forEach(i => i.complete || i.addEventListener("load", seat, { once: true }));
+      addEventListener("resize", seat); requestAnimationFrame(seat); setTimeout(seat, 600);
+    }
     // calm intro: the notes stay hidden while the pen writes and the girls dive, then appear one at a time
     {
       const q = location.search, skip = /[?&](dive-t|koi-t|fig-t)=/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches;
