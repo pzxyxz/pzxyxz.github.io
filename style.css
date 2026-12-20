@@ -565,11 +565,11 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
          (widely spaced caps, for headings + labels), Newsreader (reading)
    ===================================================================== */
 :root {
-  --cover: #10343d;  --deep: #0c2a32;  --paper: #f2e9d4;
+  --cover: #1f427e;  --deep: #16305f;  --paper: #f2e9d4;
   --ink: #f6efdc;  --text: #ece4ce;  --soft: #d3cbb3;  --label: #f0c674;
   --rule: rgba(246, 239, 220, .16);  --pill: rgba(246, 239, 220, .12);
   --brick: #b8382a;  --marigold: #e9a63a;
-  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #2a6b70, #0f3340);
+  --water: radial-gradient(50% 22% at 50% 92%, rgba(230, 244, 240, .14), transparent 70%), radial-gradient(75% 120% at 50% 38%, #3c6db2, #1a3768);
   --serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
   --sans:  "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
   --slab:  "Cormorant Garamond", Garamond, Georgia, serif;   /* the name + titles */
@@ -586,17 +586,11 @@ a:hover { text-decoration-color: var(--label); }
 
 /* the pond: deep blue-green water, lit unevenly like the koi pond, with lily pads,
    koi and white flowers drawn at the top corners */
-html:has(body.cover) {
-  background-color: #10343d;
-  background-image:
-    radial-gradient(55% 45% at 18% 0%, rgba(40, 122, 124, .85), transparent 70%),
-    radial-gradient(45% 40% at 88% 6%, rgba(34, 108, 128, .8), transparent 70%),
-    radial-gradient(60% 50% at 55% 45%, rgba(22, 80, 100, .7), transparent 75%),
-    radial-gradient(55% 45% at 6% 75%, rgba(34, 92, 74, .7), transparent 70%),
-    radial-gradient(55% 45% at 96% 88%, rgba(26, 64, 104, .75), transparent 70%),
-    linear-gradient(180deg, #123a44, #0e2e3a);
-  background-attachment: fixed;
-}
+html:has(body.cover) { background: #1f427e; }
+/* the painted water sits on its own fixed layer (iOS ignores background-attachment: fixed) */
+.water-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp") center / cover no-repeat; }
+.contrast .water-bg { display: none; }
 body.cover { position: relative; background: transparent; }
 body.cover::before { opacity: .45; mix-blend-mode: soft-light;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 240px 240px; }
@@ -610,8 +604,9 @@ body.cover::before { opacity: .45; mix-blend-mode: soft-light;
 .pond .art { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
 .pond .lotus, .pond .bud { position: absolute; height: auto; transform-origin: 50% 80%; animation: bob 6s ease-in-out infinite alternate; }
 .pond .bud { animation-duration: 4.5s; }
-.pond .koi { position: absolute; left: 0; top: 0; width: 34px; offset-rotate: auto 90deg; opacity: .92;
-  animation: swim 40s linear infinite, wag 1.3s ease-in-out infinite alternate; filter: drop-shadow(4px 8px 4px rgba(2, 20, 26, .35)); }
+.koi-pond { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+.contrast .koi-pond { display: none; }
+.pond .art { filter: hue-rotate(-30deg) saturate(.8) brightness(1.07); }
 .pond .rip { position: absolute; width: 90px; height: 22px; margin: -11px 0 0 -45px; border: 1.2px solid rgba(230, 244, 240, .5); border-radius: 50%;
   opacity: 0; animation: rip 6.5s ease-out infinite; }
 .caustics { position: fixed; inset: -12%; z-index: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
@@ -685,8 +680,8 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 }
 
 /* ---------- surfaces: everything that was navy is pond water now ---------- */
-.photo, .photo.cutout { background: linear-gradient(160deg, #2b6a72, #0b2630 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
-.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #0f3340; }
+.photo, .photo.cutout { background: linear-gradient(160deg, #3a6aae, #142c58 75%); box-shadow: 0 12px 30px rgba(20, 24, 16, .4), inset 0 0 0 1px rgba(246, 239, 220, .12); }
+.card-img, .hero-img, .figs img, .figs video, .hero-video video { background: #1a3768; }
 .card-img.object, .hero-img.object, .cards.framed .card-img:not(.object), .card-img.blank { background: var(--water); }
 .card-img.object img, .hero-img.object img, .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: drop-shadow(0 14px 18px rgba(16, 22, 14, .45)); }
 .cards.framed .card-img:not(.object):not(.blank) > img, .cards.framed .card-img:not(.object):not(.blank) > video { filter: none; box-shadow: 0 14px 24px rgba(16, 22, 14, .45); }
@@ -697,7 +692,7 @@ h1 .sig { font-size: 96px; text-transform: lowercase; padding-bottom: .06em; wor
 .paths button, .a11y-panel button, .a11y-btn, .viewer-close { border-color: rgba(246, 239, 220, .35); }
 .paths button:hover, .a11y-panel button:hover, .a11y-btn:hover { border-color: var(--ink); }
 .paths button[aria-pressed="true"], .a11y-panel button[aria-pressed="true"], .a11y-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #2a2a22; }
-.viewer { background: rgba(6, 26, 32, .96); }
+.viewer { background: rgba(10, 22, 48, .96); }
 .skip { background: var(--ink); color: #2a2a22; }
 .group::before { background: color-mix(in srgb, var(--cover) 88%, transparent); }
 .shelf { background: linear-gradient(180deg, rgba(246, 239, 220, .07), rgba(246, 239, 220, .025)); border-color: rgba(246, 239, 220, .14); }
@@ -796,12 +791,12 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 /* circle portrait on the left; the name starts just behind it */
 .photo.cutout.pond-pfp { float: left; position: relative; z-index: 3; width: 232px; height: 232px; translate: none;
   margin: 30px 36px 12px 0; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
-  background: radial-gradient(circle at 50% 38%, #3f8a8c, #1d5660 58%, #0f3640);
-  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(4, 22, 28, .45);
+  background: radial-gradient(circle at 50% 38%, #5a88c6, #2b5596 58%, #17336a);
+  box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 7px rgba(246, 239, 220, .06), 0 18px 40px rgba(6, 16, 40, .45);
   -webkit-mask-image: none; mask-image: none; filter: none; }
 .home .kicker, .home h1, .home .sub, .home .hero-links { padding-left: 4px; }
 @media (min-width: 641px) { .home .hero-links { padding-left: 272px; } }
 .home .work-head { clear: both; }
-@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(4, 22, 28, .45); } }
+@media (max-width: 640px) { .photo.cutout.pond-pfp { width: 92px; height: 92px; margin: 4px 12px 8px 0; box-shadow: 0 0 0 1px rgba(246, 239, 220, .35), 0 0 0 4px rgba(246, 239, 220, .06), 0 10px 24px rgba(6, 16, 40, .45); } }
 .home h1 svg.dive { z-index: 4; }   /* the girls tread water in front of her */
 @media (max-width: 640px) { .home .kicker { white-space: nowrap; letter-spacing: .2em; } }

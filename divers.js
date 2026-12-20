@@ -64,7 +64,7 @@
     const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
     const edge = hp.x1 - E * 0.06;                        // where she stands to dive, right at the h's shoulder
     const A = { from: plats[0].x0 - E * 0.25, to: edge, splash: edge + E * 0.62, head: edge + E * 0.72 };
-    const B = { from: plats[0].x0 - E * 0.55, to: edge - E * 0.02, splash: edge + E * 0.82, head: edge + E * 1.08 };
+    const B = { from: plats[0].x0 - E * 0.55, wait: edge - E * 0.62, to: edge - E * 0.02, splash: edge + E * 0.82, head: edge + E * 1.08 };   // B waits a step back until A is in
     waterRect.setAttribute("height", 4000 + water);
     return { E, base, plats, hp, h, water, A, B };
   }
@@ -89,8 +89,8 @@
   /* ---------- 3. timeline (seconds) ---------- */
   const T = {
     A: { walk: [0, 2.6], ready: 2.75, spring: 3.25, enter: 3.95, up: 5.5 },
-    B: { walk: [0.45, 3.5], ready: 3.65, spring: 4.15, enter: 4.85, up: 6.2 },
-    end: 7.2
+    B: { walk: [0.45, 2.9], walk2: [4.3, 4.9], ready: 5.0, spring: 5.5, enter: 6.2, up: 7.4 },
+    end: 8.4
   };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -117,11 +117,21 @@
     const { E, h, water, hp } = G;
     // walking in along the letters to the top of the h
     if (t < S.ready) {
-      const u = travel(prog(t, S.walk[0], S.walk[1]));
-      const x = lerp(P.from, P.to, u), g = ground(x);
-      const moving = t > S.walk[0] && t < S.walk[1];
-      const ph = (x - P.from) / (E * .2);
+      // B walks to a spot a step back, waits (watching A go), then steps up to the edge herself
+      const two = S.walk2 && P.wait != null;
+      let x, moving, from = P.from;
+      if (two && t >= S.walk[1]) {
+        const u = travel(prog(t, S.walk2[0], S.walk2[1]));
+        x = lerp(P.wait, P.to, u); moving = t > S.walk2[0] && t < S.walk2[1]; from = P.wait;
+      } else {
+        const u = travel(prog(t, S.walk[0], S.walk[1]));
+        x = lerp(P.from, two ? P.wait : P.to, u); moving = t > S.walk[0] && t < S.walk[1];
+      }
+      const g = ground(x);
+      const ph = (x - from) / (E * .2);
+      const cheer = two && t > T.A.enter - .1 && t < S.walk2[0] ? Math.sin(clamp((t - T.A.enter + .1) / 1.2) * Math.PI) : 0;   // she claps for A's dive
       let p = { x, y: g.y, h, dir: 1, ...(moving ? walkPose(ph) : STAND) };
+      if (cheer > 0) p = { ...p, a1: [lerp(6, 150, cheer) + 8 * Math.sin(t * 14), 10], a2: [lerp(-5, 140, cheer) - 8 * Math.sin(t * 14), 10] };
       if (g.air) p = { ...p, ...Object.fromEntries(Object.entries(HOP).map(([k, v]) => [k, Array.isArray(v) ? v.map((a, i) => lerp(p[k] ? p[k][i] : 0, a, g.k)) : lerp(p[k] || 0, v, g.k)])) };
       const op = clamp((x - (G.plats[0].x0 - E * .3)) / (E * .25));
       return Fig.render(J(p), { hair, op, knock: true });

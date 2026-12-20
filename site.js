@@ -567,28 +567,269 @@
 
 })();
 
-/* ---------- the pond (cover pages): lily pads that sway, lotus that bob, koi that swim, rings on the water ---------- */
+/* ---------- the pond (cover pages): lily pads that sway, lotus that bob ---------- */
 (() => {
   if (!document.body.classList.contains("cover")) return;
-  const koi = (kind, path, dur, delay) => `<img class="koi" src="assets/img/koi-${kind}.svg" alt="" style="offset-path:path('${path}');animation-duration:${dur}s,1.3s;animation-delay:${delay}s,0s">`;
-  const rip = (x, y, d) => `<i class="rip" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`;
   const pond = document.createElement("div");
   pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
   pond.innerHTML = `<div class="cluster l">
-      ${rip(250, 300, 0)}${rip(120, 520, 3.1)}
-      ${koi("ogon", "M300 560 C 200 600, 80 560, 120 460 S 330 380, 300 250 S 120 120, 220 60 S 420 200, 360 400 S 380 520, 300 560", 46, -12)}
       <img class="art" src="assets/img/pond-l.svg" alt="">
       <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:195px;top:118px;width:40px">
       <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:58px;top:262px;width:112px;animation-delay:-2s">
     </div>
     <div class="cluster r">
-      ${rip(200, 250, 1.2)}${rip(330, 560, 4.4)}
-      ${koi("kohaku", "M220 440 C 120 380, 120 230, 200 170 S 400 140, 360 300 S 300 560, 220 440", 38, 0)}
-      ${koi("ogon", "M120 300 C 60 200, 160 80, 260 110 S 280 330, 180 360 S 160 360, 120 300", 30, -9)}
       <img class="art" src="assets/img/pond-r.svg" alt="">
       <img class="bud" src="assets/img/lotus-bud.svg" alt="" style="left:140px;top:62px;width:42px;animation-delay:-1s">
       <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
     </div>`;
   document.body.prepend(pond);
-  document.body.insertAdjacentHTML("afterbegin", `<div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
+  const cv = document.createElement("canvas");
+  cv.className = "koi-pond"; cv.setAttribute("aria-hidden", "true");
+  document.body.prepend(cv);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="water-bg" aria-hidden="true"></div><div class="caustics" aria-hidden="true"></div><div class="caustics two" aria-hidden="true"></div>`);
+  koiPond(cv);
 })();
+
+/* ---------- koi, swimming the way koi do ----------
+   Each fish is a spine of points. A travelling wave runs from head to tail, small at the head and
+   big at the tail (carangiform swimming), so the head barely moves and the tail does the work.
+   They swim in bursts: a few strong tail beats, then a long glide with the tail almost still while
+   drag slows them down. When they turn, the whole body bends into a C first. They drift up and
+   down in the water (deeper = fainter and bluer, shadow further away), and when one comes up to
+   the surface it leaves rings that spread at a steady speed and fade as they grow, like real ripples.
+   They keep to the margins and slip under the lily pads; the text column stays clear. */
+function koiPond(cv) {
+  const ctx = cv.getContext("2d");
+  const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+  let W = 0, H = 0, dpr = 1, colL = 0, colR = 0, fish = [], rings = [], last = 0, raf = 0;
+  const KINDS = [
+    { body: "#f3ede2", belly: "#fffaf0", spots: "#d4432a", fin: "rgba(246,240,228,.62)" },          // kohaku
+    { body: "#f2b13f", belly: "#ffd57a", spots: null,      fin: "rgba(250,196,96,.5)" },            // ogon
+    { body: "#f1ebe0", belly: "#fffaf0", spots: "#cf3b26", fin: "rgba(246,240,228,.62)", tancho: true },
+    { body: "#ec7a2c", belly: "#f59a50", spots: null, fin: "rgba(240,140,70,.5)" },            // orange with white
+    { body: "#f3ede2", belly: "#fffaf0", spots: "#d4432a", fin: "rgba(246,240,228,.62)" },
+  ];
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const m = document.querySelector("main") || document.body, r = m.getBoundingClientRect();
+    colL = r.left - 28; colR = r.right + 28;
+    if (colL < 110) { colL = W * .5; colR = W * .5; }      // phones: no margins to keep to, they go anywhere (and stay faint)
+  }
+  function spawn(i) {
+    const left = i % 2 === 0, narrow = colL === colR;
+    const x = narrow ? rnd(20, W - 20) : left ? rnd(20, Math.max(40, colL - 20)) : rnd(Math.min(W - 40, colR + 20), W - 20);
+    const L = (W < 700 ? 40 : 74) * rnd(.85, 1.15);
+    const k = KINDS[i % KINDS.length];
+    const spots = [];
+    if (k.spots && !k.tancho) for (let n = 0; n < 2 + (i % 2); n++) spots.push({ s: .14 + n * .2 + rnd(0, .08), o: rnd(-.5, .5), r: rnd(.055, .085), sq: rnd(1.3, 2.1) });
+    if (k.tancho) spots.push({ s: .1, o: 0, r: .05, sq: 1 });
+    return { x, y: rnd(60, H - 60), a: rnd(0, TAU), v: rnd(12, 24), L, k, spots, ph: rnd(0, TAU), amp: .06, turn: 0, want: rnd(0, TAU),
+             mode: "glide", left: rnd(0, 2), d: rnd(.2, .8), dGoal: rnd(.1, .9), home: narrow ? null : left ? "l" : "r", fin: rnd(0, TAU) };
+  }
+  function init() {
+    size();
+    const n = colL === colR ? 2 : W > 1500 ? 6 : 5;
+    fish = Array.from({ length: n }, (_, i) => spawn(i));
+  }
+  const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
+  function step(f, dt) {
+    // where it wants to go: a slow wander, pushed away from walls, the text column and other fish
+    f.want += rnd(-1, 1) * .9 * dt;
+    let px = Math.cos(f.want), py = Math.sin(f.want);
+    const m = 70;
+    if (f.x < m) px += (m - f.x) / m * 2.5;
+    if (f.x > W - m) px -= (f.x - (W - m)) / m * 2.5;
+    if (f.y < m) py += (m - f.y) / m * 2.5;
+    if (f.y > H - m) py -= (f.y - (H - m)) / m * 2.5;
+    if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
+    if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
+    for (const g of fish) if (g !== f) {
+      const dx = f.x - g.x, dy = f.y - g.y, d2 = dx * dx + dy * dy, R = (f.L + g.L) * .9;
+      if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2); px += dx / d * (R - d) / R * 1.5; py += dy / d * (R - d) / R * 1.5; }
+    }
+    const goal = Math.atan2(py, px);
+    f.want += angDiff(f.want, goal) * Math.min(1, dt * 1.2);
+    // turning: limited turn rate, smoothed, so the body has time to bend
+    const need = angDiff(f.a, goal);
+    const maxTurn = .5 + f.v / f.L * 1.4;
+    f.turn += (Math.max(-maxTurn, Math.min(maxTurn, need * 1.6)) - f.turn) * Math.min(1, dt * 2.5);
+    f.a += f.turn * dt;
+    // burst and glide
+    f.left -= dt;
+    if (f.left <= 0) {
+      if (f.mode === "glide") { f.mode = "burst"; f.left = rnd(.7, 1.6) * (Math.abs(need) > 1.2 ? 1.3 : 1); f.push = rnd(28, 46) * (f.L / 58); }
+      else { f.mode = "glide"; f.left = rnd(1.6, 4.2); }
+    }
+    if (f.mode === "burst") { f.v += (f.push - f.v) * dt * 1.6; f.amp += (.13 - f.amp) * dt * 4; }
+    else { f.v -= f.v * .32 * dt; f.amp += (.035 - f.amp) * dt * 1.5; }
+    f.v = Math.max(6, f.v);
+    const freq = f.mode === "burst" ? 1.6 + f.v / f.L * 1.2 : .9;          // tail beats per second
+    f.ph += TAU * freq * dt;
+    f.fin += TAU * (f.mode === "burst" ? .4 : 1.1) * dt;                   // pectoral fins scull while gliding
+    f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+    // up and down in the water; a gulp at the surface leaves rings
+    if (Math.random() < dt * .08) f.dGoal = Math.random() < .35 ? 0 : rnd(.2, .95);
+    f.d += (f.dGoal - f.d) * dt * .25;
+    if (f.d < .06 && Math.random() < dt * .7) {
+      const hx = f.x + Math.cos(f.a) * f.L * .06, hy = f.y + Math.sin(f.a) * f.L * .06;
+      rings.push({ x: hx, y: hy, t: 0, s: .9, life: 3.6 });
+      f.dGoal = rnd(.3, .9);
+    }
+  }
+
+  // the spine, head first, in screen space
+  function spine(f) {
+    const N = 22, pts = [], A = f.amp * f.L;
+    for (let i = 0; i < N; i++) {
+      const s = i / (N - 1);
+      const env = (.12 + s * s) / 1.12;
+      const lat = A * env * Math.sin(f.ph - s * TAU * .85) - A * .12 * Math.sin(f.ph) * (1 - s)   // the wave, and the head's small recoil
+                + f.turn * f.L * .32 * s * s;                                                        // the C-bend into a turn
+      const bx = -s * f.L, by = lat;
+      pts.push([f.x + Math.cos(f.a) * bx - Math.sin(f.a) * by, f.y + Math.sin(f.a) * bx + Math.cos(f.a) * by]);
+    }
+    return pts;
+  }
+  // half-width along the body (top view): a rounded nose, widest just behind the head, a slim tail stalk
+  const width = s => s < .3 ? .118 * Math.sqrt(Math.max(0, 1 - ((s - .3) / .3) ** 2)) : s < .84 ? .118 - (s - .3) / .54 * .088 : .03 - (s - .84) * .08;
+  function outline(f, pts) {
+    const N = pts.length, L = [], R = [];
+    for (let i = 0; i < N; i++) {
+      const p = pts[i], q = pts[Math.min(N - 1, i + 1)], o = pts[Math.max(0, i - 1)];
+      let tx = q[0] - o[0], ty = q[1] - o[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const w = Math.max(.002, width(i / (N - 1))) * f.L;
+      L.push([p[0] - ty * w, p[1] + tx * w]); R.push([p[0] + ty * w, p[1] - tx * w]);
+    }
+    return { L, R };
+  }
+  function bodyPath(o) {
+    // a smooth curve through the outline points (midpoint quadratics), so the nose is round, not cut off
+    const P = o.L.concat(o.R.slice().reverse());
+    ctx.beginPath();
+    const m0 = [(P[0][0] + P[P.length - 1][0]) / 2, (P[0][1] + P[P.length - 1][1]) / 2];
+    ctx.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i], q = P[(i + 1) % P.length];
+      ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    }
+    ctx.closePath();
+  }
+  // a soft fan-shaped fin from (cx, cy), pointing along ang
+  function fin(cx, cy, ang, len, wid, curl = 0) {
+    const tip = [cx + Math.cos(ang) * len, cy + Math.sin(ang) * len];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.bezierCurveTo(cx + Math.cos(ang - wid) * len * .55, cy + Math.sin(ang - wid) * len * .55,
+                      tip[0] + Math.cos(ang - wid * 1.6 + curl) * len * .25, tip[1] + Math.sin(ang - wid * 1.6 + curl) * len * .25, tip[0], tip[1]);
+    ctx.bezierCurveTo(tip[0] + Math.cos(ang + wid * 1.2 + curl) * len * .2, tip[1] + Math.sin(ang + wid * 1.2 + curl) * len * .2,
+                      cx + Math.cos(ang + wid * .5) * len * .5, cy + Math.sin(ang + wid * .5) * len * .5, cx, cy);
+    ctx.fill();
+  }
+  function drawFish(f, faint) {
+    const pts = spine(f), o = outline(f, pts), N = pts.length, k = f.k;
+    const alpha = (.97 - f.d * .35) * faint;
+    const tail = pts[N - 1], pre = pts[N - 3];
+    const ta = Math.atan2(tail[1] - pre[1], tail[0] - pre[0]);
+    // shadow on the bottom, further away the higher the fish swims
+    const sh = 4 + (1 - f.d) * 8;
+    ctx.save();
+    ctx.globalAlpha = .16 * alpha; ctx.fillStyle = "#06102a";
+    ctx.translate(sh * .6, sh); bodyPath(o); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // fins first (under the body): pectorals scull, the tail fin trails the last bend
+    ctx.fillStyle = k.fin;
+    const hd = Math.atan2(pts[6][1] - pts[4][1], pts[6][0] - pts[4][0]);      // pointing tailward at the fins
+    const sc = f.mode === "burst" ? .15 : .55 + .35 * Math.sin(f.fin);          // tucked in a burst, sculling in a glide
+    const pi = Math.round(.2 * (N - 1));
+    fin(o.L[pi][0], o.L[pi][1], hd - .55 - .7 * sc, f.L * .2, .75, -.35);
+    fin(o.R[pi][0], o.R[pi][1], hd + .55 + .7 * sc, f.L * .2, .75, .35);
+    const vi = Math.round(.62 * (N - 1));                                        // small pelvic fins
+    fin(o.L[vi][0], o.L[vi][1], hd - .5, f.L * .08, .5);
+    fin(o.R[vi][0], o.R[vi][1], hd + .5, f.L * .08, .5);
+    // the tail fin lags the body wave, so it sweeps and trails behind each beat
+    const flick = Math.sin(f.ph - 1.6) * .45 * (f.amp / .13) + f.turn * .15;
+    const tl = f.L * .3;
+    fin(tail[0], tail[1], ta - .3 + flick, tl, .6, .35);
+    fin(tail[0], tail[1], ta + .3 + flick * 1.1, tl, .6, -.35);
+    // body
+    const g = ctx.createLinearGradient(o.L[4][0], o.L[4][1], o.R[4][0], o.R[4][1]);
+    g.addColorStop(0, k.body); g.addColorStop(.5, k.belly); g.addColorStop(1, k.body);
+    ctx.fillStyle = g; bodyPath(o); ctx.fill();
+    // markings, clipped to the body, laid along the spine
+    if (f.spots.length) {
+      ctx.save(); bodyPath(o); ctx.clip();
+      ctx.fillStyle = k.spots;
+      for (const s of f.spots) {
+        const i = Math.round(s.s * (N - 1)), p = pts[i], q = pts[Math.min(N - 1, i + 1)];
+        const ang = Math.atan2(q[1] - p[1], q[0] - p[0]), w = width(s.s) * f.L;
+        ctx.beginPath();
+        ctx.ellipse(p[0] - Math.sin(ang) * w * s.o, p[1] + Math.cos(ang) * w * s.o, s.r * f.L * s.sq, s.r * f.L, ang, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // a soft highlight down the back, and the dorsal fin as a darker line
+    ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = f.L * .03; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(pts[2][0], pts[2][1]); for (let i = 3; i < 11; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+    // deeper fish take on the colour of the water
+    if (f.d > .05) { ctx.globalAlpha = alpha * f.d * .32; ctx.fillStyle = "#1f427e"; bodyPath(o); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawRings(dt) {
+    for (const r of rings) {
+      r.t += dt;
+      const u = r.t / r.life;
+      for (let n = 0; n < 3; n++) {
+        const age = r.t - n * .28;
+        if (age <= 0) continue;
+        const rad = 3 + age * 22;                                   // steady speed outward
+        const a = r.s * (1 - u) * (1 - u) * (1 - n * .3) / Math.sqrt(1 + rad / 30);   // and weaker as they spread
+        if (a <= .01) continue;
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(222,234,250,${a * .7})`;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * .94, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = `rgba(8,20,52,${a * .45})`;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, Math.max(1, rad - 2.2), Math.max(1, rad - 2.2) * .94, 0, 0, TAU); ctx.stroke();
+      }
+    }
+    rings = rings.filter(r => r.t < r.life);
+  }
+  function draw(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const faint = colL === colR ? .5 : 1;
+    fish.slice().sort((a, b) => b.d - a.d).forEach(f => drawFish(f, faint));
+    // now and then something touches the surface out in the margins
+    if (dt && Math.random() < dt * .12) {
+      const left = Math.random() < .5 && colL > 120;
+      rings.push({ x: colL === colR ? rnd(20, W - 20) : left ? rnd(30, colL - 30) : rnd(colR + 30, W - 30), y: rnd(40, H - 40), t: 0, s: .55, life: 3 });
+    }
+    drawRings(dt);
+  }
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    for (const f of fish) step(f, dt);
+    draw(dt);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    cancelAnimationFrame(raf);
+    if (calm()) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(0); return; }
+    last = performance.now(); raf = requestAnimationFrame(tick);
+  }
+  init();
+  // warm up so they're already mid-swim when the page appears
+  for (let i = 0; i < 120; i++) fish.forEach(f => step(f, 1 / 30));
+  start();
+  let rz = 0;
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { const oldW = W; size(); if (Math.abs(W - oldW) > 80) init(); if (calm()) draw(0); }, 150); });
+  document.addEventListener("a11y:change", start);
+  const t = new URLSearchParams(location.search).get("koi-t");
+  if (t) { cancelAnimationFrame(raf); for (let i = 0; i < +t * 30; i++) fish.forEach(f => step(f, 1 / 30)); draw(0); }
+}
