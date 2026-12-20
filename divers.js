@@ -145,14 +145,18 @@
       const j = u < .55 ? M(j0, j1, ease(u / .55)) : M(j1, j2, ease((u - .55) / .45));
       return Fig.render(j, { hair, knock: true });
     }
-    // the dive: an arc out and down, turning head first, gone under the surface
+    // the dive: a real projectile. She leaves the h with velocity (vx, -vy); gravity g pulls her down:
+    //   x(t) = x0 + vx t,  y(t) = y0 - vy t + g t^2 / 2     ->  a parabola
+    // g, vy and vx are solved so she peaks H above the take-off and enters the water at the splash point
+    // after the flight time T. Her body turns to follow her velocity, so she goes in head first.
     if (t < S.up) {
-      const u = prog(t, S.spring, S.enter) * 1.45;       // keeps going past the surface so she disappears under it
-      if (u > 1.45) return "";
-      const hip0 = { x: P.to, y: hp.y - h * .45 };
-      const x = lerp(hip0.x, P.splash, u), y = lerp(hip0.y, water + h * .2, u) - E * .42 * 4 * u * (1 - u);
-      const turn = 175 * ease(clamp(u / 1.05));
-      const j = M(J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...STREAM }), ease(clamp(u * 2)));
+      const B = ballistic(P, S);
+      const tt = t - S.spring;
+      if (tt > B.T * 1.35) return "";
+      const x = B.x0 + B.vx * tt, y = B.y0 - B.vy * tt + B.g * tt * tt / 2;
+      const ang = Math.atan2(-B.vy + B.g * tt, B.vx) * 180 / Math.PI;     // direction of travel
+      const turn = ang + 90;                                              // head along the velocity
+      const j = M(J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: 1, anchor: "hip", seat: 0, ...STREAM }), ease(clamp(tt / (B.T * .5))));
       return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn)} ${f(x)} ${f(y)})">${Fig.render(j, { hair, knock: true })}</g></g>`;
     }
     // treading water: head and shoulders above the surface, bobbing; waving when asked
@@ -167,6 +171,29 @@
     return `<g clip-path="url(#above-water)">${Fig.render(J(p), { hair, knock: true })}</g>`;
   }
 
+  // solve the jump: peak height H above the hip at take-off, flight time T to the water
+  function ballistic(P, S) {
+    const { E, h, water, hp } = G;
+    const x0 = P.to, y0 = hp.y - h * .45, xs = P.splash, ys = water + h * .2;
+    const T = S.enter - S.spring, Hp = E * .16, D = ys - y0;
+    const a = T * T / 2, b = -Math.sqrt(2 * Hp) * T, c = -D;
+    const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), g = s * s;
+    return { x0, y0, T, g, vy: Math.sqrt(2 * g * Hp), vx: (xs - x0) / T, Hp };
+  }
+  // the path traced as she flies, with the equation of the parabola, in the notebook hand
+  function trace(t, P, S) {
+    const tt = t - S.spring, B = ballistic(P, S);
+    if (tt < 0 || tt > B.T + 2.2) return "";
+    const fade = tt < B.T ? 1 : clamp(1 - (tt - B.T) / 2.2);
+    const upto = Math.min(tt, B.T);
+    let d = "";
+    for (let k = 0; k <= 30; k++) { const s = upto * k / 30; d += (k ? "L" : "M") + f(B.x0 + B.vx * s) + "," + f(B.y0 - B.vy * s + B.g * s * s / 2); }
+    const tp = B.vy / B.g, ax = B.x0 + B.vx * tp, ay = B.y0 - B.Hp, E = G.E;
+    let out = `<g class="phys" opacity="${f(fade * .95)}"><path class="arc" d="${d}"/>`;
+    if (tt > tp * .6) out += `<text x="${f(ax + E * .32)}" y="${f(ay + E * .12)}" font-size="${f(E * .1)}">y = x tanθ − gx²/(2v₀²cos²θ)</text>`;
+    if (tt > tp) out += `<path class="tick" d="M${f(ax)},${f(ay - E * .03)}v${f(E * .06)}"/><text x="${f(ax - E * .1)}" y="${f(ay - E * .07)}" font-size="${f(E * .085)}">v_y = 0</text>`;
+    return out + "</g>";
+  }
   // a splash where she goes in, then rings spreading out on the water
   function splash(t, x, t0) {
     const { E, water } = G;
@@ -201,6 +228,7 @@
     for (const [P, S, ph] of [[G.A, T.A, 0], [G.B, T.B, 1.6]]) {
       if (t > S.up) { const per = 3.4, c = Math.floor((t - S.up - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.head, S.up + ph + n * per, 3.2, .32); }
     }
+    s += trace(t, G.A, T.A) + trace(t, G.B, T.B);
     s += diver(t, T.B, G.B, "bun") + diver(t, T.A, G.A, "pony");
     scene.innerHTML = s;
   }
@@ -237,7 +265,11 @@
   function play() {
     done = false; svg.classList.remove("done");
     cancelAnimationFrame(raf);
-    t0 = performance.now() + (document.body.classList.contains("pen") ? 2700 : 0);
+    t0 = performance.now();
+    if (document.body.classList.contains("pen")) {          // wait for the pen to finish her name, then start walking
+      t0 = Infinity;
+      document.addEventListener("pen:done", () => { t0 = performance.now() + 250; }, { once: true });
+    }
     raf = requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const g = measure(); if (g) { G = g; if (done) frame(T.end); } });

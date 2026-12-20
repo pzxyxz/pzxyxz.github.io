@@ -595,6 +595,54 @@
          <div class="boat b3"><img src="assets/img/scene/shikara.webp" alt=""><img class="refl" src="assets/img/scene/shikara.webp" alt=""></div>
        </div>` + L("shore", .5);
     document.body.prepend(sc);
+    // physics notes, hand-written over the painting like the equations on a well-used textbook
+    // [x, y] in the painting (2400 x 1350), label offset [dx, dy] in px, ink, lines
+    const NOTES = [
+      [[930, 300], [-40, -78], "ink", ["H₂O(l) → H₂O(g)", "ΔH_vap ≈ 40.7 kJ/mol", "cools to T_dew → cloud"]],
+      [[2150, 205], [-290, 2], "chalk", ["sunlight: q = σT⁴ → evaporation"]],
+      [[700, 330], [70, -26], "ink", ["U = mgh", "uplift stores it, erosion spends it"]],
+      [[1720, 575], [30, -64], "ink", ["dT/dz ≈ −6.5 K/km", "so the peaks keep their snow"]],
+      [[170, 420], [26, -96], "chalk", ["6CO₂ + 6H₂O —hν→", "C₆H₁₂O₆ + 6O₂"]],
+      [[1400, 770], [44, 40], "chalk", ["F_b = ρ_w g V_disp", "it floats: F_b = mg"]],
+      [[520, 900], [-60, 30], "chalk", ["reflection: θᵢ = θᵣ"]],
+      [[1900, 930], [-150, 30], "chalk", ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u", "∇·u = 0   (incompressible)"]],
+      [[2200, 812], [-250, -54], "chalk", ["glints: n₁ sinθ₁ = n₂ sinθ₂"]],
+    ];
+    const nl = document.createElement("div");
+    nl.className = "notes"; nl.dataset.depth = ".38";
+    nl.innerHTML = NOTES.map(([p, o, ink, lines], i) => `<div class="note ${ink}" data-i="${i}">
+        <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
+        <span class="txt">${lines.map(l => `<span>${l}</span>`).join("")}</span></div>`).join("");
+    sc.append(nl);
+    const noteEls = [...nl.children];
+    function placeNotes() {
+      const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
+      const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
+      noteEls.forEach((el, i) => {
+        const [[x, y], [dx, dy]] = NOTES[i];
+        const ax = ox + x * k, ay = oy + y * k;
+        el.style.left = ax + "px"; el.style.top = ay + "px";
+        el.dataset.ax = ax; el.dataset.ay = ay;
+        el.style.display = ax < 10 || ax > sc.offsetWidth - 10 ? "none" : "";
+        const txt = el.querySelector(".txt"); txt.style.left = dx + "px"; txt.style.top = dy + "px";
+        // a label that would run under the nav or off the edge is left out (mostly on phones)
+        const lx = ax + dx, ly = ay + dy;
+        if (txt.offsetWidth && (ly < 62 || lx < 4 || lx + txt.offsetWidth > sc.offsetWidth - 4)) el.style.display = "none";
+        // a hand-drawn dashed leader from the dot to the label, bowed a little
+        const tx = dx + (dx < 0 ? txt.offsetWidth * .5 : 0), ty = dy + (dy < 0 ? txt.offsetHeight : 0);
+        const svg = el.querySelector(".lead"), mx = tx * .5 + ty * .18, my = ty * .5 - tx * .12;
+        svg.querySelector("path").setAttribute("d", `M0,0 Q${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
+      });
+    }
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(placeNotes);
+    addEventListener("resize", placeNotes);
+    addEventListener("pointermove", e => {
+      const r = sc.getBoundingClientRect();
+      for (const el of noteEls) {
+        const d = Math.hypot(e.clientX - r.left - el.dataset.ax, e.clientY - r.top - el.dataset.ay);
+        el.classList.toggle("near", d < 230);
+      }
+    }, { passive: true });
     const layers = [...sc.querySelectorAll("[data-depth]")];
     const calmS = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
     let mx = 0, my = 0, cx = 0, cy = 0, rafS = 0;
@@ -603,41 +651,18 @@
     function kick() { if (!rafS && !calmS()) rafS = requestAnimationFrame(move); }
     function move() {
       rafS = 0;
-      cx += (mx - cx) * .08; cy += (my - cy) * .08;
+      // a slow drift on top of the mouse, like a boat you're standing on, so the scene never sits dead still
+      const T = performance.now() / 1000, dx = Math.sin(T * .21) * .05 + Math.sin(T * .53) * .012, dy = Math.cos(T * .17) * .03;
+      cx += (mx + dx - cx) * .06; cy += (my + dy - cy) * .06;
       const sy = scrollY, w = innerWidth;
       for (const el of layers) {
         const d = +el.dataset.depth;
         el.style.translate = `${(-cx * w * .03 * d * 2.4).toFixed(1)}px ${(sy * (.5 - d) * .35 - cy * 14 * d).toFixed(1)}px`;
       }
-      if (Math.abs(mx - cx) > .001 || Math.abs(my - cy) > .001) kick();
+      if (sy < sc.offsetHeight) kick();                                 // keep drifting while the scene is on screen
     }
-    document.addEventListener("a11y:change", () => { if (calmS()) layers.forEach(el => el.style.translate = ""); });
-  }
-  // the name is written out by a fountain pen, once per visit
-  const sig = document.querySelector(".home h1 .sig");
-  if (sig) {
-    let seen = false; try { seen = sessionStorage.getItem("pen-seen") === "1"; } catch {}
-    const q = new URLSearchParams(location.search);
-    const calmP = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
-    if (!calmP && !q.has("dive-t") && (!seen || q.has("dive") || q.has("pen"))) {
-      document.body.classList.add("pen");
-      sig.classList.add("writing");
-      const h1 = sig.closest("h1");
-      const nib = document.createElement("span");
-      nib.className = "nib"; nib.setAttribute("aria-hidden", "true");
-      nib.innerHTML = '<svg viewBox="0 0 48 48"><path d="M44 4 L20 28 L14 34 L10 42 L18 38 L24 32 L46 8 Z" fill="#1c2340"/><path d="M14 34 L6 46 L18 38 Z" fill="#e2b45a"/><path d="M10 42 L14 34 L18 38 Z" fill="#f3d48a"/><path d="M12 40 L8 45" stroke="#1c2340" stroke-width="1"/></svg>';
-      h1.style.position = "relative";
-      h1.append(nib);
-      const place = () => {
-        const r = sig.getBoundingClientRect(), hr = h1.getBoundingClientRect();
-        nib.style.setProperty("--x0", (r.left - hr.left) + "px");
-        nib.style.setProperty("--x1", (r.right - hr.left - 10) + "px");
-        nib.style.top = (r.top - hr.top + r.height * .25) + "px";
-        nib.classList.add("go");
-      };
-      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(place));
-      sig.addEventListener("animationend", () => { sig.classList.remove("writing"); nib.remove(); try { sessionStorage.setItem("pen-seen", "1"); } catch {} }, { once: true });
-    }
+    document.addEventListener("a11y:change", () => { if (calmS()) layers.forEach(el => el.style.translate = ""); else kick(); });
+    kick();
   }
   const cv = document.createElement("canvas");
   cv.className = "koi-pond"; cv.setAttribute("aria-hidden", "true");
@@ -694,8 +719,13 @@ function koiPond(cv) {
 
   const scene = document.querySelector(".scene");
   const horizon = () => scene ? scene.getBoundingClientRect().top + scene.offsetHeight * .58 + 36 : -1e9;
+  // the cursor, when it's over open water: the nearest koi come to it, like fish to a hand at the surface
+  const ptr = { x: 0, y: 0, on: false, t: 0 };
+  addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = performance.now(); ptr.on = e.clientY > horizon() + 10; }, { passive: true });
+  document.addEventListener("pointerleave", () => { ptr.on = false; });
   function step(f, dt) {
     const hz = horizon();
+    const chase = f.chase = ptr.on && performance.now() - ptr.t < 4000 && fish.slice().sort((a, b) => Math.hypot(a.x - ptr.x, a.y - ptr.y) - Math.hypot(b.x - ptr.x, b.y - ptr.y)).indexOf(f) < 3;
     // where it wants to go: a slow wander, pushed away from walls, the text column and other fish
     f.want += rnd(-1, 1) * .9 * dt;
     let px = Math.cos(f.want), py = Math.sin(f.want);
@@ -705,14 +735,26 @@ function koiPond(cv) {
     if (f.y < m) py += (m - f.y) / m * 2.5;
     if (f.y < hz + m) py += Math.min(4, (hz + m - f.y) / m * 2.5);         // the water starts at the horizon
     if (f.y > H - m) py -= (f.y - (H - m)) / m * 2.5;
-    if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
-    if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
+    if (chase) {
+      // swim toward the cursor; once close, circle it instead of bumping into it
+      const dx = ptr.x - f.x, dy = ptr.y - f.y, d = Math.hypot(dx, dy) || 1, ring = f.L * .9;
+      const pull = d > ring ? Math.min(3.2, (d - ring) / 60 + .8) : -.6;
+      px = px * .3 + dx / d * pull - dy / d * (d < ring * 2 ? 1.2 : .2);
+      py = py * .3 + dy / d * pull + dx / d * (d < ring * 2 ? 1.2 : .2);
+      if (d > ring * 1.5) {                                                       // strong strokes to catch up, faster the farther it is
+        if (f.mode === "glide" && f.left > .15) f.left = .15;
+        if (f.mode === "burst") { f.push = Math.min(120, 45 + d * .22) * (f.L / 58); f.left = Math.max(f.left, .3); }
+      }
+    } else {
+      if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
+      if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
+    }
     for (const g of fish) if (g !== f) {
       const dx = f.x - g.x, dy = f.y - g.y, d2 = dx * dx + dy * dy, R = (f.L + g.L) * .9;
       if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2); px += dx / d * (R - d) / R * 1.5; py += dy / d * (R - d) / R * 1.5; }
     }
     const goal = Math.atan2(py, px);
-    f.want += angDiff(f.want, goal) * Math.min(1, dt * 1.2);
+    f.want += angDiff(f.want, goal) * Math.min(1, dt * (f.chase ? 3 : 1.2));
     // turning: limited turn rate, smoothed, so the body has time to bend
     const need = angDiff(f.a, goal);
     const maxTurn = .5 + f.v / f.L * 1.4;
@@ -860,6 +902,34 @@ function koiPond(cv) {
     }
     rings = rings.filter(r => r.t < r.life);
   }
+  // little equations written next to what just happened, in the notebook hand, then they fade
+  let labels = [], clickN = 0, chaseNoteAt = -1e9;
+  const CLICK_NOTES = [
+    ["ω² = gk + σk³/ρ", "ripples: surface tension + gravity"],
+    ["A ∝ 1/√r", "the same energy, spread over 2πr"],
+    ["c = ω/k,  c_g = ½c", "the wave group lags its crests"],
+    ["impulse J = mΔv", "so the koi bolt away"],
+  ];
+  function note(x, y, lines, life) { labels.push({ x, y, lines, t: 0, life: life || 3.6 }); if (labels.length > 3) labels.shift(); }
+  function drawLabels(dt) {
+    ctx.save();
+    ctx.textBaseline = "top";
+    for (const l of labels) {
+      l.t += dt;
+      const a = Math.min(1, l.t / .35) * Math.min(1, (l.life - l.t) / .9);
+      if (a <= 0) continue;
+      l.lines.forEach((txt, i) => {
+        ctx.font = `${i ? 13 : 16}px "Architects Daughter", cursive`;
+        const w = ctx.measureText(txt).width, shown = Math.min(txt.length, Math.floor(txt.length * Math.min(1, (l.t - i * .25) / .6)));
+        if (shown <= 0) return;
+        const x = Math.min(W - w - 12, l.x), y = l.y + i * 19;
+        ctx.fillStyle = `rgba(246,241,228,${a * (i ? .75 : .95)})`;
+        ctx.fillText(txt.slice(0, shown), x, y);
+      });
+    }
+    ctx.restore();
+    labels = labels.filter(l => l.t < l.life);
+  }
   function draw(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -871,6 +941,11 @@ function koiPond(cv) {
       const ry = rnd(Math.max(40, horizon() + 20), H - 40); if (ry < H - 40) rings.push({ x: colL === colR ? rnd(20, W - 20) : left ? rnd(30, colL - 30) : rnd(colR + 30, W - 30), y: ry, t: 0, s: .55, life: 3 });
     }
     drawRings(dt);
+    if (ptr.on && performance.now() - chaseNoteAt > 14000 && performance.now() - ptr.t < 3000) {
+      const near = fish.filter(f => f.chase && Math.hypot(f.x - ptr.x, f.y - ptr.y) < f.L * 1.6);
+      if (near.length) { chaseNoteAt = performance.now(); note(ptr.x + 26, ptr.y + 22, ["St = fA/U ≈ 0.3", "the tail beat every efficient swimmer lands on"], 4.5); }
+    }
+    drawLabels(dt || 0);
   }
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
@@ -898,6 +973,7 @@ function koiPond(cv) {
     if (y < horizon() - 30) return;                                       // that's sky or mountain, not water
     rings.push({ x, y, t: 0, s: 1.25, life: 4.2, sp: 58 });
     rings.push({ x, y, t: -.15, s: .75, life: 3.8, sp: 46 });
+    note(x + 34, y - 8, CLICK_NOTES[clickN++ % CLICK_NOTES.length]);
     for (const f of fish) {
       const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy);
       if (d < 260) {
