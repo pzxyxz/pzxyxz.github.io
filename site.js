@@ -424,8 +424,7 @@
     const LB = window.SITE?.labels || {};
     // highlights first: a few projects get big cards, then everything else in its group
     const HL = (window.HIGHLIGHTS || ["manta-ray", "plasma", "li-ion-soh"]).filter(s => P.some(p => p.slug === s));
-    const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`)
-      .replace(/<\/a><\/li>$/, `${p.metric ? `<span class="card-m"><b>${esc(p.metric[0])}</b> ${esc(p.metric[1])}</span>` : ""}</a></li>`);
+    const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`);
     projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${HL.map(s => P.find(p => p.slug === s)).map(hlCard).join("")}</ul></section>` +
       [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug));
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
