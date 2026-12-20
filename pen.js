@@ -69,20 +69,26 @@
     const total = t + 300;
     const nib = document.createElement("span");
     nib.className = "nib"; nib.setAttribute("aria-hidden", "true");
-    // a gold fountain-pen nib on a dark lacquered barrel, held at the usual 45°
-    nib.innerHTML = `<svg viewBox="0 0 100 100"><defs><linearGradient id="nibg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f7dc8c"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#9c6d1e"/></linearGradient>
-      <linearGradient id="barg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a6e"/><stop offset=".5" stop-color="#121b3a"/><stop offset="1" stop-color="#070b1c"/></linearGradient></defs>
-      <path d="M44 50 L86 8 Q92 4 96 10 Q98 14 92 20 L50 62 Z" fill="url(#barg)"/>
-      <path d="M44 50 L50 62 L56 56 L48 46 Z" fill="#e6c373"/>
-      <path d="M2 98 L22 60 Q28 52 36 48 L44 50 L52 62 Q50 70 42 76 Z" fill="url(#nibg)"/>
-      <path d="M2 98 L30 66" stroke="#5b3d0c" stroke-width="1.4"/><circle cx="31" cy="65" r="2.6" fill="#5b3d0c"/>
-      <path d="M86 8 Q92 4 96 10" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/></svg>`;
+    // a slim fountain pen in fine cream line, gold nib, held at the usual 45°; tip at (2, 98)
+    const C = "#f6f1e4", F = "rgba(16, 26, 60, .9)";
+    nib.innerHTML = `<svg viewBox="0 0 100 100" overflow="visible"><g transform="translate(2 98) rotate(-45)" stroke="${C}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 0 L13 -3.4 Q17.5 -3.9 18 -3 L18 3 Q17.5 3.9 13 3.4 Z" fill="#e9c46a" stroke="#f3dc9a" stroke-width=".7"/>
+      <path d="M1.2 0 L10.4 0" stroke="#5b3d0c" stroke-width=".7"/><circle cx="11.6" cy="0" r="1" fill="#5b3d0c" stroke="none"/>
+      <path d="M18 -3.4 L35 -4 L35 4 L18 3.4 Z" fill="${F}"/>
+      <path d="M32 -4 L32 4 M34 -4.1 L34 4.1" stroke-width=".6"/>
+      <path d="M35 -4.7 L86 -4.7 L86 4.7 L35 4.7 Z" fill="${F}"/>
+      <path d="M40 -2.4 L80 -2.4" stroke-opacity=".45" stroke-width=".6"/>
+      <path d="M86 -5 L92 -5 L92 5 L86 5 Z" fill="${F}"/><path d="M88 -5 L88 5 M90 -5 L90 5" stroke-width=".5"/>
+      <path d="M92 -5 L127 -5 Q133 -5 133 0 Q133 5 127 5 L92 5 Z" fill="${F}"/>
+      <path d="M99 -5.2 L99 -7.4 Q100 -8.4 102 -8.2 L126 -7 Q128 -6.8 128 -5.2" fill="none" stroke-width=".8"/>
+      <circle cx="100.6" cy="-7.6" r="1.1" fill="${C}" stroke="none"/>
+    </g></svg>`;
     sig.append(nib);
     const pos = st => {
       const pt = st.p.getPointAtLength(st.L * st.v);
       return [st.tf.x + pt.x * k, st.tf.y - pt.y * k];
     };
-    let nx = null, ny = null, last = null;
+    let nx = null, ny = null, last = null, rot = 0;
     const t0 = performance.now();
     function frame(now) {
       const e = now - t0;
@@ -105,8 +111,16 @@
         x = a[0] + (b[0] - a[0]) * u; y = a[1] + (b[1] - a[1]) * u; up = Math.sin(u * Math.PI);
       }
       if (x != null) {
+        const px = nx, py = ny;
         nx = nx == null ? x : nx + (x - nx) * .5; ny = ny == null ? y : ny + (y - ny) * .5;
-        nib.style.translate = `${(nx - 1.5).toFixed(1)}px ${(ny - 70 - up * 10).toFixed(1)}px`;
+        // a real hand: the barrel swings a few degrees with the stroke direction, leans back on
+        // downstrokes, and the whole pen rises toward you when it lifts off the paper
+        const vx = px == null ? 0 : nx - px, vy = py == null ? 0 : ny - py;
+        rot += ((Math.max(-7, Math.min(7, vx * .9 - vy * .5))) - rot) * .18;
+        const S = nib.offsetWidth || 60;
+        nib.style.translate = `${(nx - .02 * S).toFixed(1)}px ${(ny - .98 * S - up * 9).toFixed(1)}px`;
+        nib.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${(1 + up * .05).toFixed(3)})`;
+        nib.style.filter = `drop-shadow(${(2 + up * 4).toFixed(1)}px ${(4 + up * 6).toFixed(1)}px ${(3 + up * 4).toFixed(1)}px rgba(6, 14, 36, ${(.45 - up * .15).toFixed(2)}))`;
         nib.style.opacity = 1;
       }
       if (e > total - 250) nib.style.opacity = 0;
