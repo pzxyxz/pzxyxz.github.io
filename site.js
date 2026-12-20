@@ -422,7 +422,12 @@
   if (projList) {
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
-    projList.innerHTML = [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g);
+    // highlights first: a few projects get big cards, then everything else in its group
+    const HL = (window.HIGHLIGHTS || ["manta-ray", "plasma", "li-ion-soh"]).filter(s => P.some(p => p.slug === s));
+    const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`)
+      .replace(/<\/a><\/li>$/, `${p.metric ? `<span class="card-m"><b>${esc(p.metric[0])}</b> ${esc(p.metric[1])}</span>` : ""}${window.PLATE_SLUGS?.includes(p.slug) || ["manta-ray", "li-ion-soh", "fyre", "mems", "plasma", "recycling-sorter", "knee-brace"].includes(p.slug) ? `<span class="card-live">live physics inside</span>` : ""}</a></li>`);
+    projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${HL.map(s => P.find(p => p.slug === s)).map(hlCard).join("")}</ul></section>` +
+      [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug));
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
     const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
@@ -460,7 +465,7 @@
       const link = p.link ? ` <a href="${esc(p.link[1])}"><span>${esc(p.link[0])}</span> ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
         <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${statBand}${factGrid}
-        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
+        <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${window.PLATE_SLUGS?.includes(p.slug) ? `<div class="plate-slot" data-p="${p.slug}"></div>` : ""}${secs}${figs}
         ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
       // big numbers count up the first time they scroll into view
       const nums = [...proj.querySelectorAll(".big-stats b[data-n]")];
@@ -665,6 +670,13 @@
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course">${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
+    // calm intro: the notes stay hidden while the pen writes and the girls dive, then appear one at a time
+    {
+      const q = location.search, skip = /[?&](dive-t|koi-t|fig-t)=/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      [...nl.querySelectorAll(".note")].forEach((n, i) => n.style.setProperty("--d", `${(i * 0.22).toFixed(2)}s`));
+      const show = () => nl.classList.add("on");
+      if (skip) show(); else { document.addEventListener("pen:done", () => setTimeout(show, 8600), { once: true }); setTimeout(show, 16000); }
+    }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
     (() => {
       const cv = document.createElement("canvas"), cx = cv.getContext("2d");
