@@ -837,7 +837,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .scene .far { background-image: url("assets/img/scene/far.webp"); }
 .scene .near { background-image: url("assets/img/scene/near.webp"); }
 .scene .lake { background-image: url("assets/img/scene/lake.webp"); }
-.scene .shore { background-image: url("assets/img/scene/shore.webp"); }
+.scene .shore { background-image: url("assets/img/scene/shore.webp?v=2"); }
 .scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
 /* a soft shade behind the nav so it reads against the sky */
 .scene::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; z-index: 2; background: linear-gradient(rgba(14, 30, 70, .45), transparent); }
@@ -1084,3 +1084,32 @@ nav a { font-size: 15px; letter-spacing: 0; }
 body.home .pond .cluster { top: 0; }
 @media (max-width: 640px) { body.home .pond .cluster { top: -40px; } }
 :root body.home .kicker span { text-shadow: 0 0 10px rgba(6, 14, 40, .85), 0 1px 3px rgba(6, 14, 40, .9); }
+
+/* ===== Dec 20 fixes after the B grade ===== */
+/* selected work: a photo cover fills its tile like the cut-outs do, instead of a small framed box */
+:root body #featured .card-img:not(.object):not(.blank) > img { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; object-fit: cover; border-radius: 0; box-shadow: none; position: absolute; inset: 0; }
+:root body #featured .card-img:not(.object):not(.blank) { background: #050304; }
+:root body #featured a[href$="p=plasma"] .card-img > img { object-position: 0% 50%; }
+/* hero: one clear call to action */
+:root body.home .hero-links { align-items: center; gap: 22px; margin-top: 10px; }
+:root body.home .hero-btn { padding: 11px 24px; border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-decoration: none; text-shadow: none; }
+:root body.home .hero-btn:hover { background: var(--ink); color: #142650 !important; }
+:root body.home .hero-alt { font-size: 15px; }
+/* boats painted like the rest of the scene */
+.boat svg.hull { filter: url(#paint); }
+/* lily pads sit in the water instead of on top of it */
+body.home .pond .art { filter: saturate(.82) brightness(.9) contrast(.95) drop-shadow(0 6px 10px rgba(6, 14, 40, .35)); }
+/* project and entry pages: a soft dark panel so long text isn't read on moving water */
+body.cover:not(.home) main > .single { position: relative; isolation: isolate; }
+body.cover:not(.home) main > .single::before { content: ""; position: absolute; inset: -28px -40px; z-index: -1; border-radius: 22px;
+  background: rgba(10, 22, 54, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(4, 10, 30, .6); }
+@media (max-width: 640px) { body.cover:not(.home) main > .single::before { inset: -16px -14px; border-radius: 16px; } }
+/* phone: lighter nav, smaller Aa, and the lily pads peek in at the edges */
+@media (max-width: 640px) {
+  nav a { font-size: 14px !important; }
+  :root body .a11y-btn { border-color: transparent; font-size: 12px !important; padding: 0; background: radial-gradient(circle, transparent 15px, rgba(246, 239, 220, .45) 15.5px, transparent 16.5px); }
+  :root body .a11y-btn[aria-expanded="true"] { background: radial-gradient(circle, var(--ink) 16px, transparent 16.5px); }
+  body.home .pond .cluster { scale: .5; top: 0; }
+  body.home .pond .cluster.l { left: -175px; }
+  body.home .pond .cluster.r { right: -200px; }
+}
