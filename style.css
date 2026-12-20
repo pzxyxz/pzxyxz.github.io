@@ -1080,3 +1080,7 @@ nav a { font-size: 15px; letter-spacing: 0; }
 @media (max-width: 640px) { :root body.home .kicker, :root body.home .kicker * { font-size: 10.5px !important; letter-spacing: .06em !important; } }
 :root body .d time, :root body .index .date, :root body .index .date * { font-family: var(--mono) !important; text-transform: uppercase !important; letter-spacing: .1em !important; font-size: 11.5px !important; }
 @media (max-width: 640px) { :root body .card-t { font-size: 22px; } }
+/* home: the pond layer starts at the shoreline (top set in site.js); pads hang down from there */
+body.home .pond .cluster { top: 0; }
+@media (max-width: 640px) { body.home .pond .cluster { top: -40px; } }
+:root body.home .kicker span { text-shadow: 0 0 10px rgba(6, 14, 40, .85), 0 1px 3px rgba(6, 14, 40, .9); }

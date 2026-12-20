@@ -712,10 +712,22 @@
         if (ph) {
           const hz = sc.getBoundingClientRect().top + scrollY + bl.offsetTop + oy + 783 * k;
           ph.style.translate = "none";
+          // the lily pads start at the shoreline, never up in the sky
+          const pond = document.querySelector(".home .pond");
+          if (pond) pond.style.top = `${(hz + 6).toFixed(1)}px`;
           const r = ph.getBoundingClientRect(), mid = r.top + scrollY + r.height / 2;
           const mt = parseFloat(getComputedStyle(ph).marginTop) || 0;
           if (Math.abs(hz - mid) > .5) ph.style.marginTop = `${(mt + hz - mid).toFixed(1)}px`;
           ph.style.translate = `0 ${(-(783 - CLOUD_Y) * k).toFixed(1)}px`;
+          // pull the kicker, name and links up so they sit just under the photo instead of down at the shoreline
+          const kick = document.querySelector(".home .kicker");
+          if (kick) {
+            ph.style.marginBottom = "";
+            const mb = parseFloat(getComputedStyle(ph).marginBottom) || 0;
+            const gap = kick.getBoundingClientRect().top - ph.getBoundingClientRect().bottom;
+            const want = matchMedia("(max-width: 640px)").matches ? 22 : 30;
+            ph.style.marginBottom = `${(mb + want - gap).toFixed(1)}px`;
+          }
         }
       };
       
