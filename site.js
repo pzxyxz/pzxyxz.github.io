@@ -583,6 +583,62 @@
       <img class="lotus" src="assets/img/lotus.svg" alt="" style="left:228px;top:128px;width:150px">
     </div>`;
   document.body.prepend(pond);
+  // the homepage opens on a painted mountain lake; the pond below is its near water
+  if (document.body.classList.contains("home")) {
+    const sc = document.createElement("div");
+    sc.className = "scene"; sc.setAttribute("aria-hidden", "true");
+    const L = (n, d) => `<div class="layer ${n}" data-depth="${d}"></div>`;
+    sc.innerHTML = L("sky", .06) + L("clouds", .12) + L("far", .2) + L("near", .38) + L("lake", .3) +
+      `<div class="boats" data-depth=".3">
+         <div class="boat b1"><img src="assets/img/scene/houseboat.webp" alt=""><img class="refl" src="assets/img/scene/houseboat.webp" alt=""></div>
+         <div class="boat b2"><img src="assets/img/scene/houseboat2.webp" alt=""><img class="refl" src="assets/img/scene/houseboat2.webp" alt=""></div>
+         <div class="boat b3"><img src="assets/img/scene/shikara.webp" alt=""><img class="refl" src="assets/img/scene/shikara.webp" alt=""></div>
+       </div>` + L("shore", .5);
+    document.body.prepend(sc);
+    const layers = [...sc.querySelectorAll("[data-depth]")];
+    const calmS = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    let mx = 0, my = 0, cx = 0, cy = 0, rafS = 0;
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; kick(); } }, { passive: true });
+    addEventListener("scroll", kick, { passive: true });
+    function kick() { if (!rafS && !calmS()) rafS = requestAnimationFrame(move); }
+    function move() {
+      rafS = 0;
+      cx += (mx - cx) * .08; cy += (my - cy) * .08;
+      const sy = scrollY, w = innerWidth;
+      for (const el of layers) {
+        const d = +el.dataset.depth;
+        el.style.translate = `${(-cx * w * .03 * d * 2.4).toFixed(1)}px ${(sy * (.5 - d) * .35 - cy * 14 * d).toFixed(1)}px`;
+      }
+      if (Math.abs(mx - cx) > .001 || Math.abs(my - cy) > .001) kick();
+    }
+    document.addEventListener("a11y:change", () => { if (calmS()) layers.forEach(el => el.style.translate = ""); });
+  }
+  // the name is written out by a fountain pen, once per visit
+  const sig = document.querySelector(".home h1 .sig");
+  if (sig) {
+    let seen = false; try { seen = sessionStorage.getItem("pen-seen") === "1"; } catch {}
+    const q = new URLSearchParams(location.search);
+    const calmP = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    if (!calmP && !q.has("dive-t") && (!seen || q.has("dive") || q.has("pen"))) {
+      document.body.classList.add("pen");
+      sig.classList.add("writing");
+      const h1 = sig.closest("h1");
+      const nib = document.createElement("span");
+      nib.className = "nib"; nib.setAttribute("aria-hidden", "true");
+      nib.innerHTML = '<svg viewBox="0 0 48 48"><path d="M44 4 L20 28 L14 34 L10 42 L18 38 L24 32 L46 8 Z" fill="#1c2340"/><path d="M14 34 L6 46 L18 38 Z" fill="#e2b45a"/><path d="M10 42 L14 34 L18 38 Z" fill="#f3d48a"/><path d="M12 40 L8 45" stroke="#1c2340" stroke-width="1"/></svg>';
+      h1.style.position = "relative";
+      h1.append(nib);
+      const place = () => {
+        const r = sig.getBoundingClientRect(), hr = h1.getBoundingClientRect();
+        nib.style.setProperty("--x0", (r.left - hr.left) + "px");
+        nib.style.setProperty("--x1", (r.right - hr.left - 10) + "px");
+        nib.style.top = (r.top - hr.top + r.height * .25) + "px";
+        nib.classList.add("go");
+      };
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(place));
+      sig.addEventListener("animationend", () => { sig.classList.remove("writing"); nib.remove(); try { sessionStorage.setItem("pen-seen", "1"); } catch {} }, { once: true });
+    }
+  }
   const cv = document.createElement("canvas");
   cv.className = "koi-pond"; cv.setAttribute("aria-hidden", "true");
   document.body.prepend(cv);
@@ -626,7 +682,7 @@ function koiPond(cv) {
     const spots = [];
     if (k.spots && !k.tancho) for (let n = 0; n < 2 + (i % 2); n++) spots.push({ s: .14 + n * .2 + rnd(0, .08), o: rnd(-.5, .5), r: rnd(.055, .085), sq: rnd(1.3, 2.1) });
     if (k.tancho) spots.push({ s: .1, o: 0, r: .05, sq: 1 });
-    return { x, y: rnd(60, H - 60), a: rnd(0, TAU), v: rnd(12, 24), L, k, spots, ph: rnd(0, TAU), amp: .06, turn: 0, want: rnd(0, TAU),
+    return { x, y: rnd(Math.max(60, horizon() + 60), H - 60), a: rnd(0, TAU), v: rnd(12, 24), L, k, spots, ph: rnd(0, TAU), amp: .06, turn: 0, want: rnd(0, TAU),
              mode: "glide", left: rnd(0, 2), d: rnd(.2, .8), dGoal: rnd(.1, .9), home: narrow ? null : left ? "l" : "r", fin: rnd(0, TAU) };
   }
   function init() {
@@ -636,7 +692,10 @@ function koiPond(cv) {
   }
   const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 
+  const scene = document.querySelector(".scene");
+  const horizon = () => scene ? scene.getBoundingClientRect().top + scene.offsetHeight * .58 + 36 : -1e9;
   function step(f, dt) {
+    const hz = horizon();
     // where it wants to go: a slow wander, pushed away from walls, the text column and other fish
     f.want += rnd(-1, 1) * .9 * dt;
     let px = Math.cos(f.want), py = Math.sin(f.want);
@@ -644,6 +703,7 @@ function koiPond(cv) {
     if (f.x < m) px += (m - f.x) / m * 2.5;
     if (f.x > W - m) px -= (f.x - (W - m)) / m * 2.5;
     if (f.y < m) py += (m - f.y) / m * 2.5;
+    if (f.y < hz + m) py += Math.min(4, (hz + m - f.y) / m * 2.5);         // the water starts at the horizon
     if (f.y > H - m) py -= (f.y - (H - m)) / m * 2.5;
     if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
     if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
@@ -808,7 +868,7 @@ function koiPond(cv) {
     // now and then something touches the surface out in the margins
     if (dt && Math.random() < dt * .12) {
       const left = Math.random() < .5 && colL > 120;
-      rings.push({ x: colL === colR ? rnd(20, W - 20) : left ? rnd(30, colL - 30) : rnd(colR + 30, W - 30), y: rnd(40, H - 40), t: 0, s: .55, life: 3 });
+      const ry = rnd(Math.max(40, horizon() + 20), H - 40); if (ry < H - 40) rings.push({ x: colL === colR ? rnd(20, W - 20) : left ? rnd(30, colL - 30) : rnd(colR + 30, W - 30), y: ry, t: 0, s: .55, life: 3 });
     }
     drawRings(dt);
   }
@@ -835,6 +895,7 @@ function koiPond(cv) {
     if (calm() || e.button > 0) return;
     if (e.target.closest("a, button, input, textarea, select, label, summary, video, img, .card, .shelf, .a11y-panel, header, p, li, h1, h2, h3, td, th, figure")) return;
     const x = e.clientX, y = e.clientY;
+    if (y < horizon() - 30) return;                                       // that's sky or mountain, not water
     rings.push({ x, y, t: 0, s: 1.25, life: 4.2, sp: 58 });
     rings.push({ x, y, t: -.15, s: .75, life: 3.8, sp: 46 });
     for (const f of fish) {

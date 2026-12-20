@@ -215,6 +215,7 @@
   let t0 = 0, raf = 0;
   function tick(now) {
     const t = (now - t0) / 1000;
+    if (t < 0) { scene.innerHTML = ""; raf = requestAnimationFrame(tick); return; }   // waiting for the pen to finish her name
     if (t >= T.end) return finish();
     frame(t);
     raf = requestAnimationFrame(tick);
@@ -236,7 +237,7 @@
   function play() {
     done = false; svg.classList.remove("done");
     cancelAnimationFrame(raf);
-    t0 = performance.now();
+    t0 = performance.now() + (document.body.classList.contains("pen") ? 2700 : 0);
     raf = requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const g = measure(); if (g) { G = g; if (done) frame(T.end); } });

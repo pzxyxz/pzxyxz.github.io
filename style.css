@@ -827,3 +827,67 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
   .contact-art { width: 150px; }
   .contact-quote { text-align: center; }
 }
+
+/* ---------- the homepage scene: a painted mountain lake, in layers that move a little with you ---------- */
+.home { --scene-h: clamp(340px, 56.25vw, 940px); }
+.scene { position: absolute; left: 0; right: 0; top: 0; height: var(--scene-h); overflow: hidden; z-index: 0; pointer-events: none; }
+.scene .layer, .scene .boats { position: absolute; inset: -3% -3% 0 -3%; background: center 58% / cover no-repeat; will-change: translate; }
+.scene .sky { background-image: url("assets/img/scene/sky.webp"); }
+.scene .clouds { background-image: url("assets/img/scene/clouds.webp"); animation: clouds 90s ease-in-out infinite alternate; }
+.scene .far { background-image: url("assets/img/scene/far.webp"); }
+.scene .near { background-image: url("assets/img/scene/near.webp"); }
+.scene .lake { background-image: url("assets/img/scene/lake.webp"); }
+.scene .shore { background-image: url("assets/img/scene/shore.webp"); }
+.scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
+/* a soft shade behind the nav so it reads against the sky */
+.scene::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; z-index: 2; background: linear-gradient(rgba(14, 30, 70, .45), transparent); }
+.boat { position: absolute; top: calc(58% - 3.1vw); width: 5.2vw; min-width: 44px; animation: boat 70s ease-in-out infinite alternate, bobb 4s ease-in-out infinite alternate; }
+.boat img { display: block; width: 100%; }
+.boat .refl { transform: scaleY(-.7); transform-origin: 50% 0; margin-top: -26%; opacity: .32; filter: blur(1.5px); }
+.boat.b1 { left: 57%; }
+.boat.b2 { left: 66%; width: 3.6vw; top: calc(58% - 2.2vw); animation-duration: 95s, 5s; animation-delay: -30s, -1s; }
+.boat.b3 { left: 81%; width: 3.4vw; top: calc(58% - 1.4vw); animation-duration: 55s, 3.4s; animation-direction: alternate-reverse, alternate; }
+@keyframes clouds { to { translate: 4% 0; } }
+@keyframes boat { to { margin-left: 6vw; } }
+@keyframes bobb { to { margin-top: 2px; } }
+.calm .scene .clouds, .calm .boat { animation: none; }
+.contrast .scene { display: none; }
+/* the hero sits on the lake, just under the far shore */
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 120px)); }
+/* lily pads float in the near water, not on the mountains */
+.home .pond { top: calc(var(--scene-h) * .5); }
+@media (max-width: 640px) {
+  .home { --scene-h: 360px; }
+  .home main { padding-top: 150px; }
+  .boat { top: calc(58% - 26px); }
+}
+
+/* ---------- the hero, centered on the lake; her name in a copperplate hand, written out by a fountain pen ---------- */
+.home .photo.cutout.pond-pfp { float: none; display: block; width: 150px; height: 150px; margin: 0 auto 6px; }
+.home .kicker, .home h1, .home .sub, .home .hero-links { text-align: center; padding-left: 0; }
+@media (min-width: 641px) { .home .hero-links { padding-left: 0; } }
+.home .hero-links { display: flex; justify-content: center; gap: 28px; }
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 150px)); }
+.home h1 .sig { font-family: "Pinyon Script", var(--slab); font-style: normal; font-weight: 400; font-size: 132px; letter-spacing: 0; word-spacing: 0; line-height: 1.15; display: inline-block; text-shadow: 0 2px 18px rgba(8, 18, 48, .35); }
+.home.has-cave h1 { margin-top: 26px; margin-bottom: 40px; }
+.home .sig.writing { -webkit-mask-image: linear-gradient(90deg, #000 46%, transparent 54%); mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
+  -webkit-mask-size: 240% 100%; mask-size: 240% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation: write 2.6s cubic-bezier(.45, .05, .4, 1) forwards; }
+@keyframes write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.nib { position: absolute; left: 0; top: 0; width: 46px; height: 46px; pointer-events: none; z-index: 5; opacity: 0; filter: drop-shadow(2px 6px 6px rgba(6, 14, 36, .5)); }
+.nib.go { animation: nib 2.6s cubic-bezier(.45, .05, .4, 1) forwards, nibbob .32s ease-in-out 8 alternate; }
+@keyframes nib { 0% { opacity: 0; left: var(--x0); } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; left: var(--x1); } }
+@keyframes nibbob { from { translate: 0 -14px; rotate: -6deg; } to { translate: 0 10px; rotate: 6deg; } }
+@media (max-width: 640px) {
+  .home .photo.cutout.pond-pfp { width: 96px; height: 96px; margin: 0 auto 4px; }
+  .home h1 .sig { font-size: 78px; }
+  .home main { padding-top: 120px; }
+  .home.has-cave h1 { margin-top: 16px; margin-bottom: 30px; }
+  .home .kicker { white-space: normal; }
+}
+.home .kicker, .home h1 { justify-content: center; }
+.home main { padding-top: max(0px, calc(var(--scene-h) * .58 - 205px)); }
+.home h1 .sig { font-size: 118px; }
+.home.has-cave h1 { margin-top: 8px; margin-bottom: 34px; }
+.home .kicker { margin-top: 10px; }
+@media (max-width: 640px) { .home main { padding-top: 110px; } .home h1 .sig { font-size: 74px; } }
+.home.has-cave h1 { margin-top: 44px; } @media (max-width: 640px) { .home.has-cave h1 { margin-top: 30px; } }
