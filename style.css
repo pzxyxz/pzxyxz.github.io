@@ -1145,3 +1145,19 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 @media (max-width: 640px) { body.cover:not(.home) main > .sub:not(:empty) { margin-left: -10px; margin-right: -10px; padding: 14px 14px; } }
 /* bold name: Instrument Serif has one weight, so it is thickened with a stroke in its own colour */
 :root body.home h1 .sig { -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
+
+/* physics notes: a drifting spotlight (a few lit at a time, the rest as faint ghosts), or all at once on request */
+.notes.on .note { opacity: .12; transition: opacity 1.2s ease; }
+.notes.on .note.lit, .notes.on .note.near { opacity: .9; }
+.notes .nlinks { opacity: 0; transition: opacity .8s; }
+.notes.all .note { opacity: 1 !important; }
+.notes.all .nlinks { opacity: .8; }
+@media (hover: none) { .notes.on .note:not(.lit) { opacity: .12; } }
+.notes.all .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
+:root body .phys-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink);
+  font-family: var(--mono) !important; font-size: 12.5px !important; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(6, 14, 40, .6); }
+:root body .phys-toggle i { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 22px; letter-spacing: 0; text-transform: none; line-height: 1; }
+:root body .phys-toggle span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:root body .phys-toggle[aria-pressed="true"] i { color: #f0c674; }
+@media (max-width: 640px) { :root body .phys-toggle { font-size: 11px !important; } }
+@media (max-width: 640px) { :root body.home .hero-links { flex-wrap: wrap; justify-content: center; row-gap: 14px; } :root body .phys-toggle { flex-basis: 100%; justify-content: center; } :root body .hero-btn { white-space: nowrap; } }
