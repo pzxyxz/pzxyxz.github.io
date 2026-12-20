@@ -837,7 +837,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .scene .far { background-image: url("assets/img/scene/far.webp"); }
 .scene .near { background-image: url("assets/img/scene/near.webp"); }
 .scene .lake { background-image: url("assets/img/scene/lake.webp"); }
-.scene .shore { background-image: url("assets/img/scene/shore.webp"); }
+.scene .shore { background-image: url("assets/img/scene/shore.webp?v=2"); }
 .scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
 /* a soft shade behind the nav so it reads against the sky */
 .scene::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; z-index: 2; background: linear-gradient(rgba(14, 30, 70, .45), transparent); }
@@ -1011,3 +1011,105 @@ body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { f
 .calm .boat .oar, .calm .boat .wave { animation: none; }
 .boat { width: 7vw; min-width: 56px; } .boat.b2 { width: 5vw; } .boat.b3 { width: 4.8vw; }
 .boat.b3 { left: 75%; }
+
+/* ===== Dec 20: everything in Arial Narrow, text only in white / off-white (the physics notes keep their serif) ===== */
+:root { --serif: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --sans: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --slab: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --caps: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --pen: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; --hand: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --ink: #fbf8f1; --text: #f3efe5; --soft: #e6e1d4; --label: #f6f1e4; --brick: #f6f1e4; --marigold: #f6f1e4; }
+html body, html body *:not(svg):not(path):not(circle) { font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif !important; }
+.notes .note .txt, .notes .note .txt *, .dive .phys text { font-family: "Cormorant Garamond", "EB Garamond", serif !important; }
+.notes .note .course, .notes .note .course * { font-family: "Cormorant SC", serif !important; }
+body, body a, body h1, body h2, body h3, body p, body li, body dt, body dd, body span, body time, body small, body label, body button, .card-t, .card-s { color: inherit; }
+body { color: var(--text); }
+h1, h2, h3, .card-t, .page-title, .home h1 .sig { color: var(--ink) !important; }
+dt, .group, .group span, .count, .crumb a, .dim, .meta, .card-s { color: var(--soft) !important; }
+a { text-decoration-color: rgba(246, 241, 228, .45); }
+::selection { background: #f6f1e4; color: #142650; }
+.home h1 .sig { font-weight: 700; letter-spacing: -.01em; font-style: normal; }
+/* readable on any part of the painting */
+.home .kicker, .home h1 .sig, .home .sub, .home .hero-links a { text-shadow: 0 2px 14px rgba(6, 14, 40, .55), 0 1px 2px rgba(6, 14, 40, .45); }
+
+/* ===== light and shadow ===== */
+.scene .light { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.scene .light i { position: absolute; inset: 0; display: block; }
+.scene .light .bloom { background: radial-gradient(38% 46% at 86% 14%, rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
+.scene .light .rays { background: repeating-conic-gradient(from 200deg at 86% 12%, rgba(255, 240, 210, .04) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
+.scene .light .glint { background: radial-gradient(9% 30% at 76% 62%, rgba(255, 244, 220, .28), transparent 70%), repeating-linear-gradient(180deg, rgba(255, 246, 226, .18) 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mix-blend-mode: screen; animation: glint 3.2s ease-in-out infinite alternate; }
+.scene .light .vig { background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 14, 40, .45)); }
+@keyframes bloom { to { opacity: .75; } }
+@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: 86% 12%; } }
+@keyframes glint { from { opacity: .55; } to { opacity: 1; } }
+.calm .scene .light i { animation: none; }
+.home .photo.cutout.pond-pfp { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 6px rgba(255, 255, 255, .06), 0 18px 40px rgba(6, 14, 40, .55), 0 0 60px rgba(255, 228, 236, .25); }
+.card-img { box-shadow: 0 16px 34px -14px rgba(4, 10, 30, .65), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+nav { text-shadow: 0 1px 10px rgba(6, 14, 40, .5); }
+/* boats: no blurred reflection (it read as a glow on phones), a soft hull shadow instead */
+.boat .refl { display: none; }
+
+/* ===== Dec 20: type system A. Instrument Serif for display, Inter Tight for text, IBM Plex Mono for labels.
+   The physics notes keep Cormorant (rules above win on specificity). ===== */
+:root { --serif: "Instrument Serif", Georgia, serif; --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --slab: "Instrument Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+html body, html body *:not(svg):not(path):not(circle) { font-family: var(--sans) !important; font-stretch: normal !important; }
+body { font-size: 17px; line-height: 1.6; letter-spacing: -.005em; }
+/* display */
+:root body h1, :root body h1 *, :root body .page-title, :root body .card-t, :root body .feedback .q,
+:root body .contact-h, :root body.home .sub, :root body.home .sub * {
+  font-family: "Instrument Serif", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
+:root body.home h1 .sig { font-style: normal; font-size: 128px; line-height: 1; letter-spacing: -.025em !important; }
+@media (max-width: 900px) { :root body.home h1 .sig { font-size: 92px; } }
+@media (max-width: 640px) { :root body.home h1 .sig { font-size: 64px; } }
+:root body.home .sub { font-style: italic !important; font-size: 26px; letter-spacing: 0 !important; }
+@media (max-width: 640px) { :root body.home .sub { font-size: 22px; } }
+:root body.proj main h1 { font-size: clamp(44px, 6vw, 64px); line-height: 1.02; }
+:root body .card-t { font-size: 24px; line-height: 1.1; }
+:root body .cards.feat .card-t { font-size: 30px; font-style: normal; }
+:root body .feedback .q { font-size: 23px; line-height: 1.32; font-style: normal; }
+:root body .contact-h { font-style: italic !important; }
+/* labels: small mono caps, never tracked lowercase */
+:root body h2:not(.contact-h), :root body h2:not(.contact-h) *:not(a), :root body .group, :root body .group *, :root body .kicker, :root body .kicker *,
+:root body .index caption, :root body dt, :root body .count, :root body .feedback figcaption, :root body .feedback figcaption *,
+:root body .crumb a, :root body .contact-quote figcaption {
+  font-family: var(--mono) !important; font-weight: 500 !important; font-style: normal !important; text-transform: uppercase !important;
+  letter-spacing: .12em !important; font-size: 12px !important; }
+:root body.home .kicker, :root body.home .kicker * { font-size: 12.5px !important; letter-spacing: .1em !important; }
+:root body .work-head .all, :root body .work-head .all * { font-family: var(--sans) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; }
+:root body .feedback figcaption b, :root body .feedback figcaption strong { color: var(--ink); }
+nav a { font-size: 15px; letter-spacing: 0; }
+:root body .contact-h { font-size: clamp(34px, 4.4vw, 52px) !important; text-transform: none !important; letter-spacing: -.015em !important; }
+:root body .btn-line { font-family: var(--mono) !important; text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 13px !important; font-weight: 500; }
+@media (max-width: 640px) { :root body.home .kicker, :root body.home .kicker * { font-size: 10.5px !important; letter-spacing: .06em !important; } }
+:root body .d time, :root body .index .date, :root body .index .date * { font-family: var(--mono) !important; text-transform: uppercase !important; letter-spacing: .1em !important; font-size: 11.5px !important; }
+@media (max-width: 640px) { :root body .card-t { font-size: 22px; } }
+/* home: the pond layer starts at the shoreline (top set in site.js); pads hang down from there */
+body.home .pond .cluster { top: 0; }
+@media (max-width: 640px) { body.home .pond .cluster { top: -40px; } }
+:root body.home .kicker span { text-shadow: 0 0 10px rgba(6, 14, 40, .85), 0 1px 3px rgba(6, 14, 40, .9); }
+
+/* ===== Dec 20 fixes after the B grade ===== */
+/* selected work: a photo cover fills its tile like the cut-outs do, instead of a small framed box */
+:root body #featured .card-img:not(.object):not(.blank) > img { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; object-fit: cover; border-radius: 0; box-shadow: none; position: absolute; inset: 0; }
+:root body #featured .card-img:not(.object):not(.blank) { background: #050304; }
+:root body #featured a[href$="p=plasma"] .card-img > img { object-position: 0% 50%; }
+/* hero: one clear call to action */
+:root body.home .hero-links { align-items: center; gap: 22px; margin-top: 10px; }
+:root body.home .hero-btn { padding: 11px 24px; border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-decoration: none; text-shadow: none; }
+:root body.home .hero-btn:hover { background: var(--ink); color: #142650 !important; }
+:root body.home .hero-alt { font-size: 15px; }
+/* boats painted like the rest of the scene */
+.boat svg.hull { filter: url(#paint); }
+/* lily pads sit in the water instead of on top of it */
+body.home .pond .art { filter: saturate(.82) brightness(.9) contrast(.95) drop-shadow(0 6px 10px rgba(6, 14, 40, .35)); }
+/* project and entry pages: a soft dark panel so long text isn't read on moving water */
+body.cover:not(.home) main > .single { position: relative; isolation: isolate; }
+body.cover:not(.home) main > .single::before { content: ""; position: absolute; inset: -28px -40px; z-index: -1; border-radius: 22px;
+  background: rgba(10, 22, 54, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(4, 10, 30, .6); }
+@media (max-width: 640px) { body.cover:not(.home) main > .single::before { inset: -16px -14px; border-radius: 16px; } }
+/* phone: lighter nav, smaller Aa, and the lily pads peek in at the edges */
+@media (max-width: 640px) {
+  nav a { font-size: 14px !important; }
+  :root body .a11y-btn { border-color: transparent; font-size: 12px !important; padding: 0; background: radial-gradient(circle, transparent 15px, rgba(246, 239, 220, .45) 15.5px, transparent 16.5px); }
+  :root body .a11y-btn[aria-expanded="true"] { background: radial-gradient(circle, var(--ink) 16px, transparent 16.5px); }
+  body.home .pond .cluster { scale: .5; top: 0; }
+  body.home .pond .cluster.l { left: -175px; }
+  body.home .pond .cluster.r { right: -200px; }
+}

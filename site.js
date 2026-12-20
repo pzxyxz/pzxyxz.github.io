@@ -595,7 +595,7 @@
       ${sit ? "" : `<path d="M-1.6 -6 L-1.8 0 M1.6 -6 L1.8 0" stroke="#2b2230" stroke-width="1.6"/>`}${extra}</g>`;
   const BOATS = {
     house: (roof, wall, two, refl) => `<svg class="${refl ? "refl" : "hull"}" viewBox="0 0 260 104" aria-hidden="true">
-      <path d="M6 80 Q18 100 44 100 L218 100 Q244 100 256 78 L248 82 Q238 92 218 92 L44 92 Q22 92 12 83 Z" fill="#4a2f22"/>
+      <ellipse cx="131" cy="101" rx="122" ry="4" fill="#0b1633" opacity=".35"/><path d="M6 80 Q18 100 44 100 L218 100 Q244 100 256 78 L248 82 Q238 92 218 92 L44 92 Q22 92 12 83 Z" fill="#4a2f22"/>
       <path d="M12 83 Q22 92 44 92 L218 92 Q238 92 248 82" fill="none" stroke="#8a5a3a" stroke-width="1.4"/>
       <rect x="54" y="50" width="146" height="40" fill="${wall}"/>
       ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${64 + i * 22}" y="60" width="9" height="11" rx="1.5" fill="#f7e7b0" opacity=".9"/>`).join("")}
@@ -604,7 +604,7 @@
       ${person(220, 90, "#d9775b", false, `<path class="wave" d="M2.6 -15 L7 -22" stroke="#2b2230" stroke-width="1.5" stroke-linecap="round"/>`)}
       ${two ? person(36, 90, "#e7c45a", true) : person(30, 90, "#7fb1c9", false)}</svg>`,
     shikara: refl => `<svg class="${refl ? "refl" : "hull"}" viewBox="0 0 200 76" aria-hidden="true">
-      <path d="M2 46 Q16 72 50 72 L150 72 Q184 72 198 44 Q186 64 150 64 L50 64 Q18 64 2 46 Z" fill="#5a3424"/>
+      <ellipse cx="100" cy="73" rx="92" ry="3" fill="#0b1633" opacity=".35"/><path d="M2 46 Q16 72 50 72 L150 72 Q184 72 198 44 Q186 64 150 64 L50 64 Q18 64 2 46 Z" fill="#5a3424"/>
       <path d="M66 64 L66 34 M124 64 L124 34" stroke="#3a2418" stroke-width="2"/>
       <path d="M60 34 Q95 24 130 34 Z" fill="#c2433a"/><path d="M60 34 L130 34" stroke="#f0c75a" stroke-width="2" stroke-dasharray="2 3"/>
       ${person(84, 64, "#e9b6c6", true)}${person(104, 64, "#7fb1c9", true)}
@@ -642,7 +642,10 @@
       { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
       { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
       { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
-      { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)"] },
+      { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
+      { at: [520, 1050], off: [14, 4], ink: "chalk", rot: 0, c: "waves across the lake", lines: ["∂<sup>2</sup>u/∂t<sup>2</sup> = c<sup>2</sup>∇<sup>2</sup>u", "u = Σ a<sub>n</sub>φ<sub>n</sub> ,  ⟨φ<sub>m</sub>, φ<sub>n</sub>⟩ = δ<sub>mn</sub>"] },
+      { at: [2300, 700], off: [-150, -72], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
+      { at: [1060, 850], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];
@@ -689,12 +692,14 @@
     nl.className = "notes"; nl.dataset.depth = ".38";
     nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}${i > 4 ? " deep" : ""}" data-i="${i}">
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
-        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
+        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
+    // late-afternoon light from the sun (top right): a warm bloom, soft rays, a glitter path on the lake, and a vignette
+    sc.insertAdjacentHTML("beforeend", `<div class="light" aria-hidden="true"><i class="bloom"></i><i class="rays"></i><i class="glint"></i><i class="vig"></i></div>`);
     sc.append(nl);
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
     // into the boats layer, then sit the hull's waterline a little below it (nearer boats lower)
     {
-      const bl = sc.querySelector(".boats"), WL = { b1: [818, .94], b2: [800, .94], b3: [791, .93] };
+      const CLOUD_Y = matchMedia("(max-width: 640px)").matches ? 560 : 470, bl = sc.querySelector(".boats"), WL = { b1: [818, .94], b2: [800, .94], b3: [791, .93] };
       const seat = () => {
         const w = bl.offsetWidth, h = bl.offsetHeight; if (!w) return;
         const k = Math.max(w / 2400, h / 1350), oy = (h - 1350 * k) * .58;
@@ -702,13 +707,27 @@
           const [y, f] = WL[[...b.classList].find(c => WL[c])] || [800, .94], im = b.querySelector(".hull");
           b.style.top = `${(oy + y * k - im.getBoundingClientRect().height * f).toFixed(1)}px`;
         });
-        // her photo sits dead centre on the line where the land meets the water (painting y 783)
+        // the text block stays anchored to the shoreline (painting y 783); the photo itself floats up among the clouds (painting y ~470)
         const ph = document.querySelector(".home .photo.cutout.pond-pfp");
         if (ph) {
           const hz = sc.getBoundingClientRect().top + scrollY + bl.offsetTop + oy + 783 * k;
+          ph.style.translate = "none";
+          // the lily pads start at the shoreline, never up in the sky
+          const pond = document.querySelector(".home .pond");
+          if (pond) pond.style.top = `${(hz + 6).toFixed(1)}px`;
           const r = ph.getBoundingClientRect(), mid = r.top + scrollY + r.height / 2;
           const mt = parseFloat(getComputedStyle(ph).marginTop) || 0;
           if (Math.abs(hz - mid) > .5) ph.style.marginTop = `${(mt + hz - mid).toFixed(1)}px`;
+          ph.style.translate = `0 ${(-(783 - CLOUD_Y) * k).toFixed(1)}px`;
+          // pull the kicker, name and links up so they sit just under the photo instead of down at the shoreline
+          const kick = document.querySelector(".home .kicker");
+          if (kick) {
+            ph.style.marginBottom = "";
+            const mb = parseFloat(getComputedStyle(ph).marginBottom) || 0;
+            const gap = kick.getBoundingClientRect().top - ph.getBoundingClientRect().bottom;
+            const want = matchMedia("(max-width: 640px)").matches ? 22 : 30;
+            ph.style.marginBottom = `${(mb + want - gap).toFixed(1)}px`;
+          }
         }
       };
       
@@ -719,7 +738,7 @@
       const q = location.search, skip = /[?&](dive-t|koi-t|fig-t)=/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches;
       [...nl.querySelectorAll(".note")].forEach((n, i) => n.style.setProperty("--d", `${(i * 0.22).toFixed(2)}s`));
       const show = () => nl.classList.add("on");
-      if (skip) show(); else { document.addEventListener("pen:done", () => setTimeout(show, 8600), { once: true }); setTimeout(show, 16000); }
+      if (skip) show(); else setTimeout(show, 8800);   // after the girls have dived
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
     (() => {
