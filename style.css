@@ -899,37 +899,37 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 
 /* ---------- physics notes: the hand of a well-thumbed mechanics textbook ---------- */
 .notes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.note { position: absolute; width: 0; height: 0; opacity: .34; transition: opacity .5s; }
-.note.near { opacity: .9; }
-.note .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.note .lead { position: absolute; left: 0; top: 0; overflow: visible; }
-.note .lead path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-dasharray: 7 6; stroke-linecap: round; }
-.note .txt { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 10px;
+.notes .note { position: absolute; width: 0; height: 0; opacity: .34; transition: opacity .5s; }
+.notes .note.near { opacity: .9; }
+.notes .note .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.notes .note .lead { position: absolute; left: 0; top: 0; overflow: visible; }
+.notes .note .lead path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-dasharray: 7 6; stroke-linecap: round; }
+.notes .note .txt { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 10px;
   font-family: "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive; font-size: 15px; line-height: 1.2; letter-spacing: .02em;
   transform: rotate(var(--rot, 0deg)); transform-origin: 0 50%; }
-.note .txt.side-left { flex-direction: row-reverse; }
-.note .txt.side-below { flex-direction: column; align-items: flex-start; gap: 4px; }
-.note .lines span { display: block; width: max-content; }
-.note .lines span:first-child { font-size: 17px; }
-.note .lines .boxed { border: 1.4px solid currentColor; border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px; padding: 1px 8px 0; margin: 2px 0 3px -8px; }
-.note sub, .note sup { font-size: .68em; line-height: 0; }
-.note .over { display: inline-block; font-size: .7em; transform: translate(.9em, -.8em); }
-.note .fig { overflow: visible; flex: none; zoom: .8; }
-.note .fig path, .nlinks path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.note .fig .dash, .nlinks .dash { stroke-dasharray: 5 5; }
-.note .fig circle { fill: currentColor; }
-.note .fig text { fill: currentColor; stroke: none; font-size: 13px; font-family: inherit; }
-.note .fig text.sm { font-size: 11px; }
+.notes .note .txt.side-left { flex-direction: row-reverse; }
+.notes .note .txt.side-below { flex-direction: column; align-items: flex-start; gap: 4px; }
+.notes .note .lines span { display: block; width: max-content; }
+.notes .note .lines span:first-child { font-size: 17px; }
+.notes .note .lines .boxed { border: 1.4px solid currentColor; border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px; padding: 1px 8px 0; margin: 2px 0 3px -8px; }
+.notes .note sub, .notes .note sup { font-size: .68em; line-height: 0; }
+.notes .note .over { display: inline-block; font-size: .7em; transform: translate(.9em, -.8em); }
+.notes .note .fig { overflow: visible; flex: none; zoom: .8; }
+.notes .note .fig path, .nlinks path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.notes .note .fig .dash, .nlinks .dash { stroke-dasharray: 5 5; }
+.notes .note .fig circle { fill: currentColor; }
+.notes .note .fig text { fill: currentColor; stroke: none; font-size: 13px; font-family: inherit; }
+.notes .note .fig text.sm { font-size: 11px; }
 .nlinks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .nlinks g { opacity: .5; }
 .nlinks .ink { color: #141826; } .nlinks .chalk { color: #f6f1e4; }
-.note.ink { color: #141826; }
-.note.chalk { color: #f6f1e4; text-shadow: 0 1px 6px rgba(8, 16, 40, .5); }
-.note.chalk .fig { filter: drop-shadow(0 1px 3px rgba(8, 16, 40, .5)); }
-.note.near .txt { animation: scrawl .6s ease-out; }
+.notes .note.ink { color: #141826; }
+.notes .note.chalk { color: #f6f1e4; text-shadow: 0 1px 6px rgba(8, 16, 40, .5); }
+.notes .note.chalk .fig { filter: drop-shadow(0 1px 3px rgba(8, 16, 40, .5)); }
+.notes .note.near .txt { animation: scrawl .6s ease-out; }
 @keyframes scrawl { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@media (hover: none) { .note { opacity: .8; } }
-@media (max-width: 640px) { .note .txt { font-size: 12px; } .note .lines span:first-child { font-size: 14px; } .note .fig { zoom: .7; } }
+@media (hover: none) { .notes .note { opacity: .8; } }
+@media (max-width: 640px) { .notes .note .txt { font-size: 12px; } .notes .note .lines span:first-child { font-size: 14px; } .notes .note .fig { zoom: .7; } }
 .contrast .notes { display: none; }
 /* the dive's trajectory, traced in the same hand */
 .dive .phys .arc { fill: none; stroke: #f6f1e4; stroke-width: 1.2; stroke-dasharray: 5 5; }
@@ -958,5 +958,5 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .home .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
 
 /* course tag under each note: only shows when you get close */
-.note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
-@media (max-width: 640px) { .note.deep { display: none !important; } }
+.notes .note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
+@media (max-width: 640px) { .notes .note.deep { display: none !important; } }
