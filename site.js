@@ -600,23 +600,23 @@
     // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
     // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      // one line from (nearly) every class in the mechanical engineering curriculum, each pinned to the thing it explains
-      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "thermodynamics", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "heat transfer · E&amp;M · modern physics", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
-      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "atmospheric thermo", lines: ["dT/dz ≈ −6.5 K/km"] },
-      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "fluid statics", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
-      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "fluid mechanics", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
-      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "statics · machine design", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
-      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "mechanics of materials", lines: ["σ = My/I ,  σ = Eε"] },
-      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "physics I", lines: ["U = mgh"] },
-      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "finite elements", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [10, -92], ink: "ink", rot: -3, c: "thermodynamics", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
-      { at: [389, 729], off: [-12, 58], ink: "chalk", rot: 2, c: "heat transfer", lines: ["q = −k dT/dx"] },
-      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "circuits", lines: ["V = IR ,  τ = RC"] },
-      { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "fluid mechanics", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
-      { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "dynamics", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
-      { at: [500, 1055], off: [12, 6], ink: "chalk", rot: -2, c: "manufacturing", lines: ["VT<sup>n</sup> = C"] },
-      { at: [1670, 754], off: [50, -40], ink: "ink", rot: 3, c: "vibrations", lines: ["mẍ + cẋ + kx = F(t)"] },
+      // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
+      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight's power and photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
+      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
+      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the summit", lines: ["U = mgh"] },
+      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
+      { at: [1404, 434], off: [10, -92], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
+      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
+      { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { at: [500, 1055], off: [12, 6], ink: "chalk", rot: -2, c: "how fast tools wear", lines: ["VT<sup>n</sup> = C"] },
+      { at: [1670, 754], off: [50, -40], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];

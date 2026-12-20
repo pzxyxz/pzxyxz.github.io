@@ -958,6 +958,5 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 .home .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
 
 /* course tag under each note: only shows when you get close */
-.note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .08em; text-transform: lowercase; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .4s, max-height .4s; }
-.note.near .course { opacity: .75; max-height: 18px; }
+.note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
 @media (max-width: 640px) { .note.deep { display: none !important; } }
