@@ -847,6 +847,14 @@ function koiPond(cv) {
     f.ph += TAU * freq * dt;
     f.fin += TAU * (f.mode === "burst" ? .4 : 1.1) * dt;                   // pectoral fins scull while gliding
     f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+    // remember where the head has been, about a body length and a half of it
+    if (!f.trail) f.trail = [];
+    const lt = f.trail[0];
+    if (!lt || Math.hypot(lt[0] - f.x, lt[1] - f.y) > 1.5) {
+      f.trail.unshift([f.x, f.y]);
+      let len = 0;
+      for (let i = 1; i < f.trail.length; i++) { len += Math.hypot(f.trail[i][0] - f.trail[i - 1][0], f.trail[i][1] - f.trail[i - 1][1]); if (len > f.L * 1.5) { f.trail.length = i + 1; break; } }
+    }
     // up and down in the water; a gulp at the surface leaves rings
     if (Math.random() < dt * .08) f.dGoal = Math.random() < .35 ? 0 : rnd(.2, .95);
     f.d += (f.dGoal - f.d) * dt * .25;
@@ -859,14 +867,25 @@ function koiPond(cv) {
 
   // the spine, head first, in screen space
   function spine(f) {
-    const N = 22, pts = [], A = f.amp * f.L;
+    // the head leads and the body follows the path the head actually took (by arc length), the way a
+    // real koi's spine bends into its own wake; the swimming wave rides on top, growing toward the tail
+    const N = 22, pts = [], A = f.amp * f.L, tr = f.trail || [];
+    let j = 0, acc = 0, px = f.x, py = f.y, dirx = -Math.cos(f.a), diry = -Math.sin(f.a);
     for (let i = 0; i < N; i++) {
-      const s = i / (N - 1);
+      const s = i / (N - 1), want = s * f.L;
+      while (j < tr.length) {
+        const dx = tr[j][0] - px, dy = tr[j][1] - py, seg = Math.hypot(dx, dy);
+        if (acc + seg >= want) break;
+        acc += seg; px = tr[j][0]; py = tr[j][1]; if (seg > .01) { dirx = dx / seg; diry = dy / seg; } j++;
+      }
+      let bx, by;
+      if (j < tr.length) {
+        const dx = tr[j][0] - px, dy = tr[j][1] - py, seg = Math.hypot(dx, dy) || 1, u = (want - acc) / seg;
+        bx = px + dx * u; by = py + dy * u; dirx = dx / seg; diry = dy / seg;
+      } else { bx = px + dirx * (want - acc); by = py + diry * (want - acc); }
       const env = (.12 + s * s) / 1.12;
-      const lat = A * env * Math.sin(f.ph - s * TAU * .85) - A * .12 * Math.sin(f.ph) * (1 - s)   // the wave, and the head's small recoil
-                + f.turn * f.L * .32 * s * s;                                                        // the C-bend into a turn
-      const bx = -s * f.L, by = lat;
-      pts.push([f.x + Math.cos(f.a) * bx - Math.sin(f.a) * by, f.y + Math.sin(f.a) * bx + Math.cos(f.a) * by]);
+      const lat = A * env * Math.sin(f.ph - s * TAU * .85) - A * .12 * Math.sin(f.ph) * (1 - s);
+      pts.push([bx - diry * lat, by + dirx * lat]);
     }
     return pts;
   }
@@ -918,6 +937,7 @@ function koiPond(cv) {
     ctx.restore();
     ctx.save();
     ctx.globalAlpha = alpha;
+    if (f.d > .25) ctx.filter = `blur(${((f.d - .25) * 2.4).toFixed(2)}px)`;   // seen through more water, softer
     // fins first (under the body): pectorals scull, the tail fin trails the last bend
     ctx.fillStyle = k.fin;
     const hd = Math.atan2(pts[6][1] - pts[4][1], pts[6][0] - pts[4][0]);      // pointing tailward at the fins
