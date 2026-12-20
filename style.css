@@ -953,3 +953,6 @@ nav .me:hover .iris { transform: rotate(-6deg) scale(1.08); }
 .pfp-white .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #ffffff, #f3f5f9 58%, #e2e7f0); }
 .pfp-sky .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #e4efff, #c2d8f6 58%, #a5c2ea); }
 .pfp-pink .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
+
+/* her pick (Dec 20): the pastel pink backdrop */
+.home .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
