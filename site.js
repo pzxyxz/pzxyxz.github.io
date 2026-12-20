@@ -752,6 +752,7 @@
         n.classList.add("lit"); lit.push(n);
       };
       const show = () => {
+        if (nl.classList.contains("on")) return;      // the button can start it early; never start it twice
         nl.classList.add("on");
         for (let i = 0; i < many(); i++) rotate();
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(rotate, 2600);
@@ -761,8 +762,16 @@
       if (btn) btn.addEventListener("click", () => {
         const on = !nl.classList.contains("all");
         nl.classList.toggle("all", on); sc.classList.toggle("phys-all", on);
-        btn.setAttribute("aria-pressed", on); btn.querySelector("span").textContent = on ? "hide the physics" : "see the physics";
-        if (on && !nl.classList.contains("on")) show();
+        btn.setAttribute("aria-checked", on);
+        if (on) show();
+        // phones: the painting is too small to hold the notes around the name, so they open as a sheet under the buttons
+        let sheet = document.getElementById("phys-sheet");
+        if (!sheet) {
+          sheet = document.createElement("div"); sheet.id = "phys-sheet"; sheet.className = "phys-sheet"; sheet.hidden = true;
+          sheet.innerHTML = `<ol>${all.map(n => `<li class="sheet-note">${n.querySelector(".lines").innerHTML}</li>`).join("")}</ol>`;
+          btn.closest(".hero-links").after(sheet); btn.setAttribute("aria-controls", "phys-sheet");
+        }
+        sheet.hidden = !on;
       });
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
