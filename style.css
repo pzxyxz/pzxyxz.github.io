@@ -1000,3 +1000,14 @@ body.proj main h1, body.proj main .card-t { font-style: normal !important; font-
 body.proj main h2 { text-transform: uppercase; letter-spacing: .18em; font-weight: 600; font-size: 13px; }
 /* the projects page title alone is in Instrument Serif */
 body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { font-family: "Instrument Serif", serif !important; font-weight: 400 !important; font-stretch: normal; letter-spacing: -.01em; }
+
+/* boats drawn in code, with people aboard */
+.boat svg { display: block; width: 100%; height: auto; overflow: visible; }
+.boat .refl { transform: scaleY(-.7); transform-origin: 50% 0; margin-top: -1px; opacity: .28; filter: blur(1.5px); }
+.boat .oar { transform-box: view-box; transform-origin: 168px 48px; animation: row 2.4s ease-in-out infinite; }
+.boat .wave { transform-box: view-box; transform-origin: 222.6px 75px; animation: wavehand 1.6s ease-in-out infinite alternate; }
+@keyframes row { 50% { transform: rotate(-28deg); } }
+@keyframes wavehand { to { transform: rotate(-30deg); } }
+.calm .boat .oar, .calm .boat .wave { animation: none; }
+.boat { width: 7vw; min-width: 56px; } .boat.b2 { width: 5vw; } .boat.b3 { width: 4.8vw; }
+.boat.b3 { left: 75%; }

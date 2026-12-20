@@ -588,6 +588,28 @@
       <img class="lotus" src="assets/img/lily.webp" alt="" style="left:335px;top:80px;width:150px">
     </div>`;
   document.body.prepend(pond);
+  // boats drawn in code so people can ride them: waterline is the bottom of each viewBox
+  const person = (x, y, shirt, sit, extra = "") => `<g class="who" transform="translate(${x} ${y})">
+      <circle cx="0" cy="${sit ? -13 : -19}" r="2.6" fill="#2b2230"/>
+      <path d="M-2.6 ${sit ? -10.5 : -16.5} Q0 ${sit ? -12 : -18} 2.6 ${sit ? -10.5 : -16.5} L3 ${sit ? -2 : -6} L-3 ${sit ? -2 : -6} Z" fill="${shirt}"/>
+      ${sit ? "" : `<path d="M-1.6 -6 L-1.8 0 M1.6 -6 L1.8 0" stroke="#2b2230" stroke-width="1.6"/>`}${extra}</g>`;
+  const BOATS = {
+    house: (roof, wall, two, refl) => `<svg class="${refl ? "refl" : "hull"}" viewBox="0 0 260 104" aria-hidden="true">
+      <path d="M6 80 Q18 100 44 100 L218 100 Q244 100 256 78 L248 82 Q238 92 218 92 L44 92 Q22 92 12 83 Z" fill="#4a2f22"/>
+      <path d="M12 83 Q22 92 44 92 L218 92 Q238 92 248 82" fill="none" stroke="#8a5a3a" stroke-width="1.4"/>
+      <rect x="54" y="50" width="146" height="40" fill="${wall}"/>
+      ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${64 + i * 22}" y="60" width="9" height="11" rx="1.5" fill="#f7e7b0" opacity=".9"/>`).join("")}
+      <path d="M44 52 L62 34 L192 34 L210 52 Z" fill="${roof}"/><path d="M44 52 L210 52" stroke="#5a2a22" stroke-width="1.2"/>
+      <path d="M200 90 L236 90" stroke="#8a5a3a" stroke-width="2"/>
+      ${person(220, 90, "#d9775b", false, `<path class="wave" d="M2.6 -15 L7 -22" stroke="#2b2230" stroke-width="1.5" stroke-linecap="round"/>`)}
+      ${two ? person(36, 90, "#e7c45a", true) : person(30, 90, "#7fb1c9", false)}</svg>`,
+    shikara: refl => `<svg class="${refl ? "refl" : "hull"}" viewBox="0 0 200 76" aria-hidden="true">
+      <path d="M2 46 Q16 72 50 72 L150 72 Q184 72 198 44 Q186 64 150 64 L50 64 Q18 64 2 46 Z" fill="#5a3424"/>
+      <path d="M66 64 L66 34 M124 64 L124 34" stroke="#3a2418" stroke-width="2"/>
+      <path d="M60 34 Q95 24 130 34 Z" fill="#c2433a"/><path d="M60 34 L130 34" stroke="#f0c75a" stroke-width="2" stroke-dasharray="2 3"/>
+      ${person(84, 64, "#e9b6c6", true)}${person(104, 64, "#7fb1c9", true)}
+      <g class="rower">${person(166, 64, "#e7c45a", false)}<path class="oar" d="M168 46 L182 80" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/></g></svg>`,
+  };
   // the homepage opens on a painted mountain lake; the pond below is its near water
   if (document.body.classList.contains("home")) {
     const sc = document.createElement("div");
@@ -595,9 +617,9 @@
     const L = (n, d) => `<div class="layer ${n}" data-depth="${d}"></div>`;
     sc.innerHTML = L("sky", .06) + L("clouds", .12) + L("far", .2) + L("near", .38) + L("lake", .3) +
       `<div class="boats" data-depth=".3">
-         <div class="boat b1"><img src="assets/img/scene/houseboat.webp" alt=""><img class="refl" src="assets/img/scene/houseboat.webp" alt=""></div>
-         <div class="boat b2"><img src="assets/img/scene/houseboat2.webp" alt=""><img class="refl" src="assets/img/scene/houseboat2.webp" alt=""></div>
-         <div class="boat b3"><img src="assets/img/scene/shikara.webp" alt=""><img class="refl" src="assets/img/scene/shikara.webp" alt=""></div>
+         <div class="boat b1">${BOATS.house("#b8483a", "#e8d3a6", true)}${BOATS.house("#b8483a", "#e8d3a6", true, 1)}</div>
+         <div class="boat b2">${BOATS.house("#3f6e5a", "#efe0bd", false)}${BOATS.house("#3f6e5a", "#efe0bd", false, 1)}</div>
+         <div class="boat b3">${BOATS.shikara()}${BOATS.shikara(1)}</div>
        </div>` + L("shore", .5);
     document.body.prepend(sc);
     // physics notes, hand-written over the painting the way equations crowd the cover of Susskind's
@@ -617,7 +639,7 @@
       { at: [1404, 434], off: [44, -96], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
       { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
       { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
-      { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
       { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
       { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
       { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)"] },
@@ -672,16 +694,24 @@
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
     // into the boats layer, then sit the hull's waterline a little below it (nearer boats lower)
     {
-      const bl = sc.querySelector(".boats"), WL = { b1: [818, .88], b2: [800, .88], b3: [791, .84] };
+      const bl = sc.querySelector(".boats"), WL = { b1: [818, .94], b2: [800, .94], b3: [791, .93] };
       const seat = () => {
         const w = bl.offsetWidth, h = bl.offsetHeight; if (!w) return;
         const k = Math.max(w / 2400, h / 1350), oy = (h - 1350 * k) * .58;
         bl.querySelectorAll(".boat").forEach(b => {
-          const [y, f] = WL[[...b.classList].find(c => WL[c])] || [800, .88], im = b.querySelector("img");
-          b.style.top = `${(oy + y * k - im.offsetHeight * f).toFixed(1)}px`;
+          const [y, f] = WL[[...b.classList].find(c => WL[c])] || [800, .94], im = b.querySelector(".hull");
+          b.style.top = `${(oy + y * k - im.getBoundingClientRect().height * f).toFixed(1)}px`;
         });
+        // her photo sits dead centre on the line where the land meets the water (painting y 783)
+        const ph = document.querySelector(".home .photo.cutout.pond-pfp");
+        if (ph) {
+          const hz = sc.getBoundingClientRect().top + scrollY + bl.offsetTop + oy + 783 * k;
+          const r = ph.getBoundingClientRect(), mid = r.top + scrollY + r.height / 2;
+          const mt = parseFloat(getComputedStyle(ph).marginTop) || 0;
+          if (Math.abs(hz - mid) > .5) ph.style.marginTop = `${(mt + hz - mid).toFixed(1)}px`;
+        }
       };
-      bl.querySelectorAll("img").forEach(i => i.complete || i.addEventListener("load", seat, { once: true }));
+      
       addEventListener("resize", seat); requestAnimationFrame(seat); setTimeout(seat, 600);
     }
     // calm intro: the notes stay hidden while the pen writes and the girls dive, then appear one at a time
