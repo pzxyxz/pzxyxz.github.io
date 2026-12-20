@@ -483,8 +483,8 @@
 
   /* ───────── art page ───────── */
   const art = $("#art");
-  if (art) { const alts = window.SITE?.artAlt || [];
-    art.innerHTML = (window.SITE?.art || []).map((f, i) => zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")).join(""); }
+  if (art) { const alts = window.SITE?.artAlt || [], caps = window.SITE?.artCap || [];
+    art.innerHTML = (window.SITE?.art || []).map((f, i) => `<figure class="art-fig">${zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")}${caps[i] ? `<figcaption>${esc(caps[i])}</figcaption>` : ""}</figure>`).join(""); }
 
 
   /* ───────── card cover → project hero morph (cross-document view transitions; style in style.css) ─────────
@@ -578,14 +578,12 @@
   const pond = document.createElement("div");
   pond.className = "pond"; pond.setAttribute("aria-hidden", "true");
   pond.innerHTML = `<div class="cluster l">
-      <img class="art" src="assets/img/pond-l.webp" alt="">
-      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:145px;top:86px;width:40px">
-      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
+      <img class="art" src="assets/img/pond-l.webp?v=6" alt="">
+      <img class="lotus" src="assets/img/lily.webp?v=6" alt="" style="left:9px;top:214px;width:112px;animation-delay:-2s">
     </div>
     <div class="cluster r">
-      <img class="art" src="assets/img/pond-r.webp" alt="">
-      <img class="bud" src="assets/img/lily-bud.webp" alt="" style="left:259px;top:190px;width:42px;animation-delay:-1s">
-      <img class="lotus" src="assets/img/lily.webp" alt="" style="left:335px;top:80px;width:150px">
+      <img class="art" src="assets/img/pond-r.webp?v=6" alt="">
+      <img class="lotus" src="assets/img/lily.webp?v=6" alt="" style="left:335px;top:80px;width:150px">
     </div>`;
   document.body.prepend(pond);
   // boats drawn in code so people can ride them: waterline is the bottom of each viewBox
@@ -737,8 +735,32 @@
     {
       const q = location.search, skip = /[?&](dive-t|koi-t|fig-t)=/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches;
       [...nl.querySelectorAll(".note")].forEach((n, i) => n.style.setProperty("--d", `${(i * 0.22).toFixed(2)}s`));
-      const show = () => nl.classList.add("on");
+      // a few notes are lit at a time and the spotlight drifts through all of them, so there is always
+      // physics on the painting but never a crowd of it. "see the physics" lights every note at once.
+      const all = [...nl.querySelectorAll(".note")];
+      const visible = () => all.filter(n => n.style.display !== "none" && getComputedStyle(n).display !== "none");
+      let lit = [], k = 0, timer = 0;
+      const many = () => matchMedia("(max-width: 640px)").matches ? 3 : 6;
+      const rotate = () => {
+        const v = visible(); if (!v.length) return;
+        while (lit.length >= many()) lit.shift().classList.remove("lit");
+        let n = v[k++ % v.length], guard = 0;
+        while (lit.includes(n) && guard++ < v.length) n = v[k++ % v.length];
+        n.classList.add("lit"); lit.push(n);
+      };
+      const show = () => {
+        nl.classList.add("on");
+        for (let i = 0; i < many(); i++) rotate();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(rotate, 2600);
+      };
       if (skip) show(); else setTimeout(show, 8800);   // after the girls have dived
+      const btn = document.querySelector(".phys-toggle");
+      if (btn) btn.addEventListener("click", () => {
+        const on = !nl.classList.contains("all");
+        nl.classList.toggle("all", on); sc.classList.toggle("phys-all", on);
+        btn.setAttribute("aria-pressed", on); btn.querySelector("span").textContent = on ? "hide the physics" : "see the physics";
+        if (on && !nl.classList.contains("on")) show();
+      });
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
     (() => {
@@ -838,6 +860,14 @@
         // a label that would run under the nav or off the edge is left out (mostly on phones)
         const lx = ax + dx, ly = ay + dy;
         if (txt.offsetWidth && (ly < 62 || lx < 4 || lx + txt.offsetWidth > sc.offsetWidth - 4)) el.style.display = "none";
+        // and a note never sits behind the name, the tagline, the major or the buttons
+        if (el.style.display !== "none" && txt.offsetWidth) {
+          const sr = sc.getBoundingClientRect(), L = sr.left + lx, T = sr.top + ly, R = L + txt.offsetWidth, B = T + txt.offsetHeight;
+          for (const q of document.querySelectorAll(".home h1 .sig, .home .sub, .home .kicker span, .home .hero-links, .home .photo.cutout")) {
+            const r = q.getBoundingClientRect();
+            if (L < r.right + 12 && R > r.left - 12 && T < r.bottom + 6 && B > r.top - 6) { el.style.display = "none"; break; }
+          }
+        }
         // a hand-drawn dashed leader from the dot to the label, bowed a little
         const tx = dx + (dx < 0 ? txt.offsetWidth * .5 : 0), ty = dy + (dy < 0 ? txt.offsetHeight : 0);
         const svg = el.querySelector(".lead"), mx = tx * .5 + ty * .18, my = ty * .5 - tx * .12;
