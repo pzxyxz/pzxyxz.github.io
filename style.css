@@ -1093,7 +1093,7 @@ body.home .pond .cluster { top: 0; }
 /* boats painted like the rest of the scene */
 .boat svg.hull { filter: url(#paint); }
 /* lily pads sit in the water instead of on top of it */
-body.home .pond .art { filter: saturate(.82) brightness(.9) contrast(.95) drop-shadow(0 6px 10px rgba(6, 14, 40, .35)); }
+body.home .pond .art { filter: brightness(.96) drop-shadow(0 6px 10px rgba(6, 14, 40, .35)); }
 /* project and entry pages: a soft dark panel so long text isn't read on moving water */
 body.cover:not(.home) main > .single { position: relative; isolation: isolate; }
 body.cover:not(.home) main > .single::before { content: ""; position: absolute; inset: -28px -40px; z-index: -1; border-radius: 22px;
