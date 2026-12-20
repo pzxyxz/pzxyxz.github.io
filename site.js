@@ -595,31 +595,83 @@
          <div class="boat b3"><img src="assets/img/scene/shikara.webp" alt=""><img class="refl" src="assets/img/scene/shikara.webp" alt=""></div>
        </div>` + L("shore", .5);
     document.body.prepend(sc);
-    // physics notes, hand-written over the painting like the equations on a well-used textbook
-    // [x, y] in the painting (2400 x 1350), label offset [dx, dy] in px, ink, lines
+    // physics notes, hand-written over the painting the way equations crowd the cover of Susskind's
+    // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
+    // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      [[930, 300], [-40, -78], "ink", ["H₂O(l) → H₂O(g)", "ΔH_vap ≈ 40.7 kJ/mol", "cools to T_dew → cloud"]],
-      [[2150, 205], [-290, 2], "chalk", ["sunlight: q = σT⁴ → evaporation"]],
-      [[700, 330], [70, -26], "ink", ["U = mgh", "uplift stores it, erosion spends it"]],
-      [[1720, 575], [30, -64], "ink", ["dT/dz ≈ −6.5 K/km", "so the peaks keep their snow"]],
-      [[170, 420], [26, -96], "chalk", ["6CO₂ + 6H₂O —hν→", "C₆H₁₂O₆ + 6O₂"]],
-      [[1400, 770], [44, 40], "chalk", ["F_b = ρ_w g V_disp", "it floats: F_b = mg"]],
-      [[520, 900], [-60, 30], "chalk", ["reflection: θᵢ = θᵣ"]],
-      [[1900, 930], [-150, 30], "chalk", ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u", "∇·u = 0   (incompressible)"]],
-      [[2200, 812], [-250, -54], "chalk", ["glints: n₁ sinθ₁ = n₂ sinθ₂"]],
+      { at: [1150, 520], off: [-12, -172], ink: "ink", rot: -4, fig: "clausius", side: "right",
+        lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)", "ΔH<sub>vap</sub> ≈ 40.7 kJ/mol", "cools to T<sub>dew</sub> → cloud"] },
+      { at: [2150, 205], off: [-262, -6], ink: "chalk", rot: 3, fig: "sun", side: "right",
+        lines: ["q = σT<sup>4</sup>"], box: 0 },
+      { at: [760, 290], off: [-62, -48], ink: "ink", rot: -7, fig: "hill", side: "left",
+        lines: ["U = mgh", "uplift stores it,", "erosion spends it"] },
+      { at: [1720, 575], off: [26, -92], ink: "ink", rot: 5, fig: "lapse", side: "right",
+        lines: ["dT/dz ≈ −6.5 K/km", "so the peaks keep", "their snow"] },
+      { at: [170, 420], off: [24, -112], ink: "chalk", rot: -3,
+        lines: ["6CO<sub>2</sub> + 6H<sub>2</sub>O + hν →", "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub>"], box: 1 },
+      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right",
+        lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>", "floats when F<sub>b</sub> = mg"] },
+      { at: [520, 900], off: [-80, 34], ink: "chalk", rot: -5, fig: "parabola", side: "right",
+        lines: ["x(t) = x<sub>0</sub> + v<sub>0</sub>t − ½gt<sup>2</sup>", "the dive: v<sub>y</sub> = 0 at the top"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, fig: "stream", side: "below",
+        lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u", "∇·u = 0  (incompressible)"], box: 0 },
+      { at: [420, 830], off: [12, -44], ink: "chalk", rot: 5, fig: "snell", side: "left",
+        lines: ["n<sub>1</sub> sinθ<sub>1</sub> = n<sub>2</sub> sinθ<sub>2</sub>", "why the water glints"] },
     ];
+    // dashed arrows from one idea to the next, like the loops on the cover: [from, to, bend]
+    const LINKS = [[1, 0, -.3], [0, 3, .25]];
+
+    // hand-drawn strokes: every line wobbles a little, the same way each time
+    let seed = 7;
+    const rr = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - .5);
+    const P = n => n.toFixed(1);
+    const wob = (pts, j = .7) => pts.map(([x, y], i) => (i ? "L" : "M") + P(x + rr() * j) + "," + P(y + rr() * j)).join("");
+    const line = (x1, y1, x2, y2, n = 6) => wob(Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]));
+    const curve = (f, a, b, n = 24) => wob(Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n)), .5);
+    const head = (x, y, ang, s = 6) => `M${P(x - s * Math.cos(ang - .45))},${P(y - s * Math.sin(ang - .45))}L${P(x)},${P(y)}L${P(x - s * Math.cos(ang + .45))},${P(y - s * Math.sin(ang + .45))}`;
+    const arrow = (x1, y1, x2, y2) => line(x1, y1, x2, y2) + head(x2, y2, Math.atan2(y2 - y1, x2 - x1));
+    const axes = (w, h) => arrow(4, h - 4, 4, 2) + arrow(4, h - 4, w - 2, h - 4);
+    const T = (x, y, s, cls = "") => `<text x="${x}" y="${y}" class="${cls}">${s}</text>`;
+    const FIGS = {
+      clausius: [86, 66, () => axes(86, 66) + curve(x => [x, 60 - 3.2 * Math.exp(x / 26)], 10, 78) + T(72, 64, "T") + T(10, 12, "p<tspan dy='3' font-size='9'>sat</tspan>")],
+      sun: [56, 56, () => { let d = curve(a => [28 + 11 * Math.cos(a), 28 + 11 * Math.sin(a)], 0, 6.4, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .2; d += line(28 + 16 * Math.cos(a), 28 + 16 * Math.sin(a), 28 + 25 * Math.cos(a), 28 + 25 * Math.sin(a), 2); } return d; }],
+      hill: [92, 62, () => curve(x => [x, 58 - 44 * Math.exp(-(((x - 46) / 22) ** 2))], 2, 90) + `<circle cx="46" cy="9" r="4"/>` + line(64, 12, 64, 56, 5) + head(64, 12, -Math.PI / 2, 5) + head(64, 56, Math.PI / 2, 5) + T(69, 38, "h")],
+      lapse: [80, 70, () => axes(80, 70) + line(66, 60, 16, 10, 8) + T(66, 68, "T") + T(8, 10, "z") + `<path class="dash" d="${line(16, 10, 16, 66, 4)}"/>`],
+      fbd: [70, 84, () => `<path d="${wob([[16, 40], [54, 40], [48, 52], [22, 52], [16, 40]], .6)}"/>` + arrow(35, 38, 35, 6) + arrow(35, 54, 35, 80) + T(40, 14, "F<tspan dy='3' font-size='9'>b</tspan>") + T(40, 78, "mg")],
+      parabola: [104, 70, () => axes(104, 70) + curve(t => [8 + t * 90, 64 - 220 * t * (1 - t) * .25 - (1 - t) * 6], 0, 1) +
+        ["A", "B", "C", "D", "E"].map((s, i) => { const t = i / 4, x = 8 + t * 90, y = 64 - 55 * t * (1 - t) - (1 - t) * 6; return `<circle cx="${P(x)}" cy="${P(y)}" r="1.8"/>` + T(x - 3, y - 6, s, "sm"); }).join("") + T(96, 68, "t", "sm") + T(9, 9, "x", "sm")],
+      stream: [190, 40, () => [8, 20, 32].map((y, i) => curve(x => [x, y + 5 * Math.sin(x / 22 + i * .7)], 4, 170)).join("") + [8, 20, 32].map((y, i) => head(176, y + 5 * Math.sin(176 / 22 + i * .7), .15, 6)).join("")],
+      snell: [86, 86, () => line(2, 43, 84, 43, 8) + `<path class="dash" d="${line(43, 4, 43, 82, 6)}"/>` + arrow(12, 6, 42, 42) + arrow(44, 44, 60, 82) +
+        curve(a => [43 + 14 * Math.cos(a), 43 + 14 * Math.sin(a)], -Math.PI / 2 - .69, -Math.PI / 2, 6) + curve(a => [43 + 16 * Math.cos(a), 43 + 16 * Math.sin(a)], Math.PI / 2 - .4, Math.PI / 2, 6) + T(26, 26, "θ<tspan dy='3' font-size='8'>1</tspan>", "sm") + T(48, 70, "θ<tspan dy='3' font-size='8'>2</tspan>", "sm")],
+    };
+    const figSvg = name => {
+      const [w, h, fn] = FIGS[name];
+      let body = fn();
+      // bare path data becomes one stroked path; elements pass through
+      let out = "";
+      while (body) {
+        let n;
+        if (body.startsWith("<text")) n = body.indexOf("</text>") + 7;
+        else if (body[0] === "<") n = body.indexOf("/>") + 2;
+        else { n = body.indexOf("<"); if (n < 0) n = body.length; out += `<path d="${body.slice(0, n)}"/>`; body = body.slice(n); continue; }
+        out += body.slice(0, n); body = body.slice(n);
+      }
+      body = out;
+      return `<svg class="fig" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+    };
     const nl = document.createElement("div");
     nl.className = "notes"; nl.dataset.depth = ".38";
-    nl.innerHTML = NOTES.map(([p, o, ink, lines], i) => `<div class="note ${ink}" data-i="${i}">
+    nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}" data-i="${i}">
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
-        <span class="txt">${lines.map(l => `<span>${l}</span>`).join("")}</span></div>`).join("");
+        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
-    const noteEls = [...nl.children];
+    const linkSvg = nl.querySelector(".nlinks");
+    const noteEls = [...nl.querySelectorAll(".note")];
     function placeNotes() {
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
       noteEls.forEach((el, i) => {
-        const [[x, y], [dx, dy]] = NOTES[i];
+        const { at: [x, y], off: [dx, dy] } = NOTES[i];
         const ax = ox + x * k, ay = oy + y * k;
         el.style.left = ax + "px"; el.style.top = ay + "px";
         el.dataset.ax = ax; el.dataset.ay = ay;
@@ -633,6 +685,18 @@
         const svg = el.querySelector(".lead"), mx = tx * .5 + ty * .18, my = ty * .5 - tx * .12;
         svg.querySelector("path").setAttribute("d", `M0,0 Q${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
       });
+      // the big looping dashed arrows between notes
+      linkSvg.innerHTML = LINKS.map(([a, b, bend]) => {
+        const A = noteEls[a], B = noteEls[b];
+        if (A.style.display === "none" || B.style.display === "none") return "";
+        const ta = A.querySelector(".txt").getBoundingClientRect(), tb = B.querySelector(".txt").getBoundingClientRect(), r = sc.getBoundingClientRect();
+        const x1 = ta.left + ta.width / 2 - r.left, y1 = ta.bottom - r.top + 6;
+        const x2 = tb.left + tb.width / 2 - r.left, y2 = tb.top - r.top - 8;
+        const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+        const ang = Math.atan2(y2 - my, x2 - mx), hs = 9;
+        const hd = `M${(x2 - hs * Math.cos(ang - .45)).toFixed(1)},${(y2 - hs * Math.sin(ang - .45)).toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}L${(x2 - hs * Math.cos(ang + .45)).toFixed(1)},${(y2 - hs * Math.sin(ang + .45)).toFixed(1)}`;
+        return `<g class="${NOTES[b].ink}"><path class="dash" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}"/><path d="${hd}"/></g>`;
+      }).join("");
     }
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(placeNotes);
     addEventListener("resize", placeNotes);
@@ -749,9 +813,19 @@ function koiPond(cv) {
       if (f.home === "l" && f.x > colL - 70) px -= (f.x - colL + 70) / 40 * 3;
       if (f.home === "r" && f.x < colR + 70) px += (colR + 70 - f.x) / 40 * 3;
     }
+    let ax = 0, ay = 0, cx2 = 0, cy2 = 0, nn = 0;
     for (const g of fish) if (g !== f) {
       const dx = f.x - g.x, dy = f.y - g.y, d2 = dx * dx + dy * dy, R = (f.L + g.L) * .9;
       if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2); px += dx / d * (R - d) / R * 1.5; py += dy / d * (R - d) / R * 1.5; }
+      // koi drift in loose company: within a few body lengths they line up a little and keep close
+      if (d2 < (f.L * 4) ** 2) { ax += Math.cos(g.a); ay += Math.sin(g.a); cx2 += g.x; cy2 += g.y; nn++; }
+    }
+    if (nn && !chase) { px += ax / nn * .45; py += ay / nn * .45; const d = Math.hypot(cx2 / nn - f.x, cy2 / nn - f.y) || 1; if (d > f.L * 1.8) { px += (cx2 / nn - f.x) / d * .2; py += (cy2 / nn - f.y) / d * .2; } }
+    if (chase) {
+      // at the cursor they rise to the surface, mouths up, as if being fed, and leave little gulp rings
+      f.dGoal = .02;
+      const d = Math.hypot(ptr.x - f.x, ptr.y - f.y);
+      if (d < f.L * 1.4 && f.d < .12 && Math.random() < dt * 1.1) rings.push({ x: f.x + Math.cos(f.a) * f.L * .05, y: f.y + Math.sin(f.a) * f.L * .05, t: 0, s: .8, life: 3 });
     }
     const goal = Math.atan2(py, px);
     f.want += angDiff(f.want, goal) * Math.min(1, dt * (f.chase ? 3 : 1.2));
@@ -919,7 +993,7 @@ function koiPond(cv) {
       const a = Math.min(1, l.t / .35) * Math.min(1, (l.life - l.t) / .9);
       if (a <= 0) continue;
       l.lines.forEach((txt, i) => {
-        ctx.font = `${i ? 13 : 16}px "Architects Daughter", cursive`;
+        ctx.font = `${i ? 15 : 19}px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive`;
         const w = ctx.measureText(txt).width, shown = Math.min(txt.length, Math.floor(txt.length * Math.min(1, (l.t - i * .25) / .6)));
         if (shown <= 0) return;
         const x = Math.min(W - w - 12, l.x), y = l.y + i * 19;
