@@ -899,7 +899,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 
 /* ---------- physics notes: the hand of a well-thumbed mechanics textbook ---------- */
 .notes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.note { position: absolute; width: 0; height: 0; opacity: .4; transition: opacity .5s; }
+.note { position: absolute; width: 0; height: 0; opacity: .34; transition: opacity .5s; }
 .note.near { opacity: .9; }
 .note .dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .note .lead { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -937,8 +937,8 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .dive .phys text { fill: #f6f1e4; font-family: "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive; }
 
 /* the midnight iris mark, top left (replaces the ∞) */
-nav .me .iris { display: block; width: 42px; height: 42px; filter: drop-shadow(0 2px 4px rgba(6, 14, 40, .45)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 90%; }
-nav .me:hover .iris { transform: rotate(-6deg) scale(1.08); }
+nav .me .iris { display: block; width: 38px; height: 38px; filter: drop-shadow(0 1px 6px rgba(6, 14, 40, .5)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 50%; }
+nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 /* subtitle under the photo: white, bold, in her own words */
 .home .kicker { color: #fff; font-family: "EB Garamond", Georgia, serif; font-weight: 700; font-size: 17px; letter-spacing: .03em; text-transform: none; font-variant: normal; text-shadow: 0 1px 8px rgba(6, 16, 40, .45); }
 @media (max-width: 640px) { .home .kicker { font-size: 14px; letter-spacing: .01em; white-space: normal; } }
@@ -956,3 +956,8 @@ nav .me:hover .iris { transform: rotate(-6deg) scale(1.08); }
 
 /* her pick (Dec 20): the pastel pink backdrop */
 .home .photo.cutout.pond-pfp { background: radial-gradient(circle at 50% 38%, #fff0f4, #f7d3df 58%, #ecbccd); }
+
+/* course tag under each note: only shows when you get close */
+.note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .08em; text-transform: lowercase; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .4s, max-height .4s; }
+.note.near .course { opacity: .75; max-height: 18px; }
+@media (max-width: 640px) { .note.deep { display: none !important; } }

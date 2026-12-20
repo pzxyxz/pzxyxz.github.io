@@ -600,11 +600,23 @@
     // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
     // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", lines: ["P/A = σT<sup>4</sup>"], box: 0 },
-      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", lines: ["dT/dz ≈ −6.5 K/km"] },
-      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
-      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      // one line from (nearly) every class in the mechanical engineering curriculum, each pinned to the thing it explains
+      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "thermodynamics", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "heat transfer · E&amp;M · modern physics", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "atmospheric thermo", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1400, 770], off: [40, 36], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "fluid statics", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "fluid mechanics", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "statics · machine design", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
+      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "mechanics of materials", lines: ["σ = My/I ,  σ = Eε"] },
+      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "physics I", lines: ["U = mgh"] },
+      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "finite elements", lines: ["[K]{u} = {F}"] },
+      { at: [1404, 434], off: [10, -92], ink: "ink", rot: -3, c: "thermodynamics", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [389, 729], off: [-12, 58], ink: "chalk", rot: 2, c: "heat transfer", lines: ["q = −k dT/dx"] },
+      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "circuits", lines: ["V = IR ,  τ = RC"] },
+      { at: [497, 880], off: [12, 10], ink: "chalk", rot: -1, c: "fluid mechanics", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "dynamics", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { at: [500, 1055], off: [12, 6], ink: "chalk", rot: -2, c: "manufacturing", lines: ["VT<sup>n</sup> = C"] },
+      { at: [1670, 754], off: [50, -40], ink: "ink", rot: 3, c: "vibrations", lines: ["mẍ + cẋ + kx = F(t)"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];
@@ -649,9 +661,9 @@
     };
     const nl = document.createElement("div");
     nl.className = "notes"; nl.dataset.depth = ".38";
-    nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}" data-i="${i}">
+    nl.innerHTML = `<svg class="nlinks"></svg>` + NOTES.map((n, i) => `<div class="note ${n.ink}${i > 4 ? " deep" : ""}" data-i="${i}">
         <svg class="lead" width="1" height="1"><path/></svg><i class="dot"></i>
-        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
+        <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course">${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     sc.append(nl);
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
     (() => {
@@ -713,6 +725,8 @@
           cx.fillText("L = ½ρv²S·C_L", b.x + 14, b.y + 26);
           cx.font = '12px "Shadows Into Light Two", "Mynerve", "Zen Kurenaido", cursive';
           cx.fillText("gliding: tan γ = D/L", b.x + 14, b.y + 42);
+          // controls: pitch settling after a gust, the standard second-order loop
+          if (W > 640) cx.fillText("pitch: G(s) = ωₙ² / (s² + 2ζωₙs + ωₙ²)", b.x + 14, b.y + 58);
           cx.restore();
         }
       }
