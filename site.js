@@ -823,6 +823,8 @@
     document.addEventListener("a11y:change", () => { if (calmS()) layers.forEach(el => el.style.translate = ""); else kick(); });
     kick();
   }
+  // only the homepage is alive (koi, rings, light); every other page is just still painted water and lilies
+  if (!document.body.classList.contains("home")) { document.body.insertAdjacentHTML("afterbegin", `<div class="water-bg" aria-hidden="true"></div>`); return; }
   const cv = document.createElement("canvas");
   cv.className = "koi-pond"; cv.setAttribute("aria-hidden", "true");
   document.body.prepend(cv);
