@@ -1277,3 +1277,4 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 }
 :root body.home h1 .sig, :root body.home .sub, :root body.home .hero-links a { text-shadow: 0 1px 3px rgba(6, 14, 40, .55) !important; }
 :root body.home .kicker span { text-shadow: 0 0 4px rgba(6, 14, 40, .9), 0 1px 2px rgba(6, 14, 40, .9) !important; }
+:root body.home h1 .sig { text-transform: none; }
