@@ -189,7 +189,7 @@ window.PROJECTS = [
   {
     slug: "li-ion-soh",
     group: "eng",
-    title: "Li-Ion Battery SOH",
+    title: "SOH of Lithium-Ion Battery",
     subtitle: "JJ Slade Thesis · PI: Dr. Amin Reihani",
     tag: "Heat Transfer",
     thumb: "assets/img/li-ion/sensor-cover.svg",
@@ -428,7 +428,7 @@ window.PROJECTS = [
   {
     slug: "plasma",
     group: "eng",
-    title: "Plasma Research",
+    title: "Non-Thermal Plasma: Surface Dielectric Barrier Discharge (SDBD) Devices",
     subtitle: "Mazzeo Tech Group · PI: Dr. Aaron Mazzeo",
     tag: "Energy",
     thumb: "GWeu80H49FpphScqj6L1zQ934o.png",
@@ -495,7 +495,7 @@ window.PROJECTS = [
     slug: "voxvest",
     group: "eng",
     title: "VoxVest",
-    subtitle: "RIEEE × RU HART Build-a-thon · Best Social Good",
+    subtitle: "RIEEE × RU HART Build-a-thon · 1st Place (Social Good)",
     tag: "Hardware",
     thumb: "assets/img/voxvest/cutout.webp",
     object: true,
