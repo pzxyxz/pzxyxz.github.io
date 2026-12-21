@@ -82,7 +82,7 @@ window.SITE = {
   /* one short title under each piece, same order */
   artCap: [
     "Rutgers Calisthenics logo", "SWE: SWELL logo", "Montgomery TEAMS logo", "Jellyfish",
-    "Rutgers Calisthenics badge", "Koi", "Gryffindor"
+    "RUCC", "Koi", "Gryffindor"
   ]
 };
 
