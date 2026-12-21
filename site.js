@@ -752,6 +752,7 @@
         n.classList.add("lit"); lit.push(n);
       };
       const show = () => {
+        if (nl.classList.contains("on")) return;      // the button can start it early; never start it twice
         nl.classList.add("on");
         for (let i = 0; i < many(); i++) rotate();
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(rotate, 2600);
@@ -761,8 +762,11 @@
       if (btn) btn.addEventListener("click", () => {
         const on = !nl.classList.contains("all");
         nl.classList.toggle("all", on); sc.classList.toggle("phys-all", on);
-        btn.setAttribute("aria-pressed", on); btn.querySelector("span").textContent = on ? "hide the physics" : "see the physics";
-        if (on && !nl.classList.contains("on")) show();
+        btn.setAttribute("aria-checked", on);
+        if (on) show();
+        // phone: physics mode folds the name and photo into a small card under the painting so the notes have room on it
+        document.body.classList.toggle("phys-on", on);
+        if (window.placeNotes) { window.placeNotes(); setTimeout(window.placeNotes, 500); }   // again once the card has settled
       });
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
@@ -853,7 +857,10 @@
     function placeNotes() {
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
+      if (sc.offsetWidth <= 640) return placeCompact(k, ox, oy);
+      const taken = [];
       noteEls.forEach((el, i) => {
+        el.classList.remove("mini");
         const { at: [x, y], off: [dx, dy] } = NOTES[i];
         const ax = ox + x * k, ay = oy + y * k;
         el.style.left = ax + "px"; el.style.top = ay + "px";
@@ -869,6 +876,10 @@
           for (const q of document.querySelectorAll(".home h1 .sig, .home .sub, .home .kicker span, .home .hero-links, .home .photo.cutout")) {
             const r = q.getBoundingClientRect();
             if (L < r.right + 12 && R > r.left - 12 && T < r.bottom + 6 && B > r.top - 6) { el.style.display = "none"; break; }
+          }
+          if (el.style.display !== "none") {
+            if (taken.some(b => L < b.R + 8 && R > b.L - 8 && T < b.B + 4 && B > b.T - 4)) el.style.display = "none";
+            else taken.push({ L, T, R, B });
           }
         }
         // a hand-drawn dashed leader from the dot to the label, bowed a little
@@ -889,7 +900,44 @@
         return `<g class="${NOTES[b].ink}"><path class="dash" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}"/><path d="${hd}"/></g>`;
       }).join("");
     }
+    /* phones: the painting is only ~390×360, so each label is laid out on the spot. It tries eight places around
+       its dot, keeps inside the painting, below the nav, off the other labels and (unless physics mode has cleared the
+       hero) off the photo, major and name. A note with no free spot waits for the next layout. */
+    function placeCompact(k, ox, oy) {
+      const W = sc.offsetWidth, H = sc.offsetHeight, sr = sc.getBoundingClientRect(), placed = [];
+      const clear = document.body.classList.contains("phys-on");
+      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
+        const r = q.getBoundingClientRect(); return { l: r.left - sr.left - 6, t: r.top - sr.top - 4, r: r.right - sr.left + 6, b: r.bottom - sr.top + 4 }; });
+      const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+      // nearer the middle of the screen first, so the best-placed notes are the ones in view
+      const order = noteEls.map((el, i) => i).sort((a, b) => Math.abs(ox + NOTES[a].at[0] * k - W / 2) - Math.abs(ox + NOTES[b].at[0] * k - W / 2));
+      for (const i of order) {
+        const el = noteEls[i], txt = el.querySelector(".txt");
+        const ax = ox + NOTES[i].at[0] * k, ay = oy + NOTES[i].at[1] * k;
+        el.style.left = ax + "px"; el.style.top = ay + "px"; el.dataset.ax = ax; el.dataset.ay = ay;
+        el.style.display = ""; el.classList.toggle("mini", !clear);   // with the name showing, a note is just its equation
+        const tw = txt.offsetWidth, th = txt.offsetHeight;
+        let spot = null;
+        if (ax > 6 && ax < W - 6 && ay > 58 && ay < H - 6 && !blocks.some(b => hit({ l: ax - 3, t: ay - 3, r: ax + 3, b: ay + 3 }, b))) {
+          const g = 16;
+          for (const [dx, dy] of [[g, -th - 6], [-tw - g, -th - 6], [g, 8], [-tw - g, 8], [-tw / 2, -th - g - 4], [-tw / 2, g], [g + 18, -th / 2], [-tw - g - 18, -th / 2]]) {
+            const box = { l: ax + dx, t: ay + dy, r: ax + dx + tw, b: ay + dy + th };
+            if (box.l < 4 || box.r > W - 4 || box.t < 58 || box.b > H - 4) continue;
+            if (blocks.some(b => hit(box, b)) || placed.some(b => hit(box, { l: b.l - 6, t: b.t - 4, r: b.r + 6, b: b.b + 4 }))) continue;
+            spot = [dx, dy, box]; break;
+          }
+        }
+        if (!spot) { el.style.display = "none"; el.classList.remove("lit"); continue; }
+        const [dx, dy, box] = spot; placed.push(box);
+        txt.style.left = dx + "px"; txt.style.top = dy + "px";
+        const tx = dx + (dx < 0 ? tw * .5 : 0), ty = dy + (dy < 0 ? th : 0);
+        el.querySelector(".lead path").setAttribute("d", `M0,0 L${tx.toFixed(1)},${ty.toFixed(1)}`);
+      }
+      linkSvg.innerHTML = "";
+    }
+    window.placeNotes = placeNotes;
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(placeNotes);
+    setTimeout(placeNotes, 900);   // again once the photo and name have been seated
     addEventListener("resize", placeNotes);
     addEventListener("pointermove", e => {
       const r = sc.getBoundingClientRect();

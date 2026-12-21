@@ -958,7 +958,6 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 
 /* course tag under each note: only shows when you get close */
 .notes .note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
-@media (max-width: 640px) { .notes .note.deep { display: none !important; } }
 
 /* ---------- projects page highlights: a few big cards before the grid ---------- */
 .highlights { margin-bottom: 30px; }
@@ -1154,13 +1153,20 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 .notes.all .nlinks { opacity: .8; }
 @media (hover: none) { .notes.on .note:not(.lit) { opacity: .12; } }
 .notes.all .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
-:root body .phys-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink);
-  font-family: var(--mono) !important; font-size: 12.5px !important; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(6, 14, 40, .6); }
-:root body .phys-toggle i { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 22px; letter-spacing: 0; text-transform: none; line-height: 1; }
-:root body .phys-toggle span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-:root body .phys-toggle[aria-pressed="true"] i { color: #f0c674; }
-@media (max-width: 640px) { :root body .phys-toggle { font-size: 11px !important; } }
-@media (max-width: 640px) { :root body.home .hero-links { flex-wrap: wrap; justify-content: center; row-gap: 14px; } :root body .phys-toggle { flex-basis: 100%; justify-content: center; } :root body .hero-btn { white-space: nowrap; } }
+:root body .phys-toggle { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 9px 0 13px; cursor: pointer; color: var(--ink);
+  border: 1px solid rgba(246, 239, 220, .32); border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-family: var(--mono) !important; font-size: 11.5px !important; letter-spacing: .12em; text-transform: uppercase; text-shadow: none; transition: border-color .2s, background .2s; }
+:root body .phys-toggle:hover { border-color: rgba(246, 239, 220, .6); background: rgba(8, 18, 46, .42); }
+:root body .phys-toggle:focus-visible { outline: 2px solid #f0c674; outline-offset: 3px; }
+:root body .phys-toggle i { font-family: "Cormorant Garamond", serif !important; font-style: italic; font-size: 19px; letter-spacing: 0; text-transform: none; line-height: 1; margin-top: -2px; transition: color .25s; }
+:root body .phys-toggle .track { position: relative; width: 30px; height: 18px; border-radius: 999px; border: 1px solid rgba(246, 239, 220, .55); transition: background .25s, border-color .25s; }
+:root body .phys-toggle .knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); transition: translate .25s cubic-bezier(.3, 1.4, .5, 1), background .25s; }
+:root body .phys-toggle[aria-checked="true"] { border-color: rgba(240, 198, 116, .7); }
+:root body .phys-toggle[aria-checked="true"] i { color: #f0c674; }
+:root body .phys-toggle[aria-checked="true"] .track { background: #f0c674; border-color: #f0c674; }
+:root body .phys-toggle[aria-checked="true"] .knob { translate: 12px 0; background: #142650; }
+@media (prefers-reduced-motion: reduce) { :root body .phys-toggle .knob, :root body .phys-toggle .track { transition: none; } }
+@media (max-width: 640px) { :root body.home .hero-links { flex-wrap: wrap; justify-content: center; row-gap: 14px; } :root body .phys-toggle { margin: 0 auto; } :root body .hero-btn { white-space: nowrap; } }
 /* ===== Dec 20: reading card as an impressionist library in autumn light (preisha's reference painting).
    Warm plum-to-mahogany room, a slanted sunbeam, brush-stroke texture on the books (colours in site.js INKS).
    Type follows the site: Instrument Serif titles, Plex Mono labels. ===== */
@@ -1203,3 +1209,58 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 /* text lists sit on a dark glaze so they read over the bright windows */
 .shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
 .shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
+
+/* phones: notes on the painting, compact (no mini graphs), every note eligible; physics mode fades the name and photo away */
+@media (max-width: 640px) {
+  .notes .note.deep { display: block; }
+  :root body .notes .note .fig { display: none; }
+  :root body .notes .note .txt { font-size: 12.5px; gap: 0; }
+  :root body .notes .note .lines span:first-child { font-size: 14px; }
+  :root body .notes .note .course { font-size: 9.5px; margin-top: 1px; }
+  :root body .notes .note.mini .lines span:not(:first-child), :root body .notes .note.mini .course { display: none; }
+  :root body .notes .note.mini .lines span:first-child { font-size: 13px; }
+  /* physics mode: the hero folds into a compact name card just under the painting, so the whole painting is free for notes */
+  body.home main { transition: padding-top .45s ease; }
+  body.home.phys-on main { padding-top: calc(var(--scene-h) * .64) !important; }
+  body.home.phys-on .photo.cutout { translate: none !important; width: 54px !important; height: 54px !important; float: left; margin: 0 12px 0 14px !important; }
+  body.home.phys-on .kicker { justify-content: flex-start !important; margin: 3px 0 0 !important; text-align: left !important; }
+  body.home.phys-on .kicker span { font-size: 9px !important; letter-spacing: .05em !important; }
+  body.home.phys-on h1 { text-align: left !important; margin: 0 !important; }
+  body.home.phys-on h1 .sig { font-size: 32px !important; }
+  body.home.phys-on h1 svg.dive { display: none; }
+  body.home.phys-on .sub { clear: both; margin-top: 16px !important; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { body.home main { transition: none; } }
+
+/* ===== Dec 21: quieter type (about 15% smaller across the board) and no dark band behind the major ===== */
+:root body { font-size: calc(15px * var(--scale, 1)); line-height: 1.6; }
+:root body.home h1 .sig { font-size: 104px; }
+@media (max-width: 900px) { :root body.home h1 .sig { font-size: 78px; } }
+@media (max-width: 640px) { :root body.home h1 .sig { font-size: 52px; } }
+:root body.home .sub { font-size: 21px; }
+@media (max-width: 640px) { :root body.home .sub { font-size: 18px; } }
+:root body.proj main h1 { font-size: clamp(36px, 5vw, 52px); }
+:root body .page-title { font-size: clamp(40px, 5vw, 56px) !important; }
+:root body .card-t { font-size: 20px; }
+:root body .cards.feat .card-t { font-size: 25px; }
+@media (min-width: 1000px) { :root body.home #featured .card-t { font-size: 18px; } }
+@media (max-width: 640px) { :root body .card-t { font-size: 18px; } }
+:root body .card-s { font-size: 13.5px; }
+@media (max-width: 640px) { :root body .card-s { font-size: 12px; } }
+:root body .feedback .q { font-size: 19px; }
+:root body .contact-h { font-size: clamp(28px, 3.6vw, 42px) !important; }
+@media (min-width: 641px) { nav a { font-size: 14px !important; } }
+@media (max-width: 640px) { nav a { font-size: 13px !important; } }
+:root body.home .hero-alt { font-size: 13.5px; }
+:root body .btn-line { font-size: 11.5px !important; }
+:root body.home .hero-btn { padding: 9px 20px; }
+:root body .phys-toggle { height: 36px; font-size: 10.5px !important; }
+:root body .phys-toggle i { font-size: 17px; }
+:root body h2:not(.contact-h), :root body h2:not(.contact-h) *:not(a), :root body .group, :root body .group *, :root body .count, :root body dt, :root body .crumb a { font-size: 11px !important; }
+:root body .d time, :root body .index .date, :root body .index .date * { font-size: 11px !important; }
+:root body .work-head .all, :root body .work-head .all * { font-size: 13.5px !important; }
+/* the major: no band, just a soft shadow hugging the letters so it still reads over the houses */
+:root body.home .kicker span { background: none !important; padding: 0 !important; text-shadow: 0 0 6px rgba(6, 14, 40, .95), 0 0 14px rgba(6, 14, 40, .7), 0 1px 2px rgba(6, 14, 40, 1) !important; }
+:root body.home .kicker, :root body.home .kicker * { font-size: 12px !important; }
+@media (max-width: 640px) { :root body.home .kicker, :root body.home .kicker * { font-size: 10px !important; } }
+@media (max-width: 640px) { :root body.home .hero-links { gap: 14px; } }
