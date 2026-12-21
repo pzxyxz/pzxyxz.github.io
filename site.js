@@ -764,9 +764,9 @@
         nl.classList.toggle("all", on); sc.classList.toggle("phys-all", on);
         btn.setAttribute("aria-checked", on);
         if (on) show();
-        // phone: physics mode clears the name and photo off the painting so the notes have room on it
+        // phone: physics mode folds the name and photo into a small card under the painting so the notes have room on it
         document.body.classList.toggle("phys-on", on);
-        if (window.placeNotes) setTimeout(window.placeNotes, on ? 0 : 420);
+        if (window.placeNotes) { window.placeNotes(); setTimeout(window.placeNotes, 500); }   // again once the card has settled
       });
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it

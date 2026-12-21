@@ -1219,10 +1219,18 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
   :root body .notes .note .course { font-size: 9.5px; margin-top: 1px; }
   :root body .notes .note.mini .lines span:not(:first-child), :root body .notes .note.mini .course { display: none; }
   :root body .notes .note.mini .lines span:first-child { font-size: 13px; }
-  body.home .photo.cutout, body.home .kicker, body.home h1 { transition: opacity .4s ease, visibility .4s; }
-  body.home.phys-on .photo.cutout, body.home.phys-on .kicker, body.home.phys-on h1 { opacity: 0; visibility: hidden; }
+  /* physics mode: the hero folds into a compact name card just under the painting, so the whole painting is free for notes */
+  body.home main { transition: padding-top .45s ease; }
+  body.home.phys-on main { padding-top: calc(var(--scene-h) * .64) !important; }
+  body.home.phys-on .photo.cutout { translate: none !important; width: 54px !important; height: 54px !important; float: left; margin: 0 12px 0 14px !important; }
+  body.home.phys-on .kicker { justify-content: flex-start !important; margin: 3px 0 0 !important; text-align: left !important; }
+  body.home.phys-on .kicker span { font-size: 9px !important; letter-spacing: .05em !important; }
+  body.home.phys-on h1 { text-align: left !important; margin: 0 !important; }
+  body.home.phys-on h1 .sig { font-size: 32px !important; }
+  body.home.phys-on h1 svg.dive { display: none; }
+  body.home.phys-on .sub { clear: both; margin-top: 16px !important; }
 }
-@media (prefers-reduced-motion: reduce) { body.home .photo.cutout, body.home .kicker, body.home h1 { transition: none; } }
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { body.home main { transition: none; } }
 
 /* ===== Dec 21: quieter type (about 15% smaller across the board) and no dark band behind the major ===== */
 :root body { font-size: calc(15px * var(--scale, 1)); line-height: 1.6; }
@@ -1246,7 +1254,7 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 :root body.home .hero-alt { font-size: 13.5px; }
 :root body .btn-line { font-size: 11.5px !important; }
 :root body.home .hero-btn { padding: 9px 20px; }
-:root body .phys-toggle { height: 34px; font-size: 10.5px !important; }
+:root body .phys-toggle { height: 36px; font-size: 10.5px !important; }
 :root body .phys-toggle i { font-size: 17px; }
 :root body h2:not(.contact-h), :root body h2:not(.contact-h) *:not(a), :root body .group, :root body .group *, :root body .count, :root body dt, :root body .crumb a { font-size: 11px !important; }
 :root body .d time, :root body .index .date, :root body .index .date * { font-size: 11px !important; }
