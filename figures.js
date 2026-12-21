@@ -71,15 +71,21 @@
     const ux = (j.neck.x - j.hip.x), uy = (j.neck.y - j.hip.y), ul = Math.hypot(ux, uy) || 1;
     const nx = -uy / ul, ny = ux / ul;                  // across the body
     const at = (k, m) => P({ x: j.hip.x + ux / ul * k * h + nx * m * h, y: j.hip.y + uy / ul * k * h + ny * m * h });
-    const dress = `M${at(.25, -.035)} L${at(.25, .035)} L${at(-.13, .095)} Q${at(-.15, 0)} ${at(-.13, -.095)} Z`;
+    // o.skirt (-1..1) lets the hem trail behind when she moves, o.flare opens it a little
+    const sk = (o.skirt || 0) * .035, fl = 1 + (o.flare || 0) * .25;
+    const dress = `M${at(.25, -.035)} L${at(.25, .035)} L${at(-.13, .095 * fl + sk)} Q${at(-.15 - (o.flare || 0) * .01, sk)} ${at(-.13, -.095 * fl + sk)} Z`;
     const r = j.hr * .72, hx = j.head.x, hy = j.head.y;
     let hair = "";
     if (o.hair === "pony") {
       // o.wind (0..1) streams the ponytail out behind her, fluttering (o.windT is the clock)
       const w = o.wind || 0, fl = w * Math.sin((o.windT || 0) * 24) * r * .35, fl2 = w * Math.sin((o.windT || 0) * 31 + 1) * r * .25;
-      hair = `<path class="hair-l" stroke-width="${f(lw * .9)}" d="M${f(hx - d * r * .7)},${f(hy - r * .55)} q${f(-d * r * (1.1 + .6 * w))},${f(r * (.1 - .2 * w) + fl2)} ${f(-d * r * (1.05 + 1.1 * w))},${f(r * (1.4 - 1.45 * w) + fl)}"/>`;
+      // o.swing (radians) swings the ponytail: positive lifts it out behind her (inertia when she moves or turns)
+      const th = (o.swing || 0) * d, cs = Math.cos(th), sn = Math.sin(th);
+      const rot = (x, y) => [x * cs - y * sn, x * sn + y * cs];
+      const [c1x, c1y] = rot(-d * r * (1.1 + .6 * w), r * (.1 - .2 * w) + fl2), [e1x, e1y] = rot(-d * r * (1.05 + 1.1 * w), r * (1.4 - 1.45 * w) + fl);
+      hair = `<path class="hair-l" stroke-width="${f(lw * .9)}" d="M${f(hx - d * r * .7)},${f(hy - r * .55)} q${f(c1x)},${f(c1y)} ${f(e1x)},${f(e1y)}"/>`;
     }
-    if (o.hair === "bun") hair = `<circle class="hair" cx="${f(hx - d * r * .78)}" cy="${f(hy - r * .78)}" r="${f(r * .5)}"/>`;
+    if (o.hair === "bun") { const bs = (o.swing || 0) * .25; hair = `<circle class="hair" cx="${f(hx - d * r * (.78 + bs))}" cy="${f(hy - r * (.78 - bs * .5))}" r="${f(r * .5)}"/>`; }
     let s = `<path class="limb" stroke-width="${f(lw)}" d="${line([j.sh, j.e2, j.w2])} ${line([j.hip, j.k1, j.f1])} ${line([j.hip, j.k2, j.f2])}"/>`;
     s += `<path class="dress" d="${dress}"/>`;
     s += `<path class="limb" stroke-width="${f(lw)}" d="${line([j.sh, j.e1, j.w1])}"/>`;
