@@ -958,7 +958,6 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 
 /* course tag under each note: only shows when you get close */
 .notes .note .course { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; opacity: .75; margin-top: 1px; }
-@media (max-width: 640px) { .notes .note.deep { display: none !important; } }
 
 /* ---------- projects page highlights: a few big cards before the grid ---------- */
 .highlights { margin-bottom: 30px; }
@@ -1211,20 +1210,16 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 .shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
 .shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
 
-/* the physics sheet: phones only (on desktop the notes sit on the painting itself) */
-.phys-sheet { display: none; }
+/* phones: notes on the painting, compact (no mini graphs), every note eligible; physics mode fades the name and photo away */
 @media (max-width: 640px) {
-  .phys-sheet:not([hidden]) { display: block; position: relative; z-index: 4; margin: 18px -8px 6px; padding: 16px 16px 6px; border-radius: 16px;
-    background: rgba(10, 22, 54, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(246, 239, 220, .14); animation: sheet-in .35s ease-out; }
-  .phys-sheet ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 14px; }
-  .phys-sheet li { margin: 0; padding: 0 0 12px; border-bottom: 1px solid rgba(246, 239, 220, .12); color: var(--ink); text-align: left;
-    font-family: "Cormorant Garamond", serif !important; font-style: italic; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
-  .phys-sheet li * { font-family: inherit !important; }
-  .phys-sheet li span { display: block; }
-  .phys-sheet li .course { display: block; margin-top: 4px; font-family: "Cormorant SC", serif !important; font-style: normal; font-size: 11px; letter-spacing: .1em; opacity: .8; }
-  .phys-sheet li .course * { font-family: inherit !important; }
-  .phys-sheet li .boxed { display: inline-block; border: 1px solid currentColor; padding: 0 6px; }
-  .phys-sheet sub, .phys-sheet sup { font-size: .68em; line-height: 0; }
+  .notes .note.deep { display: block; }
+  :root body .notes .note .fig { display: none; }
+  :root body .notes .note .txt { font-size: 12.5px; gap: 0; }
+  :root body .notes .note .lines span:first-child { font-size: 14px; }
+  :root body .notes .note .course { font-size: 9.5px; margin-top: 1px; }
+  :root body .notes .note.mini .lines span:not(:first-child), :root body .notes .note.mini .course { display: none; }
+  :root body .notes .note.mini .lines span:first-child { font-size: 13px; }
+  body.home .photo.cutout, body.home .kicker, body.home h1 { transition: opacity .4s ease, visibility .4s; }
+  body.home.phys-on .photo.cutout, body.home.phys-on .kicker, body.home.phys-on h1 { opacity: 0; visibility: hidden; }
 }
-@keyframes sheet-in { from { opacity: 0; translate: 0 -6px; } }
-@media (prefers-reduced-motion: reduce) { .phys-sheet { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { body.home .photo.cutout, body.home .kicker, body.home h1 { transition: none; } }
