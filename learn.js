@@ -163,7 +163,7 @@ body: [
     summary: "Something thoughtful every week.",
     body: [
       "I'm always adding to my thought bank, and I thought it would be good to make it a recursive and measurable substance to the public.",
-      "This is also somewhat inspired by my professor for Innovation, Creativity, and Entrepreneurship (ICE), who reads, listens to podcasts, and engages in various other forms of productive information consumption at a constant rate. I find him pretty intelligent, and I used to read a lot outside of research articles and engineering textbooks before college, so here is me bringing my love for the game back. The challenge: every week I learn something new or useful and write my thoughts about it here. New entails a skill, course, book, etc."
+      "This is also somewhat inspired by my professor for Innovation, Creativity, and Entrepreneurship (ICE), who reads, listens to podcasts, and engages in various other forms of productive information consumption at a constant rate. I find him pretty intelligent, and I used to read a lot outside of research articles and engineering textbooks before college, so here is me bringing my love for the game back. The challenge: whenever I learn something new or useful, I'll write my thoughts about it here. New entails a skill, course, book, philosophy, etc."
     ]
   }
 ];
