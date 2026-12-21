@@ -906,7 +906,7 @@
     function placeCompact(k, ox, oy) {
       const W = sc.offsetWidth, H = sc.offsetHeight, sr = sc.getBoundingClientRect(), placed = [];
       const clear = document.body.classList.contains("phys-on");
-      const blocks = clear ? [] : [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout")].map(q => {
+      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
         const r = q.getBoundingClientRect(); return { l: r.left - sr.left - 6, t: r.top - sr.top - 4, r: r.right - sr.left + 6, b: r.bottom - sr.top + 4 }; });
       const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
       // nearer the middle of the screen first, so the best-placed notes are the ones in view
