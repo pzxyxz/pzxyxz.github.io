@@ -73,6 +73,8 @@
     const A = { dir: 1, hp: hpA, from: plats[0].x0 - E * 0.3, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
     const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
     A.head = A.splash + E * .08; B.head = B.splash - E * .08;
+    const mid = (A.head + B.head) / 2, half = Math.min(E * .32, (B.head - A.head) / 2 - E * .05);
+    A.meet = mid - half; B.meet = mid + half;                // they swim in toward each other and play face to face
     waterRect.setAttribute("height", 4000 + water);
     return { E, base, plats, h, water, A, B, gap };
   }
@@ -123,7 +125,7 @@
       bob: (p.bob || 0) + breath * p.h * .006 };
   };
   const env = (t, a, b, c, e) => ease(prog(t, a, b)) * (1 - ease(prog(t, c, e)));   // ramps up a..b, holds, ramps down c..e
-  const pulse = (t, a, b) => Math.sin(clamp((t - a) / (b - a)) * Math.PI);          // 0 -> 1 -> 0 between a and b
+  const pulse = (t, a, b) => (t <= a || t >= b ? 0 : Math.sin((t - a) / (b - a) * Math.PI));          // 0 -> 1 -> 0 between a and b
 
   /* ---------- 4. poses ---------- */
   const walkPose = (ph, h = 40, skip = 0) => {
@@ -299,16 +301,17 @@
     }
     if (swimming) {
       // front crawl: the arms wheel over, half a turn apart
-      const c = t * 7;
-      p = { ...p, a1: [90 + 110 * Math.sin(c), 20], a2: [90 + 110 * Math.sin(c + Math.PI), 20], nod: 6 };
+      // front crawl with a high elbow: the arm comes over bent (~100deg at the elbow), reaches out straighter, then pulls under bent again
+      const c = t * 6.5, arm = ph => [100 + 95 * Math.sin(ph), 35 + 70 * Math.max(0, Math.cos(ph)) + 25 * Math.max(0, -Math.sin(ph))];
+      p = { ...p, y: p.y - h * .14 * Math.sin(Math.PI * sw), a1: arm(c), a2: arm(c + Math.PI), lean: 30, nod: -22, l1: [-30, 20 + 25 * Math.sin(c * 2)], l2: [-40, 20 - 25 * Math.sin(c * 2)], bob: (p.bob || 0) + h * .02 * Math.sin(c * 2) };
     }
     const sp = splashPlay(t, d);
     if (sp.mine && sp.u < .2) { const wind = Math.sin(sp.u / .2 * Math.PI); p = { ...p, a1: [lerp(p.a1[0], 0, wind), 30], a2: [lerp(p.a2[0], -10, wind), 34], lean: p.lean + 10 * wind, nod: p.nod + 8 * wind }; }   // dips her hands in first
-    if (sp.throwing > 0) p = { ...p, a1: [lerp(20, 150, sp.throwing), lerp(40, 10, sp.throwing)], a2: [lerp(10, 120, sp.throwing), 30], lean: p.lean - 8 * sp.throwing };
+    if (sp.throwing > 0) p = { ...p, a1: [lerp(20, 140, sp.throwing), lerp(80, 35, sp.throwing)], a2: [lerp(10, 115, sp.throwing), lerp(85, 45, sp.throwing)], lean: p.lean - 8 * sp.throwing };
     // gets splashed: turns her face away, hands up, and laughs (head back, shoulders bouncing)
-    if (sp.hit > 0) p = { ...p, nod: -18 * sp.hit + 6 * sp.hit * Math.sin(t * 22), lean: p.lean - 10 * sp.hit, a1: [70 + 70 * sp.hit, 40], a2: [60 + 80 * sp.hit, 36], bob: (p.bob || 0) + h * .02 * sp.hit * Math.abs(Math.sin(t * 16)) };
+    if (sp.hit > 0) p = { ...p, nod: -18 * sp.hit + 6 * sp.hit * Math.sin(t * 22), lean: p.lean - 10 * sp.hit, a1: [70 + 60 * sp.hit, 40 + 60 * sp.hit], a2: [60 + 70 * sp.hit, 36 + 70 * sp.hit], bob: (p.bob || 0) + h * .02 * sp.hit * Math.abs(Math.sin(t * 16)) };
     const w = waveNow(k);
-    if (w > 0 && sp.throwing <= 0) p = { ...p, a1: [lerp(40, 160 + 18 * Math.sin(t * 10), w), lerp(60, 25, w)] };
+    if (w > 0 && sp.throwing <= 0) p = { ...p, a1: [lerp(40, 150 + 14 * Math.sin(t * 10), w), lerp(60, 45 + 25 * Math.sin(t * 10), w)] };
     return `<g clip-path="url(#above-water)">${withSway(hair, t, J(p), facing, { hair, knock: true })}</g>`;
   }
   // playtime: every 1.7 s one of them scoops water at the other, who ducks back laughing
