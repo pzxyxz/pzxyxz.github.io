@@ -119,7 +119,7 @@
     const breath = Math.sin(t * 1.7 + k), shift = Math.tanh(Math.sin(t * .42 + k) * 2.2);   // which leg she's resting on, -1..1
     return { ...p,
       l1: [p.l1[0] + 4 * shift, p.l1[1] + Math.max(0, -shift) * 16], l2: [p.l2[0] + 4 * shift, p.l2[1] + Math.max(0, shift) * 16],
-      lean: (p.lean || 0) + 1.2 * breath + 1.5 * wob(t * .5, k), nod: (p.nod || 0) + 2.5 * wob(t * .7, k + 3),
+      lean: (p.lean || 0) + 1.5 * wob(t * .5, k), curl: (p.curl || 0) + 2.5 * breath - 2 * shift, nod: (p.nod || 0) + 2.5 * wob(t * .7, k + 3),
       a1: Array.isArray(p.a1) ? [p.a1[0] + 4 * wob(t * .8, k + 1) - 3 * shift, p.a1[1] + 6 + 4 * wob(t, k + 2)] : p.a1,
       a2: Array.isArray(p.a2) ? [p.a2[0] + 4 * wob(t * .8, k + 5) + 3 * shift, p.a2[1] + 8 + 4 * wob(t, k + 6)] : p.a2,
       bob: (p.bob || 0) + breath * p.h * .006 };
@@ -133,18 +133,19 @@
     const lift = 40 + 50 * skip;
     return { l1: [(26 + 24 * skip * Math.max(0, s)) * s, 5 + lift * Math.max(0, c) ** 1.4 + 6 * Math.max(0, -c)], l2: [-(26 + 24 * skip * Math.max(0, -s)) * s, 5 + lift * Math.max(0, -c) ** 1.4 + 6 * Math.max(0, c)],
              a1: [-(22 + 30 * skip) * sl, 24 + 30 * skip - 10 * sl], a2: [(22 + 30 * skip) * sl, 24 + 30 * skip + 10 * sl], lean: 6 - 4 * skip + 1.5 * Math.cos(2 * ph), nod: 2 - 6 * skip - 3 * Math.cos(2 * ph),
+             t1: .7 * Math.max(0, -s), t2: .7 * Math.max(0, s), curl: 3 + 4 * skip * Math.abs(c),   // the back foot peels off the ground toes-last
              bob: h * (.022 + .09 * skip) * Math.abs(Math.cos(ph)) };            // she rises over each step (B skips: a real little hop)
   };
   const runPose = (ph, h = 40) => {
     const s = Math.sin(ph), c = Math.cos(ph);
     return { l1: [50 * s, 10 + 90 * Math.max(0, -c)], l2: [-50 * s, 10 + 90 * Math.max(0, c)],
-             a1: [-60 * s, 90], a2: [60 * s, 90], lean: 20, nod: -4, bob: h * .06 * Math.abs(c) };   // pumping arms, knees up
+             a1: [-60 * s, 90, 0], a2: [60 * s, 90, 0], lean: 14, curl: 10, nod: -8, t1: Math.max(0, -s), t2: Math.max(0, s), bob: h * .06 * Math.abs(c) };   // pumping arms, knees up
   };
   const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
   const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
-  const CROUCH = { l1: [38, 70], l2: [30, 64], a1: [-55, 20], a2: [-62, 22], lean: 28, nod: 10 };   // knees bent, arms swung back
-  const REACH = { l1: [4, 2], l2: [-2, 2], a1: [172, 4], a2: [166, 6], lean: 8, nod: -6 };          // up on her toes, arms over her head
-  const STREAM = { l1: [2, 0], l2: [-3, 0], a1: [178, 0], a2: [176, 0], lean: 0, nod: -12 };        // straight as an arrow
+  const CROUCH = { l1: [38, 70], l2: [30, 64], a1: [-55, 20, -10], a2: [-62, 22, -10], lean: 14, curl: 22, nod: 10 };   // knees bent, arms swung back
+  const REACH = { l1: [4, 2], l2: [-2, 2], a1: [172, 4, 0], a2: [166, 6, 0], lean: 8, curl: -6, nod: -6, t1: 1, t2: 1 };          // up on her toes, arms over her head
+  const STREAM = { l1: [2, 0], l2: [-3, 0], a1: [178, 0, 0], a2: [176, 0, 0], lean: 0, curl: 0, nod: -12, t1: 1, t2: 1 };        // straight as an arrow
 
   // hair and hem have inertia: a damped spring driven by how fast her head is moving (frame to frame)
   const inert = {};
@@ -187,11 +188,11 @@
         if (!bold) {
           // peers over the edge, too far: arms windmill to catch her balance
           const peek = pulse(t, 2.6, 3.3), flail = pulse(t, 2.85, 3.3);
-          p.lean += 30 * peek; p.nod += 26 * peek;
+          p.lean += 10 * peek; p.curl = (p.curl || 0) + 30 * peek; p.nod += 20 * peek;
           if (flail > 0) { p.a1 = [lerp(p.a1[0], 120 + 70 * Math.sin(t * 17), flail), 10]; p.a2 = [lerp(p.a2[0], 60 + 70 * Math.sin(t * 17 + 2), flail), 10]; }
           // backed off: hands pressed to her chest, nervous little bounce, then a big "ok, ok" nod
           const nerves = env(t, 3.5, 3.7, 4.05, 4.25);
-          if (nerves > 0) { const sh = J(p).sh; p = { ...p, a1: { to: { x: sh.x + d * h * .07, y: sh.y + h * .07 } }, a2: { to: { x: sh.x + d * h * .05, y: sh.y + h * .1 } }, lean: p.lean - 6 * nerves, bob: (p.bob || 0) + h * .02 * nerves * Math.abs(Math.sin(t * 13)) }; }
+          if (nerves > 0) { const sh = J(p).sh; p = { ...p, a1: { to: { x: sh.x + d * h * .07, y: sh.y + h * .07 } }, a2: { to: { x: sh.x + d * h * .05, y: sh.y + h * .1 } }, lean: p.lean - 3 * nerves, curl: (p.curl || 0) + 12 * nerves, bob: (p.bob || 0) + h * .02 * nerves * Math.abs(Math.sin(t * 13)) }; }
           const yes = pulse(t, 4.0, 4.3);
           p.nod += 18 * yes * Math.sin((t - 4.0) * 30);
           // shakes her arms out on the edge, then sets
@@ -200,19 +201,19 @@
         } else {
           // B eggs A on: arm up, waving her over, bouncing on her toes
           const egg = env(t, 3.55, 3.7, 4.2, 4.4);
-          if (egg > 0) p = { ...p, a1: [lerp(p.a1[0], 120 + 25 * Math.sin(t * 15), egg), lerp(p.a1[1], 10 + 60 * Math.max(0, Math.sin(t * 15)), egg)], a2: [lerp(p.a2[0], 115 + 25 * Math.sin(t * 15 + 2), egg), lerp(p.a2[1], 10 + 60 * Math.max(0, Math.sin(t * 15 + 2)), egg)], bob: (p.bob || 0) + h * .05 * egg * Math.abs(Math.sin(t * 8)), lean: p.lean + 6 * egg };
+          if (egg > 0) p = { ...p, a1: [lerp(p.a1[0], 120 + 25 * Math.sin(t * 15), egg), lerp(p.a1[1], 10 + 60 * Math.max(0, Math.sin(t * 15)), egg)], a2: [lerp(p.a2[0], 115 + 25 * Math.sin(t * 15 + 2), egg), lerp(p.a2[1], 10 + 60 * Math.max(0, Math.sin(t * 15 + 2)), egg)], bob: (p.bob || 0) + h * .05 * egg * Math.abs(Math.sin(t * 8)), lean: p.lean + 2 * egg, curl: (p.curl || 0) - 8 * egg, t1: egg * Math.abs(Math.sin(t * 8)), t2: egg * Math.abs(Math.sin(t * 8)) };
           // claps above her head and bounces while A dives; hands go to her face as A hits the water
           const cheer = t > other.spring && t < other.enter + 1 ? Math.sin(clamp((t - other.spring) / 1.6) * Math.PI) : 0;
           if (cheer > 0) {
             const clap = Math.abs(Math.sin(t * 9));
             p = { ...p, a1: [lerp(p.a1[0], 150, cheer) - 10 * clap, 12 + 30 * clap * cheer], a2: [lerp(p.a2[0], 140, cheer) + 6 * clap, 14 + 30 * clap * cheer],
-                  bob: (p.bob || 0) + h * .06 * cheer * Math.abs(Math.sin(t * 4.5)), nod: p.nod - 8 * cheer };
+                  bob: (p.bob || 0) + h * .06 * cheer * Math.abs(Math.sin(t * 4.5)), nod: p.nod - 8 * cheer, curl: (p.curl || 0) - 12 * cheer, t1: .8 * cheer * Math.abs(Math.sin(t * 4.5)), t2: .8 * cheer * Math.abs(Math.sin(t * 4.5)) };
             const gasp = pulse(t, other.enter - .1, other.enter + .7);
             if (gasp > 0) { const hd = J(p).head; p = { ...p, a1: { to: { x: hd.x + d * h * .05, y: hd.y + h * .06 } }, a2: { to: { x: hd.x + d * h * .02, y: hd.y + h * .09 } }, nod: p.nod + 10 * gasp, lean: p.lean + 8 * gasp }; }
           }
           // a crouch, "ready, set" at the back of her run-up
           const set = pulse(t, 6.95, 7.15);
-          p = { ...p, l1: [p.l1[0] + 30 * set, p.l1[1] + 50 * set], l2: [p.l2[0] + 20 * set, p.l2[1] + 46 * set], lean: p.lean + 24 * set, a1: [p.a1[0] - 40 * set, p.a1[1]], a2: [p.a2[0] + 40 * set, p.a2[1]] };
+          p = { ...p, l1: [p.l1[0] + 30 * set, p.l1[1] + 50 * set], l2: [p.l2[0] + 20 * set, p.l2[1] + 46 * set], lean: p.lean + 10 * set, curl: (p.curl || 0) + 20 * set, a1: [p.a1[0] - 40 * set, p.a1[1]], a2: [p.a2[0] + 40 * set, p.a2[1]] };
         }
       }
       if (g.air) p = { ...p, ...Object.fromEntries(Object.entries(HOP).map(([k, v]) => [k, Array.isArray(v) ? v.map((a, i) => lerp(p[k] ? p[k][i] : 0, a, g.k)) : lerp(p[k] || 0, v, g.k)])) };
@@ -251,11 +252,11 @@
       const fu = clamp(tt / B.T);
       const pike = Math.sin(clamp(fu / .7) * Math.PI);                          // folds a little at the top of the arc
       const trail = Math.max(0, 1 - fu * 2.2);                                  // legs still bent from the push-off
-      const flight = { ...STREAM, l1: [2 - 28 * pike + 8 * trail, 30 * trail], l2: [-3 - 22 * pike + 14 * trail, 40 * trail], a1: [178 - 10 * pike, 0], a2: [174 - 8 * pike, 4], nod: -12 + 8 * pike };
+      const flight = { ...STREAM, l1: [2 - 12 * pike + 8 * trail, 30 * trail], l2: [-3 - 8 * pike + 14 * trail, 40 * trail], curl: 26 * pike, a1: [178 - 18 * pike, 0, 0], a2: [174 - 14 * pike, 4, 0], nod: -12 + 4 * pike };
       if (hair === "bun") {
         // cannonball: knees hugged to her chest, tumbling slowly backwards, feet first into the water
         const tk = ease(clamp(tt / (B.T * .3)));
-        const TUCK = { l1: [115, 150], l2: [105, 145], lean: 22, nod: 18 };
+        const TUCK = { l1: [115, 150], l2: [105, 145], lean: 8, curl: 30, nod: 18, t1: .8, t2: .8 };
         let jt = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH, a1: [150, 30], a2: [140, 30] }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: [70, 60], a2: [60, 70] }), tk);
         if (tk > .6) { const jj = J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k1 }, a2: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k2 } }); jt = M(jt, jj, (tk - .6) / .4); }
         const spin = -d * 35 * fu;
@@ -276,7 +277,7 @@
     const sc1 = Math.sin(t * 2.3 + k + 1 + .6 * wob(t * .4, k)), sc2 = Math.sin(t * 2.05 + k + .4 * wob(t * .5, k + 2));
     let p = { x, y, h, dir: facing, ...STAND, l1: [10 + 8 * sc2, 30], l2: [-10 - 8 * sc1, 20],
               a1: [44 + 14 * sc1, 58 + 10 * Math.cos(t * 4.6 + k)], a2: [38 + 14 * sc2, 62 + 10 * Math.cos(t * 4.1 + k)],
-              nod: -4 + 5 * wob(t * .6, k + 4), lean: 3 * wob(t * .45, k + 7) };
+              nod: -4 + 5 * wob(t * .6, k + 4), lean: 3 * wob(t * .45, k + 7), curl: 4 * wob(t * .5, k + 9), t1: .5, t2: .5 };
     // just up: shakes the water off her head, then (A) slicks her hair back with both hands, or (B) cracks up laughing
     const up = t - S.up;
     if (up > 0 && up < 1.6 && !swimming) {
@@ -287,7 +288,7 @@
         if (slick > 0) { const hd = J(p).head; const tx = hd.x + d * h * lerp(.1, -.06, sw), ty = hd.y - h * lerp(.02, .1, Math.sin(sw * Math.PI)); p = { ...p, a1: { to: { x: tx, y: ty } }, a2: { to: { x: tx - d * h * .03, y: ty + h * .02 } }, nod: p.nod - 14 * slick }; }
       } else {
         const lol = pulse(up, .3, 1.6);
-        p = { ...p, nod: p.nod - 22 * lol, lean: p.lean - 8 * lol, bob: (p.bob || 0) + h * .03 * lol * Math.abs(Math.sin(t * 18)), a1: [lerp(p.a1[0], 90, lol), lerp(p.a1[1], 90, lol)] };
+        p = { ...p, nod: p.nod - 16 * lol, lean: p.lean - 4 * lol, curl: (p.curl || 0) - 14 * lol + 6 * lol * Math.sin(t * 18), bob: (p.bob || 0) + h * .03 * lol * Math.abs(Math.sin(t * 18)), a1: [lerp(p.a1[0], 90, lol), lerp(p.a1[1], 90, lol)] };
       }
     }
     // A, already in the water, cheers B on: both arms up, waving; then B's cannonball soaks her and she flinches away
@@ -297,13 +298,13 @@
       if (!Array.isArray(p.a2)) p = { ...p, a2: [38, 62] };
       if (go > 0) p = { ...p, a1: [lerp(p.a1[0], 160 + 20 * Math.sin(t * 13), go), 15], a2: [lerp(p.a2[0], 150 + 20 * Math.sin(t * 13 + 1.5), go), 15], bob: (p.bob || 0) + h * .04 * go * Math.abs(Math.sin(t * 7)) };
       const soak = pulse(t, T.B.enter, T.B.enter + .9);
-      if (soak > 0) p = { ...p, dir: -d, nod: p.nod + 25 * soak, lean: p.lean + 14 * soak, a1: [lerp(p.a1[0], 120, soak), lerp(p.a1[1], 80, soak)], a2: [lerp(p.a2[0], 110, soak), lerp(p.a2[1], 90, soak)] };
+      if (soak > 0) p = { ...p, dir: -d, nod: p.nod + 18 * soak, lean: p.lean + 6 * soak, curl: (p.curl || 0) + 22 * soak, a1: [lerp(p.a1[0], 120, soak), lerp(p.a1[1], 80, soak)], a2: [lerp(p.a2[0], 110, soak), lerp(p.a2[1], 90, soak)] };
     }
     if (swimming) {
       // front crawl: the arms wheel over, half a turn apart
       // front crawl with a high elbow: the arm comes over bent (~100deg at the elbow), reaches out straighter, then pulls under bent again
       const c = t * 6.5, arm = ph => [100 + 95 * Math.sin(ph), 35 + 70 * Math.max(0, Math.cos(ph)) + 25 * Math.max(0, -Math.sin(ph))];
-      p = { ...p, y: p.y - h * .14 * Math.sin(Math.PI * sw), a1: arm(c), a2: arm(c + Math.PI), lean: 30, nod: -22, l1: [-30, 20 + 25 * Math.sin(c * 2)], l2: [-40, 20 - 25 * Math.sin(c * 2)], bob: (p.bob || 0) + h * .02 * Math.sin(c * 2) };
+      p = { ...p, y: p.y - h * .14 * Math.sin(Math.PI * sw), a1: arm(c), a2: arm(c + Math.PI), lean: 24, curl: -12, nod: -14, t1: 1, t2: 1, l1: [-30, 20 + 25 * Math.sin(c * 2)], l2: [-40, 20 - 25 * Math.sin(c * 2)], bob: (p.bob || 0) + h * .02 * Math.sin(c * 2) };
     }
     const sp = splashPlay(t, d);
     if (sp.mine && sp.u < .2) { const wind = Math.sin(sp.u / .2 * Math.PI); p = { ...p, a1: [lerp(p.a1[0], 0, wind), 30], a2: [lerp(p.a2[0], -10, wind), 34], lean: p.lean + 10 * wind, nod: p.nod + 8 * wind }; }   // dips her hands in first
