@@ -1293,3 +1293,8 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 /* the golden koi leaps in front of the whole page */
 .koi-leap { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; display: none; }
 .contrast .koi-leap { display: none !important; }
+
+/* chars.js: preisha's own characters as sketchy outlines at the end of the iLearn and projects titles */
+.page-title.has-chars { position: relative; display: inline-block; }
+.page-title.has-chars .chars { position: absolute; overflow: visible; pointer-events: none; }
+html.no-figs .page-title .chars { display: none; }

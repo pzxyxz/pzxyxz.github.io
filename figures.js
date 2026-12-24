@@ -132,7 +132,7 @@
      finished title straight away. ?fig-t=3 freezes one moment for checking. */
   function decorate() {
     const t = document.querySelector(".page-title");
-    if (!t) return;
+    if (!t || t.classList.contains("has-chars")) return;   // chars.js draws this one
     const word = t.textContent.trim();
     const kind = { ilearn: "read", projects: "build", art: "paint" }[word.toLowerCase()];
     if (!kind) return;
