@@ -1334,3 +1334,7 @@ html:root body .prevnext span, html:root body th, html:root body .rec-send {
   letter-spacing: .12em !important; font-size: 11.5px !important; }
 html:root body .group span, html:root body .count, html:root body .work-head span { letter-spacing: .12em !important; font-weight: 600 !important; font-size: 11.5px !important; }
 html:root body .group span:last-child:not(:first-child), html:root body .count { letter-spacing: .04em !important; font-weight: 500 !important; }
+
+/* the name keeps Instrument Serif (preisha's pick, Dec 24), thickened so it reads bold */
+html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: "Instrument Serif", Georgia, serif !important; font-weight: 400 !important;
+  -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
