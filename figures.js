@@ -146,6 +146,16 @@
     long: { skin: "#b9805c", shade: "#9a6446", hair: "#1c1626", suit: "#f1e4cc", trim: "#d9c4a0" },
     bun:  { skin: "#c99470", shade: "#a8755a", hair: "#2b1c18", suit: "#de6f58", trim: "#b4513f" }
   };
+  const lerp0 = (a, b, u) => a + (b - a) * u;
+  // where the hair is tied on (long hair: the back of the skull; "bun" is a high ponytail), in the figure's own coordinates
+  function hairRoot(j, kind) {
+    const h = j.h, d = j.d, r = j.hr * .92;
+    const nx = j.neck.x - j.head.x, ny = j.neck.y - j.head.y, nl = Math.hypot(nx, ny) || 1;
+    const hd = { x: j.head.x + nx / nl * j.hr * .12, y: j.head.y + ny / nl * j.hr * .12 };
+    const up = { x: -nx / nl, y: -ny / nl }, F = { x: -up.y * d, y: up.x * d };
+    const k = kind === "bun" ? [.85, -.55] : [.25, -.8];
+    return { x: hd.x + up.x * r * k[0] + F.x * r * k[1], y: hd.y + up.y * r * k[0] + F.y * r * k[1], up, back: { x: -F.x, y: -F.y }, r };
+  }
   function paint(j, o = {}) {
     const h = j.h, d = j.d, P = p => `${f(p.x)},${f(p.y)}`;
     const C = o.style === "sil" ? { skin: "#f7f1e3", shade: "#e6dcc8", hair: "#f7f1e3", suit: "#f7f1e3", trim: "#e6dcc8" } : LOOKS[o.hair === "bun" ? "bun" : "long"];
@@ -193,7 +203,19 @@
     const skull = add(add(hd, Bk, r * .14), up, r * .1), face = add(add(hd, F, r * .2), up, -r * .14);
     hairFront = `<circle fill="${C.hair}" cx="${f(skull.x)}" cy="${f(skull.y)}" r="${f(r * 1.02)}"/>` +
                 `<circle fill="${C.skin}" cx="${f(face.x)}" cy="${f(face.y)}" r="${f(r * .78)}"/>`;
-    if (o.hair === "bun") {
+    if (o.hairPts && o.hairPts.length > 2) {
+      // simulated hair (divers.js runs the physics): a tapered ribbon through the chain of points
+      const pts = o.hairPts, n = pts.length, w0 = r * (o.hair === "bun" ? .32 : .62), w1 = r * .1;
+      const L = [], R = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], nn = perp(unit(sub(b, a))), w = lerp0(w0, w1, i / (n - 1));
+        L.push(add(pts[i], nn, w)); R.push(add(pts[i], nn, -w));
+      }
+      const smooth = A => A.map((p, i) => i === 0 ? `${P(p)}` : `Q${P(A[i - 1])} ${P({ x: (A[i - 1].x + p.x) / 2, y: (A[i - 1].y + p.y) / 2 })}`).join(" ");
+      const Rr = R.slice().reverse();
+      hairBack = `<path fill="${C.hair}" d="M${smooth(L)} L${P(pts[n - 1])} L${smooth(Rr).replace(/^/, "")} Z"/>`;
+      if (o.hair === "bun") { const knot = pts[0]; hairBack += `<circle fill="${C.hair}" cx="${f(knot.x)}" cy="${f(knot.y)}" r="${f(r * .34)}"/>`; }
+    } else if (o.hair === "bun") {
       const bun = add(add(hd, up, r * .95), Bk, r * .5);
       hairBack = `<circle fill="${C.hair}" cx="${f(bun.x)}" cy="${f(bun.y)}" r="${f(r * .5)}"/>`;
     } else {
@@ -219,7 +241,7 @@
   // filter for the knockout halo (put once in each svg's <defs>)
   const KO = `<filter id="fig-ko" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood class="ko-color" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>`;
 
-  window.Fig = { joints, render, paint, mix, draw: (p, o) => render(joints(p), o), KO };
+  window.Fig = { joints, render, paint, hairRoot, mix, draw: (p, o) => render(joints(p), o), KO };
 
 
   /* ===================== figures on the page titles =====================
