@@ -147,6 +147,7 @@
      face.eyes  "open" | "happy" (closed, smiling) | "blink" | "shut" (squeezed) | "wide"
      face.mouth "smile" | "laugh" | "gasp" | "worry" | "o" (puffed, about to dive)
      face.brow  -1 worried .. 1 determined;  face.look [x, y] -1..1 */
+  let EYE = 0;
   function head(j, C, who, sw) {
     const ax = headAxes(j), H = (x, y) => onHead(j, ax, x, y), r = ax.r, fc = j.face || {};
     const path = (pts, cl) => { const q = pts.map(p => H(...p)); return cl === false ? open(q) : closed(q); };
@@ -165,15 +166,18 @@
       else if (eyes === "blink") s += line([[ex - w * 1.2, ey + .02], [ex - w * .3, ey - .09], [ex + w * .5, ey - .09], [ex + w, ey - .02]], 1.7);
       else if (eyes === "shut") { s += line([[ex - w, ey + .1], [ex + w * .7, ey]], 1.7) + line([[ex + w * .7, ey], [ex - w, ey - .1]], 1.7); }
       else {
-        const o = eyes === "wide" ? 1.16 : 1, top = hh * o, bot = hh * .82 * o;
-        s += `<path fill="#fffaf2" d="${path([[ex - w, ey - .02], [ex - w * .5, ey + top * .85], [ex + w * .35, ey + top], [ex + w, ey + top * .3], [ex + w * .85, ey - bot * .6], [ex + w * .1, ey - bot], [ex - w * .7, ey - bot * .65]])}"/>`;
-        const ic = H(ex + w * (.16 + lx * .3), ey + ly * .07), ir = near ? .165 : .115, k = eyes === "wide" ? .84 : 1;
+        // almond eyes (preisha's ask): long and narrow, the outer corner lifted, a heavy upper lid
+        const o = eyes === "wide" ? 1.3 : 1, top = hh * .55 * o, bot = hh * .4 * o, W2 = w * 1.12;
+        const tl = (x, y) => [x, y + (x - ex) / W2 * .07];                                        // tilt: outer corner up
+        const AP = pts => path(pts.map(([x, y]) => tl(x, y)));
+        s += `<path fill="#fffaf2" d="${AP([[ex - W2, ey - .03], [ex - W2 * .5, ey + top * .8], [ex + W2 * .3, ey + top], [ex + W2 * 1.05, ey + top * .15], [ex + W2 * .7, ey - bot * .7], [ex, ey - bot], [ex - W2 * .6, ey - bot * .7]])}"/>`;
+        const ic0 = tl(ex + W2 * (.1 + lx * .25), ey + top * .1 + ly * .05), ic = H(...ic0), ir = near ? .135 : .095, k = eyes === "wide" ? .9 : 1;
         const el = (c, rx, ry, col) => `<ellipse fill="${col}" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(rx * r)}" ry="${f(ry * r)}" transform="rotate(${f(ang)} ${P(c)})"/>`;
-        s += el(ic, ir * k, .215 * k, C.iris) + el(ic, ir * .62 * k, .14 * k, "#160b08");
-        s += el(H(ex + w * (.02 + lx * .3), ey + .1 + ly * .07), .055, .07, "#fff");
-        // upper lash line with a flick at the outer corner
-        s += near ? line([[ex - w * 1.4, ey + .1], [ex - w, ey + .08], [ex - w * .5, ey + top * .9], [ex + w * .35, ey + top * 1.04], [ex + w * .95, ey + top * .45]], 1.8)
-                  : line([[ex - w * .9, ey + top * .5], [ex - w * .2, ey + top], [ex + w * .5, ey + top * .95], [ex + w * 1.2, ey + top * .4]], 1.6);
+        s += `<clipPath id="eye${++EYE}"><path d="${AP([[ex - W2, ey - .03], [ex - W2 * .5, ey + top * .8], [ex + W2 * .3, ey + top], [ex + W2 * 1.05, ey + top * .15], [ex + W2 * .7, ey - bot * .7], [ex, ey - bot], [ex - W2 * .6, ey - bot * .7]])}"/></clipPath>`;
+        s += `<g clip-path="url(#eye${EYE})">` + el(ic, ir * k, .17 * k, C.iris) + el(ic, ir * .6 * k, .11 * k, "#160b08") + el(H(...tl(ex + W2 * (-.02 + lx * .25), ey + top * .45 + ly * .05)), .04, .045, "#fff") + `</g>`;
+        // heavy upper lid line, flicked up past the outer corner; a soft lower line
+        s += line([[ex - W2 * 1.1, ey + .02], [ex - W2 * .5, ey + top * .85], [ex + W2 * .3, ey + top * 1.05], [ex + W2 * 1.05, ey + top * .25], [ex + W2 * 1.35, ey + top * .55]].map(([x, y]) => tl(x, y)), near ? 2 : 1.7) +
+             line([[ex - W2 * .4, ey - bot * .8], [ex + W2 * .3, ey - bot * .9], [ex + W2 * .8, ey - bot * .5]].map(([x, y]) => tl(x, y)), .6);
       }
     }
     // brows
