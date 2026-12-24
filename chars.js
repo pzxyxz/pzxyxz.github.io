@@ -332,7 +332,7 @@
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}${bunHair(S.stickHead(j), .83)}${kind === "build" ? headProps(S.stickHead(j), OUTFIT[kind], time, .83) : ""}${props(j, o)}</g>`;
+           `<g class="char">${bot}${body}${kind === "build" ? headProps(S.stickHead(j), OUTFIT[kind], time, .83) : ""}${props(j, o)}</g>`;
   }
   window.CharPaint = stickPaint;
 })();
