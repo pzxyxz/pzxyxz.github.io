@@ -191,7 +191,7 @@ function koiPond(cv) {
     const n = 6;
     for (let i = 0; i < n; i++) {
       const a = rnd(0, TAU), d = rnd(4, 40) * size(y);
-      food.push({ x, y, h: rnd(16, 40), vh: rnd(20, 70), vx: Math.cos(a) * d * 2, vy: Math.sin(a) * d * 2 * squash(y), t: 0, r: rnd(2.6, 3.9), wet: false, ph: rnd(0, TAU), hue: rnd(-14, 14) });
+      food.push({ x, y, h: rnd(16, 40), vh: rnd(20, 70), vx: Math.cos(a) * d * 2, vy: Math.sin(a) * d * 2 * squash(y), t: 0, r: rnd(2.1, 3.1), wet: false, ph: rnd(0, TAU), hue: rnd(-14, 14) });
     }
     if (food.length > 36) food.splice(0, food.length - 36);
   }
@@ -238,7 +238,7 @@ function koiPond(cv) {
     const side = narrow() ? null : i % 2 ? "r" : "l", kind = SHOAL[i % SHOAL.length], big = kind === "gold";
     const x = !side ? rnd(20, W - 20) : side === "l" ? rnd(20, Math.max(40, colL - 20)) : rnd(Math.min(W - 40, colR + 20), W - 20);
     return { i, side, kind, gold: big, look: look(kind, 11 + i * 7), x, y: rnd(clamp(shore() + 60, 60, H - 120), H - 60), a: rnd(0, TAU), turn: 0, v: rnd(16, 30),
-      L0: (W < 700 ? 58 : 112) * (big ? 1.16 : rnd(.74, 1.1)), L: 80, ph: rnd(0, TAU), amp: .05, mode: "glide", left: rnd(0, 2), push: 40, d: rnd(.2, .8), dGoal: rnd(.1, .8),
+      L0: (W < 700 ? 40 : 72) * (big ? 1.16 : rnd(.74, 1.1)), L: 80, ph: rnd(0, TAU), amp: .05, mode: "glide", left: rnd(0, 2), push: 40, d: rnd(.2, .8), dGoal: rnd(.1, .8),
       fin: rnd(0, TAU), wander: rnd(0, TAU), fear: 0, shy: rnd(.7, 1.25), cross: rnd(14, 60), trail: [], gone: 0 };
   }
   function stock() { measure(); fish = Array.from({ length: narrow() ? 5 : W > 1500 ? 9 : 7 }, (_, i) => hatch(i)); }
@@ -401,7 +401,7 @@ function koiPond(cv) {
     // solve the throw backwards: the crumb is caught just past the top of the arc
     const rise = Math.max(70, water - y), up = clamp(.5 + rise / 1150, .58, 1), G = 2 * rise / (up * up), reach = clamp(rise * .45, 95, 210);
     const x0 = clamp(x - dir * reach, 30, W - 30), vx = (x - x0) / up;
-    leap = { x, y, dir, water, up, G, vx, x0, t: -.95, L: Math.min(clamp(W * .1, 92, 150), Math.max(70, rise * .5)), drops: [], glass: [], page: scrollY, fish: g, ate: false, out: false, inn: false };
+    leap = { x, y, dir, water, up, G, vx, x0, t: -.95, L: Math.min(clamp(W * .066, 62, 100), Math.max(50, rise * .34)), drops: [], glass: [], page: scrollY, fish: g, ate: false, out: false, inn: false };
   }
   // where the nose is, t seconds after it breaks the surface
   const arc = (l, t) => [l.x0 + l.vx * t, l.water - (l.G * l.up * t - l.G * t * t / 2)];
