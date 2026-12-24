@@ -23,34 +23,44 @@
 
   function joints(p) {
     const h = p.h, d = p.dir || 1;
-    const L = { th: .22 * h, sh: .21 * h, to: .27 * h, hr: .15 * h, ua: .16 * h, fa: .15 * h };
-    const leg = ([a, k]) => {
+    const L = { th: .22 * h, sh: .21 * h, to: .27 * h, hr: .15 * h, ua: .16 * h, fa: .15 * h, ft: .075 * h, hd: .06 * h, nk: .025 * h };
+    if (p.build) for (const k in p.build) L[k] = p.build[k] * h;                 // other proportions (the swimmers)
+    // a leg: hip -> knee -> ankle -> toe. The foot sits square to the shin; pt (0..1) points the toes
+    const leg = ([a, k], pt = 0) => {
       const kx = Math.sin(rad(a)) * L.th, ky = Math.cos(rad(a)) * L.th;
-      return { kx, ky, fx: kx + Math.sin(rad(a - k)) * L.sh, fy: ky + Math.cos(rad(a - k)) * L.sh };
+      const fx = kx + Math.sin(rad(a - k)) * L.sh, fy = ky + Math.cos(rad(a - k)) * L.sh, ta = rad(a - k + 90 * (1 - pt) - 10 * pt);
+      return { kx, ky, fx, fy, tx: fx + Math.sin(ta) * L.ft, ty: fy + Math.cos(ta) * L.ft };
     };
-    const g1 = leg(p.l1 || [3, 4]), g2 = leg(p.l2 || [-3, 4]);
-    const hipY = p.anchor === "hip" ? p.y - (p.seat ?? .1 * h) : p.y - Math.max(g1.fy, g2.fy, g1.ky, g2.ky);
+    const g1 = leg(p.l1 || [3, 4], p.t1 || 0), g2 = leg(p.l2 || [-3, 4], p.t2 || 0);
+    const hipY = p.anchor === "hip" ? p.y - (p.seat ?? .1 * h) : p.y - Math.max(g1.fy, g2.fy, g1.ky, g2.ky, ...(p.build ? [g1.fy + .02 * h, g2.fy + .02 * h, g1.ty + .01 * h, g2.ty + .01 * h] : []));
     const hip = { x: p.x, y: hipY - (p.bob || 0) };
-    const lean = rad(p.lean || 0);
-    const neck = { x: hip.x + Math.sin(lean) * L.to * d, y: hip.y - Math.cos(lean) * L.to };
-    const sh = { x: hip.x + Math.sin(lean) * L.to * .86 * d, y: hip.y - Math.cos(lean) * L.to * .86 };
-    const hl = lean + rad(p.nod || 0);
-    const head = { x: neck.x + Math.sin(hl) * (L.hr + .025 * h) * d, y: neck.y - Math.cos(hl) * (L.hr + .025 * h) };
+    // a two-piece spine: pelvis to waist leans by `lean`; the chest bends a further `curl` at the waist
+    // (positive curls forward over the belly, negative arches back)
+    const lean = rad(p.lean || 0), up = lean + rad(p.curl || 0);
+    const waist = { x: hip.x + Math.sin(lean) * L.to * .42 * d, y: hip.y - Math.cos(lean) * L.to * .42 };
+    const neck = { x: waist.x + Math.sin(up) * L.to * .58 * d, y: waist.y - Math.cos(up) * L.to * .58 };
+    const sh = { x: waist.x + Math.sin(up) * L.to * .44 * d, y: waist.y - Math.cos(up) * L.to * .44 };
+    const hl = up + rad(p.nod || 0);
+    const head = { x: neck.x + Math.sin(hl) * (L.hr + L.nk) * d, y: neck.y - Math.cos(hl) * (L.hr + L.nk) };
     const arm = a => {
       if (a && a.to) {                                  // reach for a point (2-bone IK)
         const dx = a.to.x - sh.x, dy = a.to.y - sh.y, D = Math.max(.01, Math.min(Math.hypot(dx, dy), L.ua + L.fa - .01));
         const base = Math.atan2(dy, dx), c = (L.ua ** 2 + D ** 2 - L.fa ** 2) / (2 * L.ua * D);
         const ang = base + Math.acos(clamp(c, -1, 1)) * d * (a.flip ? -1 : 1);
-        return { e: { x: sh.x + Math.cos(ang) * L.ua, y: sh.y + Math.sin(ang) * L.ua }, w: { x: sh.x + Math.cos(base) * D, y: sh.y + Math.sin(base) * D } };
+        const e = { x: sh.x + Math.cos(ang) * L.ua, y: sh.y + Math.sin(ang) * L.ua }, w = { x: sh.x + Math.cos(base) * D, y: sh.y + Math.sin(base) * D };
+        const fa = Math.atan2(w.y - e.y, w.x - e.x) + rad(a.hand ?? 15) * d;
+        return { e, w, n: { x: w.x + Math.cos(fa) * L.hd, y: w.y + Math.sin(fa) * L.hd } };
       }
-      const [s, e] = a || [8, 10];
+      // a hand on the end of the forearm, flexed a little (a[2], degrees; default 15) so the wrist reads
+      const [s, e, hf = 15] = a || [8, 10];
       const el = { x: sh.x + Math.sin(rad(s)) * L.ua * d, y: sh.y + Math.cos(rad(s)) * L.ua };
-      return { e: el, w: { x: el.x + Math.sin(rad(s + e)) * L.fa * d, y: el.y + Math.cos(rad(s + e)) * L.fa } };
+      const w = { x: el.x + Math.sin(rad(s + e)) * L.fa * d, y: el.y + Math.cos(rad(s + e)) * L.fa };
+      return { e: el, w, n: { x: w.x + Math.sin(rad(s + e + hf)) * L.hd * d, y: w.y + Math.cos(rad(s + e + hf)) * L.hd } };
     };
     const A1 = arm(p.a1), A2 = arm(p.a2);
-    const pt = (g) => ({ k: { x: hip.x + g.kx * d, y: hip.y + g.ky }, f: { x: hip.x + g.fx * d, y: hip.y + g.fy } });
+    const pt = (g) => ({ k: { x: hip.x + g.kx * d, y: hip.y + g.ky }, f: { x: hip.x + g.fx * d, y: hip.y + g.fy }, t: { x: hip.x + g.tx * d, y: hip.y + g.ty } });
     const G1 = pt(g1), G2 = pt(g2);
-    return { h, d, hip, neck, sh, head, hr: L.hr, k1: G1.k, f1: G1.f, k2: G2.k, f2: G2.f, e1: A1.e, w1: A1.w, e2: A2.e, w2: A2.w };
+    return { h, d, hip, waist, neck, sh, head, hr: L.hr, k1: G1.k, f1: G1.f, t1: G1.t, k2: G2.k, f2: G2.f, t2: G2.t, e1: A1.e, w1: A1.w, n1: A1.n, e2: A2.e, w2: A2.w, n2: A2.n };
   }
 
   function mix(a, b, u) {
@@ -73,7 +83,14 @@
     const at = (k, m) => P({ x: j.hip.x + ux / ul * k * h + nx * m * h, y: j.hip.y + uy / ul * k * h + ny * m * h });
     // o.skirt (-1..1) lets the hem trail behind when she moves, o.flare opens it a little
     const sk = (o.skirt || 0) * .035, fl = 1 + (o.flare || 0) * .25;
-    const dress = `M${at(.25, -.035)} L${at(.25, .035)} L${at(-.13, .095 * fl + sk)} Q${at(-.15 - (o.flare || 0) * .01, sk)} ${at(-.13, -.095 * fl + sk)} Z`;
+    let dress = `M${at(.25, -.035)} L${at(.25, .035)} L${at(-.13, .095 * fl + sk)} Q${at(-.15 - (o.flare || 0) * .01, sk)} ${at(-.13, -.095 * fl + sk)} Z`;
+    if (j.waist) {
+      // bodice follows the chest (waist -> shoulders), skirt follows the pelvis (hip -> waist), so the dress bends with her
+      const dir = (a, b) => { const x = b.x - a.x, y = b.y - a.y, l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+      const U = dir(j.waist, j.sh), D = dir(j.hip, j.waist), nU = { x: -U.y, y: U.x }, nD = { x: -D.y, y: D.x };
+      const pt = (o0, dv, nv, k, m) => P({ x: o0.x + dv.x * k * h + nv.x * m * h, y: o0.y + dv.y * k * h + nv.y * m * h });
+      dress = `M${pt(j.sh, U, nU, 0, -.035)} L${pt(j.sh, U, nU, 0, .035)} L${pt(j.waist, U, nU, 0, .04)} L${pt(j.hip, D, nD, -.13, .095 * fl + sk)} Q${pt(j.hip, D, nD, -.15 - (o.flare || 0) * .01, sk)} ${pt(j.hip, D, nD, -.13, -.095 * fl + sk)} L${pt(j.waist, U, nU, 0, -.04)} Z`;
+    }
     const r = j.hr * .72, hx = j.head.x, hy = j.head.y;
     let hair = "";
     if (o.hair === "pony") {
@@ -86,9 +103,11 @@
       hair = `<path class="hair-l" stroke-width="${f(lw * .9)}" d="M${f(hx - d * r * .7)},${f(hy - r * .55)} q${f(c1x)},${f(c1y)} ${f(e1x)},${f(e1y)}"/>`;
     }
     if (o.hair === "bun") { const bs = (o.swing || 0) * .25; hair = `<circle class="hair" cx="${f(hx - d * r * (.78 + bs))}" cy="${f(hy - r * (.78 - bs * .5))}" r="${f(r * .5)}"/>`; }
-    let s = `<path class="limb" stroke-width="${f(lw)}" d="${line([j.sh, j.e2, j.w2])} ${line([j.hip, j.k1, j.f1])} ${line([j.hip, j.k2, j.f2])}"/>`;
+    const A = (sh, e, w, n) => line(n ? [sh, e, w, n] : [sh, e, w]), Lg = (k, ft, t) => line(t ? [j.hip, k, ft, t] : [j.hip, k, ft]);
+    let s = `<path class="limb" stroke-width="${f(lw)}" stroke-linejoin="round" d="${A(j.sh, j.e2, j.w2, j.n2)} ${Lg(j.k1, j.f1, j.t1)} ${Lg(j.k2, j.f2, j.t2)}"/>`;
+    if (j.waist) s += `<path class="limb" stroke-width="${f(lw * 1.3)}" stroke-linejoin="round" d="${line([j.hip, j.waist, j.sh])}"/>`;
     s += `<path class="dress" d="${dress}"/>`;
-    s += `<path class="limb" stroke-width="${f(lw)}" d="${line([j.sh, j.e1, j.w1])}"/>`;
+    s += `<path class="limb" stroke-width="${f(lw)}" stroke-linejoin="round" d="${A(j.sh, j.e1, j.w1, j.n1)}"/>`;
     s += hair + `<circle class="head" cx="${f(hx)}" cy="${f(hy)}" r="${f(r)}"/>`;
     if (o.book) {                                        // small open book held in front
       const c = { x: (j.w1.x + j.w2.x) / 2 + d * h * .02, y: (j.w1.y + j.w2.y) / 2 - h * .02 }, bw = h * .15, bh = h * .1;

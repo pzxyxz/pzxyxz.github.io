@@ -1,0 +1,265 @@
+/* =========================================================================
+   swimmers.js — how the two girls on the homepage are drawn.
+
+   2D "ink and paint" cartoon drawing: one smooth outline around each shape,
+   flat colour, one hard-edged shadow, big expressive faces, and long hair made
+   of several locks that each swing on their own.
+
+   Swim.joints(pose)          -> Fig.joints with taller, longer-legged proportions
+   Swim.hair(key, t, j, who)  -> moves her hair along to time t (call once per frame)
+   Swim.paint(j, { who, locks, op }) -> the SVG for her
+   who: "wave" (long loose hair, coral suit) or "pony" (high ponytail, marigold suit)
+   A pose can carry a face: { eyes, mouth, brow, look } (see head() below).
+   divers.js decides where they are and what they do.
+   ========================================================================= */
+(() => {
+  if (!window.Fig) return;
+  const f = v => Math.round(v * 100) / 100, P = p => f(p.x) + "," + f(p.y);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
+  const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
+  const unit = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+  const mid = (a, b, u = .5) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) });
+  const BUILD = { th: .25, sh: .245, to: .27, hr: .118, ua: .155, fa: .145, ft: .07, hd: .055, nk: .035 };
+  const LOOK = {
+    wave: { skin: "#b9713f", shade: "#93522c", ink: "#4a2213", hair: "#33203f", hairLite: "#6d4a7c", hairInk: "#120a16", suit: "#f0604d", suitShade: "#c23c3c", trim: "#ffe9cf", lip: "#a8403a", cheek: "#e07a55", iris: "#6b3a1c" },
+    pony: { skin: "#d1935c", shade: "#aa6a3d", ink: "#552a17", hair: "#4f2c1d", hairLite: "#93593a", hairInk: "#1f100b", suit: "#ffc23d", suitShade: "#e0912a", trim: "#fff6e0", lip: "#b34a3e", cheek: "#ee8d68", iris: "#4d3a1c" }
+  };
+
+  const joints = p => { const j = Fig.joints({ ...p, build: BUILD }); j.face = p.face || {}; return j; };
+
+  /* ---------- curves ---------- */
+  // a smooth curve through the points (Catmull-Rom, written as cubic Béziers)
+  const through = (pts, closed) => {
+    const n = pts.length, at = i => closed ? pts[(i + n) % n] : pts[clamp(i, 0, n - 1)];
+    let d = "";
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+      d += ` C${P({ x: b.x + (c.x - a.x) / 6, y: b.y + (c.y - a.y) / 6 })} ${P({ x: c.x - (e.x - b.x) / 6, y: c.y - (e.y - b.y) / 6 })} ${P(c)}`;
+    }
+    return d;
+  };
+  const closed = pts => `M${P(pts[0])}${through(pts, true)}Z`;
+  const open = pts => `M${P(pts[0])}${through(pts)}`;
+
+  // a limb a -> b -> c with a soft bend at b. prof: [s, front, back] rows, s = 0..1 along a-b and 1..2 along b-c.
+  // front is the side she faces.
+  function limb(a, b, c, d, prof, h) {
+    const spine = s => {
+      const w = .16;
+      if (s <= 1 - w) return mid(a, b, s);
+      if (s >= 1 + w) return mid(b, c, s - 1);
+      const u = (s - 1 + w) / (2 * w), p = mid(a, b, 1 - w), q = mid(b, c, w);
+      return mid(mid(p, b, u), mid(b, q, u), u);
+    };
+    const F = [], B = [], S = [];
+    for (const [s, fr, bk] of prof) {
+      const p = spine(s), t = unit(sub(spine(Math.min(2, s + .05)), spine(Math.max(0, s - .05)))), n = { x: t.y * d, y: -t.x * d };
+      F.push(add(p, n, fr * h)); B.push(add(p, n, -bk * h)); S.push({ p, n, fr: fr * h, bk: bk * h });
+    }
+    const cr = f((prof[0][1] + prof[0][2]) / 2 * h), sweep = d > 0 ? 1 : 0;        // round at the top, so the shoulder and hip are soft
+    const path = `M${P(F[0])}${through(F)} L${P(B[B.length - 1])}${through([...B].reverse())} A${cr},${cr} 0 0 ${sweep} ${P(F[0])}Z`;
+    // the shadow: the half that faces away from the light (upper left)
+    const m = S[Math.floor(S.length / 2)].n, side = m.x * -.5 + m.y * -.85 > 0 ? -1 : 1;
+    const edge = side > 0 ? F : B, core = S.map(({ p, n, fr, bk }, i) => add(p, n, side * (side > 0 ? fr : bk) * [.95, .7, .4][Math.min(i, S.length - 1 - i)] || side * (side > 0 ? fr : bk) * .28));
+    return { path, dark: `M${P(edge[0])}${through(edge)} L${P(core[core.length - 1])}${through([...core].reverse())}Z` };
+  }
+  const LEG = [[0, .058, .07], [.3, .06, .058], [.65, .047, .042], [.95, .035, .033], [1.12, .031, .035], [1.35, .025, .046], [1.65, .02, .032], [1.92, .017, .018], [2, .017, .018]];
+  const ARM = [[0, .031, .033], [.3, .029, .03], [.9, .02, .021], [1.1, .02, .022], [1.35, .02, .023], [1.8, .014, .014], [2, .013, .013]];
+
+  // foot: heel, arch, ball and toes, from the ankle to the toe joint
+  function foot(ank, toe, knee, d, h) {
+    const u = unit(sub(toe, ank)), s = unit(sub(ank, knee)), L = Math.hypot(toe.x - ank.x, toe.y - ank.y) * 1.22;
+    let n = { x: -u.y * d, y: u.x * d };                                  // toward the sole
+    const flat = 1 - Math.abs(u.x * s.x + u.y * s.y);                    // 1 = standing, 0 = pointed toes
+    const q = (k, m) => ({ x: ank.x + u.x * L * k + n.x * m * h, y: ank.y + u.y * L * k + n.y * m * h });
+    return closed([q(-.05, -.016), q(.4, -.013), q(.85, .002), q(1.02, .013), q(.92, .022), q(.55, lerp(.017, .017, flat)), q(.1, lerp(.016, .022, flat)), q(-.2, lerp(.008, .02, flat)), q(-.22, .002)]);
+  }
+  // hand: a palm, a tapered set of fingers and a thumb
+  function hand(w, n, d, h) {
+    const u = unit(sub(n, w)), v = { x: u.y * d, y: -u.x * d }, q = (k, m) => ({ x: w.x + (u.x * k + v.x * m) * h, y: w.y + (u.y * k + v.y * m) * h });
+    return closed([q(-.008, .012), q(.014, .017), q(.032, .031), q(.039, .029), q(.032, .017), q(.055, .012), q(.074, .003), q(.072, -.005), q(.045, -.015), q(.012, -.016), q(-.008, -.012)]);
+  }
+
+  /* ---------- hair ----------
+     Each lock is a chain of points (Verlet): tied to her head, pulled by gravity, slowed by the air or water,
+     and pushed gently out behind her. It lives in page space, so a jump, a spin or a stop whips it around.
+     [root x, root y] in head radii (x = the way she faces, y = up), length (x height), width (x head radius) */
+  const LOCKS = {
+    wave: [[-.15, .78, .4, .62], [-.55, .5, .47, .72], [-.72, .1, .43, .66], [-.55, -.32, .36, .52]],
+    pony: [[-.72, .86, .33, .62], [-.8, .74, .38, .74], [-.7, .62, .28, .5]]
+  };
+  const sims = {};
+  const headAxes = j => { const up = unit(sub(j.head, j.neck)); return { up, F: { x: -up.y * j.d, y: up.x * j.d }, r: j.hr }; };
+  const onHead = (j, ax, x, y) => ({ x: j.head.x + (ax.F.x * x + ax.up.x * y) * ax.r, y: j.head.y + (ax.F.y * x + ax.up.y * y) * ax.r });
+  // rot, cx, cy: the figure is about to be drawn turned by rot degrees about (cx, cy). waterY: hair lies on the water there.
+  // flying: she's in free fall, so her hair falls no faster than she does and the air drags it out behind her
+  function hair(key, t, j, who, { rot = 0, cx = 0, cy = 0, wind = 0, waterY = null, flying = false } = {}) {
+    const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), N = 8;
+    const W = p => ({ x: cx + (p.x - cx) * ca - (p.y - cy) * sa, y: cy + (p.x - cx) * sa + (p.y - cy) * ca });
+    const L = p => ({ x: cx + (p.x - cx) * ca + (p.y - cy) * sa, y: cy - (p.x - cx) * sa + (p.y - cy) * ca });
+    const ax = headAxes(j), hc = W(j.head), bk0 = sub(W(onHead(j, ax, -1, 0)), hc), back = unit(bk0);
+    const all = sims[key] || (sims[key] = []);
+    return LOCKS[who].map(([rx, ry, len], k) => {
+      const drag = (flying ? .83 : .955) - k * .006, grav = flying ? 2 : 13;
+      const root = W(onHead(j, ax, rx, ry)), sl = len * j.h / (N - 1);
+      let s = all[k];
+      if (!s || t < s.t - 1e-6 || t - s.t > .25 || Math.hypot(root.x - s.p[0].x, root.y - s.p[0].y) > j.h * .45) {   // new, or she went under and came up elsewhere
+        const p = Array.from({ length: N }, (_, i) => ({ x: root.x + back.x * sl * i * .45, y: root.y + sl * i * .88 }));
+        s = all[k] = { t, p, q: p.map(v => ({ ...v })) };
+      }
+      const dt = Math.min(.05, Math.max(0, t - s.t)), steps = dt > 0 ? 3 : 0, st = dt / 3;
+      for (let m = 0; m < steps; m++) {
+        for (let i = 1; i < N; i++) {
+          const A = s.p[i], Q = s.q[i], vx = (A.x - Q.x) * drag, vy = (A.y - Q.y) * drag, tail = i / N;
+          Q.x = A.x; Q.y = A.y;
+          const flut = Math.sin(t * 5.2 + i * .8 + k * 1.3) * (.5 + wind * 5) * tail;                 // a little life in the ends
+          A.x += vx + (back.x * ((flying ? .6 : 3.2) * (1 - tail) + wind * 9) + flut * .5) * j.h * st * st;
+          A.y += vy + (grav + flut * (flying ? 5 : 1)) * j.h * st * st;
+          if (waterY !== null && A.y > waterY) A.y = lerp(A.y, waterY, .35);                          // floats on the surface
+          const dx = A.x - hc.x, dy = A.y - hc.y, D = Math.hypot(dx, dy), R = ax.r * .82;             // never through her head
+          if (D < R && i > 1) { A.x = hc.x + dx / D * R; A.y = hc.y + dy / D * R; }
+        }
+        for (let it = 0; it < 6; it++) {
+          s.p[0].x = root.x; s.p[0].y = root.y;
+          for (let i = 1; i < N; i++) {
+            const A = s.p[i - 1], B = s.p[i], dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, e = (D - sl) / D;
+            if (i === 1) { B.x -= dx * e; B.y -= dy * e; } else { A.x += dx * e * .5; A.y += dy * e * .5; B.x -= dx * e * .5; B.y -= dy * e * .5; }
+          }
+        }
+      }
+      s.p[0].x = root.x; s.p[0].y = root.y; s.t = t;
+      return s.p.map(L);
+    });
+  }
+  // a lock: full near the root, a soft S along its length, drawn to a point
+  const SHAPE = { wave: [.7, .95, 1, .95, .82, .62, .36, 0], pony: [.35, .85, 1.05, 1.05, .92, .7, .4, 0] };
+  function lock(pts, w, who) {
+    const A = [], B = [], n = pts.length;
+    pts.forEach((p, i) => {
+      const t = unit(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])), m = { x: -t.y, y: t.x }, k = w * SHAPE[who][i];
+      A.push(add(p, m, k)); B.push(add(p, m, -k));
+    });
+    const c = pts.map((p, i) => mid(p, A[i], .35));
+    return { path: `M${P(A[0])}${through(A)} ${through([...B].reverse()).replace(/^ C/, " C")}Z`, shine: open(c.slice(1, 5)) };
+  }
+
+  /* ---------- the head: a three-quarter view, in head radii (x = the way she faces, y = up) ----------
+     face.eyes  "open" | "happy" (closed, smiling) | "blink" | "shut" (squeezed) | "wide"
+     face.mouth "smile" | "laugh" | "gasp" | "worry" | "o" (puffed, about to dive)
+     face.brow  -1 worried .. 1 determined;  face.look [x, y] -1..1 */
+  function head(j, C, who, sw) {
+    const ax = headAxes(j), H = (x, y) => onHead(j, ax, x, y), r = ax.r, fc = j.face || {};
+    const path = (pts, cl) => { const q = pts.map(p => H(...p)); return cl === false ? open(q) : closed(q); };
+    const ink = `stroke="${C.ink}" stroke-width="${f(sw)}" stroke-linecap="round" stroke-linejoin="round"`, line = (pts, w = 1, col = C.ink) => `<path fill="none" stroke="${col}" stroke-width="${f(sw * w)}" stroke-linecap="round" stroke-linejoin="round" d="${path(pts, false)}"/>`;
+    const eyes = fc.eyes || "open", mouth = fc.mouth || "smile", brow = fc.brow || 0, [lx, ly] = fc.look || [0, 0];
+    let s = "";
+    const jaw = mouth === "laugh" || mouth === "gasp" ? -.1 : 0;
+    // ear, face
+    s += `<path fill="${C.skin}" ${ink} d="${path([[.1, .95], [.62, .72], [.88, .32], [.86, .06], [.93, -.2], [.87, -.52], [.7, -.84 + jaw * .6], [.46, -1.04 + jaw], [.2, -.96 + jaw], [-.12, -.7], [-.36, -.3], [-.5, .3]])}"/>`;
+    s += `<path fill="${C.shade}" d="${path([[-.4, -.15], [-.12, -.7], [.2, -.96 + jaw], [.46, -1.04 + jaw], [.3, -.86 + jaw], [.06, -.62], [-.16, -.3], [-.2, .05]])}"/>`;
+    const ch = H(.24, -.5), ch2 = H(.82, -.45), ang = Math.atan2(ax.F.y, ax.F.x) * 180 / Math.PI;
+    s += `<ellipse fill="${C.cheek}" opacity=".6" cx="${f(ch.x)}" cy="${f(ch.y)}" rx="${f(r * .17)}" ry="${f(r * .1)}" transform="rotate(${f(ang)} ${P(ch)})"/>`;
+    // eyes: [centre x, y, half width, half height]
+    for (const [ex, ey, w, hh, near] of [[.735, -.05, .1, .23, false], [.25, -.07, .19, .27, true]]) {
+      if (eyes === "happy") { s += line([[ex - w * .95, ey - .1], [ex - w * .4, ey + .07], [ex + w * .3, ey + .08], [ex + w * .85, ey - .07]], 1.6); }
+      else if (eyes === "blink") s += line([[ex - w * 1.2, ey + .02], [ex - w * .3, ey - .09], [ex + w * .5, ey - .09], [ex + w, ey - .02]], 1.7);
+      else if (eyes === "shut") { s += line([[ex - w, ey + .1], [ex + w * .7, ey]], 1.7) + line([[ex + w * .7, ey], [ex - w, ey - .1]], 1.7); }
+      else {
+        const o = eyes === "wide" ? 1.16 : 1, top = hh * o, bot = hh * .82 * o;
+        s += `<path fill="#fffaf2" d="${path([[ex - w, ey - .02], [ex - w * .5, ey + top * .85], [ex + w * .35, ey + top], [ex + w, ey + top * .3], [ex + w * .85, ey - bot * .6], [ex + w * .1, ey - bot], [ex - w * .7, ey - bot * .65]])}"/>`;
+        const ic = H(ex + w * (.16 + lx * .3), ey + ly * .07), ir = near ? .165 : .115, k = eyes === "wide" ? .84 : 1;
+        const el = (c, rx, ry, col) => `<ellipse fill="${col}" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(rx * r)}" ry="${f(ry * r)}" transform="rotate(${f(ang)} ${P(c)})"/>`;
+        s += el(ic, ir * k, .215 * k, C.iris) + el(ic, ir * .62 * k, .14 * k, "#160b08");
+        s += el(H(ex + w * (.02 + lx * .3), ey + .1 + ly * .07), .055, .07, "#fff");
+        // upper lash line with a flick at the outer corner
+        s += near ? line([[ex - w * 1.4, ey + .1], [ex - w, ey + .08], [ex - w * .5, ey + top * .9], [ex + w * .35, ey + top * 1.04], [ex + w * .95, ey + top * .45]], 1.8)
+                  : line([[ex - w * .9, ey + top * .5], [ex - w * .2, ey + top], [ex + w * .5, ey + top * .95], [ex + w * 1.2, ey + top * .4]], 1.6);
+      }
+    }
+    // brows
+    const by = eyes === "wide" ? .1 : 0;
+    s += line([[.02, .34 + by + brow * .03], [.2, .45 + by], [.42, .41 + by - brow * .13]], 1.6, C.hair) + line([[.66, .41 + by - brow * .13], [.76, .44 + by], [.86, .34 + by + brow * .02]], 1.4, C.hair);
+    // nose
+    s += line([[.6, -.33], [.68, -.39], [.6, -.44]], 1.1);
+    // mouth
+    if (mouth === "laugh") {
+      s += `<path fill="#6d1f22" ${ink} d="M${P(H(.2, -.56))} Q${P(H(.5, -.62))} ${P(H(.78, -.52))} Q${P(H(.76, -.98))} ${P(H(.48, -.97))} Q${P(H(.24, -.92))} ${P(H(.2, -.56))}Z"/>`;
+      s += `<path fill="#fff" d="M${P(H(.25, -.59))} Q${P(H(.5, -.63))} ${P(H(.75, -.55))} L${P(H(.71, -.66))} Q${P(H(.5, -.73))} ${P(H(.29, -.69))}Z"/><path fill="#e2706a" d="M${P(H(.34, -.88))} Q${P(H(.5, -.76))} ${P(H(.65, -.88))} Q${P(H(.5, -.98))} ${P(H(.34, -.88))}Z"/>`;
+    } else if (mouth === "gasp" || mouth === "o") {
+      const c = H(.53, -.7), k = mouth === "o" ? .55 : 1;
+      s += `<ellipse fill="#6d1f22" ${ink} cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .13 * k)}" ry="${f(r * .19 * k)}" transform="rotate(${f(ang)} ${P(c)})"/>`;
+    } else if (mouth === "worry") s += line([[.32, -.74], [.42, -.67], [.53, -.72], [.63, -.66], [.72, -.71]], 1.5, C.lip);
+    else s += line([[.28, -.6], [.38, -.69], [.54, -.73], [.69, -.67], [.76, -.58]], 1.3, C.lip);
+    // ear
+    if (who === "pony") s += `<path fill="${C.skin}" ${ink} d="${path([[-.22, .08], [-.4, .12], [-.48, -.08], [-.38, -.32], [-.2, -.34]])}"/>` + line([[-.27, 0], [-.38, -.03], [-.32, -.18]], .8);
+    // the front of the hair
+    const hk = `fill="${C.hair}" stroke="${C.hairInk}" stroke-width="${f(sw)}" stroke-linejoin="round"`;
+    if (who === "pony") {
+      s += `<path ${hk} d="M${P(H(.8, .5))} C${P(H(.55, .62))} ${P(H(.2, .62))} ${P(H(-.06, .32))} C${P(H(-.12, .18))} ${P(H(-.18, .1))} ${P(H(-.2, -.12))} C${P(H(-.3, .15))} ${P(H(-.45, .15))} ${P(H(-.5, -.35))} C${P(H(-1, -.25))} ${P(H(-1.18, .3))} ${P(H(-.98, .68))} C${P(H(-.7, 1.18))} ${P(H(.0, 1.26))} ${P(H(.42, 1.02))} C${P(H(.66, .88))} ${P(H(.78, .7))} ${P(H(.8, .5))}Z"/>`;
+      s += line([[.5, .82], [.05, .92], [-.45, .82]], 1.6, C.hairLite) + line([[-.02, .55], [-.4, .62], [-.66, .66]], .9, C.hairLite);
+      // a loose curl in front of the ear and a wisp on the forehead
+      s += `<path ${hk} d="M${P(H(.78, .52))} C${P(H(.98, .4))} ${P(H(.98, .18))} ${P(H(.9, .06))} C${P(H(.88, .24))} ${P(H(.76, .36))} ${P(H(.58, .56))}Z"/>`;
+      s += `<path ${hk} stroke-width="${f(sw * .7)}" d="M${P(H(-.1, .3))} C${P(H(.04, .05))} ${P(H(-.12, -.2))} ${P(H(-.02, -.52))} C${P(H(-.24, -.3))} ${P(H(-.2, .0))} ${P(H(-.24, .2))}Z"/>`;
+    } else {
+      s += `<path ${hk} d="M${P(H(.52, .9))} C${P(H(.36, .62))} ${P(H(.1, .5))} ${P(H(-.06, .18))} C${P(H(-.2, -.15))} ${P(H(-.1, -.5))} ${P(H(-.24, -.98))} C${P(H(-.6, -.95))} ${P(H(-1.0, -.6))} ${P(H(-1.08, -.1))} C${P(H(-1.18, .6))} ${P(H(-.75, 1.2))} ${P(H(-.05, 1.22))} C${P(H(.2, 1.22))} ${P(H(.42, 1.1))} ${P(H(.52, .9))}Z"/>`;
+      s += `<path ${hk} d="M${P(H(.5, .92))} C${P(H(.62, .7))} ${P(H(.84, .62))} ${P(H(.92, .02))} C${P(H(1.02, .5))} ${P(H(.86, .98))} ${P(H(.42, 1.08))}Z"/>`;
+      s += line([[.22, .98], [-.25, .92], [-.62, .6]], 1.8, C.hairLite) + line([[-.35, .3], [-.42, -.1], [-.38, -.5]], 1, C.hairLite);
+    }
+    return s;
+  }
+
+  /* ---------- the whole figure ---------- */
+  function paint(j, o = {}) {
+    const h = j.h, d = j.d, who = o.who || "wave", C = LOOK[who], sw = Math.max(.6, h * .008);
+    const O = `stroke="${C.ink}" stroke-width="${f(sw * 2)}" stroke-linejoin="round"`;
+    const shape = (list, fill, dark) => {                                        // outline everything first, then fill on top: no seams inside
+      let s = `<path fill="${C.ink}" ${O} d="${list.map(l => l.path).join("")}"/>`;
+      for (const l of list) s += `<path fill="${fill}" d="${l.path}"/>`;
+      for (const l of list) if (l.dark) s += `<path fill="${dark}" d="${l.dark}"/>`;
+      return s;
+    };
+    // the torso, along pelvis -> waist -> neck: [where, front, back]
+    const U = unit(sub(j.neck, j.waist)), D = unit(sub(j.waist, j.hip)), lu = Math.hypot(j.neck.x - j.waist.x, j.neck.y - j.waist.y), ld = Math.hypot(j.waist.x - j.hip.x, j.waist.y - j.hip.y);
+    const tor = (s, m) => {
+      const c = s < 1 ? add(j.hip, D, ld * s) : add(j.waist, U, lu * (s - 1)), k = clamp((s - .6) / .8), t = unit(mid(D, U, k)), n = { x: -t.y * d, y: t.x * d };
+      return add(c, n, m * h);
+    };
+    const front = [[-.5, .02], [-.2, .05], [.2, .058], [.65, .047], [1, .042], [1.25, .05], [1.5, .072], [1.68, .06], [1.85, .036], [2, .021]].map(a => tor(...a));
+    const back = [[2, -.024], [1.88, -.05], [1.7, -.058], [1.35, -.046], [1, -.04], [.65, -.048], [.25, -.074], [-.15, -.078], [-.42, -.05]].map(a => tor(...a));
+    const torso = { path: closed([...front, ...back]) };
+    const nk = unit(sub(j.head, j.neck)), nn = { x: -nk.y * d, y: nk.x * d }, nb = add(j.neck, U, -.02 * h), nt = add(j.head, nk, -.4 * j.hr);
+    const neck = { path: `M${P(add(nb, nn, .024 * h))} L${P(add(nt, nn, .016 * h))} L${P(add(nt, nn, -.026 * h))} L${P(add(nb, nn, -.028 * h))}Z` };
+    const sN = tor(1.74, -.02), sF = tor(1.72, .026);                            // near and far shoulder: she's turned a little toward us
+    const hN = tor(0, -.012), hF = tor(0, .012);
+    const armN = [limb(sN, j.e1, j.w1, d, ARM, h), { path: hand(j.w1, j.n1, d, h) }], armF = [limb(sF, j.e2, j.w2, d, ARM, h), { path: hand(j.w2, j.n2, d, h) }];
+    const legN = [limb(hN, j.k1, j.f1, d, LEG, h), { path: foot(j.f1, j.t1, j.k1, d, h) }], legF = [limb(hF, j.k2, j.f2, d, LEG, h), { path: foot(j.f2, j.t2, j.k2, d, h) }];
+
+    let s = "";
+    // hair behind her
+    let locks = "";
+    if (o.locks) {
+      const L = o.locks.map((pts, k) => lock(pts, LOCKS[who][k][3] * j.hr * .62, who)), all = L.map(l => l.path);
+      locks = `<path fill="${C.hairInk}" stroke="${C.hairInk}" stroke-width="${f(sw * 2)}" stroke-linejoin="round" d="${all.join("")}"/>` + all.map(p => `<path fill="${C.hair}" d="${p}"/>`).join("") +
+        L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(sw * 1.5)}" stroke-linecap="round" d="${l.shine}"/>`).join("");
+      if (who === "pony") { const c = onHead(j, headAxes(j), -.78, .8); locks += `<circle fill="${C.suit}" ${O.replace(f(sw * 2), f(sw))} cx="${f(c.x)}" cy="${f(c.y)}" r="${f(j.hr * .26)}"/>`; }
+    }
+    s += shape(armF, C.shade, C.shade) + shape(legF, C.shade, C.shade);
+    s += locks;
+    s += shape([neck, torso, ...legN], C.skin, C.shade);
+    s += `<path fill="${C.shade}" d="M${P(add(nt, nn, .016 * h))} L${P(add(nt, nn, -.026 * h))} L${P(add(nb, nn, -.028 * h))} Q${P(add(nb, nn, .0))} ${P(add(mid(nb, nt), nn, .02 * h))}Z"/>`;   // shadow under the chin
+    // the swimsuit
+    const suitF = front.slice(1, 7), suitB = back.slice(3, 8);
+    const strapF = tor(1.62, .064), strapB = tor(1.42, -.05), top = tor(1.8, .008), pit = tor(1.5, .0);
+    const suit = `M${P(suitF[0])}${through(suitF)} L${P(strapF)} Q${P(tor(1.66, .03))} ${P(add(top, U, .012 * h))} L${P(tor(1.82, -.012))} Q${P(tor(1.55, .004))} ${P(strapB)} L${P(suitB[0])}${through(suitB)} Q${P(tor(.5, -.05))} ${P(tor(.42, -.012))} Q${P(tor(.3, .03))} ${P(suitF[0])}Z`;
+    s += `<path fill="${C.suit}" stroke="${C.ink}" stroke-width="${f(sw)}" stroke-linejoin="round" d="${suit}"/>`;
+    s += `<path fill="${C.suitShade}" d="M${P(strapB)} L${P(suitB[0])}${through(suitB)} Q${P(tor(.5, -.05))} ${P(tor(.42, -.02))} Q${P(tor(1, -.01))} ${P(tor(1.3, -.02))}Z"/>`;
+    if (who === "pony") s += `<path fill="${C.trim}" d="M${P(tor(1.08, .043))} L${P(tor(.8, .046))} Q${P(tor(.75, 0))} ${P(tor(.62, -.046))} L${P(tor(.9, -.04))} Q${P(tor(1.0, 0))} ${P(tor(1.08, .043))}Z"/>`;
+    else s += `<path fill="none" stroke="${C.trim}" stroke-width="${f(sw * 1.6)}" stroke-linecap="round" d="M${P(tor(1.6, .058))} Q${P(tor(1.62, .03))} ${P(add(top, U, .008 * h))}"/><path fill="none" stroke="${C.trim}" stroke-width="${f(sw * 1.6)}" d="M${P(tor(1.02, .04))} Q${P(tor(.94, 0))} ${P(tor(1.02, -.038))}"/>`;
+    s += head(j, C, who, sw);
+    s += shape(armN, C.skin, C.shade);
+    return `<g class="fig swim"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
+  }
+  const DEFS = `<filter id="swim-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0b1a3a" flood-opacity=".5"/></filter>`;
+
+  window.Swim = { joints, hair, paint, DEFS, closed, open };
+})();
