@@ -297,15 +297,14 @@
                        curl: -26 * wings + 6 * pike * (1 - wings), lean: -6 * wings, nod: -12 - 18 * wings,
                        a1: [lerp(178, 105, wings), 6 * wings, 0], a2: [lerp(174, -115, wings), 6 * wings, 0] };
       if (who === "pony") {
-        // cannonball: she flies off with her arms and legs flung wide, then hugs her knees, tumbling, and drops in
+        // cannonball: she leaps up and out with both arms thrown overhead, then grabs her knees and drops in, tipping back a little
         const at = { x, y, h, dir: d, anchor: "hip", seat: 0 };
         const off = J({ ...at, ...REACH, a1: [150, 30], a2: [140, 30], l1: [70, 100] });
-        const kickd = 10 * Math.sin(tt * 22);
-        const star = J({ ...at, l1: [68 + kickd, 70], l2: [-48 - kickd, 62], a1: [128 - kickd, 28], a2: [-128 + kickd, -24], curl: -14, nod: -10, t1: 1, t2: 1 });
+        const star = J({ ...at, l1: [30, 50], l2: [8, 70], a1: [172, 8], a2: [164, 8], curl: -8, nod: -6, lean: -4, t1: .6, t2: .6 });
         const TUCK = { l1: [118, 148], l2: [108, 144], lean: 8, curl: 30, nod: 6, t1: .8, t2: .8 };
         const knees = J({ ...at, ...TUCK }), tuck = J({ ...at, ...TUCK, a1: { to: mid(knees.k1, knees.f1, .45) }, a2: { to: mid(knees.k2, knees.f2, .45) } });
-        const jt = M(M(off, star, ease(clamp(tt / (B.T * .22)))), tuck, ease(clamp((fu - .5) / .2)));
-        const spin = d * (10 * Math.sin(fu * 3) - 60 * ease(clamp((fu - .45) / .55)));
+        const jt = M(M(off, star, ease(clamp(tt / (B.T * .2)))), tuck, ease(clamp((fu - .38) / .2)));
+        const spin = d * (-22 * ease(clamp((fu - .4) / .6)));
         return `<g clip-path="url(#above-water)">${draw(who, t, jt, { rot: spin, cx: x, cy: y, flying: true })}</g>`;
       }
       const j = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...flight }), ease(clamp(tt / (B.T * .35))));
@@ -456,7 +455,7 @@
   function ballistic(P, S) {
     const { E, h, water } = G, hp = P.hp;
     const x0 = P.to, y0 = hp.y - h * .57, xs = P.splash, ys = water + h * .2;
-    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .7 : .85), D = ys - y0;
+    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .42 : .85), D = ys - y0;
     const a = T * T / 2, b = -Math.sqrt(2 * Hp) * T, c = -D;
     const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), g = s * s;
     return { x0, y0, T, g, vy: Math.sqrt(2 * g * Hp), vx: (xs - x0) / T, Hp };

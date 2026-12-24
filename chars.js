@@ -109,10 +109,11 @@
     if (reads) {                                       // she holds her own little book in both arms and turns its pages
       const bob = Math.sin(time * 1.3) * .8, ph = (time % 5) / 5, turn = ph > .82 ? (ph - .82) / .18 : -1;
       s += `<g transform="rotate(${f(34 + bob)} 16 -36)">${back}</g>`;
-      let b = fill("M0,-11 L-17,-14 L-17,4 L0,7 L17,4 L17,-14 Z", "#3f7fc4", 1.1) +
-              fill("M0,-10 L-15.5,-13 L-15.5,2.5 L0,5.5 Z M0,-10 L15.5,-13 L15.5,2.5 L0,5.5 Z", "#fbf4e4", .8) +
-              `<path fill="none" stroke="#b8a98a" stroke-width=".8" d="M-13,-8 l10,1.6 M-13,-4 l10,1.6 M-13,0 l8,1.3 M3,-6.4 l10,-1.6 M3,-2.4 l10,-1.6 M3,1.6 l8,-1.3"/>`;
-      if (turn >= 0) { const x = 15.5 * Math.cos(turn * Math.PI); b += fill(`M0,-10 L${f(x)},${f(-13 - 4 * Math.sin(turn * Math.PI))} L${f(x)},${f(2.5 - 4 * Math.sin(turn * Math.PI))} L0,5.5 Z`, "#fffaf0", .7); }
+      // it faces us, so we see the outside of its book: two blue covers in a shallow V, page tops peeking over
+      let b = `<path fill="#fbf4e4" d="M-15,-12 Q-8,-15.5 0,-12.5 Q8,-15.5 15,-12 L15,-10 L-15,-10 Z"/>` +
+              fill("M0,-10.5 L-16,-12.5 L-16,4 L0,6.5 Z", "#3f7fc4", .9) + fill("M0,-10.5 L16,-12.5 L16,4 L0,6.5 Z", "#5b97d6", .9) +
+              `<path fill="none" stroke="#2c5f99" stroke-width="1.4" d="M0,-10.5 L0,6.5"/><circle fill="#f0558f" cx="8" cy="-3" r="2.2"/>`;
+      if (turn >= 0) { const k = Math.sin(turn * Math.PI); b = `<path fill="#fffaf0" d="M0,-12.5 Q${f(6 * Math.cos(turn * Math.PI))},${f(-12.5 - 12 * k)} ${f(14 * Math.cos(turn * Math.PI))},${f(-13 - 6 * k)} L0,-11 Z"/>` + b; }
       s += `<g transform="translate(0,${f(-20 + bob)}) scale(1.15)">${b}</g>`;
       armL = `<g transform="rotate(${f(-34 - bob)} -16 -36)">${front}</g>`;
     } else {
@@ -136,11 +137,16 @@
     /* ---------- props, in the same ink and colour ---------- */
   function props(j, o) {
     const h = j.h; let s = "";
-    if (o.book) {                                     // an open book held between her hands
-      const c = mid(j.w1, j.w2), a = (-14 + (o.bookTilt || 0)) * j.d, bw = h * .2, bh = h * .13;
-      s += `<g transform="translate(${P(c)}) rotate(${f(a)})">` + fill(`M0,${f(bh * .12)} L${f(-bw / 2)},${f(-bh * .02)} L${f(-bw / 2)},${f(-bh)} L0,${f(-bh * .86)} L${f(bw / 2)},${f(-bh)} L${f(bw / 2)},${f(-bh * .02)} Z`, "#c2463a", .8) +
-           fill(`M0,${f(bh * .02)} L${f(-bw * .46)},${f(-bh * .1)} L${f(-bw * .46)},${f(-bh * .94)} L0,${f(-bh * .82)} Z M0,${f(bh * .02)} L${f(bw * .46)},${f(-bh * .1)} L${f(bw * .46)},${f(-bh * .94)} L0,${f(-bh * .82)} Z`, "#fbf4e4", .6) +
-           `<path fill="none" stroke="#b8a98a" stroke-width="${f(SW * .5)}" d="M${f(-bw * .38)},${f(-bh * .7)} l${f(bw * .3)},${f(bh * .06)} M${f(-bw * .38)},${f(-bh * .5)} l${f(bw * .3)},${f(bh * .06)} M${f(bw * .08)},${f(-bh * .64)} l${f(bw * .3)},${f(-bh * .06)} M${f(bw * .08)},${f(-bh * .44)} l${f(bw * .3)},${f(-bh * .06)}"/></g>`;
+    if (o.book) {                                     // an open book held up in front of her, seen from the side: the pages face her, we see its edge and covers
+      const c = mid(j.w1, j.w2), d = j.d, bw = h * .1, bh = h * .14;
+      const rot = (-28 + (o.bookTilt || 0)) * d;      // tipped back toward her face
+      const X = v => f(v * d);
+      s += `<g transform="translate(${P(c)}) rotate(${f(rot)})">` +
+           // back board (nearer her face), page block fanning between the boards, front board (the cover we see)
+           `<path fill="#7c1c30" d="M${X(bw * .5)},0 L${X(-bw * .28)},${f(-bh)} L${X(-bw * .16)},${f(-bh * 1.03)} L${X(bw * .6)},${f(-bh * .04)} Z"/>` +
+           `<path fill="#fbf4e4" d="M${X(bw * .5)},${f(-bh * .03)} L${X(-bw * .2)},${f(-bh * .97)} Q${X(bw * .2)},${f(-bh * 1.08)} ${X(bw * .62)},${f(-bh * .92)} Z"/>` +
+           `<path fill="none" stroke="#d9cdb4" stroke-width="${f(h * .004)}" d="M${X(bw * .5)},${f(-bh * .05)} L${X(bw * .05)},${f(-bh * 1.0)} M${X(bw * .5)},${f(-bh * .05)} L${X(bw * .3)},${f(-bh * 1.0)}"/>` +
+           `<path fill="#a3204e" d="M${X(bw * .5)},0 L${X(bw * .64)},${f(-bh * .92)} L${X(bw * .76)},${f(-bh * .9)} L${X(bw * .62)},${f(bh * .02)} Z"/></g>`;
     }
     if (o.hammer) {                                   // a little hammer in her near hand
       const a = Math.atan2(j.w1.y - j.e1.y, j.w1.x - j.e1.x) + (o.hammer.tilt || 0), L = h * .17, e = { x: j.w1.x + Math.cos(a) * L, y: j.w1.y + Math.sin(a) * L }, n = { x: -Math.sin(a), y: Math.cos(a) };
