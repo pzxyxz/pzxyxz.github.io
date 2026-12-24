@@ -261,5 +261,5 @@
   }
   const DEFS = `<filter id="swim-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0b1a3a" flood-opacity=".5"/></filter>`;
 
-  window.Swim = { joints, hair, paint, DEFS, closed, open };
+  window.Swim = { joints, hair, paint, DEFS, closed, open, LOOK, LOCKS, SHAPE, headAxes, onHead };   // LOOK/LOCKS/SHAPE: chars.js adds its own girl
 })();
