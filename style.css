@@ -751,9 +751,12 @@ body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rg
 
 /* the dive (divers.js): splash and rings on the water under the name */
 .dive .drop { fill: #e6f4f1; }
-.dive .crown { fill: none; stroke: #e6f4f1; stroke-width: 1.4px; stroke-linecap: round; }
+.dive .wet { fill: #f3fbff; stroke: #4f8fc4; stroke-width: 1.1px; stroke-linejoin: round; }   /* cartoon water: flat, with a drawn edge */
+.dive .wet.back { fill: #b9def2; }
+.dive .wet-in { fill: none; stroke: #b9def2; stroke-width: 2.2px; stroke-linecap: round; }
+.dive .foam { fill: #f3fbff; }
 .dive .ring { fill: none; stroke: #e6f4f1; stroke-width: 1.1px; }
-.contrast .dive .ring, .contrast .dive .crown { stroke: #fff; }
+.contrast .dive .ring { stroke: #fff; }
 .home.has-cave h1 { margin-bottom: 30px; }   /* room under the name for the water they dive into */
 
 /* typography, version 3 (preisha's pick): literary — Cormorant Garamond italic for the name and titles,
