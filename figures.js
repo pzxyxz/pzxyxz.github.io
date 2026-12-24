@@ -158,7 +158,6 @@
     return { x: hd.x + up.x * r * k[0] + F.x * r * k[1], y: hd.y + up.y * r * k[0] + F.y * r * k[1], up, back: { x: -F.x, y: -F.y }, r };
   }
   function paint(j, o = {}) {
-    if (window.Fig3D && window.Fig3D.ready && !o.flat) return window.Fig3D.paint(j, o);   // real 3D figures (fig3d.js)
     const h = j.h, d = j.d, P = p => `${f(p.x)},${f(p.y)}`;
     const C = LOOKS[o.hair === "bun" ? "bun" : "long"];
     // a soft 3D (CG film) look: every volume is shaded with a gradient lit from the upper left, with a warm
