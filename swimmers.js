@@ -218,6 +218,7 @@
   /* ---------- the whole figure ---------- */
   /* ---------- stick figures (preisha, Dec 24): white lines, no skin colour, but each keeps her black hair ---------- */
   const STICK = true, BONE = "#f7f3ec";
+  const shade = hex => { const n = parseInt(hex.slice(1), 16), k = .72; return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k).toString(16).padStart(2, "0")).join(""); };
   function hairCap(j, k) {                       // the hair over the top and back of the head, parted and swept back
     const ax = headAxes(j), H = (x, y) => onHead(j, ax, x * k, y * k);
     return closed([[-.98, -.62], [-1.12, .02], [-.96, .7], [-.48, 1.1], [.16, 1.16], [.68, .94], [1.0, .5], [.92, .32], [.66, .58], [.3, .7], [-.02, .58], [-.26, .34], [-.44, -.04], [-.56, -.62]].map(q => H(...q)));
@@ -234,12 +235,14 @@
       const u = unit(sub(b, a)), n = { x: -u.y, y: u.x }, A = add(a, u, gap), Bp = add(b, u, -gap);
       return `M${P(add(A, n, w0))} L${P(add(Bp, n, w1))} Q${P(add(Bp, u, w1 * 1.3))} ${P(add(Bp, n, -w1))} L${P(add(A, n, -w0))} Q${P(add(A, u, -w0 * 1.3))} ${P(add(A, n, w0))}Z`;
     };
-    const hand = (w, e, fill) => { const u = unit(sub(w, e)), n = { x: -u.y, y: u.x }, a = add(w, u, h * .006), t = add(a, u, h * .042);
-      return sh(`M${P(add(a, n, h * .013))} Q${P(add(mid(a, t), n, h * .026))} ${P(add(t, n, h * .006))} Q${P(add(t, u, h * .008))} ${P(add(t, n, -h * .008))} Q${P(add(mid(a, t), n, -h * .016))} ${P(add(a, n, -h * .01))}Z`, fill); };
+    const hand = (w, e, fill) => { const u = unit(sub(w, e)), n = { x: -u.y, y: u.x }, a = add(w, u, h * .006), t = add(a, u, h * .056);
+      return sh(`M${P(add(a, n, h * .016))} Q${P(add(mid(a, t), n, h * .036))} ${P(add(t, n, h * .006))} Q${P(add(t, u, h * .008))} ${P(add(t, n, -h * .008))} Q${P(add(mid(a, t), n, -h * .016))} ${P(add(a, n, -h * .01))}Z`, fill); };
     const foot = (f0, t0, k0, fill) => { const u = unit(sub(t0, f0)), dn = unit(sub(f0, k0)), b = add(f0, dn, h * .012);
       return sh(`M${P(add(f0, u, -h * .036))} L${P(add(b, u, -h * .038))} L${P(add(b, u, h * .06))} Q${P(add(add(b, u, h * .07), dn, -h * .024))} ${P(add(f0, u, h * .022))} Z`, fill); };
-    const leg = (k, f0, t0, fill) => sh(tube(j.hip, k, h * .026, h * .018), fill) + sh(tube(k, f0, h * .015, h * .034), fill) + foot(f0, t0 || f0, k, fill);
-    const arm = (s0, e, w, fill) => sh(tube(s0, e, h * .017, h * .014), fill) + sh(tube(e, w, h * .013, h * .01), fill) + hand(w, e, fill);
+    const COL = o.col || { wave: "#e0413a", pony: "#f2b632" }[who] || "#e0413a", COLF = o.colFar || shade(COL);
+    const leg = (k, f0, t0, fill, cf) => { const bt = mid(k, f0, .42);                // the shin, with a coloured boot from mid-shin down
+      return sh(tube(j.hip, k, h * .026, h * .018), fill) + sh(tube(k, bt, h * .015, h * .022), fill) + sh(tube(bt, f0, h * .023, h * .034, h * .002), cf) + foot(f0, t0 || f0, k, cf); };
+    const arm = (s0, e, w, fill, cf) => sh(tube(s0, e, h * .017, h * .014), fill) + sh(tube(e, w, h * .013, h * .01), fill) + hand(w, e, cf);
     // chest block and pelvis, built along the spine
     const waist = j.waist || mid(j.hip, j.neck), U = unit(sub(j.neck, waist)), N = { x: -U.y * d, y: U.x * d }, D = unit(sub(waist, j.hip)), M = { x: -D.y * d, y: D.x * d };
     const shoulder = add(j.neck, U, -h * .028), chestC = add(waist, U, h * .07), hipC = add(j.hip, D, -h * .01);
@@ -248,17 +251,46 @@
                          add(add(hipC, D, -h * .03), M, -h * .022), add(hipC, M, -h * .042), add(waist, N, -h * .026), add(chestC, N, -h * .034), add(shoulder, N, -h * .042), add(j.neck, U, -h * .01)]);
     const sN = add(shoulder, N, -h * .03), sF = add(shoulder, N, h * .03);
     let s = "";
-    s += arm(sF, j.e2, j.w2, FAR) + leg(j.k2, j.f2, j.t2, FAR);
+    s += arm(sF, j.e2, j.w2, FAR, COLF) + leg(j.k2, j.f2, j.t2, FAR, COLF);
     if (o.locks) {                                                                                    // her hair swinging behind
       const L = o.locks.map((pts, k) => lock(pts, LOCKS[who][k][3] * j.hr * .8, who));
       const z = hk / .8 * (who === "wave" ? 1.25 : 1.1), T = `translate(${f(c.x)},${f(c.y)}) scale(${f(z)}) translate(${f(-j.head.x)},${f(-j.head.y)})`;
       s += `<g transform="${T}">` + L.map(l => `<path fill="${C.hair}" d="${l.path}"/>`).join("") + L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(h * .01 / z)}" stroke-linecap="round" d="${l.shine}"/>`).join("") + `</g>`;
     }
-    s += leg(j.k1, j.f1, j.t1, BONE);
+    s += leg(j.k1, j.f1, j.t1, BONE, COL);
     s += sh(tube(j.neck, c, h * .009, h * .008, 0)) + sh(body);
+    if (o.coat) {                                                                                     // a long open coat, flaring out behind her and swaying
+      const tm = o.time ?? performance.now() / 1000, sw = Math.sin(tm * 2.2) * h * .012, back = { x: -M.x, y: -M.y };
+      const knee = add(j.hip, D, -h * .24), hemB = add(add(knee, M, -h * .1), { x: sw * d, y: 0 }), hemT = add(add(knee, M, -h * .03), D, -h * .03), hemF = add(knee, M, h * .03);
+      s += sh(closed([add(shoulder, N, h * .03), add(shoulder, N, -h * .05), add(waist, N, -h * .045), add(j.hip, M, -h * .06), hemB, hemT, add(hemF, { x: sw * d * .5, y: 0 }), add(j.hip, M, h * .045), add(waist, N, h * .02)]), o.coatCol || BONE);
+      s += `<path fill="none" stroke="${INKC}" stroke-width="${f(ow * .8)}" stroke-linecap="round" d="${open([add(shoulder, N, h * .028), add(waist, N, h * .016), add(j.hip, M, h * .04)])}"/>`;   // the open front edge
+      s += sh(closed([add(j.neck, N, h * .02), add(add(j.neck, U, -h * .03), N, h * .04), add(add(j.neck, U, -h * .045), N, h * .012)]), o.coatCol || BONE);                                // a little collar
+    }
+
     const ang = Math.atan2(c.y - j.neck.y, c.x - j.neck.x) * 180 / Math.PI + 90;
     const eggC = add(c, unit(sub(c, j.neck)), r * .06);
     s += `<ellipse fill="${BONE}" stroke="${INKC}" stroke-width="${f(ow)}" cx="${f(eggC.x)}" cy="${f(eggC.y)}" rx="${f(r * .84)}" ry="${f(r * 1.05)}" transform="rotate(${f(ang)} ${P(eggC)})"/>`;
+    {                                                                                                 // a simple face: two eyes, brows, a little mouth, by her mood
+      const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk), fc = j.face || {}, mood = o.mood || { wave: "worry", pony: "grin" }[who] || "";
+      const L = (pts, w = 1) => `<path fill="none" stroke="${INKC}" stroke-width="${f(ow * w)}" stroke-linecap="round" stroke-linejoin="round" d="${open(pts.map(q => Q(...q)))}"/>`;
+      const eyes = fc.eyes || (mood === "calm" ? "lid" : "open"), mouth = fc.mouth || ({ worry: "worry", grin: "laugh", calm: "smile", determined: "flat", playful: "smile" }[mood] || "smile");
+      const ang = Math.atan2(A.F.y, A.F.x) * 180 / Math.PI, [lx, ly] = fc.look || [0, 0];
+      for (const [ex, k] of [[.3, 1], [.76, .8]]) {
+        const e = Q(ex + lx * .05, .02 + ly * .04);
+        if (eyes === "happy") s += L([[ex - .12 * k, -.02], [ex, .1], [ex + .12 * k, -.02]], 1.4);
+        else if (eyes === "shut" || eyes === "blink") s += L([[ex - .12 * k, .02], [ex + .12 * k, .02]], 1.4);
+        else { const ry = (eyes === "lid" ? .1 : eyes === "wide" ? .22 : .17) * r * k;
+          s += `<ellipse fill="${INKC}" cx="${f(e.x)}" cy="${f(e.y)}" rx="${f(r * .085 * k)}" ry="${f(ry)}" transform="rotate(${f(ang + 90)} ${P(e)})"/>`;
+          if (eyes === "lid") s += L([[ex - .14 * k, .12], [ex + .14 * k, .1]], 1.3); }
+      }
+      const bw = { worry: [[.18, .3], [.4, .38], [.66, .38], [.86, .3]], determined: [[.18, .4], [.42, .3], [.64, .3], [.88, .4]], grin: [[.16, .32], [.4, .4], [.66, .4], [.88, .34]] }[mood] || [[.17, .32], [.42, .36], [.64, .36], [.88, .32]];
+      s += L(bw.slice(0, 2), 1.1) + L(bw.slice(2), .9);
+      if (mouth === "laugh") s += `<path fill="${INKC}" d="${closed([Q(.36, -.4), Q(.78, -.38), Q(.7, -.62), Q(.48, -.64)])}"/>`;
+      else if (mouth === "gasp" || mouth === "o") { const m = Q(.56, -.5); s += `<ellipse fill="${INKC}" cx="${f(m.x)}" cy="${f(m.y)}" rx="${f(r * .09)}" ry="${f(r * .13)}" transform="rotate(${f(ang + 90)} ${P(m)})"/>`; }
+      else if (mouth === "worry") s += L([[.38, -.52], [.48, -.46], [.6, -.5], [.72, -.45]], 1.1);
+      else if (mouth === "flat") s += L([[.42, -.48], [.7, -.5]], 1.2);
+      else s += L([[.36, -.42], [.54, -.54], [.74, -.42]], 1.2);
+    }
     if (o.cap !== false) s += `<path fill="${C.hair}" d="${hairCap(jj, hk)}"/>`;
     if (o.cap !== false) { const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk); s += `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(r * .14)}" stroke-linecap="round" d="${open([Q(-.7, .62), Q(-.2, .96), Q(.36, .9)])}"/>`; }
     if (who === "pony") { const q = onHead(jj, headAxes(jj), -.72 * hk / .8, .72 * hk / .8); s += `<circle fill="${C.suit}" cx="${f(q.x)}" cy="${f(q.y)}" r="${f(j.hr * .1)}"/>`; }
@@ -271,7 +303,7 @@
       s += `<path fill="none" stroke="#f2b632" stroke-width="${f(r * .16)}" d="${open([Q(-.9, .3), Q(-.2, .95), Q(.55, .85)])}"/>` + [Q(.15, 1.0), Q(.62, .82)].map(g => `<circle fill="#7fe3f0" stroke="#f2b632" stroke-width="${f(r * .1)}" cx="${f(g.x)}" cy="${f(g.y)}" r="${f(r * .2)}"/>`).join("");
     }
     if (o.extra) s += o.extra(jj, hk, sh);
-    s += arm(sN, j.e1, j.w1, BONE);
+    s += arm(sN, j.e1, j.w1, BONE, COL);
     return `<g class="fig swim stick"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
   }
   function paint(j, o = {}) {

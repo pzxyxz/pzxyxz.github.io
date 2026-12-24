@@ -1286,11 +1286,11 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 
 
 /* ===== Dec 24: ONE type system on every page =====
-   serif  (EB Garamond)  : name, page titles, project/entry titles, card titles, quotes, book titles
+   serif  (Instrument Serif): name, page titles, project/entry titles, card titles, quotes, book titles
    sans   (Inter Tight)  : section headings, subtitles, body, captions, links, buttons
    labels (Inter Tight)  : small uppercase tracked grey: dates, counts, group names, fact labels, kickers
    The physics notes keep their own Cormorant (preisha's call). */
-:root { --serif: "EB Garamond", Garamond, Georgia, serif; --slab: var(--serif); --mono: var(--sans);
+:root { --serif: "Instrument Serif", Georgia, serif; --slab: var(--serif); --mono: var(--sans);
   --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
 html:root body, html:root body :where(*:not(svg):not(path):not(circle)) { font-family: var(--sans) !important; font-stretch: normal !important; }
 
@@ -1299,8 +1299,7 @@ html:root body h1, html:root body h1 *, html:root body .page-title, html:root bo
 html:root body .card-t, html:root body .feedback .q, html:root body .contact-h, html:root body .contact-quote p,
 html:root body.home .sub, html:root body.home .sub *, html:root body .shelf .bt, html:root body .shelf .t,
 html:root body .card-img.blank span, html:root body .card-img.blank .stat b, html:root body .big-stats b {
-  font-family: var(--serif) !important; font-weight: 500 !important; font-style: normal !important; letter-spacing: -.01em !important; }
-html:root body.home h1 .sig { -webkit-text-stroke: 0; font-weight: 600 !important; }
+  font-family: var(--serif) !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: -.01em !important; }
 html:root body.reading-page main h1 { font-size: 44px !important; line-height: 1.08; }
 html:root body .card-t, html:root body #featured .card-t, html:root body .cards.feat .card-t { font-size: 22px !important; line-height: 1.15; }
 html:root body .feedback .q, html:root body .contact-quote p { font-size: 22px !important; line-height: 1.35; }
@@ -1329,6 +1328,14 @@ html:root body .prevnext span, html:root body th, html:root body .rec-send {
 html:root body .group span, html:root body .count, html:root body .work-head span { letter-spacing: .12em !important; font-weight: 600 !important; font-size: 11.5px !important; }
 html:root body .group span:last-child:not(:first-child), html:root body .count { letter-spacing: .04em !important; font-weight: 500 !important; }
 
+/* the name is thickened so it reads bold (Instrument Serif has one weight) */
+html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: "Instrument Serif", Georgia, serif !important; font-weight: 400 !important;
+  -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
+
+/* selected work: a 2 x 2 grid at the content width, bigger covers (Dec 24) */
+html:root body.home #featured { width: auto; margin-left: 0; translate: none; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 22px; }
+html:root body.home #featured .card-t { font-size: 24px !important; }
+@media (max-width: 640px) { html:root body.home #featured { gap: 20px 12px; } html:root body.home #featured .card-t { font-size: 19px !important; } }
 /* ===== Dec 24: more physics (lake.js): a speedboat, the 1D wave and Fibonacci lilies ===== */
 .speedboat { position: absolute; left: 0; top: 0; width: clamp(46px, 5vw, 78px); will-change: transform; visibility: hidden; }
 .speedboat svg { display: block; width: 100%; height: auto; overflow: visible; filter: url(#paint); }
@@ -1352,3 +1359,6 @@ html:root body .group span:last-child:not(:first-child), html:root body .count {
 .fib-phone { position: absolute; left: 50%; width: 354px; margin-left: -177px; height: 58px; }
 .fib-phone img { position: absolute; left: 0; top: 4px; width: 62px; }
 @media (max-width: 640px) { .notes .ride .eq { font-size: 14px; } .notes .ride .cap { font-size: 9.5px; } .fib .eq { font-size: 15.5px; } .cluster .fib { display: none; } :root body .notes .note .fig.wave { display: block; } }
+/* the swimmers' equations sit inside the h1, so they need more weight than the title font to match the other notes */
+html:root body.home h1 svg.dive .phys text, html:root body.home h1 svg.dive .phys text * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; letter-spacing: 0 !important; }
+html:root body.home h1 svg.dive .phys text.cap { font-family: "Cormorant SC", serif !important; letter-spacing: .09em !important; }
