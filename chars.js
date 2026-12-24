@@ -324,7 +324,8 @@
       if (kind === "paint") return sh(S.closed([Q(-.95, .55), Q(-.6, 1.12), Q(.2, 1.3), Q(.9, 1.0), Q(.75, .72), Q(0, .82)]), "#ef5a95") + `<circle fill="#ef5a95" cx="${f(Q(.05, 1.32).x)}" cy="${f(Q(.05, 1.32).y)}" r="${f(r * .1)}"/>`;
       return "";
     };
-    const body = S.paint(j, { who: "bob", cap: false, headK: .44, extra, time });
+    const LOOKS = { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
+    const body = S.paint(j, { who: "bob", cap: false, headK: .44, extra, time, coat: true, ...LOOKS[kind] });
     let bot = "";
     if (kind === "read") {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
