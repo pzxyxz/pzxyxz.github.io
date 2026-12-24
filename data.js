@@ -67,7 +67,8 @@ window.SITE = {
     "CnEyQAWpkCJenzVGsAen7Dnx6k.jpg",
     "dzEJMDDbx8hyRR4HkQjiBS8bU4A.jpg",
     "PmPzQmoxDa8vFF669DkXhkLCNg8.jpg",
-    "assets/img/art/butterfly-wide.jpg"
+    "assets/img/art/butterfly-wide.jpg",
+    "assets/img/art/rucc-26-27.jpg"
   ],
   /* Describe each artwork in one sentence, in the same order as above.
      Screen readers read these aloud to blind visitors. */
@@ -79,12 +80,13 @@ window.SITE = {
     "Rutgers Calisthenics badge: two athletes in red and white inside a black circle.",
     "Painting of two orange and white koi swimming in blue water.",
     "Gold lion head painted on a dark red canvas.",
-    "Painting of an orange monarch butterfly landing on an orange flower, against a purple and blue background."
+    "Painting of an orange monarch butterfly landing on an orange flower, against a purple and blue background.",
+    "Small black and red canvas reading RUCC 26-27, with a white figure doing a one-arm handstand in front of angular white line shapes."
   ],
   /* one short title under each piece, same order */
   artCap: [
     "Rutgers Calisthenics logo", "SWE: SWELL logo", "Montgomery TEAMS logo", "Jellyfish",
-    "RUCC", "Koi", "Gryffindor", "Butterfly"
+    "RUCC", "Koi", "Gryffindor", "Butterfly", "RUCC 26-27"
   ]
 };
 
