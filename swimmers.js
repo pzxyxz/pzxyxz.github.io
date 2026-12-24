@@ -216,7 +216,32 @@
   }
 
   /* ---------- the whole figure ---------- */
+  /* ---------- stick figures (preisha, Dec 24): white lines, no skin colour, but each keeps her black hair ---------- */
+  const STICK = true, BONE = "#f7f3ec";
+  function hairCap(j, k) {                       // the hair over the top and back of the head, parted and swept back
+    const ax = headAxes(j), H = (x, y) => onHead(j, ax, x * k, y * k);
+    return closed([[-1.08, -.1], [-1.06, .5], [-.7, 1.0], [-.05, 1.14], [.58, .98], [.95, .55], [1.0, .3], [.7, .5], [.3, .52], [-.05, .4], [-.3, .1], [-.55, -.35], [-.9, -.5]].map(q => H(...q)));
+  }
+  function stick(j, o) {
+    const h = j.h, who = o.who || "wave", C = LOOK[who], lw = Math.max(1.1, h * .042), hk = o.headK || .64, r = j.hr * hk;
+    const ln = (pts, w = lw, op = 1) => `<path fill="none" stroke="${BONE}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ""} d="${open(pts)}"/>`;
+    const nk = unit(sub(j.head, j.neck)), base = add(j.head, nk, -r);
+    let s = "";
+    s += ln([j.sh || j.neck, j.e2, j.w2], lw, .7) + ln([j.hip, j.k2, j.f2, j.t2 || j.f2], lw, .7);       // far arm and leg, a little dimmer
+    if (o.locks) {                                                                                    // her hair swinging behind
+      const L = o.locks.map((pts, k) => lock(pts, LOCKS[who][k][3] * j.hr * .62, who));
+      const z = hk / .8, T = `translate(${f(j.head.x)},${f(j.head.y)}) scale(${f(z)}) translate(${f(-j.head.x)},${f(-j.head.y)})`;
+      s += `<g transform="${T}">` + L.map(l => `<path fill="${C.hair}" d="${l.path}"/>`).join("") + L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(lw * .45 / z)}" stroke-linecap="round" d="${l.shine}"/>`).join("") + `</g>`;
+    }
+    s += ln([j.hip, j.waist || mid(j.hip, j.neck), j.neck, base]) + ln([j.hip, j.k1, j.f1, j.t1 || j.f1]);
+    s += `<circle fill="${BONE}" cx="${f(j.head.x)}" cy="${f(j.head.y)}" r="${f(r)}"/>`;
+    if (o.cap !== false) s += `<path fill="${C.hair}" d="${hairCap(j, hk)}"/>`;
+    if (who === "pony") { const c = onHead(j, headAxes(j), -.72 * hk / .8, .72 * hk / .8); s += `<circle fill="${C.suit}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(j.hr * .16)}"/>`; }
+    s += ln([j.sh || j.neck, j.e1, j.w1]);
+    return `<g class="fig swim stick"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
+  }
   function paint(j, o = {}) {
+    if (STICK) return stick(j, o);
     const h = j.h, d = j.d, who = o.who || "wave", C = LOOK[who], sw = Math.max(.6, h * .008);
     const O = `stroke="${C.ink}" stroke-width="${f(sw * 2)}" stroke-linejoin="round"`;
     const shape = (list, fill, dark) => {                                        // outline everything first, then fill on top: no seams inside
@@ -268,5 +293,5 @@
   }
   const DEFS = `<filter id="swim-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0b1a3a" flood-opacity=".5"/></filter>`;
 
-  window.Swim = { joints, hair, paint, DEFS, closed, open, LOOK, LOCKS, SHAPE, headAxes, onHead };   // LOOK/LOCKS/SHAPE: chars.js adds its own girl
+  window.Swim = { joints, hair, paint, DEFS, closed, open, LOOK, LOCKS, SHAPE, headAxes, onHead, STICK, hairCap };   // LOOK/LOCKS/SHAPE: chars.js adds its own girl
 })();

@@ -300,5 +300,26 @@
     return `<defs>${S.DEFS}<style>.char.flat path:not([fill="none"]),.char.flat circle:not([fill="none"]),.char.flat ellipse:not([fill="none"]){stroke:none}.flat-girl path[fill="none"]{stroke-opacity:0}</style><filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
            `<g class="char flat">${bot}<g class="flat-girl">${body}${trousers(j, PANTS[kind][0], PANTS[kind][1])}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${farHand(j)}${farSleeve}${out.s}${nearSleeve}${flatHead(j)}${headProps(j, OUTFIT[kind], time)}</g>${props(j, o)}</g>`;
   }
-  window.CharPaint = charPaint;
+  // stick version: just her hair, a low bun with jasmine, over the round stick head
+  function bunHair(j) {
+    const ax = S.headAxes(j), k = .8, H = (x, y) => S.onHead(j, ax, x * k, y * k), r = ax.r * k, C = S.LOOK.bob;
+    const shape = pts => S.closed(pts.map(q => H(...q))), dot = (x, y, q, col) => { const c = H(x, y); return `<circle fill="${col}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(r * q)}"/>`; };
+    let s = `<path fill="${C.hair}" d="${shape([[-.7, -.05], [-1.02, .18], [-1.36, .02], [-1.4, -.36], [-1.14, -.64], [-.76, -.58], [-.6, -.3]])}"/>`;
+    for (let n = 0; n < 7; n++) { const a = -1.9 + n * .48, x = -1.08 + Math.cos(a) * .38, y = -.25 + Math.sin(a) * .38; s += dot(x, y, .1, "#f8f1e3"); }
+    return s + `<path fill="${C.hair}" d="${S.hairCap(j, k)}"/>`;
+  }
+  const charPaint0 = charPaint;
+  function stickPaint(j, o, kind, time) {
+    if (!S.STICK) return charPaint0(j, o, kind, time);
+    SW = Math.max(.5, j.h * .012);
+    const body = S.paint(j, { who: "bob", cap: false, headK: .8 });
+    let bot = "";
+    if (kind === "read") {
+      const k = j.h / 95, hov = Math.sin(time * 2) * 3;
+      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
+    }
+    return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
+           `<g class="char">${bot}${body}${bunHair(j)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g>`;
+  }
+  window.CharPaint = stickPaint;
 })();
