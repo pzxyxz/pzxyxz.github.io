@@ -260,11 +260,6 @@
     const sN = add(shoulder, N, -Hd * .14), sF = add(shoulder, N, Hd * .14);
     let s = "";
     s += arm(sF, j.e2, j.w2, FAR, COLF) + leg(j.k2, j.f2, j.t2, FAR, COLF);
-    if (o.locks) {                                                                                    // her hair swinging behind
-      const L = o.locks.map((pts, k) => lock(pts, LOCKS[who][k][3] * j.hr * .8, who));
-      const z = hk / .8 * (who === "wave" ? 1.15 : 1.05), T = `translate(${f(c.x)},${f(c.y)}) scale(${f(z)}) translate(${f(-j.head.x)},${f(-j.head.y)})`;
-      s += `<g transform="${T}">` + L.map(l => sh(l.path, C.hair)).join("") + L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(Hd * .04 / z)}" stroke-linecap="round" d="${l.shine}"/>`).join("") + `</g>`;
-    }
     s += leg(j.k1, j.f1, j.t1, BONE, COL);
     if (o.coat) {                                                                                     // a long open coat flaring out to mid-shin, ragged tails swaying
       const tm = o.time ?? performance.now() / 1000, sw = Math.sin(tm * 2.2) * Hd * .08, D = unit(sub(waist, j.hip)), M = { x: -D.y * d, y: D.x * d };
@@ -277,36 +272,40 @@
     s += body;
     s += sh(noodle([j.neck, add(c, unit(sub(j.neck, c)), r * .8)], [Hd * .075, Hd * .075]));
     s += sh(`M${P(add(c, { x: r, y: 0 }))} A${f(r)},${f(r)} 0 1 0 ${P(add(c, { x: -r, y: 0 }))} A${f(r)},${f(r)} 0 1 0 ${P(add(c, { x: r, y: 0 }))}Z`);
-    {                                                                                                 // a simple face like her references: eyes with a heavy lid, brows, a small mouth
+    {                                                                                                 // faces copied from her references, one look per mood
       const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk), fc = j.face || {}, mood = o.mood || { wave: "worry", pony: "grin" }[who] || "";
       const L = (pts, w = 1) => `<path fill="none" stroke="${INKC}" stroke-width="${f(ow * w)}" stroke-linecap="round" stroke-linejoin="round" d="${open(pts.map(q => Q(...q)))}"/>`;
-      const eyes = fc.eyes || (mood === "calm" ? "lid" : "open"), mouth = fc.mouth || ({ worry: "worry", grin: "laugh", calm: "smile", determined: "flat", playful: "smile" }[mood] || "smile");
-      const ang = Math.atan2(A.F.y, A.F.x) * 180 / Math.PI, [lx, ly] = fc.look || [0, 0];
-      for (const [ex, k] of [[.12, 1], [.6, .9]]) {
-        const e = Q(ex + lx * .06, .06 + ly * .05);
-        if (eyes === "happy") s += L([[ex - .14 * k, .02], [ex, .14], [ex + .14 * k, .02]], 1.1);
-        else if (eyes === "shut" || eyes === "blink") s += L([[ex - .14 * k, .06], [ex + .14 * k, .06]], 1.1);
-        else {
-          const ry = (eyes === "wide" ? .22 : .17) * r * k, rx = .12 * r * k;
-          s += `<ellipse fill="#fff" stroke="${INKC}" stroke-width="${f(ow * .8)}" cx="${f(e.x)}" cy="${f(e.y)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(ang + 90)} ${P(e)})"/>`;
-          const pu = Q(ex + .04 + lx * .06, .03 + ly * .05);
-          s += `<ellipse fill="${INKC}" cx="${f(pu.x)}" cy="${f(pu.y)}" rx="${f(rx * .55)}" ry="${f(ry * .55)}" transform="rotate(${f(ang + 90)} ${P(pu)})"/>`;
-          if (eyes === "lid" || mood === "calm") s += `<path fill="${BONE}" stroke="${INKC}" stroke-width="${f(ow * .9)}" d="${closed([Q(ex - .16 * k, .08), Q(ex, .26 * k), Q(ex + .16 * k, .1), Q(ex, .1)])}"/>`;
-          else s += L([[ex - .15 * k, .14], [ex, .24 * k], [ex + .15 * k, .16]], 1.1);           // the heavy upper lid
-        }
+      const F = (pts, fill = INKC, w = .9) => `<path fill="${fill}" stroke="${INKC}" stroke-width="${f(ow * w)}" stroke-linejoin="round" d="${closed(pts.map(q => Q(...q)))}"/>`;
+      const dot = (x, y, rr, fill) => { const p = Q(x, y); return `<circle fill="${fill}" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(rr * r)}"/>`; };
+      const [lx, ly] = fc.look || [0, 0];
+      // eye style by mood (a pose can override for a moment: happy squint, wide gasp, blink)
+      let eye = { calm: "lid", determined: "angry", playful: "round", grin: "round", worry: "worried" }[mood] || "round";
+      if (fc.eyes === "happy") eye = "squint"; else if (fc.eyes === "wide") eye = "round"; else if (fc.eyes === "shut" || fc.eyes === "blink") eye = "shut";
+      let mouth = { calm: "line", determined: "frown", playful: "smile", grin: "teeth", worry: "wobble" }[mood] || "smile";
+      if (fc.mouth === "laugh") mouth = "teeth"; else if (fc.mouth === "gasp" || fc.mouth === "o") mouth = "o"; else if (fc.mouth === "worry") mouth = "wobble";
+      for (const [ex, k, inner] of [[.08, 1, 1], [.58, .86, -1]]) {             // inner: which way is the middle of her face
+        const ey = .08, px = ex + .05 + lx * .07, py = ey - .02 + ly * .06;
+        if (eye === "round") s += F([[ex - .2 * k, ey], [ex, ey + .27], [ex + .2 * k, ey], [ex, ey - .25]], "#fff") + dot(px, py, .085 * k, INKC);
+        else if (eye === "worried") s += F([[ex - .19 * k, ey], [ex, ey + .25], [ex + .19 * k, ey], [ex, ey - .23]], "#fff") + dot(px, py - .03, .07 * k, INKC) + L([[ex - .2 * k * inner, ey + .34], [ex + .18 * k * inner, ey + .44]], 1.1);
+        else if (eye === "lid") s += F([[ex - .2 * k, ey + .06], [ex + .2 * k, ey + .06], [ex + .16 * k, ey - .1], [ex, ey - .17], [ex - .16 * k, ey - .1]], "#fff") + dot(px, ey - .02, .075 * k, INKC) + L([[ex - .24 * k, ey + .06], [ex + .24 * k, ey + .06]], 1.6);
+        else if (eye === "angry") s += F([[ex - .2 * k, ey], [ex, ey + .24], [ex + .2 * k, ey], [ex, ey - .22]], "#fff") + dot(px, py - .02, .08 * k, INKC)
+          + F([[ex - .26 * k * inner, ey + .16], [ex + .24 * k * inner, ey - .04], [ex + .22 * k * inner, ey + .07], [ex - .22 * k * inner, ey + .28]], INKC, .6);   // Fuze's heavy slanted lid
+        else if (eye === "squint") s += L([[ex - .16 * k * inner, ey + .14], [ex + .14 * k * inner, ey + .02], [ex - .16 * k * inner, ey - .1]], 1.5);
+        else s += L([[ex - .18 * k, ey], [ex + .18 * k, ey]], 1.4);
       }
-      const bw = { worry: [[-.04, .4], [.22, .48], [.48, .48], [.74, .4]], determined: [[-.04, .48], [.22, .38], [.48, .38], [.74, .48]], grin: [[-.04, .4], [.22, .5], [.48, .5], [.74, .42]] }[mood] || [[-.03, .42], [.24, .46], [.48, .46], [.74, .42]];
-      s += L(bw.slice(0, 2), 1) + L(bw.slice(2), .9);
-      if (mouth === "laugh") s += sh(closed([Q(.14, -.4), Q(.6, -.38), Q(.5, -.62), Q(.26, -.62)]), INKC);
-      else if (mouth === "gasp" || mouth === "o") { const m = Q(.36, -.5); s += `<ellipse fill="${INKC}" cx="${f(m.x)}" cy="${f(m.y)}" rx="${f(r * .08)}" ry="${f(r * .11)}"/>`; }
-      else if (mouth === "worry") s += L([[.2, -.5], [.3, -.45], [.42, -.49], [.52, -.44]], 1);
-      else if (mouth === "flat") s += L([[.22, -.48], [.48, -.5]], 1.1);
-      else s += L([[.18, -.42], [.34, -.52], [.52, -.42]], 1.1);
+      if (eye === "round" && mood === "playful") s += L([[-.12, .44], [.2, .5]], .9) + L([[.46, .48], [.72, .44]], .8);   // light, arched brows
+      if (eye === "lid") s += L([[-.12, .38], [.24, .4]], .9) + L([[.44, .4], [.74, .38]], .8);
+      const my = -.48;
+      if (mouth === "teeth") s += F([[.06, my + .06], [.62, my + .06], [.52, my - .12], [.34, my - .2], [.16, my - .12]], INKC, .8) + F([[.2, my - .1], [.34, my - .17], [.48, my - .1], [.34, my - .07]], "#e8607a", 0);   // open grin
+      else if (mouth === "o") s += F([[.26, my], [.34, my + .06], [.42, my], [.34, my - .1]], INKC);
+      else if (mouth === "wobble") s += L([[.16, my - .02], [.24, my + .03], [.32, my - .02], [.4, my + .03], [.48, my - .02]], 1.1);
+      else if (mouth === "frown") s += L([[.2, my - .04], [.34, my + .02], [.48, my - .04]], 1.2);
+      else if (mouth === "line") s += L([[.22, my], [.42, my - .01]], 1.1);
+      else s += L([[.16, my + .04], [.32, my - .06], [.5, my + .04]], 1.2);
     }
-    if (o.cap !== false) s += sh(hairCap(jj, hk), C.hair) + `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(r * .1)}" stroke-linecap="round" d="${open([onHead(jj, headAxes(jj), -.7 * hk, .62 * hk), onHead(jj, headAxes(jj), -.2 * hk, .96 * hk), onHead(jj, headAxes(jj), .36 * hk, .9 * hk)])}"/>`;
     if (who === "wave") {                                                                              // her red ribbon, tied at the back and trailing
       const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk), tm = o.time ?? performance.now() / 1000, w = Math.sin(tm * 6) * .25;
-      s += sh(closed([Q(-.85, .55), Q(-1.5, .25 + w), Q(-1.9, -.2 + w * 1.6), Q(-1.6, -.1 + w), Q(-1.0, .3)]), COL);
+      s += sh(closed([Q(-.35, .92), Q(-.85, 1.2 + w * .2), Q(-.8, .8), Q(-.35, .92), Q(.05, 1.25 - w * .2), Q(.12, .85)]), COL) + `<circle fill="${COL}" stroke="${INKC}" stroke-width="${f(ow)}" cx="${f(Q(-.35, .92).x)}" cy="${f(Q(-.35, .92).y)}" r="${f(r * .1)}"/>`;
     }
     if (who === "pony") {                                                                              // swim goggles pushed up on her head
       const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk);
