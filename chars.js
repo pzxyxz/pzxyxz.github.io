@@ -178,59 +178,56 @@
     const blob = (pts, col, w = 1) => `<path fill="${col}" stroke="${INK}" stroke-width="${f(sw * w)}" stroke-linejoin="round" d="${shape(pts)}"/>`;
     const HAIR = "#ef5a95", HAIRD = "#c23a74", HAIRL = "#ffb0cf", BROW = "#3a2018", LIP = "#d9506a", LIPD = "#a8344f";
     let s = "";
-    const HAIRS = "#ff8ab8", BROWC = "#2a1610", LINER = "#1d0f0c", LIPT = "#9e3044", LIPB = "#c8475a";
+    const HAIRS = "#ff8ab8", BROWC = "#2a1610", LINER = "#1d0f0c", LIPT = "#b4505c", LIPB = "#cf6a72";
     // the bob behind her face: sleek, hugging the skull, chin length, ends tucked under
-    s += blob([[-1.08, .2], [-.96, .86], [-.5, 1.22], [.2, 1.26], [.74, 1.02], [1.02, .56], [1.06, .1], [.98, -.42], [.86, -.86], [.62, -1.08], [.4, -1.02], [-.2, -1.06], [-.74, -.9], [-1.04, -.46]], HAIR, 1.5);
-    s += `<path fill="${HAIRD}" d="${shape([[-1.04, -.46], [-.74, -.9], [-.2, -1.06], [.4, -1.02], [.62, -1.08], [.3, -.9], [-.4, -.7], [-.9, -.2]])}"/>`;
+    s += blob([[-1.08, .2], [-.96, .86], [-.5, 1.22], [.2, 1.26], [.74, 1.04], [.98, .62], [.9, .2], [.6, -.4], [.3, -.9], [-.2, -1.0], [-.74, -.86], [-1.04, -.46]], HAIR, 1.5);
+    s += `<path fill="${HAIRD}" d="${shape([[-1.04, -.46], [-.74, -.86], [-.2, -1.0], [.1, -.9], [-.4, -.7], [-.9, -.2]])}"/>`;
     // a gold hoop under her near ear
-    { const e = H(-.56, -.5); s += `<circle fill="none" stroke="${INK}" stroke-width="${f(sw * 2.4)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .17)}"/><circle fill="none" stroke="#f2c04a" stroke-width="${f(sw * 1.2)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .17)}"/>`; }
+    { const e = H(-.4, -.5); s += `<circle fill="none" stroke="${INK}" stroke-width="${f(sw * 2.4)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .1)}"/><circle fill="none" stroke="#f2c04a" stroke-width="${f(sw * 1.2)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .1)}"/>`; }
     // her face: three quarters, high cheekbones, slim jaw tapering to a small soft chin
-    const face = [[-.3, .74], [.2, .9], [.66, .76], [.88, .42], [.94, .06], [.9, -.24], [.82, -.54], [.68, -.82], [.52, -1.0], [.38, -1.02], [.18, -.9], [-.1, -.6], [-.3, -.22], [-.36, .26]];
+    const face = [[-.3, .74], [.2, .9], [.66, .78], [.9, .44], [.96, .08], [.96, -.16], [1.04, -.34], [.95, -.42], [.92, -.52], [.8, -.78], [.62, -.95], [.44, -.98], [.22, -.88], [-.1, -.6], [-.3, -.22], [-.36, .26]];
     s += blob(face, C.skin, 1.2);
-    s += `<path fill="${C.shade}" opacity=".5" d="${shape([[-.36, .26], [-.3, -.22], [-.1, -.6], [.18, -.9], [.36, -1.04], [.2, -.8], [.0, -.5], [-.16, -.12], [-.2, .3]])}"/>`;   // shade down the near jaw
-    s += `<path fill="${C.shade}" opacity=".18" d="${shape([[.02, -.16], [.2, -.3], [.36, -.36], [.2, -.4], [.04, -.32]])}"/>`;   // under the near cheekbone
-    for (const [cx, cy, k] of [[.16, -.24, 1], [.84, -.24, .55]]) { const c = H(cx, cy); s += `<ellipse fill="#ff6f7a" opacity=".22" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .17 * k)}" ry="${f(r * .08)}" transform="rotate(${f(ang)} ${P(c)})"/>`; }
+    s += `<path fill="${C.shade}" opacity=".3" d="${shape([[-.36, .26], [-.3, -.22], [-.1, -.6], [.18, -.9], [.36, -1.04], [.2, -.8], [.0, -.5], [-.16, -.12], [-.2, .3]])}"/>`;   // shade down the near jaw
+    s += `<path fill="${C.shade}" opacity=".18" d="${shape([[.12, -.16], [.3, -.3], [.46, -.36], [.3, -.4], [.14, -.32]])}"/>`;   // under the near cheekbone
+    for (const [cx, cy, k] of [[.3, -.26, 1]]) { const c = H(cx, cy); s += `<ellipse fill="#ff6f7a" opacity=".22" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .17 * k)}" ry="${f(r * .08)}" transform="rotate(${f(ang)} ${P(c)})"/>`; }
     // eyes: long almond shapes with heavy lids, winged liner, a lid crease, lashes on the outer corner
     const happy = mood === "happy", down = mood === "read";
-    for (const [ex, w, hh, near] of [[.2, .22, .13, true], [.72, .14, .115, false]]) {
+    for (const [ex, w, hh, near] of [[.34, .2, .12, true], [.81, .1, .11, false]]) {
       const ey = .06, out = near ? -1 : 1;
       const L = (dx, dy) => [ex + dx * w, ey + dy + dx * out * .035];          // outer corner sits a little higher
-      const lid = down ? .55 : 1;                                              // how open
+      const lid = down ? .6 : 1.05;                                              // how open
       if (happy) { s += line([L(-1, 0), L(-.4, hh * .8), L(.4, hh * .8), L(1, .02)], 1.8, LINER) + line([L(out * .95, hh * .2), L(out * 1.45, hh * .9)], 1.4, LINER); continue; }
       const upper = [L(-1, 0), L(-.5, hh * lid), L(.25, hh * lid * 1.08), L(1, hh * .1)];
       const almond = [...upper, L(.45, -hh * .62), L(-.4, -hh * .6)];
       const id = "fe" + (++FID % 1e6);
-      s += `<path fill="${C.shade}" opacity=".4" d="${shape([L(-1, .02), L(-.4, hh * 1.9), L(.4, hh * 2.0), L(1.05, hh * .3), L(.3, hh * 1.1), L(-.4, hh * 1.0)])}"/>`;   // lid shadow
       s += `<clipPath id="${id}"><path d="${shape(almond)}"/></clipPath><path fill="#fbf3ea" d="${shape(almond)}"/>`;
       const ic = H(ex + w * (near ? .12 : .02), ey - hh * (down ? .25 : .05)), ir = hh * .95;
       s += `<g clip-path="url(#${id})"><ellipse fill="#5a2e14" cx="${f(ic.x)}" cy="${f(ic.y)}" rx="${f(r * ir * .95)}" ry="${f(r * ir * 1.05)}" transform="rotate(${f(ang)} ${P(ic)})"/>` +
            `<ellipse fill="#140806" cx="${f(ic.x)}" cy="${f(ic.y)}" rx="${f(r * ir * .45)}" ry="${f(r * ir * .5)}" transform="rotate(${f(ang)} ${P(ic)})"/>` +
            `<circle fill="#fff" cx="${f(H(ex + w * .3, ey + hh * .15).x)}" cy="${f(H(ex + w * .3, ey + hh * .15).y)}" r="${f(r * hh * .26)}"/></g>`;
       // liner: heavy upper line that sweeps out into a wing
-      const wingT = L(out * 1.45, hh * .8);
+      const wingT = L(out * 1.22, hh * .45);
       s += `<path fill="${LINER}" d="${shape([L(out * .9, hh * .12), wingT, L(out * .55, hh * lid * .95)])}"/>`;
-      s += line(out < 0 ? [L(1, hh * .1), L(.25, hh * lid * 1.08), L(-.5, hh * lid), L(-1, 0), wingT] : [L(-1, 0), L(-.5, hh * lid), L(.25, hh * lid * 1.08), L(1, hh * .1), wingT], near ? 1.7 : 1.4, LINER);
-      s += line([L(-.95, hh * .9), L(-.2, hh * 1.75), L(.6, hh * 1.6), L(.98, hh * .7)], .4, C.shade);   // crease
+      s += line(out < 0 ? [L(1, hh * .1), L(.25, hh * lid * 1.08), L(-.5, hh * lid), L(-1, 0), wingT] : [L(-1, 0), L(-.5, hh * lid), L(.25, hh * lid * 1.08), L(1, hh * .1), wingT], near ? 1.25 : 1.05, LINER);
+      s += line([L(-.95, hh * .9), L(-.2, hh * 1.75), L(.6, hh * 1.6), L(.98, hh * .7)], .3, C.shade);   // crease
       s += line([L(-.6, -hh * .62), L(.2, -hh * .66), L(out * .95, -hh * .1)], .6, C.shade);                                      // lower lid
       // brow: full and dark, thick at the inner end, peaking two thirds out and tapering
-      const bi = L(-out * .95, hh * 2.5), bp = L(out * .45, hh * 3.4), bt = L(out * 1.25, hh * 2.4);
-      s += `<path fill="${BROWC}" d="${S.closed([H(...bi), H(...L(-out * .9, hh * 3.1)), H(...bp), H(...bt), H(...L(out * .4, hh * 2.85))])}"/>`;
+      const bi = L(-out * .95, hh * 2.3), bp = L(out * .4, hh * 2.75), bt = L(out * 1.15, hh * 2.15);
+      s += `<path fill="${BROWC}" d="${S.closed([H(...bi), H(...L(-out * .9, hh * 2.55)), H(...bp), H(...bt), H(...L(out * .4, hh * 2.5))])}"/>`;
     }
     // nose: soft bridge shadow on the near side, a rounded tip and a nostril
-    s += `<path fill="${C.shade}" opacity=".45" d="${shape([[.44, .0], [.42, -.26], [.38, -.4], [.48, -.44], [.5, -.3], [.5, -.04]])}"/>`;
-    s += line([[.4, -.38], [.48, -.45], [.6, -.44], [.66, -.38]], .75, C.shade) + line([[.48, -.41], [.52, -.43]], .9, INK);
+    s += line([[.86, -.38], [.92, -.41]], .7, C.shade);
     // lips: full, a defined cupid's bow, the top lip darker, a gloss on the bottom
-    if (happy) s += blob([[.3, -.6], [.5, -.58], [.74, -.56], [.68, -.72], [.5, -.78], [.36, -.7]], "#6a1c2a", .9) + `<path fill="#fff" d="${shape([[.34, -.61], [.5, -.6], [.7, -.58], [.68, -.63], [.5, -.65], [.36, -.64]])}"/>`;
+    if (happy) s += blob([[.5, -.6], [.68, -.58], [.88, -.56], [.82, -.72], [.66, -.78], [.54, -.7]], "#6a1c2a", .9) + `<path fill="#fff" d="${shape([[.54, -.61], [.68, -.6], [.84, -.58], [.82, -.63], [.68, -.65], [.56, -.64]])}"/>`;
     else {
-      s += blob([[.3, -.62], [.42, -.56], [.5, -.58], [.56, -.55], [.72, -.6], [.56, -.63], [.44, -.64]], LIPT, .5);
-      s += blob([[.31, -.63], [.5, -.645], [.71, -.61], [.64, -.73], [.5, -.77], [.38, -.72]], LIPB, .5);
-      const hl = H(.53, -.69); s += `<ellipse fill="#fff" opacity=".6" cx="${f(hl.x)}" cy="${f(hl.y)}" rx="${f(r * .055)}" ry="${f(r * .02)}" transform="rotate(${f(ang)} ${P(hl)})"/>`;
-      s += line([[.44, -.84], [.52, -.86]], .5, C.shade);   // the dip under the lip
+      s += blob([[.56, -.62], [.65, -.585], [.71, -.6], [.76, -.58], [.86, -.61], [.75, -.635], [.65, -.64]], LIPT, .35);
+      s += blob([[.57, -.63], [.71, -.645], [.85, -.615], [.8, -.69], [.71, -.715], [.62, -.69]], LIPB, .35);
+      const hl = H(.72, -.675); s += `<ellipse fill="#fff" opacity=".6" cx="${f(hl.x)}" cy="${f(hl.y)}" rx="${f(r * .055)}" ry="${f(r * .02)}" transform="rotate(${f(ang)} ${P(hl)})"/>`;
     }
     // bangs: a deep side part, one smooth sweep across the forehead to the far temple; a lock down the near cheek
-    s += blob([[-.5, 1.12], [.1, 1.26], [.66, 1.04], [.98, .58], [1.0, .3], [.84, .46], [.56, .5], [.24, .44], [.02, .5], [-.22, .42], [-.38, .12], [-.44, -.4], [-.34, -.92], [-.58, -.5], [-.64, .3]], HAIR, 1.4);
-    s += `<path fill="${HAIRD}" d="${shape([[-.38, .12], [-.44, -.4], [-.34, -.92], [-.58, -.5], [-.6, .1]])}"/>`;
-    s += line([[-.3, 1.1], [.2, 1.14], [.6, .96]], 2.2, HAIRS) + line([[-.52, .2], [-.54, -.3]], 1.4, HAIRS);   // shine
+    s += blob([[-.6, 1.1], [.1, 1.26], [.66, 1.06], [.98, .62], [1.02, .34], [.84, .48], [.56, .52], [.28, .46], [.04, .54], [-.2, .5], [-.4, .3], [-.56, -.05], [-.7, .3], [-.76, .8]], HAIR, 1.4);
+    
+    s += line([[-.3, 1.1], [.2, 1.14], [.6, .96]], 2.2, HAIRS) + line([[-.6, .6], [-.62, .2]], 1.4, HAIRS);   // shine
     s += line([[.1, .98], [.42, .78], [.74, .62]], .6, HAIRD) + line([[-.2, .92], [0, .74], [.16, .58]], .6, HAIRD);
     return s;
   }
@@ -240,6 +237,7 @@
   const OUTFIT = { read: "jacket", build: "inventor", paint: "coat" };
   function charPaint(j, o, kind, time) {
     SW = Math.max(.5, j.h * .012);
+    { const k = .74; j = { ...j, hr: j.hr * k, head: { x: j.neck.x + (j.head.x - j.neck.x) * .8, y: j.neck.y + (j.head.y - j.neck.y) * .8 } }; }   // a smaller head, closer to real proportions
     j.face = o.fan ? { eyes: "happy", mouth: "laugh" } : kind === "read" ? { eyes: "open", look: [.5, -1], mouth: "smile" } : kind === "build" && o.hammer ? { eyes: "open", look: [.6, .4], brow: .6, mouth: "smile" } : { eyes: "open", mouth: "smile" };
     const locks = S.hair("title-" + kind, time, j, "bob", { wind: o.wind || 0 });
     const body = S.paint(j, { who: "bob", locks });
