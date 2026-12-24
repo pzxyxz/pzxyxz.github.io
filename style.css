@@ -993,14 +993,7 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 /* inner pages: still water, still lilies */
 body.cover:not(.home) .pond *, body.cover:not(.home) .water-bg { animation: none !important; }
 
-/* projects pages in Arial Narrow (Archivo Narrow where Arial Narrow isn't installed) */
-body.proj main, body.proj main * { font-family: "Arial Narrow", "Archivo Narrow", "Helvetica Neue Condensed", "Roboto Condensed", sans-serif-condensed, sans-serif !important; font-stretch: condensed; }
-body.proj main h1 .sig, body.proj main .fig, body.proj main svg text { font-family: inherit; }
-body.proj main em, body.proj main i { font-style: italic; }
-body.proj main h1, body.proj main .card-t { font-style: normal !important; font-weight: 700; letter-spacing: -.01em; }
 body.proj main h2 { text-transform: uppercase; letter-spacing: .18em; font-weight: 600; font-size: 13px; }
-/* the projects page title alone is in Instrument Serif */
-body.proj:not(.reading-page) main h1, body.proj:not(.reading-page) main h1 * { font-family: "Instrument Serif", serif !important; font-weight: 400 !important; font-stretch: normal; letter-spacing: -.01em; }
 
 /* boats drawn in code, with people aboard */
 .boat svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -1296,3 +1289,48 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 /* the golden koi leaps in front of the whole page */
 .koi-leap { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; display: none; }
 .contrast .koi-leap { display: none !important; }
+
+
+/* ===== Dec 24: ONE type system on every page =====
+   serif  (EB Garamond)  : name, page titles, project/entry titles, card titles, quotes, book titles
+   sans   (Inter Tight)  : section headings, subtitles, body, captions, links, buttons
+   labels (Inter Tight)  : small uppercase tracked grey: dates, counts, group names, fact labels, kickers
+   The physics notes keep their own Cormorant (preisha's call). */
+:root { --serif: "EB Garamond", Garamond, Georgia, serif; --slab: var(--serif); --mono: var(--sans);
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
+html:root body, html:root body :where(*:not(svg):not(path):not(circle)) { font-family: var(--sans) !important; font-stretch: normal !important; }
+
+/* serif display */
+html:root body h1, html:root body h1 *, html:root body .page-title, html:root body .page-title *, html:root body nav .me,
+html:root body .card-t, html:root body .feedback .q, html:root body .contact-h, html:root body .contact-quote p,
+html:root body.home .sub, html:root body.home .sub *, html:root body .shelf .bt, html:root body .shelf .t,
+html:root body .card-img.blank span, html:root body .card-img.blank .stat b, html:root body .big-stats b {
+  font-family: var(--serif) !important; font-weight: 500 !important; font-style: normal !important; letter-spacing: -.01em !important; }
+html:root body.home h1 .sig { -webkit-text-stroke: 0; font-weight: 600 !important; }
+html:root body.reading-page main h1 { font-size: 44px !important; line-height: 1.08; }
+html:root body .card-t, html:root body #featured .card-t, html:root body .cards.feat .card-t { font-size: 22px !important; line-height: 1.15; }
+html:root body .feedback .q, html:root body .contact-quote p { font-size: 22px !important; line-height: 1.35; }
+@media (max-width: 640px) { html:root body.reading-page main h1 { font-size: 34px !important; } html:root body .card-t { font-size: 19px !important; } }
+
+/* sans: subtitles, body, captions */
+html:root body:not(.home) main h2:not(.group):not(.shelf-label):not(.contact-h) {
+  font-family: var(--sans) !important; font-weight: 600 !important; font-style: normal !important; text-transform: none !important;
+  letter-spacing: -.01em !important; font-size: 19px !important; line-height: 1.3; color: var(--ink); }
+html:root body:not(.home) main h2:not(.group):not(.shelf-label):not(.contact-h) * { font: inherit !important; text-transform: none !important; letter-spacing: inherit !important; }
+html:root body p, html:root body li, html:root body dd, html:root body td { font-size: 15px; line-height: 1.65; }
+html:root body .lede, html:root body .single .lede { font-size: 18px !important; line-height: 1.55; font-style: normal !important; }
+html:root body .meta, html:root body p.meta, html:root body .card-s { font-size: 14px !important; line-height: 1.45; font-style: normal !important; color: var(--soft); }
+html:root body figcaption:not(.feedback figcaption):not(.contact-quote figcaption), html:root body .note:not(.notes .note) {
+  font-size: 13px !important; line-height: 1.45; font-style: normal !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--soft); }
+html:root body.home .sub { font-size: 19px !important; font-style: italic !important; }
+
+/* labels */
+html:root body dt, html:root body .count, html:root body .group, html:root body .group *, html:root body .kicker, html:root body .kicker *,
+html:root body .crumb a, html:root body time, html:root body .index .date, html:root body .index .date *, html:root body .index caption,
+html:root body .feedback figcaption, html:root body .feedback figcaption *, html:root body .contact-quote figcaption, html:root body .btn-line,
+html:root body .shelf .a, html:root body .shelf .ba, html:root body .shelf-label, html:root body .shelf-label *,
+html:root body .prevnext span, html:root body th, html:root body .rec-send {
+  font-family: var(--sans) !important; font-weight: 600 !important; font-style: normal !important; text-transform: uppercase !important;
+  letter-spacing: .12em !important; font-size: 11.5px !important; }
+html:root body .group span, html:root body .count, html:root body .work-head span { letter-spacing: .12em !important; font-weight: 600 !important; font-size: 11.5px !important; }
+html:root body .group span:last-child:not(:first-child), html:root body .count { letter-spacing: .04em !important; font-weight: 500 !important; }
