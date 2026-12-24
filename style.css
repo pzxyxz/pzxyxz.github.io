@@ -937,6 +937,11 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .dive .phys .arc { fill: none; stroke: #f6f1e4; stroke-width: 1.2; stroke-dasharray: 5 5; }
 .dive .phys .tick { stroke: #f6f1e4; stroke-width: 1.2; }
 .dive .phys text { fill: #f6f1e4; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; }
+.dive .phys .vec { fill: none; stroke: #ffe3a3; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dive .phys text:not(.cap), .dive .phys text:not(.cap) * { font-style: italic !important; }
+.dive .says { filter: drop-shadow(0 0 2px rgba(6, 14, 40, .95)) drop-shadow(0 0 5px rgba(6, 14, 40, .75)); }
+.dive .phys .cap { font-style: normal; letter-spacing: .09em; text-transform: lowercase; font-family: "Cormorant SC", serif !important; font-weight: 600; }
+.dive .phys .lo { font-size: .65em; }
 
 /* the midnight iris mark, top left (replaces the ∞) */
 nav .me .iris { display: block; width: 38px; height: 38px; filter: drop-shadow(0 1px 6px rgba(6, 14, 40, .5)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 50%; }
@@ -1141,14 +1146,14 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 /* bold name: Instrument Serif has one weight, so it is thickened with a stroke in its own colour */
 :root body.home h1 .sig { -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
 
-/* physics notes: a drifting spotlight (a few lit at a time, the rest as faint ghosts), or all at once on request */
-.notes.on .note { opacity: .12; transition: opacity 1.2s ease; }
-.notes.on .note.lit, .notes.on .note.near { opacity: .9; }
-.notes .nlinks { opacity: 0; transition: opacity .8s; }
-.notes.all .note { opacity: 1 !important; }
-.notes.all .nlinks { opacity: .8; }
-@media (hover: none) { .notes.on .note:not(.lit) { opacity: .12; } }
-.notes.all .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
+/* physics notes: all shown while the physics switch is on (the default); off hides every equation on the page */
+.notes.on .note { opacity: .88; transition: opacity .5s ease; }
+.notes.on .note.near { opacity: 1; }
+.notes.on .note.yield { opacity: 0; }   /* steps aside while the speedboat's equations pass */
+.notes.on .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
+.notes, .fib, .dive .phys { transition: opacity .4s ease, visibility .4s; }
+.phys-off .notes, .phys-off .fib, .phys-off .dive .phys { opacity: 0 !important; visibility: hidden !important; }
+.phys-off .notes .note { visibility: hidden; }
 :root body .phys-toggle { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 9px 0 13px; cursor: pointer; color: var(--ink);
   border: 1px solid rgba(246, 239, 220, .32); border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: var(--mono) !important; font-size: 11.5px !important; letter-spacing: .12em; text-transform: uppercase; text-shadow: none; transition: border-color .2s, background .2s; }
@@ -1206,7 +1211,7 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 .shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
 .shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
 
-/* phones: notes on the painting, compact (no mini graphs), every note eligible; physics mode fades the name and photo away */
+/* phones: notes on the painting, compact (no mini graphs), every note eligible */
 @media (max-width: 640px) {
   .notes .note.deep { display: block; }
   :root body .notes .note .fig { display: none; }
@@ -1215,18 +1220,7 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
   :root body .notes .note .course { font-size: 9.5px; margin-top: 1px; }
   :root body .notes .note.mini .lines span:not(:first-child), :root body .notes .note.mini .course { display: none; }
   :root body .notes .note.mini .lines span:first-child { font-size: 13px; }
-  /* physics mode: the hero folds into a compact name card just under the painting, so the whole painting is free for notes */
-  body.home main { transition: padding-top .45s ease; }
-  body.home.phys-on main { padding-top: calc(var(--scene-h) * .64) !important; }
-  body.home.phys-on .photo.cutout { translate: none !important; width: 54px !important; height: 54px !important; float: left; margin: 0 12px 0 14px !important; }
-  body.home.phys-on .kicker { justify-content: flex-start !important; margin: 3px 0 0 !important; text-align: left !important; }
-  body.home.phys-on .kicker span { font-size: 9px !important; letter-spacing: .05em !important; }
-  body.home.phys-on h1 { text-align: left !important; margin: 0 !important; }
-  body.home.phys-on h1 .sig { font-size: 32px !important; }
-  body.home.phys-on h1 svg.dive { display: none; }
-  body.home.phys-on .sub { clear: both; margin-top: 16px !important; }
 }
-@media (max-width: 640px) and (prefers-reduced-motion: reduce) { body.home main { transition: none; } }
 
 /* ===== Dec 21: quieter type (about 15% smaller across the board) and no dark band behind the major ===== */
 :root body { font-size: calc(15px * var(--scale, 1)); line-height: 1.6; }
@@ -1334,3 +1328,27 @@ html:root body .prevnext span, html:root body th, html:root body .rec-send {
   letter-spacing: .12em !important; font-size: 11.5px !important; }
 html:root body .group span, html:root body .count, html:root body .work-head span { letter-spacing: .12em !important; font-weight: 600 !important; font-size: 11.5px !important; }
 html:root body .group span:last-child:not(:first-child), html:root body .count { letter-spacing: .04em !important; font-weight: 500 !important; }
+
+/* ===== Dec 24: more physics (lake.js): a speedboat, the 1D wave and Fibonacci lilies ===== */
+.speedboat { position: absolute; left: 0; top: 0; width: clamp(46px, 5vw, 78px); will-change: transform; visibility: hidden; }
+.speedboat svg { display: block; width: 100%; height: auto; overflow: visible; filter: url(#paint); }
+.scene .wake { position: absolute; left: 0; top: 0; pointer-events: none; }
+.notes .ride { position: absolute; left: 0; top: 0; white-space: nowrap; color: #fffaf0; opacity: 0; transition: opacity .35s; text-align: center;
+  text-shadow: 0 0 9px rgba(6, 14, 40, .95), 0 0 3px rgba(6, 14, 40, .9), 0 1px 2px rgba(6, 14, 40, .9); }
+.notes .ride, .notes .ride *, .cover .pond .fib text, .cover .pond .fib text * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; font-style: italic; font-weight: 500; }
+.notes .ride .eq { display: block; font-size: 19px; line-height: 1.1; }
+.notes .ride .cap, .cover .pond .fib text.cap { font-family: "Cormorant SC", serif !important; font-style: normal; font-size: 12px; letter-spacing: .1em; text-transform: lowercase; }
+.notes .ride .cap { display: block; line-height: 1.2; }
+.notes .forces { position: absolute; left: 0; top: 0; overflow: visible; opacity: 0; transition: opacity .35s; }
+.notes .forces path { fill: none; stroke: #ffd98a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(6, 14, 40, .9)); }
+:root body .notes .note .fig .string { stroke-width: 1.6; }
+.fib { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.fib text { fill: #fffaf0; filter: drop-shadow(0 0 2px rgba(6, 14, 40, .95)) drop-shadow(0 1px 2px rgba(6, 14, 40, .7)); }
+.cover .pond .fib .num { font-size: 23px; font-weight: 600; text-anchor: middle; }
+.fib .eq { font-size: 19px; }
+.fib .thread { fill: none; stroke: #ffe2a3; stroke-width: 1.3; stroke-dasharray: 1 5; stroke-linecap: round; opacity: .9; }
+.fib .string { fill: none; stroke: #fffaf0; stroke-width: 2.6; stroke-linecap: round; }
+.fib .seed { fill: #ffe9ad; stroke: rgba(60, 20, 60, .45); stroke-width: .5; }
+.fib-phone { position: absolute; left: 50%; width: 354px; margin-left: -177px; height: 58px; }
+.fib-phone img { position: absolute; left: 0; top: 4px; width: 62px; }
+@media (max-width: 640px) { .notes .ride .eq { font-size: 14px; } .notes .ride .cap { font-size: 9.5px; } .fib .eq { font-size: 15.5px; } .cluster .fib { display: none; } :root body .notes .note .fig.wave { display: block; } }
