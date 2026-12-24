@@ -549,7 +549,7 @@
       [T.B.spring + .5, T.B.enter + .5, B.splash - E * .28, B.hp.y - E * .34, "end", "L = Iω", "tuck in, spin faster"],
       [jet + .15, jet + 1.8, B.splash + E * .3, B.hp.y - E * .3, "start", "h = v²/2g", "the water jets back"],
       [T.B.enter + 1.0, T.A.swim[0] + .1, A.head - h * .5, water - h * .12, "end", "c = √(gd)", "waves lift her up"],
-      [p0 + .45, p0 + 1.8, A.meet - h * .5, water - h * .12, "end", `m${sub(1)}v${sub(1)} = −m${sub(2)}v${sub(2)}`, "both get pushed back"]
+      [p0 + .45, p0 + 1.8, A.meet - h * .5, water - h * .12, "end", `m${sub(1)}v${sub(1)} = −m${sub(2)}v${sub(2)}`, "both girls recoil"]
     ];
     let out = "";
     for (const [a, b, x, y, anchor, eq, cap] of list) {

@@ -304,9 +304,9 @@
   function bunHair(j, k = .8) {
     const ax = S.headAxes(j), H = (x, y) => S.onHead(j, ax, x * k, y * k), r = ax.r * k, C = S.LOOK.bob;
     const shape = pts => S.closed(pts.map(q => H(...q))), dot = (x, y, q, col) => { const c = H(x, y); return `<circle fill="${col}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(r * q)}"/>`; };
-    let s = `<path fill="${C.hair}" d="${shape([[-.7, -.05], [-1.02, .18], [-1.36, .02], [-1.4, -.36], [-1.14, -.64], [-.76, -.58], [-.6, -.3]])}"/>`;
+    let s = `<path fill="${C.hair}" stroke="#141018" stroke-width="${f(Math.max(.5, j.h * .009))}" d="${shape([[-.7, -.05], [-1.02, .18], [-1.36, .02], [-1.4, -.36], [-1.14, -.64], [-.76, -.58], [-.6, -.3]])}"/>`;
     for (let n = 0; n < 7; n++) { const a = -1.9 + n * .48, x = -1.08 + Math.cos(a) * .38, y = -.25 + Math.sin(a) * .38; s += dot(x, y, .1, "#f8f1e3"); }
-    s += `<path fill="${C.hair}" d="${S.hairCap(j, k)}"/>`;
+    s += `<path fill="${C.hair}" stroke="#141018" stroke-width="${f(Math.max(.5, j.h * .009))}" d="${S.hairCap(j, k)}"/>`;
     return s + `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(r * .14)}" stroke-linecap="round" d="${S.open([H(-.7, .62), H(-.2, .96), H(.36, .9)])}"/>`;
   }
   const charPaint0 = charPaint;
@@ -325,14 +325,14 @@
       return "";
     };
     const LOOKS = { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
-    const body = S.paint(j, { who: "bob", cap: false, headK: .44, extra, time, coat: true, ...LOOKS[kind] });
+    const body = S.paint(j, { who: "bob", cap: false, extra, time, coat: true, ...LOOKS[kind] });
     let bot = "";
     if (kind === "read") {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}${bunHair(S.stickHead(j, .44), .44)}${kind === "build" ? headProps(S.stickHead(j, .44), OUTFIT[kind], time, .44) : ""}${props(j, o)}</g>`;
+           `<g class="char">${bot}${body}${bunHair(S.stickHead(j), .83)}${kind === "build" ? headProps(S.stickHead(j), OUTFIT[kind], time, .83) : ""}${props(j, o)}</g>`;
   }
   window.CharPaint = stickPaint;
 })();
