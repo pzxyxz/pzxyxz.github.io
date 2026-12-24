@@ -21,7 +21,7 @@
   const S = window.Swim;
   // her look: warm brown skin, a pink bob (short locks, front hair in the "wave" cut)
   S.LOOK.bob = { skin: "#c98a58", shade: "#a1673d", ink: "#3b1f2c", hair: "#f0558f", hairLite: "#ff9cc0", hairInk: "#7a1d45", suit: "#f6efe6", suitShade: "#d8cfc3", trim: "#ffe9cf", lip: "#b8414e", cheek: "#ee7a72", iris: "#5a3420" };
-  S.LOCKS.bob = [[-.2, .8, .16, .7], [-.6, .5, .2, .78], [-.8, .05, .2, .7], [-.62, -.35, .16, .56]];
+  S.LOCKS.bob = [[-.3, .7, .12, .5], [-.62, .4, .14, .58], [-.8, 0, .14, .52], [-.66, -.36, .12, .4]];
   S.SHAPE.bob = [.8, 1, 1.05, 1, .9, .74, .5, .2];
 
   const INK = "#3b1f2c", PINK = "#f0558f", BLUE = "#6fb4ee", BLUED = "#3f7fc4", YEL = "#ffd84a", MUST = "#efb43a", MUSTD = "#c98a1c", CYAN = "#5fe6ff", CYAND = "#1fa6c6", TEAL = "#3ff0c8", WHITE = "#f7f3ec", WHITED = "#d9d1c4";
@@ -94,7 +94,7 @@
   }
 
   /* ---------- the robot (her design), about 80 units tall, bottom at y = 0 ---------- */
-  function robot(time, lean = 0, look = 0, reach = 0) {
+  function robot(time, lean = 0, look = 0, reach = 0, reads = false) {
     const blink = (time % 4.1) > 3.95 ? .15 : 1, flap = Math.sin(time * 3) * 2;
     let s = "";
     s += fill("M-10,-2 L-10,7 L-3,7 L-3,-2 Z M3,-2 L3,7 L10,7 L10,-2 Z", WHITE, 1.2) + `<path fill="${PINK}" d="M-10,4 h7 v3 h-7Z M3,4 h7 v3 h-7Z"/>`;
@@ -106,14 +106,26 @@
              `<path fill="${BLUED}" d="M${x + side * 19},-20 C${x + side * 18},-13 ${x + side * 12},-10 ${x + side * 7},-13 C${x + side * 12},-15 ${x + side * 16},-18 ${x + side * 17},-26 Z"/>` +
              `<path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round" d="M${x + side * 4},-35 C${x + side * 9},-35 ${x + side * 13},-32 ${x + side * 15},-28"/>`; };
     const back = armShape(1), front = armShape(-1);
-    s += `<g transform="rotate(${f(-flap * 2)} 16 -36)">${back}</g>`;
-    const armL = `<g transform="rotate(${f(reach + flap * 2)} -16 -36)">${front}</g>`;
+    let armL;
+    if (reads) {                                       // she holds her own little book in both arms and turns its pages
+      const bob = Math.sin(time * 1.3) * .8, ph = (time % 5) / 5, turn = ph > .82 ? (ph - .82) / .18 : -1;
+      s += `<g transform="rotate(${f(34 + bob)} 16 -36)">${back}</g>`;
+      let b = fill("M0,-11 L-17,-14 L-17,4 L0,7 L17,4 L17,-14 Z", "#3f7fc4", 1.1) +
+              fill("M0,-10 L-15.5,-13 L-15.5,2.5 L0,5.5 Z M0,-10 L15.5,-13 L15.5,2.5 L0,5.5 Z", "#fbf4e4", .8) +
+              `<path fill="none" stroke="#b8a98a" stroke-width=".8" d="M-13,-8 l10,1.6 M-13,-4 l10,1.6 M-13,0 l8,1.3 M3,-6.4 l10,-1.6 M3,-2.4 l10,-1.6 M3,1.6 l8,-1.3"/>`;
+      if (turn >= 0) { const x = 15.5 * Math.cos(turn * Math.PI); b += fill(`M0,-10 L${f(x)},${f(-13 - 4 * Math.sin(turn * Math.PI))} L${f(x)},${f(2.5 - 4 * Math.sin(turn * Math.PI))} L0,5.5 Z`, "#fffaf0", .7); }
+      s += `<g transform="translate(0,${f(-20 + bob)}) scale(1.15)">${b}</g>`;
+      armL = `<g transform="rotate(${f(-34 - bob)} -16 -36)">${front}</g>`;
+    } else {
+      s += `<g transform="rotate(${f(-flap * 2)} 16 -36)">${back}</g>`;
+      armL = `<g transform="rotate(${f(reach + flap * 2)} -16 -36)">${front}</g>`;
+    }
     s += fill("M-17,-40 C-8,-43 8,-43 17,-40 L17,-36 C8,-39 -8,-39 -17,-36 Z", PINK, 1);
     let h = "";
     h += fill("M-18,-70 C-18,-77 18,-77 18,-70 L19,-49 C19,-43 -19,-43 -19,-49 Z", WHITE, 1.3);
     h += `<path fill="${WHITED}" d="M17,-72 C19,-66 19,-56 19,-49 C19,-45 10,-43 4,-43 C12,-48 15,-60 17,-72Z"/>`;
-    const ex = look * 2;
-    for (const x of [-7, 7]) h += `<ellipse fill="#2a1a2a" cx="${x + ex}" cy="-59" rx="2.6" ry="${f(3.4 * blink)}"/>` + (blink > .5 ? `<circle fill="#fff" cx="${x + ex + .9}" cy="-60.4" r=".9"/>` : "");
+    const ex = look * 2, ey2 = reads ? 3.5 : 0;
+    for (const x of [-7, 7]) h += `<ellipse fill="#2a1a2a" cx="${x + ex}" cy="${-59 + ey2}" rx="2.6" ry="${f((reads ? 2.3 : 3.4) * blink)}"/>` + (blink > .5 ? `<circle fill="#fff" cx="${x + ex + .9}" cy="${-60.4 + ey2}" r=".9"/>` : "");
     h += `<path fill="none" ${ink(.9)} d="M${-10 + ex},-62.5 l-2,-2.4 M${-8 + ex},-63 l-1,-2.8 M${10 + ex},-62.5 l2,-2.4 M${8 + ex},-63 l1,-2.8 M${-2 + ex},-52.5 q2,1.6 4,0"/>`;
     h += `<ellipse fill="${PINK}" opacity=".4" cx="-12" cy="-53" rx="2.6" ry="1.4"/><ellipse fill="${PINK}" opacity=".4" cx="12" cy="-53" rx="2.6" ry="1.4"/>`;
     h += fill("M-12,-74 l-7,-6 l1,10 Z M-12,-74 l7,-6 l-1,10 Z", PINK, 1) + `<circle fill="${PINK}" ${ink(.8)} cx="-12" cy="-74" r="2.2"/>`;
@@ -153,6 +165,76 @@
     return s;
   }
 
+  /* ---------- her face and hair, drawn over the swimmer head ----------
+     A soft oval face turned three quarters, almond eyes with lashes, thin arched brows, a small nose,
+     full pink lips, and a glossy side-swept bob that frames her face. In head radii: x = the way she
+     faces, y = up. mood: "read" (eyes down), "happy" (eyes closed, open smile), or plain. */
+  let FID = 0;
+  function prettyHead(j, mood) {
+    const ax = S.headAxes(j), H = (x, y) => S.onHead(j, ax, x, y), r = ax.r, C = S.LOOK.bob;
+    const sw = Math.max(.45, j.h * .008), ang = Math.atan2(ax.F.y, ax.F.x) * 180 / Math.PI;
+    const shape = pts => S.closed(pts.map(q => H(...q))), curve = pts => S.open(pts.map(q => H(...q)));
+    const line = (pts, w, col = INK) => `<path fill="none" stroke="${col}" stroke-width="${f(sw * w)}" stroke-linecap="round" stroke-linejoin="round" d="${curve(pts)}"/>`;
+    const blob = (pts, col, w = 1) => `<path fill="${col}" stroke="${INK}" stroke-width="${f(sw * w)}" stroke-linejoin="round" d="${shape(pts)}"/>`;
+    const HAIR = "#ef5a95", HAIRD = "#c23a74", HAIRL = "#ffb0cf", BROW = "#3a2018", LIP = "#d9506a", LIPD = "#a8344f";
+    let s = "";
+    const HAIRS = "#ff8ab8", BROWC = "#2a1610", LINER = "#1d0f0c", LIPT = "#9e3044", LIPB = "#c8475a";
+    // the bob behind her face: sleek, hugging the skull, chin length, ends tucked under
+    s += blob([[-1.08, .2], [-.96, .86], [-.5, 1.22], [.2, 1.26], [.74, 1.02], [1.02, .56], [1.06, .1], [.98, -.42], [.86, -.86], [.62, -1.08], [.4, -1.02], [-.2, -1.06], [-.74, -.9], [-1.04, -.46]], HAIR, 1.5);
+    s += `<path fill="${HAIRD}" d="${shape([[-1.04, -.46], [-.74, -.9], [-.2, -1.06], [.4, -1.02], [.62, -1.08], [.3, -.9], [-.4, -.7], [-.9, -.2]])}"/>`;
+    // a gold hoop under her near ear
+    { const e = H(-.56, -.5); s += `<circle fill="none" stroke="${INK}" stroke-width="${f(sw * 2.4)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .17)}"/><circle fill="none" stroke="#f2c04a" stroke-width="${f(sw * 1.2)}" cx="${f(e.x)}" cy="${f(e.y)}" r="${f(r * .17)}"/>`; }
+    // her face: three quarters, high cheekbones, slim jaw tapering to a small soft chin
+    const face = [[-.3, .74], [.2, .9], [.66, .76], [.88, .42], [.94, .06], [.9, -.24], [.82, -.54], [.68, -.82], [.52, -1.0], [.38, -1.02], [.18, -.9], [-.1, -.6], [-.3, -.22], [-.36, .26]];
+    s += blob(face, C.skin, 1.2);
+    s += `<path fill="${C.shade}" opacity=".5" d="${shape([[-.36, .26], [-.3, -.22], [-.1, -.6], [.18, -.9], [.36, -1.04], [.2, -.8], [.0, -.5], [-.16, -.12], [-.2, .3]])}"/>`;   // shade down the near jaw
+    s += `<path fill="${C.shade}" opacity=".18" d="${shape([[.02, -.16], [.2, -.3], [.36, -.36], [.2, -.4], [.04, -.32]])}"/>`;   // under the near cheekbone
+    for (const [cx, cy, k] of [[.16, -.24, 1], [.84, -.24, .55]]) { const c = H(cx, cy); s += `<ellipse fill="#ff6f7a" opacity=".22" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .17 * k)}" ry="${f(r * .08)}" transform="rotate(${f(ang)} ${P(c)})"/>`; }
+    // eyes: long almond shapes with heavy lids, winged liner, a lid crease, lashes on the outer corner
+    const happy = mood === "happy", down = mood === "read";
+    for (const [ex, w, hh, near] of [[.2, .22, .13, true], [.72, .14, .115, false]]) {
+      const ey = .06, out = near ? -1 : 1;
+      const L = (dx, dy) => [ex + dx * w, ey + dy + dx * out * .035];          // outer corner sits a little higher
+      const lid = down ? .55 : 1;                                              // how open
+      if (happy) { s += line([L(-1, 0), L(-.4, hh * .8), L(.4, hh * .8), L(1, .02)], 1.8, LINER) + line([L(out * .95, hh * .2), L(out * 1.45, hh * .9)], 1.4, LINER); continue; }
+      const upper = [L(-1, 0), L(-.5, hh * lid), L(.25, hh * lid * 1.08), L(1, hh * .1)];
+      const almond = [...upper, L(.45, -hh * .62), L(-.4, -hh * .6)];
+      const id = "fe" + (++FID % 1e6);
+      s += `<path fill="${C.shade}" opacity=".4" d="${shape([L(-1, .02), L(-.4, hh * 1.9), L(.4, hh * 2.0), L(1.05, hh * .3), L(.3, hh * 1.1), L(-.4, hh * 1.0)])}"/>`;   // lid shadow
+      s += `<clipPath id="${id}"><path d="${shape(almond)}"/></clipPath><path fill="#fbf3ea" d="${shape(almond)}"/>`;
+      const ic = H(ex + w * (near ? .12 : .02), ey - hh * (down ? .25 : .05)), ir = hh * .95;
+      s += `<g clip-path="url(#${id})"><ellipse fill="#5a2e14" cx="${f(ic.x)}" cy="${f(ic.y)}" rx="${f(r * ir * .95)}" ry="${f(r * ir * 1.05)}" transform="rotate(${f(ang)} ${P(ic)})"/>` +
+           `<ellipse fill="#140806" cx="${f(ic.x)}" cy="${f(ic.y)}" rx="${f(r * ir * .45)}" ry="${f(r * ir * .5)}" transform="rotate(${f(ang)} ${P(ic)})"/>` +
+           `<circle fill="#fff" cx="${f(H(ex + w * .3, ey + hh * .15).x)}" cy="${f(H(ex + w * .3, ey + hh * .15).y)}" r="${f(r * hh * .26)}"/></g>`;
+      // liner: heavy upper line that sweeps out into a wing
+      const wingT = L(out * 1.45, hh * .8);
+      s += `<path fill="${LINER}" d="${shape([L(out * .9, hh * .12), wingT, L(out * .55, hh * lid * .95)])}"/>`;
+      s += line(out < 0 ? [L(1, hh * .1), L(.25, hh * lid * 1.08), L(-.5, hh * lid), L(-1, 0), wingT] : [L(-1, 0), L(-.5, hh * lid), L(.25, hh * lid * 1.08), L(1, hh * .1), wingT], near ? 1.7 : 1.4, LINER);
+      s += line([L(-.95, hh * .9), L(-.2, hh * 1.75), L(.6, hh * 1.6), L(.98, hh * .7)], .4, C.shade);   // crease
+      s += line([L(-.6, -hh * .62), L(.2, -hh * .66), L(out * .95, -hh * .1)], .6, C.shade);                                      // lower lid
+      // brow: full and dark, thick at the inner end, peaking two thirds out and tapering
+      const bi = L(-out * .95, hh * 2.5), bp = L(out * .45, hh * 3.4), bt = L(out * 1.25, hh * 2.4);
+      s += `<path fill="${BROWC}" d="${S.closed([H(...bi), H(...L(-out * .9, hh * 3.1)), H(...bp), H(...bt), H(...L(out * .4, hh * 2.85))])}"/>`;
+    }
+    // nose: soft bridge shadow on the near side, a rounded tip and a nostril
+    s += `<path fill="${C.shade}" opacity=".45" d="${shape([[.44, .0], [.42, -.26], [.38, -.4], [.48, -.44], [.5, -.3], [.5, -.04]])}"/>`;
+    s += line([[.4, -.38], [.48, -.45], [.6, -.44], [.66, -.38]], .75, C.shade) + line([[.48, -.41], [.52, -.43]], .9, INK);
+    // lips: full, a defined cupid's bow, the top lip darker, a gloss on the bottom
+    if (happy) s += blob([[.3, -.6], [.5, -.58], [.74, -.56], [.68, -.72], [.5, -.78], [.36, -.7]], "#6a1c2a", .9) + `<path fill="#fff" d="${shape([[.34, -.61], [.5, -.6], [.7, -.58], [.68, -.63], [.5, -.65], [.36, -.64]])}"/>`;
+    else {
+      s += blob([[.3, -.62], [.42, -.56], [.5, -.58], [.56, -.55], [.72, -.6], [.56, -.63], [.44, -.64]], LIPT, .5);
+      s += blob([[.31, -.63], [.5, -.645], [.71, -.61], [.64, -.73], [.5, -.77], [.38, -.72]], LIPB, .5);
+      const hl = H(.53, -.69); s += `<ellipse fill="#fff" opacity=".6" cx="${f(hl.x)}" cy="${f(hl.y)}" rx="${f(r * .055)}" ry="${f(r * .02)}" transform="rotate(${f(ang)} ${P(hl)})"/>`;
+      s += line([[.44, -.84], [.52, -.86]], .5, C.shade);   // the dip under the lip
+    }
+    // bangs: a deep side part, one smooth sweep across the forehead to the far temple; a lock down the near cheek
+    s += blob([[-.5, 1.12], [.1, 1.26], [.66, 1.04], [.98, .58], [1.0, .3], [.84, .46], [.56, .5], [.24, .44], [.02, .5], [-.22, .42], [-.38, .12], [-.44, -.4], [-.34, -.92], [-.58, -.5], [-.64, .3]], HAIR, 1.4);
+    s += `<path fill="${HAIRD}" d="${shape([[-.38, .12], [-.44, -.4], [-.34, -.92], [-.58, -.5], [-.6, .1]])}"/>`;
+    s += line([[-.3, 1.1], [.2, 1.14], [.6, .96]], 2.2, HAIRS) + line([[-.52, .2], [-.54, -.3]], 1.4, HAIRS);   // shine
+    s += line([[.1, .98], [.42, .78], [.74, .62]], .6, HAIRD) + line([[-.2, .92], [0, .74], [.16, .58]], .6, HAIRD);
+    return s;
+  }
+
   /* ---------- Fig.render's stand-in on the page titles (figures.js calls this) ----------
      j: joints from figures.js (same choreography as before), o: its props, kind: read | build | paint */
   const OUTFIT = { read: "jacket", build: "inventor", paint: "coat" };
@@ -165,13 +247,14 @@
     const farSleeve = sleeve(tor(1.72, .026), j.e2, j.w2, j.h * .036, j.h * .026, out.dark, out.dark);
     const nearSleeve = sleeve(tor(1.74, -.02), j.e1, j.w1, j.h * .038, j.h * .028, out.col, out.dark);
     const shoe = (a, b) => fill(S.closed([add(a, unit(sub(a, b)), j.h * .02), add(mid(a, b, .5), { x: 0, y: -j.h * .02 }), add(b, unit(sub(b, a)), j.h * .025), add(b, { x: 0, y: j.h * .016 }), add(a, { x: 0, y: j.h * .018 })]), WHITE, .9);
+    const mood = o.fan ? "happy" : kind === "read" ? "read" : "";
     let bot = "";
     if (kind === "read") {                            // the robot hovers beside her and leans in to read along
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
-      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -16 * j.d + Math.sin(time * .9) * 3, -j.d, 28 * Math.max(0, Math.sin(time * .7)) ** 2)}</g>`;
+      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}<g filter="url(#swim-soft)">${farSleeve}${out.s}${nearSleeve}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g></g>`;
+           `<g class="char">${bot}${body}<g filter="url(#swim-soft)">${farSleeve}${out.s}${nearSleeve}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${prettyHead(j, mood)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g></g>`;
   }
   window.CharPaint = charPaint;
 })();
