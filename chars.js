@@ -4,7 +4,7 @@
    girl's body, face and hair; this file adds her clothes, props and the robot).
 
    The girl: a pink bob with a yellow flower clip. The robot: a round white body,
-   a boxy head with a pink bow and lashes, and a blue cape.
+   a boxy head with a pink bow and lashes, and big soft blue arms.
 
    iLearn   : she stands after the word reading a book; the robot hovers beside
               her on a glowing ring and leans in to read along.
@@ -94,15 +94,20 @@
   }
 
   /* ---------- the robot (her design), about 80 units tall, bottom at y = 0 ---------- */
-  function robot(time, lean = 0, look = 0) {
+  function robot(time, lean = 0, look = 0, reach = 0) {
     const blink = (time % 4.1) > 3.95 ? .15 : 1, flap = Math.sin(time * 3) * 2;
     let s = "";
     s += fill("M-10,-2 L-10,7 L-3,7 L-3,-2 Z M3,-2 L3,7 L10,7 L10,-2 Z", WHITE, 1.2) + `<path fill="${PINK}" d="M-10,4 h7 v3 h-7Z M3,4 h7 v3 h-7Z"/>`;
     s += fill("M-15,-40 C-26,-37 -27,-16 -23,-8 C-19,0 19,0 23,-8 C27,-16 26,-37 15,-40 Z", WHITE, 1.3);
     s += `<path fill="${WHITED}" d="M14,-38 C24,-34 25,-16 22,-9 C18,-2 4,0 -4,0 C10,-6 18,-18 14,-38Z"/>`;
-    s += fill(`M-17,-36 C-26,-31 -32,-22 ${-34 - flap},-16 C-22,-19 -10,-22 0,-23 C10,-22 22,-19 ${34 + flap},-16 C32,-22 26,-31 17,-36 Z`, BLUE, 1.2);
-    s += `<path fill="${BLUED}" d="M${34 + flap},-16 C24,-19 12,-21 2,-22 C14,-26 24,-28 26,-30 C30,-25 32,-20 ${34 + flap},-16Z"/>`;
-    s += `<path fill="none" stroke="${BLUED}" stroke-width="1" d="M-20,-21 l-1,3 M-8,-22 l0,3 M8,-22 l0,3 M20,-21 l1,3"/>`;
+    // her arms: big soft blue arms from the shoulders (preisha's drawing). The left one reaches out by `reach` (degrees)
+    const armShape = side => { const x = side * 15;
+      return fill(`M${x},-38 C${x + side * 12},-38 ${x + side * 20},-30 ${x + side * 19},-20 C${x + side * 18},-13 ${x + side * 12},-10 ${x + side * 7},-13 C${x + side * 3},-16 ${x + side * 2},-24 ${x - side * 1},-30 Z`, BLUE, 1.2) +
+             `<path fill="${BLUED}" d="M${x + side * 19},-20 C${x + side * 18},-13 ${x + side * 12},-10 ${x + side * 7},-13 C${x + side * 12},-15 ${x + side * 16},-18 ${x + side * 17},-26 Z"/>` +
+             `<path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round" d="M${x + side * 4},-35 C${x + side * 9},-35 ${x + side * 13},-32 ${x + side * 15},-28"/>`; };
+    const back = armShape(1), front = armShape(-1);
+    s += `<g transform="rotate(${f(-flap * 2)} 16 -36)">${back}</g>`;
+    const armL = `<g transform="rotate(${f(reach + flap * 2)} -16 -36)">${front}</g>`;
     s += fill("M-17,-40 C-8,-43 8,-43 17,-40 L17,-36 C8,-39 -8,-39 -17,-36 Z", PINK, 1);
     let h = "";
     h += fill("M-18,-70 C-18,-77 18,-77 18,-70 L19,-49 C19,-43 -19,-43 -19,-49 Z", WHITE, 1.3);
@@ -112,7 +117,7 @@
     h += `<path fill="none" ${ink(.9)} d="M${-10 + ex},-62.5 l-2,-2.4 M${-8 + ex},-63 l-1,-2.8 M${10 + ex},-62.5 l2,-2.4 M${8 + ex},-63 l1,-2.8 M${-2 + ex},-52.5 q2,1.6 4,0"/>`;
     h += `<ellipse fill="${PINK}" opacity=".4" cx="-12" cy="-53" rx="2.6" ry="1.4"/><ellipse fill="${PINK}" opacity=".4" cx="12" cy="-53" rx="2.6" ry="1.4"/>`;
     h += fill("M-12,-74 l-7,-6 l1,10 Z M-12,-74 l7,-6 l-1,10 Z", PINK, 1) + `<circle fill="${PINK}" ${ink(.8)} cx="-12" cy="-74" r="2.2"/>`;
-    s += `<g transform="rotate(${f(lean)} 0 -42)">${h}</g>`;
+    s += `<g transform="rotate(${f(lean)} 0 -42)">${h}</g>` + armL;
     return `<g filter="url(#swim-soft)">${s}</g>`;
   }
   const ring = time => { const p = .6 + .4 * Math.sin(time * 3); return `<ellipse cx="0" cy="14" rx="${f(23 + p * 2)}" ry="5.5" fill="none" stroke="${CYAN}" stroke-width="6" opacity="${f(.3 * p)}" filter="url(#ch-blur)"/><ellipse cx="0" cy="14" rx="22" ry="5" fill="none" stroke="${CYAN}" stroke-width="1.8"/>`; };
@@ -163,7 +168,7 @@
     let bot = "";
     if (kind === "read") {                            // the robot hovers beside her and leans in to read along
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
-      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -16 * j.d + Math.sin(time * .9) * 3, -j.d)}</g>`;
+      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -16 * j.d + Math.sin(time * .9) * 3, -j.d, 28 * Math.max(0, Math.sin(time * .7)) ** 2)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
            `<g class="char">${bot}${body}<g filter="url(#swim-soft)">${farSleeve}${out.s}${nearSleeve}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g></g>`;
