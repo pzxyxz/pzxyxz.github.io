@@ -194,7 +194,7 @@
     function read(time) {
       const { E, base, xh } = g, h = g.h * 1.05;
       // sits on the end of the word (the n), feet hanging past it, so no letter is covered
-      const x = g.wordEnd - E * .1 + SL * xh, y = base - xh;
+      const x = g.wordEnd - E * .24 + SL * xh, y = base - xh * .95;
       const s1 = 20 * Math.sin(time * 2.4), s2 = 20 * Math.sin(time * 2.4 + 2.1);
       const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
       const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };

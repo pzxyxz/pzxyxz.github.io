@@ -54,12 +54,19 @@
     // the tops of the letters they can stand on (neighbours at the same height merge into one)
     const plats = [];
     spans.forEach((s, n) => {
-      const a = asc(text[n]);
+      const a = /[ij]/.test(text[n]) ? asc("u") : asc(text[n]);   // stand on the stem of an i, not its dot
       if (a < E * 0.3) return;
       const y = base - a, x0 = s.offsetLeft + slant * a + E * 0.02, x1 = s.offsetLeft + s.offsetWidth + slant * a - E * 0.02;
-      const last = plats[plats.length - 1];
-      if (last && Math.abs(last.y - y) < E * 0.03 && x0 - last.x1 < E * 0.12 && last.n2 === n - 1) { last.x1 = x1; last.n2 = n; last.y = Math.min(last.y, y); }
-      else plats.push({ x0, x1, y, n1: n, n2: n });
+      const put = (x0, x1, y) => {
+        const last = plats[plats.length - 1];
+        if (last && Math.abs(last.y - y) < E * 0.03 && x0 - last.x1 < E * 0.12 && last.n2 >= n - 1) { last.x1 = x1; last.n2 = n; last.y = Math.min(last.y, y); }
+        else plats.push({ x0, x1, y, n1: n, n2: n });
+      };
+      // h, k, b are tall only at the stem on the left (d on the right); the rest of the letter is at x-height
+      const xa = asc("u"), yx = base - xa, sx = slant * xa, w = x1 - x0, st = w * .36;
+      if (/[hkb]/.test(text[n])) { put(x0, x0 + st, y); put(x0 + st + sx - slant * a, x1 + sx - slant * a, yx); }
+      else if (text[n] === "d") { put(x0 + sx - slant * a, x1 - st + sx - slant * a, yx); put(x1 - st, x1, y); }
+      else put(x0, x1, y);
     });
     const hpA = plats.find(p => p.n1 <= hA && p.n2 >= hA), hpB = plats.find(p => p.n1 <= hB && p.n2 >= hB);
     if (!hpA || !hpB || hpA === plats[0]) return null;
@@ -71,8 +78,8 @@
     // A comes in from the left and dives right off the h of "preisha";
     // B comes in from the right and dives left off the h of "mishra"; they meet in the gap
     const eA = hpA.x1 - E * 0.06, eB = hpB.x0 + E * 0.1;
-    const A = { dir: 1, hp: hpA, from: plats[0].x0 - E * 0.3, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
-    const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
+    const A = { dir: 1, hp: hpA, from: plats[0].x0 + E * 0.1, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
+    const B = { dir: -1, hp: hpB, from: last.x1 - E * 0.1, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
     A.head = A.splash + E * .08; B.head = B.splash - E * .08;
     // a little race: both swim off to the left, side by side, then stop and turn to play face to face
     A.meet = A.head - E * 1.15; B.meet = A.meet + h * 1.02;
@@ -82,7 +89,9 @@
   }
 
   // feet height at x: on a letter, or mid-hop between two letters
-  function ground(x) {
+  // the soles sit a touch below the ankle point the pose stands on
+  function ground(x) { const g = ground0(x); return { ...g, y: g.y + G.h * .045 }; }
+  function ground0(x) {
     const P = G.plats, pad = G.E * 0.07;
     for (let j = 0; j < P.length; j++) {
       const p = P[j], q = P[j + 1];
@@ -516,7 +525,7 @@
       if (t > S.swim[1]) { const per = 3.4, c = Math.floor((t - S.swim[1] - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.meet, S.swim[1] + ph + n * per, 3.2, .3); }
     }
     s += trace(t, G.A, T.A) + trace(t, G.B, T.B);
-    s += diver(t, T.B, G.B, "pony", T.A) + diver(t, T.A, G.A, "wave", T.B) + playDrops(t);
+    s += `<g opacity="${f(Math.min(1, Math.max(0, t / .45)))}">${diver(t, T.B, G.B, "pony", T.A) + diver(t, T.A, G.A, "wave", T.B)}</g>` + playDrops(t);   // they fade in standing on the first and last letters
     s += splash(t, G.A.splash, T.A.enter - .04, .85, .5) + splash(t, G.B.splash, T.B.enter - .08, 1.5, 1.35);
     scene.innerHTML = s;
   }
