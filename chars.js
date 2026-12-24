@@ -313,14 +313,25 @@
   function stickPaint(j, o, kind, time) {
     if (!S.STICK) return charPaint0(j, o, kind, time);
     SW = Math.max(.5, j.h * .012);
-    const body = S.paint(j, { who: "bob", cap: false, headK: .44 });
+    // each page's stickwoman has her own signature piece: a green scarf (iLearn), amber goggles (projects), a pink beret (art)
+    const extra = (jj, hk, sh) => {
+      const A = S.headAxes(jj), Q = (x, y) => S.onHead(jj, A, x * hk, y * hk), r = jj.hr * hk, h = j.h;
+      if (kind === "read") {
+        const u = unit(sub(jj.head, j.neck)), n = { x: -u.y * j.d, y: u.x * j.d }, nk = mid(j.neck, jj.head, .25), w = Math.sin(time * 3);
+        const tail = [add(nk, n, -h * .012), add(add(nk, n, -h * .06), u, -h * .03 + w * h * .01), add(add(nk, n, -h * .1), u, -h * .1 + w * h * .02), add(add(nk, n, -h * .075), u, -h * .1 + w * h * .02), add(add(nk, n, -h * .035), u, -h * .03)];
+        return sh(S.closed(tail), "#2f9e55") + sh(S.closed([add(add(nk, n, h * .02), u, h * .01), add(add(nk, n, -h * .02), u, h * .012), add(add(nk, n, -h * .022), u, -h * .012), add(add(nk, n, h * .022), u, -h * .012)]), "#3cb768");
+      }
+      if (kind === "paint") return sh(S.closed([Q(-.95, .55), Q(-.6, 1.12), Q(.2, 1.3), Q(.9, 1.0), Q(.75, .72), Q(0, .82)]), "#ef5a95") + `<circle fill="#ef5a95" cx="${f(Q(.05, 1.32).x)}" cy="${f(Q(.05, 1.32).y)}" r="${f(r * .1)}"/>`;
+      return "";
+    };
+    const body = S.paint(j, { who: "bob", cap: false, headK: .44, extra, time });
     let bot = "";
     if (kind === "read") {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}${bunHair(S.stickHead(j, .44), .44)}${headProps(S.stickHead(j, .44), OUTFIT[kind], time, .44)}${props(j, o)}</g>`;
+           `<g class="char">${bot}${body}${bunHair(S.stickHead(j, .44), .44)}${kind === "build" ? headProps(S.stickHead(j, .44), OUTFIT[kind], time, .44) : ""}${props(j, o)}</g>`;
   }
   window.CharPaint = stickPaint;
 })();

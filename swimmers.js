@@ -225,35 +225,53 @@
   // where the small head sits: just above the neck, so she has a real neck and not a long pole
   function stickHead(j, hk) { const r = j.hr * hk, u = unit(sub(j.head, j.neck)); return { ...j, head: add(j.neck, u, r * .95 + j.h * .028) }; }
   function stick(j, o) {
-    const h = j.h, who = o.who || "wave", C = LOOK[who], hk = o.headK || .44, r = j.hr * hk, jj = stickHead(j, hk), c = jj.head;
-    const lw = Math.max(.9, h * .024);
-    const ln = (pts, w = lw, op = 1) => `<path fill="none" stroke="${BONE}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ""} d="${open(pts)}"/>`;
-    // a slim, softly shaped torso: shoulders, a little chest, a narrow waist, hips
-    const d = j.d, sp = [j.hip, j.waist || mid(j.hip, j.neck), j.neck];
-    const nrm = (a, b) => { const u = unit(sub(b, a)); return { x: -u.y * d, y: u.x * d }; };
-    const nH = nrm(sp[0], sp[1]), nW = nrm(sp[0], sp[2]), nN = nrm(sp[1], sp[2]);
-    const sh = add(j.neck, unit(sub(j.hip, j.neck)), h * .03), ch = mid(sp[1], j.neck, .55);
-    const F = [add(j.hip, nH, h * .036), add(sp[1], nW, h * .028), add(ch, nN, h * .044), add(sh, nN, h * .034), add(j.neck, nN, h * .013)];
-    const B = [add(j.neck, nN, -h * .013), add(sh, nN, -h * .032), add(ch, nN, -h * .03), add(sp[1], nW, -h * .026), add(j.hip, nH, -h * .04)];
-    const torso = `<path fill="${BONE}" d="${closed([...F, ...B, add(j.hip, unit(sub(j.hip, sp[1])), h * .012)])}"/>`;
-    const neck = ln([j.neck, c], h * .018);
-    // limbs taper from the body out; far ones a touch dimmer
-    const limb = (a, b, e, w0, w1, op = 1) => ln([a, b], w0, op) + ln([b, e], w1, op);
-    const shN = add(sh, nN, -h * .005), shF = add(sh, nN, h * .012);
+    // a jointed mannequin stickwoman (preisha's reference): thin ink outline, white fill, an egg head on a thin neck,
+    // a chest block and a separate pelvis, segmented limbs with the joints showing, shins that flare to the feet
+    const h = j.h, who = o.who || "wave", C = LOOK[who], hk = o.headK || .44, r = j.hr * hk, jj = stickHead(j, hk), c = jj.head, d = j.d;
+    const INKC = "#241c2e", ow = Math.max(.4, h * .0055), FAR = "#c9cfdb";
+    const sh = (path, fill = BONE) => `<path fill="${fill}" stroke="${INKC}" stroke-width="${f(ow)}" stroke-linejoin="round" d="${path}"/>`;
+    const tube = (a, b, w0, w1, gap = h * .007) => {                       // a tapered segment with rounded ends, pulled back from the joints
+      const u = unit(sub(b, a)), n = { x: -u.y, y: u.x }, A = add(a, u, gap), Bp = add(b, u, -gap);
+      return `M${P(add(A, n, w0))} L${P(add(Bp, n, w1))} Q${P(add(Bp, u, w1 * 1.3))} ${P(add(Bp, n, -w1))} L${P(add(A, n, -w0))} Q${P(add(A, u, -w0 * 1.3))} ${P(add(A, n, w0))}Z`;
+    };
+    const hand = (w, e, fill) => { const u = unit(sub(w, e)), n = { x: -u.y, y: u.x }, a = add(w, u, h * .006), t = add(a, u, h * .042);
+      return sh(`M${P(add(a, n, h * .013))} Q${P(add(mid(a, t), n, h * .026))} ${P(add(t, n, h * .006))} Q${P(add(t, u, h * .008))} ${P(add(t, n, -h * .008))} Q${P(add(mid(a, t), n, -h * .016))} ${P(add(a, n, -h * .01))}Z`, fill); };
+    const foot = (f0, t0, k0, fill) => { const u = unit(sub(t0, f0)), dn = unit(sub(f0, k0)), b = add(f0, dn, h * .012);
+      return sh(`M${P(add(f0, u, -h * .036))} L${P(add(b, u, -h * .038))} L${P(add(b, u, h * .06))} Q${P(add(add(b, u, h * .07), dn, -h * .024))} ${P(add(f0, u, h * .022))} Z`, fill); };
+    const leg = (k, f0, t0, fill) => sh(tube(j.hip, k, h * .026, h * .018), fill) + sh(tube(k, f0, h * .015, h * .034), fill) + foot(f0, t0 || f0, k, fill);
+    const arm = (s0, e, w, fill) => sh(tube(s0, e, h * .017, h * .014), fill) + sh(tube(e, w, h * .013, h * .01), fill) + hand(w, e, fill);
+    // chest block and pelvis, built along the spine
+    const waist = j.waist || mid(j.hip, j.neck), U = unit(sub(j.neck, waist)), N = { x: -U.y * d, y: U.x * d }, D = unit(sub(waist, j.hip)), M = { x: -D.y * d, y: D.x * d };
+    const shoulder = add(j.neck, U, -h * .028), chestC = add(waist, U, h * .07), hipC = add(j.hip, D, -h * .01);
+    // one smooth body: square-ish shoulders, a little chest, a narrow waist, rounded hips (a noodle-y stickwoman)
+    const body = closed([add(shoulder, N, h * .046), add(chestC, N, h * .05), add(waist, N, h * .027), add(hipC, M, h * .04), add(add(hipC, D, -h * .03), M, h * .02),
+                         add(add(hipC, D, -h * .03), M, -h * .022), add(hipC, M, -h * .042), add(waist, N, -h * .026), add(chestC, N, -h * .034), add(shoulder, N, -h * .042), add(j.neck, U, -h * .01)]);
+    const sN = add(shoulder, N, -h * .03), sF = add(shoulder, N, h * .03);
     let s = "";
-    s += limb(shF, j.e2, j.w2, h * .022, h * .017, .7) + limb(j.hip, j.k2, j.f2, h * .034, h * .024, .7) + ln([j.f2, j.t2 || j.f2], h * .018, .7);
+    s += arm(sF, j.e2, j.w2, FAR) + leg(j.k2, j.f2, j.t2, FAR);
     if (o.locks) {                                                                                    // her hair swinging behind
       const L = o.locks.map((pts, k) => lock(pts, LOCKS[who][k][3] * j.hr * .8, who));
       const z = hk / .8 * (who === "wave" ? 1.25 : 1.1), T = `translate(${f(c.x)},${f(c.y)}) scale(${f(z)}) translate(${f(-j.head.x)},${f(-j.head.y)})`;
-      s += `<g transform="${T}">` + L.map(l => `<path fill="${C.hair}" d="${l.path}"/>`).join("") + L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(lw * .4 / z)}" stroke-linecap="round" d="${l.shine}"/>`).join("") + `</g>`;
+      s += `<g transform="${T}">` + L.map(l => `<path fill="${C.hair}" d="${l.path}"/>`).join("") + L.map(l => `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(h * .01 / z)}" stroke-linecap="round" d="${l.shine}"/>`).join("") + `</g>`;
     }
-    s += limb(j.hip, j.k1, j.f1, h * .036, h * .025) + ln([j.f1, j.t1 || j.f1], h * .019);
-    s += neck + torso;
-    s += `<ellipse fill="${BONE}" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .86)}" ry="${f(r)}" transform="rotate(${f(Math.atan2(c.y - j.neck.y, c.x - j.neck.x) * 180 / Math.PI + 90)} ${P(c)})"/>`;
+    s += leg(j.k1, j.f1, j.t1, BONE);
+    s += sh(tube(j.neck, c, h * .009, h * .008, 0)) + sh(body);
+    const ang = Math.atan2(c.y - j.neck.y, c.x - j.neck.x) * 180 / Math.PI + 90;
+    const eggC = add(c, unit(sub(c, j.neck)), r * .06);
+    s += `<ellipse fill="${BONE}" stroke="${INKC}" stroke-width="${f(ow)}" cx="${f(eggC.x)}" cy="${f(eggC.y)}" rx="${f(r * .84)}" ry="${f(r * 1.05)}" transform="rotate(${f(ang)} ${P(eggC)})"/>`;
     if (o.cap !== false) s += `<path fill="${C.hair}" d="${hairCap(jj, hk)}"/>`;
     if (o.cap !== false) { const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk); s += `<path fill="none" stroke="${C.hairLite}" stroke-width="${f(r * .14)}" stroke-linecap="round" d="${open([Q(-.7, .62), Q(-.2, .96), Q(.36, .9)])}"/>`; }
     if (who === "pony") { const q = onHead(jj, headAxes(jj), -.72 * hk / .8, .72 * hk / .8); s += `<circle fill="${C.suit}" cx="${f(q.x)}" cy="${f(q.y)}" r="${f(j.hr * .1)}"/>`; }
-    s += limb(shN, j.e1, j.w1, h * .023, h * .018);
+    if (who === "wave") {                                                                              // her red ribbon, tied at the back and trailing
+      const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk), tm = o.time ?? performance.now() / 1000, w = Math.sin(tm * 6) * .25;
+      s += `<path fill="#e0413a" d="${closed([Q(-.85, .55), Q(-1.6, .2 + w), Q(-2.1, -.3 + w * 1.6), Q(-1.7, -.2 + w), Q(-1.0, .3)])}"/>` + `<circle fill="#e0413a" cx="${f(Q(-.9, .5).x)}" cy="${f(Q(-.9, .5).y)}" r="${f(r * .22)}"/>`;
+    }
+    if (who === "pony") {                                                                              // swim goggles pushed up on her head
+      const A = headAxes(jj), Q = (x, y) => onHead(jj, A, x * hk, y * hk);
+      s += `<path fill="none" stroke="#f2b632" stroke-width="${f(r * .16)}" d="${open([Q(-.9, .3), Q(-.2, .95), Q(.55, .85)])}"/>` + [Q(.15, 1.0), Q(.62, .82)].map(g => `<circle fill="#7fe3f0" stroke="#f2b632" stroke-width="${f(r * .1)}" cx="${f(g.x)}" cy="${f(g.y)}" r="${f(r * .2)}"/>`).join("");
+    }
+    if (o.extra) s += o.extra(jj, hk, sh);
+    s += arm(sN, j.e1, j.w1, BONE);
     return `<g class="fig swim stick"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
   }
   function paint(j, o = {}) {
