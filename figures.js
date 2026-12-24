@@ -23,16 +23,16 @@
 
   function joints(p) {
     const h = p.h, d = p.dir || 1;
-    const L = { th: .22 * h, sh: .21 * h, to: .27 * h, hr: .15 * h, ua: .16 * h, fa: .15 * h };
+    const L = { th: .22 * h, sh: .21 * h, to: .27 * h, hr: .15 * h, ua: .16 * h, fa: .15 * h, ft: .075 * h, hd: .06 * h, nk: .025 * h };
+    if (p.build) for (const k in p.build) L[k] = p.build[k] * h;                 // other proportions (the swimmers)
     // a leg: hip -> knee -> ankle -> toe. The foot sits square to the shin; pt (0..1) points the toes
     const leg = ([a, k], pt = 0) => {
       const kx = Math.sin(rad(a)) * L.th, ky = Math.cos(rad(a)) * L.th;
       const fx = kx + Math.sin(rad(a - k)) * L.sh, fy = ky + Math.cos(rad(a - k)) * L.sh, ta = rad(a - k + 90 * (1 - pt) - 10 * pt);
       return { kx, ky, fx, fy, tx: fx + Math.sin(ta) * L.ft, ty: fy + Math.cos(ta) * L.ft };
     };
-    L.ft = .075 * h; L.hd = .06 * h;
     const g1 = leg(p.l1 || [3, 4], p.t1 || 0), g2 = leg(p.l2 || [-3, 4], p.t2 || 0);
-    const hipY = p.anchor === "hip" ? p.y - (p.seat ?? .1 * h) : p.y - Math.max(g1.fy, g2.fy, g1.ky, g2.ky);
+    const hipY = p.anchor === "hip" ? p.y - (p.seat ?? .1 * h) : p.y - Math.max(g1.fy, g2.fy, g1.ky, g2.ky, ...(p.build ? [g1.fy + .02 * h, g2.fy + .02 * h, g1.ty + .01 * h, g2.ty + .01 * h] : []));
     const hip = { x: p.x, y: hipY - (p.bob || 0) };
     // a two-piece spine: pelvis to waist leans by `lean`; the chest bends a further `curl` at the waist
     // (positive curls forward over the belly, negative arches back)
@@ -41,7 +41,7 @@
     const neck = { x: waist.x + Math.sin(up) * L.to * .58 * d, y: waist.y - Math.cos(up) * L.to * .58 };
     const sh = { x: waist.x + Math.sin(up) * L.to * .44 * d, y: waist.y - Math.cos(up) * L.to * .44 };
     const hl = up + rad(p.nod || 0);
-    const head = { x: neck.x + Math.sin(hl) * (L.hr + .025 * h) * d, y: neck.y - Math.cos(hl) * (L.hr + .025 * h) };
+    const head = { x: neck.x + Math.sin(hl) * (L.hr + L.nk) * d, y: neck.y - Math.cos(hl) * (L.hr + L.nk) };
     const arm = a => {
       if (a && a.to) {                                  // reach for a point (2-bone IK)
         const dx = a.to.x - sh.x, dy = a.to.y - sh.y, D = Math.max(.01, Math.min(Math.hypot(dx, dy), L.ua + L.fa - .01));
@@ -137,156 +137,10 @@
     return o.knock ? `<g class="fig-ko" opacity="${f(o.op ?? 1)}" filter="url(#fig-ko)">${s}</g>` + body : body;
   }
 
-  /* ---------- painted figures (the divers): shaped bodies instead of sticks ----------
-     Same joints as render(); limbs are tapered (thick at the thigh and upper arm, slim at the
-     wrist and ankle), the torso has shoulders, a waist and hips, the hair is a real mass that
-     swings, and they wear swimsuits. o.look picks the palette; o.style "sil" draws one flat
-     cream silhouette instead of colours. */
-  const LOOKS = {
-    long: { skin: "#b0703f", shade: "#8e5532", lite: "#e0a271", dark: "#5c3018", hair: "#1a1214", hairLite: "#5a4440", sheen: "#8a7a78", suit: "#b8432f", suitLite: "#e57a52", suitDark: "#6e2318", stripe: "#f1e2c4", ink: "#4a2614", cheek: "#d0785c" },
-    bun:  { skin: "#c08050", shade: "#9a6038", lite: "#ecb383", dark: "#65371c", hair: "#22160f", hairLite: "#6a4a36", sheen: "#9a8270", suit: "#2f86b8", suitLite: "#6fc3e6", suitDark: "#174a6a", stripe: "#f1e2c4", ink: "#4a2614", cheek: "#dc8a6c" }
-  };
-  const lerp0 = (a, b, u) => a + (b - a) * u;
-  let GID = 0;
-  // where the hair is tied on (long hair: the back of the skull; "bun" is a high ponytail), in the figure's own coordinates
-  function hairRoot(j, kind) {
-    const h = j.h, d = j.d, r = j.hr * .92;
-    const nx = j.neck.x - j.head.x, ny = j.neck.y - j.head.y, nl = Math.hypot(nx, ny) || 1;
-    const hd = { x: j.head.x + nx / nl * j.hr * .12, y: j.head.y + ny / nl * j.hr * .12 };
-    const up = { x: -nx / nl, y: -ny / nl }, F = { x: -up.y * d, y: up.x * d };
-    const k = kind === "bun" ? [.85, -.55] : [.25, -.8];
-    return { x: hd.x + up.x * r * k[0] + F.x * r * k[1], y: hd.y + up.y * r * k[0] + F.y * r * k[1], up, back: { x: -F.x, y: -F.y }, r };
-  }
-  function paint(j, o = {}) {
-    const h = j.h, d = j.d, P = p => `${f(p.x)},${f(p.y)}`;
-    const C = LOOKS[o.hair === "bun" ? "bun" : "long"];
-    // a soft 3D (CG film) look: every volume is shaded with a gradient lit from the upper left, with a warm
-    // bounce on the shadow side, glossy hair and a faint darker edge instead of an ink outline
-    const lw = Math.max(.4, h * .007), INK = `stroke="${C.dark}" stroke-opacity=".45" stroke-width="${f(lw)}" stroke-linejoin="round"`;
-    const defs = [], LX = -.45, LY = -.9;
-    const gid = () => "fg" + (++GID % 1e6);
-    // a gradient across a shape whose centre is c and half-width (along n) is w: dark on the side away from the light,
-    // base in the middle, a bright band toward the light, and a little reflected light right at the dark edge
-    const shade = (c, n, w, base, lite, dark) => {
-      const k = Math.sign(n.x * LX + n.y * LY) || 1, a = { x: c.x - n.x * w * k, y: c.y - n.y * w * k }, b = { x: c.x + n.x * w * k, y: c.y + n.y * w * k }, id = gid();
-      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"><stop offset="0" stop-color="${base}"/><stop offset=".12" stop-color="${dark}"/><stop offset=".5" stop-color="${base}"/><stop offset=".8" stop-color="${lite}"/><stop offset="1" stop-color="${base}"/></linearGradient>`);
-      return `url(#${id})`;
-    };
-    const ball = (c, r0, base, lite, dark) => {
-      const id = gid();
-      defs.push(`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f(c.x + LX * r0 * .45)}" cy="${f(c.y + LY * r0 * .45)}" r="${f(r0 * 1.35)}"><stop offset="0" stop-color="${lite}"/><stop offset=".55" stop-color="${base}"/><stop offset=".9" stop-color="${dark}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`);
-      return `url(#${id})`;
-    };
-    const MAT = { [C.skin]: [C.skin, C.lite, C.dark], [C.shade]: [C.shade, C.skin, C.dark] };
-    const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
-    const unit = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
-    const perp = v => ({ x: -v.y, y: v.x });
-    // a tapered capsule from a (radius ra) to b (radius rb)
-    // each limb is drawn twice: first every segment a little fatter in ink, then the same segments in colour on top,
-    // so a whole arm or leg has one clean outline with no seams at the knee or elbow
-    let pass = "fill";
-    const seg = (a, b, ra, rb, fill) => {
-      if (pass === "ink") { ra += lw * .8; rb += lw * .8; fill = C.dark; }
-      const u = unit(sub(b, a)), n = perp(u);
-      if (pass !== "ink" && MAT[fill]) { const m = MAT[fill]; fill = shade({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, n, Math.max(ra, rb), m[0], m[1], m[2]); }
-      const a1 = add(a, n, ra), a2 = add(a, n, -ra), b1 = add(b, n, rb), b2 = add(b, n, -rb);
-      return `<path fill="${fill}"${pass === "ink" ? ' fill-opacity=".4"' : ""} d="M${P(a1)} L${P(b1)} A${f(rb)},${f(rb)} 0 0 0 ${P(b2)} L${P(a2)} A${f(ra)},${f(ra)} 0 0 0 ${P(a1)} Z"/>`;
-    };
-    const inked = g => { pass = "ink"; const o1 = g(); pass = "fill"; return o1 + g(); };
-    const arm = (sh, e, w, n, fill) => seg(sh, e, h * .034, h * .028, fill) + seg(e, w, h * .027, h * .02, fill) + (n ? seg(w, n, h * .022, h * .016, fill) : "");
-    // legs with a real calf: thigh, knee, a fuller calf, then a slim ankle and a small foot
-    const leg = (k, ft, t, fill) => { const cf = { x: k.x + (ft.x - k.x) * .38, y: k.y + (ft.y - k.y) * .38 };
-      return seg(j.hip, k, h * .074, h * .046, fill) + seg(cf, ft, h * .05, h * .024, fill) + seg(k, cf, h * .045, h * .05, fill) + (t ? seg(ft, t, h * .024, h * .014, fill) : ""); };
-    // torso outline: shoulders -> waist -> hips, following the bend at the waist
-    const U = unit(sub(j.sh, j.waist || j.hip)), D = unit(sub(j.waist || j.sh, j.hip)), nU = perp(U), nD = perp(D);
-    const W = j.waist || { x: (j.sh.x + j.hip.x) / 2, y: (j.sh.y + j.hip.y) / 2 };
-    const pt = (o0, dv, nv, k, m) => add(add(o0, dv, k * h), nv, m * h);
-    const fr = d;                                              // which side is her front (for the bust and seat)
-    // one outline for the body, from a top line (k along the chest) down to the hips; the swimsuit is the same
-    // outline started a little lower, so it always covers her from the chest to the top of the thighs
-    const bodyPath = (k0, w0) => {
-      const sL = pt(j.sh, U, nU, k0, -w0), sR = pt(j.sh, U, nU, k0, w0);
-      const wL = pt(W, U, nU, 0, -.047), wR = pt(W, U, nU, 0, .047);
-      const hL = pt(j.hip, D, nD, -.02, -.08), hR = pt(j.hip, D, nD, -.02, .08);
-      const cF = pt(j.sh, U, nU, -.075, .088 * fr), cB = pt(j.sh, U, nU, -.06, -.062 * fr);   // bust in front, shoulder blade behind
-      const bF = pt(j.hip, D, nD, .04, .07 * fr), bB = pt(j.hip, D, nD, .0, -.1 * fr);  // belly in front, seat behind
-      const [cR, cL] = fr > 0 ? [cF, cB] : [cB, cF], [bR, bL] = fr > 0 ? [bF, bB] : [bB, bF];
-      return `M${P(sL)} Q${P(pt(j.sh, U, nU, k0 + .03, 0))} ${P(sR)} Q${P(cR)} ${P(wR)} Q${P(bR)} ${P(hR)} Q${P(pt(j.hip, D, nD, -.075, 0))} ${P(hL)} Q${P(bL)} ${P(wL)} Q${P(cL)} ${P(sL)} Z`;
-    };
-    const torsoPath = bodyPath(.015, .07);
-    // a striped two-piece: a top across the chest and bottoms at the hips
-    const tq = (k, m) => pt(j.sh, U, nU, k, m * fr), bq = (k, m) => pt(j.hip, D, nD, k, m * fr);
-    const top = `M${P(tq(-.035, -.062))} L${P(tq(-.04, .06))} Q${P(tq(-.07, .1))} ${P(tq(-.11, .07))} L${P(tq(-.11, -.06))} Z`;
-    const bottoms = `M${P(bq(.045, -.088))} L${P(bq(.045, .07))} Q${P(bq(-.01, .075))} ${P(bq(-.06, .03))} L${P(bq(-.06, -.035))} Q${P(bq(-.02, -.1))} ${P(bq(.045, -.088))} Z`;
-    const stripes = [-.06, -.085].map(k => `M${P(tq(k, -.06))} L${P(tq(k, .085))}`).join(" ") + ` M${P(bq(.02, -.09))} L${P(bq(.02, .072))}`;
-    const suitFill = shade(W, nU, h * .09, C.suit, C.suitLite, C.suitDark);
-    const suit = `<path fill="${suitFill}" ${INK} d="${top}"/><path fill="${suitFill}" ${INK} d="${bottoms}"/><path fill="none" stroke="${C.stripe}" stroke-opacity=".8" stroke-width="${f(h * .008)}" d="${stripes}"/>` +
-                 `<path fill="none" stroke="${C.suit}" stroke-width="${f(h * .01)}" d="M${P(tq(-.035, .03))} L${P(tq(.015, .02))}"/>`;
-    // head and neck
-    const r = j.hr * 1.02, hd = add(j.head, unit(sub(j.neck, j.head)), j.hr * .32);
-    const neck = (k => k)(seg(j.neck, add(hd, unit(sub(j.neck, hd)), r * .55), h * .03, h * .027, C.skin));
-    // hair: long hair is a mass from the crown down her back; it swings with o.swing (radians, lifts it out behind)
-    const up = unit(sub(hd, j.neck));
-    const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
-    const sw = (o.swing || 0) * d;
-    const fwd = perp(up), F = { x: fwd.x * d, y: fwd.y * d };          // unit pointing the way she faces
-    const Bk = { x: -F.x, y: -F.y };
-    // the head is a hair-coloured disc set back on the skull with the face disc set forward over it,
-    // so the hairline reads at the top and back; long hair then falls down her back, swinging with o.swing
-    let hairBack = "", hairFront = "";
-    const skull = add(add(hd, Bk, r * .32), up, r * .14), face = add(add(hd, F, r * .06), up, -r * .06);
-    // face: a soft jaw, one eye with a lash line, a brow, a little nose and a smile, rosy cheek; a sheen on the hair
-    const eye = add(add(face, F, r * .36), up, r * .1), chin = add(add(face, F, r * .28), up, -r * .55);
-    const mouthA = add(add(face, F, r * .42), up, -r * .3), mouthB = add(add(face, F, r * .7), up, -r * .24), mouthC = add(add(face, F, r * .6), up, -r * .42);
-    hairFront = `<circle fill="${ball(skull, r * .86, C.hair, C.hairLite, C.hair)}" ${INK} cx="${f(skull.x)}" cy="${f(skull.y)}" r="${f(r * .86)}"/>` +
-                `<path fill="${ball(face, r * .9, C.skin, C.lite, C.shade)}" ${INK} d="M${P(add(add(face, up, r * .78), Bk, r * .2))} Q${P(add(add(face, up, r * .7), F, r * .75))} ${P(add(add(face, F, r * .82), up, -r * .05))} L${P(add(add(face, F, r * .92), up, -r * .12))} L${P(add(add(face, F, r * .8), up, -r * .2))} Q${P(add(chin, F, r * .15))} ${P(chin)} Q${P(add(add(face, Bk, r * .3), up, -r * .7))} ${P(add(add(face, Bk, r * .55), up, -r * .1))} Z"/>` +
-                `<path fill="${C.hair}" d="M${P(add(add(skull, up, r * 1.05), F, r * .1))} Q${P(add(add(face, up, r * .75), F, r * .7))} ${P(add(add(face, up, r * .35), F, r * .78))} Q${P(add(add(face, up, r * .5), F, r * .2))} ${P(add(add(face, up, r * .4), Bk, r * .3))} Z"/>` +
-                `<ellipse fill="#2a1408" cx="${f(eye.x)}" cy="${f(eye.y)}" rx="${f(r * .13)}" ry="${f(r * .18)}"/>` +
-                `<circle fill="#fff" opacity=".9" cx="${f(eye.x + LX * r * .05 + F.x * r * .03)}" cy="${f(eye.y + LY * r * .06)}" r="${f(r * .045)}"/>` +
-                `<path fill="none" stroke="${C.ink}" stroke-width="${f(lw * .9)}" stroke-linecap="round" d="M${P(add(add(eye, up, r * .25), F, -r * .14))} Q${P(add(eye, up, r * .33))} ${P(add(add(eye, up, r * .24), F, r * .16))} M${P(mouthA)} Q${P(mouthC)} ${P(mouthB)}"/>` +
-                `<circle fill="${C.cheek}" opacity=".55" cx="${f(add(add(face, F, r * .25), up, -r * .22).x)}" cy="${f(add(add(face, F, r * .25), up, -r * .22).y)}" r="${f(r * .14)}"/>` +
-                `<path fill="none" stroke="${C.sheen}" stroke-width="${f(lw * 1.2)}" stroke-linecap="round" d="M${P(add(add(skull, up, r * .7), Bk, r * .55))} Q${P(add(add(skull, up, r * .95), Bk, r * .05))} ${P(add(add(skull, up, r * .85), F, r * .35))}"/>`;
-    if (o.hairPts && o.hairPts.length > 2) {
-      // simulated hair (divers.js runs the physics): a tapered ribbon through the chain of points
-      const pts = o.hairPts, n = pts.length, w0 = r * (o.hair === "bun" ? .42 : .88), w1 = r * (o.hair === "bun" ? .12 : .3);
-      const L = [], R = [];
-      for (let i = 0; i < n; i++) {
-        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], nn = perp(unit(sub(b, a))), w = lerp0(w0, w1, i / (n - 1));
-        L.push(add(pts[i], nn, w)); R.push(add(pts[i], nn, -w));
-      }
-      const smooth = A => A.map((p, i) => i === 0 ? `${P(p)}` : `Q${P(A[i - 1])} ${P({ x: (A[i - 1].x + p.x) / 2, y: (A[i - 1].y + p.y) / 2 })}`).join(" ");
-      const Rr = R.slice().reverse();
-      const mid = pts[Math.floor(n / 2)], hn = perp(unit(sub(pts[n - 1], pts[0])));
-      hairBack = `<path fill="${shade(mid, hn, w0, C.hair, C.hairLite, C.hair)}" ${INK} d="M${smooth(L)} L${P(pts[n - 1])} L${smooth(Rr)} Z"/>` +
-                 `<path fill="none" stroke="${C.sheen}" stroke-opacity=".45" stroke-width="${f(r * .12)}" stroke-linecap="round" d="M${smooth(pts.slice(0, n - 1).map((p, i) => add(p, perp(unit(sub(pts[i + 1], p))), w0 * .3 * (1 - i / n) * (hn.x * LX + hn.y * LY > 0 ? 1 : -1))))}"/>`;
-      if (o.hair === "bun") { const knot = pts[0]; hairBack += `<circle fill="${ball(knot, r * .36, C.hair, C.hairLite, C.hair)}" ${INK} cx="${f(knot.x)}" cy="${f(knot.y)}" r="${f(r * .36)}"/>`; }
-    } else if (o.hair === "bun") {
-      const bun = add(add(hd, up, r * .95), Bk, r * .5);
-      hairBack = `<circle fill="${C.hair}" cx="${f(bun.x)}" cy="${f(bun.y)}" r="${f(r * .5)}"/>`;
-    } else {
-      const len = h * .28, down = rot({ x: -up.x, y: -up.y }, -sw);
-      const root = add(add(hd, Bk, r * .85), up, r * .1);
-      const tip = add(add(root, down, len), Bk, r * .35 + Math.max(0, o.swing || 0) * r * .9);
-      const outer = add(add(root, down, len * .55), Bk, r * .7);
-      const inner = add(add(root, down, len * .5), F, r * .35);
-      hairBack = `<path fill="${C.hair}" d="M${P(add(add(hd, up, r * .9), Bk, r * .1))} Q${P(add(root, Bk, r * .55))} ${P(outer)} Q${P(add(outer, down, len * .25))} ${P(tip)} Q${P(inner)} ${P(add(hd, F, r * .1))} Z"/>`;
-    }
-    let s = "";
-    s += inked(() => arm(j.sh, j.e2, j.w2, j.n2, C.shade)) + inked(() => leg(j.k2, j.f2, j.t2, C.shade));          // far side, a touch darker
-    s += hairBack + neck;
-    s += `<path fill="${shade(W, nU, h * .085, C.skin, C.lite, C.dark)}" ${INK} d="${torsoPath}"/>`;
-    s += suit;
-    s += inked(() => leg(j.k1, j.f1, j.t1, C.skin));
-    s += hairFront;
-    s += inked(() => arm(j.sh, j.e1, j.w1, j.n1, C.skin));
-    return `<g class="fig fig-paint" filter="url(#fig-soft)" opacity="${f(o.op ?? 1)}"><defs>${defs.join("")}</defs>${s}</g>`;
-  }
-
   // filter for the knockout halo (put once in each svg's <defs>)
-  const SOFT = `<filter id="fig-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#0b1a3a" flood-opacity=".45"/></filter>`;
   const KO = `<filter id="fig-ko" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood class="ko-color" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>`;
 
-  window.Fig = { joints, render, paint, hairRoot, mix, draw: (p, o) => render(joints(p), o), KO: KO + SOFT };
+  window.Fig = { joints, render, mix, draw: (p, o) => render(joints(p), o), KO };
 
 
   /* ===================== figures on the page titles =====================

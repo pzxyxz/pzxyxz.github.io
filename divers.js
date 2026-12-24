@@ -5,7 +5,7 @@
    and they tread water there, bobbing. Hover or tap the name and they wave.
 
    Plays once per visit (per tab). "Reduce motion" (system setting or the
-   Aa panel) skips straight to the end. The figures are drawn by figures.js.
+   Aa panel) skips straight to the end. The girls are drawn by swimmers.js.
 
    Everything is drawn from frame(t): the scene depends only on the time t
    (seconds) and where the letters are.
@@ -13,7 +13,7 @@
    ========================================================================= */
 (() => {
   const sig = document.querySelector("h1 .sig");
-  if (!sig || !window.Fig) return;
+  if (!sig || !window.Fig || !window.Swim) return;
   const text = sig.textContent;
   // one girl dives off the h of the first name, the other off the h of the last name
   const low = text.toLowerCase(), sp = low.indexOf(" ");
@@ -35,7 +35,7 @@
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "cave dive");
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = `<defs>${Fig.KO}<clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><clipPath id="below-water"><rect x="-4000" y="0" width="8000" height="4000"/></clipPath></defs><g class="scene"></g>`;
+  svg.innerHTML = `<defs>${Swim.DEFS}<clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
   sig.append(svg);
   const scene = svg.querySelector(".scene");
   const waterRect = svg.querySelector("#above-water rect"), belowRect = svg.querySelector("#below-water rect");
@@ -62,7 +62,7 @@
     });
     const hpA = plats.find(p => p.n1 <= hA && p.n2 >= hA), hpB = plats.find(p => p.n1 <= hB && p.n2 >= hB);
     if (!hpA || !hpB || hpA === plats[0]) return null;
-    const h = Math.max(20, E * 0.5);                      // figure height
+    const h = Math.max(34, E * 0.84);                     // figure height
     const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
     const sa = spans[sp - 1], sb = spans[sp + 1];
     const gap = (sa.offsetLeft + sa.offsetWidth + sb.offsetLeft) / 2;   // the space between first and last name
@@ -74,8 +74,9 @@
     const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
     A.head = A.splash + E * .08; B.head = B.splash - E * .08;
     // a little race: both swim off to the left, side by side, then stop and turn to play face to face
-    A.meet = A.head - E * 1.0; B.meet = A.meet + E * .5;
-    waterRect.setAttribute("height", 4000 + water); belowRect.setAttribute("y", water);
+    A.meet = A.head - E * 1.15; B.meet = A.meet + h * 1.02;
+    waterRect.setAttribute("height", 4000 + water); for (const el of [belowRect, belowRect.parentNode]) el.setAttribute("y", water);   // what is under the water fades out with depth, before the line of text below
+    belowRect.setAttribute("height", h * .36);
     return { E, base, plats, h, water, A, B, gap };
   }
 
@@ -100,18 +101,19 @@
   const T = {
     // A is nervous: she peeks over the edge, backs off, gets egged on by B, then goes for a clean dive.
     // B is the bold one: she skips in, backs up for a run-up and cannonballs in, soaking A.
-    A: { walk: [0, 2.4], ready: 4.7, spring: 5.2, enter: 6.45, up: 7.2, swim: [10.3, 12.0] },
-    B: { walk: [0.1, 2.5], ready: 8.35, spring: 8.5, enter: 9.6, up: 10.3, swim: [10.6, 12.2] },
-    play: 12.4,
-    end: 12.7
+    A: { walk: [0, 2.4], ready: 4.7, spring: 5.2, enter: 6.8, up: 7.4, swim: [11.0, 12.9] },
+    B: { walk: [0.1, 2.5], ready: 8.35, spring: 8.5, enter: 9.95, up: 10.6, swim: [11.25, 13.1] },
+    play: 13.3,
+    end: 13.6
   };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const prog = (t, a, b) => clamp((t - a) / (b - a));
   const ease = u => u * u * (3 - 2 * u);
   const lerp = (a, b, u) => a + (b - a) * u;
   const f = v => Math.round(v * 100) / 100;
+  const mid = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) });
   const travel = u => { const a = .14; return u < a ? u * u / (2 * a * (1 - a)) : u > 1 - a ? 1 - (1 - u) ** 2 / (2 * a * (1 - a)) : (u - a / 2) / (1 - a); };
-  const J = Fig.joints, M = Fig.mix;
+  const J = Swim.joints, M = Fig.mix;
   // smooth, never-repeating wobble (sum of incommensurate sines), -1..1
   const wob = (t, k = 0) => (Math.sin(t * 1.13 + k) * .5 + Math.sin(t * 2.71 + k * 1.7) * .3 + Math.sin(t * 4.37 + k * 2.3) * .2);
   // a living body standing still: breathing, a slow weight shift onto one hip (contrapposto), loose arms
@@ -147,61 +149,54 @@
   const REACH = { l1: [4, 2], l2: [-2, 2], a1: [172, 4, 0], a2: [166, 6, 0], lean: 8, curl: -6, nod: -6, t1: 1, t2: 1 };          // up on her toes, arms over her head
   const STREAM = { l1: [2, 0], l2: [-3, 0], a1: [178, 0, 0], a2: [176, 0, 0], lean: 0, curl: 0, nod: -12, t1: 1, t2: 1 };        // straight as an arrow
 
-  // hair and hem have inertia: a damped spring driven by how fast her head is moving (frame to frame)
-  const inert = {};
-  function sway(key, t, head, d) {
-    let s = inert[key];
-    if (!s || t < s.t || t - s.t > .2) s = inert[key] = { t, x: head.x, y: head.y, a: 0, v: 0, sk: 0 };
-    const dt = Math.max(1e-3, t - s.t), vx = (head.x - s.x) / dt, vy = (head.y - s.y) / dt, E = G.E;
-    const target = clamp((vx * d) / (E * 2.2) - vy / (E * 4), -.4, 1.3);          // forward speed lifts it out behind, rising lets it drop
-    const k = 90, c = 9;                                                         // stiffness, damping
-    s.v += (k * (target - s.a) - c * s.v) * dt; s.a += s.v * dt;
-    s.sk += ((-clamp(vx / (E * 3), -1, 1)) * d - s.sk) * Math.min(1, dt * 8);
-    s.t = t; s.x = head.x; s.y = head.y;
-    return { swing: s.a, skirt: s.sk * d };
-  }
-  // hair with real physics: a chain of points (Verlet), tied to her head, pulled by gravity, slowed by the air,
-  // and kept from folding into her head by a gentle pull toward "down her back". It's simulated in page space,
-  // so when she jumps, falls, spins or stops, it lags, streams and swings on its own.
-  const hairSim = {};
-  function hairPts(key, t, j, kind, rot = 0, cx = 0, cy = 0) {
-    const R = Fig.hairRoot(j, kind), a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const toW = p => ({ x: cx + (p.x - cx) * ca - (p.y - cy) * sa, y: cy + (p.x - cx) * sa + (p.y - cy) * ca });
-    const toL = p => ({ x: cx + (p.x - cx) * ca + (p.y - cy) * sa, y: cy - (p.x - cx) * sa + (p.y - cy) * ca });
-    const root = toW(R), n = kind === "bun" ? 5 : 7, len = j.h * (kind === "bun" ? .22 : .42), sl = len / (n - 1);
-    const bw = toW({ x: R.x + R.back.x, y: R.y + R.back.y }), back = { x: bw.x - root.x, y: bw.y - root.y };
-    let s = hairSim[key];
-    if (!s || t < s.t - 1e-6 || t - s.t > .25) {
-      const p = Array.from({ length: n }, (_, i) => ({ x: root.x + back.x * sl * i * .5, y: root.y + sl * i * .85 }));
-      s = hairSim[key] = { t, p, q: p.map(v => ({ ...v })) };
+  /* ---------- faces: what each of them feels at time t ---------- */
+  const blinks = (t, k) => { const c = (t + k) % 3.7; return c < .13 || (c > .3 && c < .4 && k > 1); };
+  function face(t, d) {
+    const F = (eyes, mouth, brow = 0, look = [0, 0]) => ({ eyes, mouth, brow, look }), S = d > 0 ? T.A : T.B, O = d > 0 ? T.B : T.A;
+    const rest = (mouth = "smile", brow = 0, look = [0, 0]) => F(blinks(t, d > 0 ? 0 : 1.9) ? "blink" : "open", mouth, brow, look);
+    if (t < S.walk[1]) return d > 0 ? rest("smile", -.3, [.6, -.6]) : F("open", "laugh", .2);
+    if (d > 0) {
+      if (t < 2.6) return rest("smile", -.6, [.6, -1]);
+      if (t < 3.3) return F("wide", "gasp", -1, [.7, -1]);                          // that is a long way down
+      if (t < 4.05) return F(t < 3.6 ? "shut" : "open", "worry", -1, [.6, .4]);
+      if (t < S.ready) return F("open", "smile", .7, [.5, 0]);                       // ok. ok. going.
+      if (t < S.spring) return F("open", "o", 1, [.6, -.3]);
+      if (t < S.up) return t < S.spring + 1.25 ? F("happy", "smile") : F("blink", "o", .4);
+      if (t < S.up + .55) return F("shut", "gasp");
+      if (t < S.up + 1.1) return F("happy", "laugh");
+      if (t > 8.0 && t < O.enter) return F("open", "laugh", 0, [.4, .8]);
+      if (t >= O.enter && t < O.enter + .8) return F("shut", "laugh");
+    } else {
+      if (t > 3.5 && t < 4.4) return F("happy", "laugh");
+      if (t > O.spring && t < O.enter) return F("wide", "laugh", 0, [.5, -.2]);
+      if (t >= O.enter && t < O.enter + .7) return F("wide", "gasp");
+      if (t > 7.4 && t < S.spring) return F("open", "smile", 1, [.6, 0]);
+      if (t >= S.spring && t < S.up) return t < S.spring + .85 ? F("wide", "laugh") : F("shut", "laugh");
+      if (t >= S.up && t < S.up + 1) return F("happy", "laugh");
     }
-    const dt = Math.min(.05, Math.max(0, t - s.t)), steps = 3, h = dt / steps, g = j.h * 22;
-    for (let k = 0; k < steps && dt > 0; k++) {
-      for (let i = 1; i < n; i++) {
-        const P = s.p[i], Q = s.q[i], vx = (P.x - Q.x) * .93, vy = (P.y - Q.y) * .93;   // .93: air drag
-        Q.x = P.x; Q.y = P.y;
-        P.x += vx + back.x * j.h * 3 * h * h * (n - i) / n; P.y += vy + g * h * h;
-      }
-      for (let it = 0; it < 4; it++) {
-        s.p[0].x = root.x; s.p[0].y = root.y;
-        for (let i = 1; i < n; i++) {
-          const A = s.p[i - 1], B = s.p[i], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, e = (L - sl) / L;
-          if (i === 1) { B.x -= dx * e; B.y -= dy * e; } else { A.x += dx * e * .5; A.y += dy * e * .5; B.x -= dx * e * .5; B.y -= dy * e * .5; }
-        }
-      }
-    }
-    s.p[0].x = root.x; s.p[0].y = root.y; s.t = t;
-    return s.p.map(toL);
+    if (t > S.swim[0] && t < S.swim[1]) return rest(Math.sin(t * 7.2) > .2 ? "laugh" : "smile", .5);
+    const sp = splashPlay(t, d);
+    if (sp.sneak > .3) return d > 0 ? F("open", "smile", 1, [.8, .5]) : F("open", "smile", -.3, [.8, -1]);
+    if (sp.hit > .25) return F("shut", sp.hit > .7 ? "gasp" : "laugh");
+    if (sp.wind > .1 || sp.sweep > .1) return F("open", "laugh", 1, [.7, 0]);
+    if (sp.giggle > .1) return F("happy", "laugh");
+    return waveNow(d > 0 ? 0 : 1.7) > .3 ? F("happy", "laugh") : rest("smile", 0, [.6, 0]);
   }
-  const withSway = (key, t, j, d, o) => { const w = sway(key, t, j.head, d); return Fig.paint(j, { ...o, swing: w.swing, skirt: w.skirt, hairPts: hairPts(key, t, j, o.hair) }); };
+  // draw her: her face for this moment, and her hair moved along to it. rot turns the whole figure about (cx, cy)
+  const draw = (who, t, j, o = {}) => {
+    const { rot = 0, cx = 0, cy = 0, op, waterY, flying } = o;
+    j.face = face(t, who === "wave" ? 1 : -1);
+    const s = Swim.paint(j, { who, op, locks: Swim.hair(who, t, j, who, { rot, cx, cy, waterY, flying }) });
+    return rot ? `<g transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})">${s}</g>` : s;
+  };
 
   // one diver: the scene for her at time t
-  function diver(t, S, P, hair, other) {
+  function diver(t, S, P, who, other) {
     const { E, h, water } = G, hp = P.hp, d = P.dir;
     // walking in along the letters to the top of her h (A from the left, B from the right)
     if (t < S.ready) {
       const u = travel(prog(t, S.walk[0], S.walk[1]));
-      const bold = hair === "bun", k = d > 0 ? 0 : 2.3;
+      const bold = who === "pony", k = d > 0 ? 0 : 2.3;
       // backing off the edge (A, scared) or backing up for a run-up (B)
       const back = bold ? env(t, 7.45, 7.9, 8.0, S.ready) * E * .12 : env(t, 3.2, 3.55, 4.25, S.ready) * E * .12;
       const backing = bold ? (t > 7.45 && t < 7.9) : (t > 3.2 && t < 3.55), returning = bold ? (t > 8.0 && t < S.ready) : (t > 4.25 && t < S.ready);
@@ -251,7 +246,7 @@
       }
       if (g.air) p = { ...p, ...Object.fromEntries(Object.entries(HOP).map(([k, v]) => [k, Array.isArray(v) ? v.map((a, i) => lerp(p[k] ? p[k][i] : 0, a, g.k)) : lerp(p[k] || 0, v, g.k)])) };
       const op = d > 0 ? clamp((x - (G.plats[0].x0 - E * .35)) / (E * .25)) : clamp(((G.plats[G.plats.length - 1].x1 + E * .35) - x) / (E * .25));
-      return withSway(hair, t, J(p), d, { hair, op, knock: true });
+      return draw(who, t, J(p), { op });
     }
     // on the edge: crouch, swing the arms, rise onto her toes
     if (t < S.spring) {
@@ -263,13 +258,13 @@
       const j1 = J({ ...base, ...CROUCH, l1: [44, 82], l2: [36, 74], lean: 32 });                                 // the real crouch, arms all the way back
       const j2 = J({ ...base, ...REACH });
       const plant = J({ ...base, ...runPose(1.2, h), l1: [30, 70], l2: [-10, 40], lean: 18, a1: [-60, 60], a2: [-50, 60] });   // B's last running step, arms back
-      const seg = hair === "bun" ? [[0, .45, plant, plant], [.45, 1, plant, J({ ...base, ...REACH, a1: [150, 30], a2: [140, 30], l1: [70, 100] })]]
+      const seg = who === "pony" ? [[0, .45, plant, plant], [.45, 1, plant, J({ ...base, ...REACH, a1: [150, 30], a2: [140, 30], l1: [70, 100] })]]
                                  : [[0, .22, j0, half], [.22, .42, half, fwd], [.42, .72, fwd, j1], [.72, 1, j1, j2]];
       const [a, b, p0, p1] = seg.find(([a, b]) => u <= b) || seg[3];
       // a held beat at the bottom of the crouch, then she explodes up
       const w = (u - a) / (b - a), e = b === 1 ? w * w * (2.4 - 1.4 * w) : ease(w);
       const j = M(p0, p1, e);
-      return withSway(hair, t, j, d, { hair, knock: true });
+      return draw(who, t, j);
     }
     // the dive: a real projectile. She leaves the h with velocity (vx, -vy); gravity g pulls her down:
     //   x(t) = x0 + vx t,  y(t) = y0 - vy t + g t^2 / 2     ->  a parabola
@@ -291,17 +286,20 @@
       const flight = { ...STREAM, l1: [2 + 8 * trail - 6 * wings, 30 * trail], l2: [-3 + 14 * trail - 2 * wings, 40 * trail],
                        curl: -26 * wings + 6 * pike * (1 - wings), lean: -6 * wings, nod: -12 - 18 * wings,
                        a1: [lerp(178, 105, wings), 6 * wings, 0], a2: [lerp(174, -115, wings), 6 * wings, 0] };
-      if (hair === "bun") {
-        // cannonball: knees hugged to her chest, tumbling slowly backwards, feet first into the water
-        const tk = ease(clamp(tt / (B.T * .3)));
-        const TUCK = { l1: [115, 150], l2: [105, 145], lean: 8, curl: 30, nod: 18, t1: .8, t2: .8 };
-        let jt = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH, a1: [150, 30], a2: [140, 30] }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: [70, 60], a2: [60, 70] }), tk);
-        if (tk > .6) { const jj = J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k1 }, a2: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k2 } }); jt = M(jt, jj, (tk - .6) / .4); }
-        const spin = -d * 35 * fu;
-        return `<g clip-path="url(#above-water)"><g transform="rotate(${f(spin)} ${f(x)} ${f(y)})">${Fig.paint(jt, { hair, knock: true, hairPts: hairPts(hair, t, jt, hair, spin, x, y) })}</g></g>`;
+      if (who === "pony") {
+        // cannonball: she flies off with her arms and legs flung wide, then hugs her knees, tumbling, and drops in
+        const at = { x, y, h, dir: d, anchor: "hip", seat: 0 };
+        const off = J({ ...at, ...REACH, a1: [150, 30], a2: [140, 30], l1: [70, 100] });
+        const kickd = 10 * Math.sin(tt * 22);
+        const star = J({ ...at, l1: [68 + kickd, 70], l2: [-48 - kickd, 62], a1: [128 - kickd, 28], a2: [-128 + kickd, -24], curl: -14, nod: -10, t1: 1, t2: 1 });
+        const TUCK = { l1: [118, 148], l2: [108, 144], lean: 8, curl: 30, nod: 6, t1: .8, t2: .8 };
+        const knees = J({ ...at, ...TUCK }), tuck = J({ ...at, ...TUCK, a1: { to: mid(knees.k1, knees.f1, .45) }, a2: { to: mid(knees.k2, knees.f2, .45) } });
+        const jt = M(M(off, star, ease(clamp(tt / (B.T * .22)))), tuck, ease(clamp((fu - .5) / .2)));
+        const spin = d * (10 * Math.sin(fu * 3) - 60 * ease(clamp((fu - .45) / .55)));
+        return `<g clip-path="url(#above-water)">${draw(who, t, jt, { rot: spin, cx: x, cy: y, flying: true })}</g>`;
       }
       const j = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...flight }), ease(clamp(tt / (B.T * .35))));
-      return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn - (d < 0 ? 180 : 0))} ${f(x)} ${f(y)})">${Fig.paint(j, { hair, knock: true, hairPts: hairPts(hair, t, j, hair, turn - (d < 0 ? 180 : 0), x, y) })}</g></g>`;
+      return `<g clip-path="url(#above-water)">${draw(who, t, j, { rot: turn - (d < 0 ? 180 : 0), cx: x, cy: y, flying: true })}</g>`;
     }
     // up, then swimming over to the gap between the names, then playing: scooping water at each other
     const k = d > 0 ? 0 : 1.7;
@@ -309,7 +307,7 @@
     const sw = prog(t, S.swim[0], S.swim[1]), swimming = sw > 0 && sw < 1;
     const x = lerp(P.head, P.meet, travel(sw)) + (sw >= 1 ? Math.sin(t * .45 + k) * E * .015 : 0);
     const bob = Math.sin(t * 2.1 + k) * h * .025;
-    const y = water + lerp(h * 1.12, h * .5, rise) + bob;
+    const y = water + lerp(h * 1.25, h * .56, rise) + bob;
     const facing = swimming ? Math.sign(P.meet - P.head) || d : d;   // at play they face each other: A (from the left) looks right, B looks left
     // treading water: hands scull in slow figure-eights, never quite in time with each other
     const sc1 = Math.sin(t * 2.3 + k + 1 + .6 * wob(t * .4, k)), sc2 = Math.sin(t * 2.05 + k + .4 * wob(t * .5, k + 2));
@@ -354,12 +352,11 @@
       const kick = Math.sin(c * 3);
       const tread = J(p);
       const swimP = { x: tread.hip.x, y: lerp(tread.hip.y, water + h * .085, into), h, dir: facing, anchor: "hip", seat: 0,
-                      lean: 0, curl: -8, nod: -18 + 6 * Math.sin(c), a1: stroke(c), a2: stroke(c + Math.PI),
+                      lean: 0, curl: -8, nod: -52 + 8 * Math.sin(c), a1: stroke(c), a2: stroke(c + Math.PI),
                       l1: [-4 + 10 * kick, 6 + 8 * Math.max(0, kick)], l2: [-4 - 10 * kick, 6 + 8 * Math.max(0, -kick)], t1: 1, t2: 1 };
       const j = M(tread, J(swimP), into);
       const rot = facing * 80 * into, hx = j.hip.x, hy = j.hip.y;
-      const sw8 = sway(hair, t, j.head, facing), hp8 = hairPts(hair, t, j, hair, rot, hx, hy);
-      const fig = o => `<g transform="rotate(${f(rot)} ${f(hx)} ${f(hy)})">${Fig.paint(j, { hair, knock: true, skirt: sw8.skirt, hairPts: hp8, ...o })}</g>`;
+      const body = draw(who, t, j, { rot, cx: hx, cy: hy, waterY: water });
       // white water: a little splash where the reaching hand goes in, and kick froth behind her feet
       let fx = "";
       for (const ph of [c, c + Math.PI]) {
@@ -367,7 +364,7 @@
         if (u < .12 && into > .5) { const a = u / .12, ex = hx + facing * h * .62; for (let n = 0; n < 4; n++) fx += `<circle class="drop" cx="${f(ex + facing * (n - 1.5) * h * .05 * (1 + a))}" cy="${f(water - h * (.05 + .12 * Math.sin(Math.PI * a)) * (1 - Math.abs(n - 1.5) / 3))}" r="${f(h * .025)}" opacity="${f(1 - a)}"/>`; }
       }
       if (into > .5) for (let n = 0; n < 3; n++) { const q = (t * 6 + n / 3) % 1; fx += `<circle class="drop" cx="${f(hx - facing * h * (.35 + .25 * q))}" cy="${f(water - h * .06 * Math.sin(Math.PI * q))}" r="${f(h * .02)}" opacity="${f((1 - q) * .8)}"/>`; }
-      return `<g clip-path="url(#below-water)" opacity=".28">${fig({ knock: false })}</g><g clip-path="url(#above-water)">${fig({})}</g>${fx}`;
+      return `<g mask="url(#below-water)" opacity=".28">${body}</g><g clip-path="url(#above-water)">${body}</g>${fx}`;
     }
     const sp = splashPlay(t, d);
     // the sneak (ref 2): A sinks to eye level and drifts in toward B, who tips her head down to watch her
@@ -386,7 +383,9 @@
                           bob: (p.bob || 0) + h * .02 * sp.hit * Math.abs(Math.sin(t * 16)) };
     const w = waveNow(k);
     if (w > 0 && sp.sweep <= 0) p = { ...p, a1: [lerp(40, 150 + 14 * Math.sin(t * 10), w), lerp(60, 45 + 25 * Math.sin(t * 10), w)] };
-    return `<g clip-path="url(#above-water)">${withSway(hair, t, J(p), facing, { hair, knock: true })}</g>`;
+    const body = draw(who, t, J(p), { waterY: water });
+    const lap = h * (.2 + .015 * Math.sin(t * 2.6 + k)), sp0 = clamp(rise * 1.4);       // the water closing around her, with a bit of her showing through it
+    return `<g mask="url(#below-water)" opacity=".32">${body}</g><g clip-path="url(#above-water)">${body}</g><path class="foam" opacity="${f(sp0)}" d="M${f(x - lap)},${f(water)} q${f(lap)},${f(h * .055)} ${f(2 * lap)},0 q${f(-lap)},${f(h * .022)} ${f(-2 * lap)},0Z"/>`;
   }
   // playtime. First the sneak: A sinks to eye level and creeps up on B (1.5 s); then she pops up with a splash,
   // and from then on they take turns: every 2 s one sweeps a sheet of water at the other, who blocks it, laughing.
@@ -406,28 +405,48 @@
     if (mine) return { ...z, wind: c.n === 0 ? 0 : pulse(u, 0, .22), sweep: u > .18 && u < .42 ? ease((u - .18) / .24) : u >= .42 && u < .6 ? 1 - ease((u - .42) / .18) : 0, giggle: pulse(u, .45, .95) };
     return { ...z, hit: pulse(u, .3, .85) };
   }
-  // the thrown water: a curling sheet off her hand (a crescent that rises and breaks up) plus drops on parabolas
+  // the thrown water, drawn like cartoon water: a fat ribbon that leaps off her hand in an arc, with fingers at its
+  // front edge, then bursts over her friend
+  const water2 = pts => { const d = Swim.closed(pts); return `<path class="wet" d="${d}"/>`; };
   function playDrops(t) {
     const c = playClock(t);
-    if (!c || c.sneak !== undefined || c.u < .22 || c.u > .8) return "";
-    const P = c.fromA ? G.A : G.B, Q = c.fromA ? G.B : G.A, E = G.E, dir = Math.sign(Q.meet - P.meet);
-    const x0 = P.meet + dir * E * .14, x1 = Q.meet - dir * E * .1, y0 = G.water - E * .01;
-    const s = (c.u - .22) / .58, grow = ease(clamp(s / .45)), fade = 1 - ease(clamp((s - .35) / .65));
-    const reach = lerp(x0, x1, grow * .85), top = E * (.2 + .06 * grow);
-    // the sheet: outer and inner edges of a crescent from her hand curling over toward her friend
-    const sheet = `M${f(x0)},${f(y0)} Q${f(lerp(x0, reach, .45))},${f(y0 - top * 1.15)} ${f(reach)},${f(y0 - top * .45)} Q${f(lerp(x0, reach, .55))},${f(y0 - top * .7)} ${f(x0 + dir * E * .04)},${f(y0)} Z`;
-    let out = `<path class="sheet" d="${sheet}" opacity="${f(.85 * fade)}"/>`;
-    for (let i = 0; i < 12; i++) {
-      const q = clamp(s * (1.15 - i * .04)), x = lerp(x0, x1, q) + (i - 6) * E * .008, y = y0 - E * (.18 + (i % 4) * .03) * 4 * q * (1 - q);
-      out += `<circle class="drop" cx="${f(x)}" cy="${f(y)}" r="${f(E * (.012 + .005 * (i % 3)))}" opacity="${f(.9 - s * .6)}"/>`;
+    if (!c || c.sneak !== undefined || c.u < .22 || c.u > .92) return "";
+    const P = c.fromA ? G.A : G.B, Q = c.fromA ? G.B : G.A, h = G.h, dir = Math.sign(Q.meet - P.meet);
+    const x0 = P.meet + dir * h * .3, x1 = Q.meet - dir * h * .1, y0 = G.water, top = h * .42;
+    const at = q => ({ x: lerp(x0, x1, q), y: y0 - top * 4 * q * (1 - q) * .8 - h * .26 * q });
+    let out = "";
+    const s = (c.u - .22) / .3;
+    if (s < 1.25) {
+      const hd = clamp(s * 1.1), tl = clamp((s - .4) * 1.35), A = [], B = [];
+      if (hd - tl > .02) {
+        for (let i = 0; i <= 6; i++) {
+          const q = lerp(tl, hd, i / 6), p = at(q), p2 = at(q + .01), l = Math.hypot(p2.x - p.x, p2.y - p.y) || 1, n = { x: (p2.y - p.y) / l, y: -(p2.x - p.x) / l }, w = h * (.015 + .075 * lerp(.4, 1, clamp(s * 1.6)) * (i / 6) ** 1.3) * dir;
+          A.push({ x: p.x + n.x * w, y: p.y + n.y * w }); B.push({ x: p.x - n.x * w, y: p.y - n.y * w });
+        }
+        const e = at(hd), g = at(hd + .01), u = { x: (g.x - e.x), y: (g.y - e.y) }, l = Math.hypot(u.x, u.y) || 1, tip = (k, m) => ({ x: e.x + (u.x / l * k * z + u.y / l * m * z * dir) * h, y: e.y + (u.y / l * k * z - u.x / l * m * z * dir) * h });
+        const j = .02 * Math.sin(t * 30), z = lerp(.35, 1, clamp(s * 1.6));       // the fingers grow as it flies
+        out += water2([...A, tip(.1 + j, .13), tip(.13 + j, .09), tip(.055, .05), tip(.15 - j, .04), tip(.17 - j, .0), tip(.06, -.03), tip(.1 + j, -.06), tip(.09 + j, -.1), ...B.reverse()]);
+        out += `<path class="wet-in" d="${Swim.open([.3, .5, .7, .85].map(k => at(lerp(tl, hd, k))))}"/>`;
+      }
+      for (let i = 0; i < 9; i++) { const q = clamp(s * (1.2 - i * .05)), p = at(q); if (q > .02 && q < 1) out += `<circle class="drop" cx="${f(p.x + (i % 3 - 1) * h * .03)}" cy="${f(p.y - h * (.07 + .05 * (i % 4)) * q)}" r="${f(h * (.012 + .008 * (i % 3)))}"/>`; }
+    }
+    const b = (c.u - .47) / .4;                                        // the burst on her friend's face
+    if (b > 0 && b < 1) {
+      const cx = Q.meet - dir * h * .1, cy = G.water - h * .27, R = h * .3 * Math.sqrt(b) * 1.1;
+      if (b < .4) {
+        const pts = [];
+        for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * Math.PI, r = R * (i % 2 ? .74 : .95 + .14 * Math.sin(i * 5.1)) * (1 - b * .3); pts.push({ x: cx - dir * h * .06 + Math.cos(a) * r * .75, y: cy + Math.sin(a) * r }); }
+        out += `<g opacity="${f(1 - b / .4 * .6)}">${water2(pts)}</g>`;
+      }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI + .3, v = h * (.4 + .16 * (i % 3)); const x = cx + Math.cos(a) * v * b, y = cy + Math.sin(a) * v * b + h * .75 * b * b; if (y < G.water) out += `<circle class="drop" cx="${f(x)}" cy="${f(y)}" r="${f(h * (.022 - .006 * (i % 3)) * (1 - b * .4))}"/>`; }
     }
     return out;
   }
   // solve the jump: peak height H above the hip at take-off, flight time T to the water
   function ballistic(P, S) {
     const { E, h, water } = G, hp = P.hp;
-    const x0 = P.to, y0 = hp.y - h * .45, xs = P.splash, ys = water + h * .2;
-    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .6 : .55), D = ys - y0;
+    const x0 = P.to, y0 = hp.y - h * .57, xs = P.splash, ys = water + h * .2;
+    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .7 : .85), D = ys - y0;
     const a = T * T / 2, b = -Math.sqrt(2 * Hp) * T, c = -D;
     const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), g = s * s;
     return { x0, y0, T, g, vy: Math.sqrt(2 * g * Hp), vx: (xs - x0) / T, Hp };
@@ -446,21 +465,34 @@
     if (tt > tp && P.dir > 0) out += `<path class="tick" d="M${f(ax)},${f(ay - E * .03)}v${f(E * .06)}"/><text x="${f(ax - E * .1)}" y="${f(ay - E * .07)}" font-size="${f(E * .085)}">v_y = 0</text>`;
     return out + "</g>";
   }
-  // a splash where she goes in, then rings spreading out on the water
-  function splash(t, x, t0, big = 1) {
-    const { E, water } = G;
+  // the splash where she goes in: a crown of pointed fingers of water that shoots up, opens out and falls back,
+  // throwing drops. tall and wide are in ems: a clean dive is slim, a cannonball is enormous
+  function splash(t, x, t0, tall, wide) {
+    const { E, water } = G, a = t - t0;
     let s = "";
-    const a = t - t0;
-    if (a > 0 && a < .9) {
-      for (let k = 0; k < 9; k++) {
-        const ang = (-160 + 140 * k / 8) * Math.PI / 180, v = E * big * (1.1 + .35 * Math.sin(k * 7.3));
-        const dx = Math.cos(ang) * v * a, dy = Math.sin(ang) * v * a + 3.2 * E * a * a;
-        if (dy < 0 || a < .15) s += `<circle class="drop" cx="${f(x + dx)}" cy="${f(water + dy)}" r="${f(E * (.012 + .006 * (k % 3)))}" opacity="${f(1 - a / .9)}"/>`;
+    if (a > 0 && a < 1.5) {
+      const crown = (k, H, W, n, cls) => {
+        const u = clamp(a / k), up = Math.sin(Math.min(1, u * 1.08) ** .55 * Math.PI) * H;
+        if (up < E * .02) return "";
+        const pts = [{ x: x - W * (.5 + .2 * u), y: water + E * .03 }];
+        for (let i = 0; i < n; i++) {                                         // each finger: a neck, then a fat round tip that leans outward
+          const v = (i + .5) / n * 2 - 1, hh = up * (1 - .68 * Math.abs(v) ** 1.2) * (.9 + .1 * Math.sin(i * 2.6 + n)), fan = W * (.42 + .7 * u * (hh / H)), r = W * (.3 / n) * (1.25 - .5 * u), cx = x + v * fan * 1.1;
+          const base = x + v * W * (.4 + .5 * u);
+          pts.push({ x: lerp(base, cx, .6) - r * .75, y: water - hh * .62 }, { x: cx - r, y: water - hh + r * .5 }, { x: cx + v * r * .5, y: water - hh - r * .5 }, { x: cx + r, y: water - hh + r * .5 }, { x: lerp(base, cx, .6) + r * .75, y: water - hh * .62 });
+          if (i < n - 1) { const v2 = (i + 1) / n * 2 - 1; pts.push({ x: x + v2 * W * (.42 + .45 * u), y: water - up * (1 - .6 * v2 * v2) * (.36 - .2 * u) }); }
+        }
+        pts.push({ x: x + W * (.5 + .2 * u), y: water + E * .03 });
+        return `<path class="${cls}" d="${Swim.closed(pts)}"/>`;
+      };
+      s += crown(1.15, E * tall, E * wide, wide > .8 ? 7 : 4, "wet back") + crown(.85, E * tall * .6, E * wide * .85, wide > .8 ? 5 : 3, "wet");
+      const n = wide > .8 ? 26 : 13;
+      for (let k = 0; k < n; k++) {
+        const ang = (-155 + 130 * k / (n - 1)) * Math.PI / 180, v = E * (1.5 + tall * 1.35) * (.75 + .35 * Math.sin(k * 7.3) ** 2);
+        const dx = Math.cos(ang) * v * a * .75, dy = Math.sin(ang) * v * a + 2.6 * E * a * a;
+        if (dy < 0) s += `<circle class="drop" cx="${f(x + dx)}" cy="${f(water + dy)}" r="${f(E * (.016 + .011 * (k % 3)) * (1 - a * .4))}"/>`;
       }
-      const c = Math.sin(clamp(a / .5) * Math.PI), cw = E * .14 * big, ch = E * .16 * c * big;
-      if (c > .02) s += `<path class="crown" opacity="${f(c)}" d="M${f(x - cw)},${f(water)} Q${f(x - cw * .7)},${f(water - ch)} ${f(x - cw * .35)},${f(water - ch * .55)} M${f(x + cw)},${f(water)} Q${f(x + cw * .7)},${f(water - ch)} ${f(x + cw * .35)},${f(water - ch * .55)}"/>`;
     }
-    for (let k = 0; k < 3; k++) s += ring(t, x, t0 + .1 + k * .32, 2.4, .55);
+    for (let k = 0; k < 3; k++) s += ring(t, x, t0 + .1 + k * .32, 2.4, .55 + wide * .3);
     return s;
   }
   function ring(t, x, t0, dur, size) {
@@ -475,7 +507,7 @@
   const waveNow = k => (done ? ease(clamp(hoverV * 1.2 - (k ? .2 : 0))) : 0);
   function frame(t) {
     if (!G) return;
-    let s = splash(t, G.A.splash, T.A.enter, 1.3) + splash(t, G.B.splash, T.B.enter, 2.2);
+    let s = "";
     // once they're up, a slow ring now and then around each of them
     for (const [P, S, ph] of [[G.A, T.A, 0], [G.B, T.B, 1.6]]) {
       // a wake while swimming, slow rings once they've stopped
@@ -483,7 +515,8 @@
       if (t > S.swim[1]) { const per = 3.4, c = Math.floor((t - S.swim[1] - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.meet, S.swim[1] + ph + n * per, 3.2, .3); }
     }
     s += trace(t, G.A, T.A) + trace(t, G.B, T.B);
-    s += diver(t, T.B, G.B, "bun", T.A) + diver(t, T.A, G.A, "pony", T.B) + playDrops(t);
+    s += diver(t, T.B, G.B, "pony", T.A) + diver(t, T.A, G.A, "wave", T.B) + playDrops(t);
+    s += splash(t, G.A.splash, T.A.enter - .04, .85, .5) + splash(t, G.B.splash, T.B.enter - .08, 1.5, 1.35);
     scene.innerHTML = s;
   }
 
