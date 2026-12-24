@@ -67,7 +67,7 @@ window.SITE = {
     "CnEyQAWpkCJenzVGsAen7Dnx6k.jpg",
     "dzEJMDDbx8hyRR4HkQjiBS8bU4A.jpg",
     "PmPzQmoxDa8vFF669DkXhkLCNg8.jpg",
-    "assets/img/art/butterfly.jpg"
+    "assets/img/art/butterfly-wide.jpg"
   ],
   /* Describe each artwork in one sentence, in the same order as above.
      Screen readers read these aloud to blind visitors. */
