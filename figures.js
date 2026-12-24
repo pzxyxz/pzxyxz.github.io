@@ -179,13 +179,16 @@
       SL = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
       const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
-      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
+      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * (window.CharPaint ? 1.05 : .78), ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
     }
     const J = joints, M = mix;
     const walk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 }; };
     const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
     const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
     const KO = { knock: true };
+    // preisha's coloured girl (chars.js) when it's loaded, the old line figure otherwise
+    let NOW = 0;
+    const R = (j, o) => window.CharPaint ? window.CharPaint(j, o, kind, NOW) : render(j, o);
 
     /* ----- iLearn: reading on the foot of the L ----- */
     function read(time) {
@@ -199,7 +202,7 @@
       p.a1 = { to: { x: j0.hip.x + h * .2, y: j0.hip.y - h * .16 + glance * h * .03 } };
       p.a2 = { to: { x: j0.hip.x + h * .14, y: j0.hip.y - h * .11 + glance * h * .03 } };
       const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page
-      return render(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn });
+      return R(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn });
     }
 
     /* ----- projects: building the t ----- */
@@ -274,7 +277,7 @@
         if (bu > 0) { const y = base - xh, cx = sx + SL * xh, bw = T.w * .42 * bu; tw += `<path class="beam" stroke-width="${f(E * .055)}" d="M${P(cx - bw * .9, y)} L${P(cx + bw * 1.1, y)}"/>`; }
         tw = `<g opacity="${f(1 - gl)}">${tw}</g>`;
       }
-      return tw + render(j, o);
+      return tw + R(j, o);
     }
 
     /* ----- art: painting the title in ----- */
@@ -348,7 +351,7 @@
         }
       }
       j = st.j; o.brush = st.b;
-      return (o.easel || "") + render(j, o);
+      return (o.easel || "") + R(j, o);
     }
 
     /* ----- clock ----- */
@@ -359,7 +362,7 @@
     let raf = 0, t0 = 0, running = false, last = 0;
     const hidden = () => document.documentElement.classList.contains("no-figs");   // "Little figures: off" in the Aa panel
     const show = time => {
-      last = time;
+      last = time; NOW = time;
       if (hidden()) { svg.innerHTML = ""; ink.style.opacity = ""; ink.style.webkitMaskImage = ink.style.maskImage = "none"; return; }
       svg.innerHTML = `<defs>${KO}</defs>` + draw(time);
     };

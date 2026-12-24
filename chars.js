@@ -17,19 +17,7 @@
    ?char-t=3 freezes one moment for checking.
    ========================================================================= */
 (() => {
-  const t = document.querySelector(".page-title");
-  if (!t || !window.Swim || !window.Fig) return;
-  const word = t.textContent.trim();
-  const kind = { ilearn: "read", projects: "build", art: "paint" }[word.toLowerCase()];
-  if (!kind) return;
-  t.classList.add("has-chars", "chars-" + kind);
-  t.setAttribute("aria-label", word);
-  t.innerHTML = `<span aria-hidden="true">${word}</span>`;
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("class", "chars"); svg.setAttribute("aria-hidden", "true");
-  t.appendChild(svg);
-
+  if (!window.Swim || !window.Fig) return;
   const S = window.Swim;
   // her look: warm brown skin, a pink bob (short locks, front hair in the "wave" cut)
   S.LOOK.bob = { skin: "#c98a58", shade: "#a1673d", ink: "#3b1f2c", hair: "#f0558f", hairLite: "#ff9cc0", hairInk: "#7a1d45", suit: "#f6efe6", suitShade: "#d8cfc3", trim: "#ffe9cf", lip: "#b8414e", cheek: "#ee7a72", iris: "#5a3420" };
@@ -42,7 +30,7 @@
   const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
   const unit = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
   const mid = (a, b, u = .5) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-  const SW = 1.1;                                                                   // ink width, in units (a girl is ~110 units tall)
+  let SW = 1.1;                                                                     // ink width; set per figure from her height
   const ink = (w = 1) => `stroke="${INK}" stroke-width="${f(SW * w)}" stroke-linejoin="round" stroke-linecap="round"`;
   const fill = (d, c, w = 1) => `<path fill="${c}" ${ink(w)} d="${d}"/>`;
 
@@ -129,89 +117,56 @@
   }
   const ring = time => { const p = .6 + .4 * Math.sin(time * 3); return `<ellipse cx="0" cy="14" rx="${f(23 + p * 2)}" ry="5.5" fill="none" stroke="${CYAN}" stroke-width="6" opacity="${f(.3 * p)}" filter="url(#ch-blur)"/><ellipse cx="0" cy="14" rx="22" ry="5" fill="none" stroke="${CYAN}" stroke-width="1.8"/>`; };
 
-  /* ---------- scenes: units, a girl is h = 110 tall standing on y = 130 ---------- */
-  const GH = 110;
-  function read(time) {
-    const flip = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) : 0;
-    const bk = { x: 14, y: 72 + Math.sin(time * .9) * 1 };
-    const pose = { x: 0, y: 130, h: GH, dir: 1, lean: 2, nod: 16 + Math.sin(time * .9) * 3, l1: [6, 4], l2: [-5, 4],
-                   a1: { to: { x: bk.x + 2, y: bk.y + 4 }, hand: 40 }, a2: { to: { x: bk.x + 12, y: bk.y - 1 }, hand: 40 }, face: { eyes: "open", look: [.6, -1], mouth: "smile" } };
-    const book = fill(`M${bk.x - 2},${bk.y + 6} L${bk.x + 9},${bk.y} L${bk.x + 22},${bk.y + 4} L${bk.x + 21},${bk.y - 12} L${bk.x + 9},${bk.y - 15} L${bk.x - 3},${bk.y - 9} Z`, "#c2463a", .9) +
-                 fill(`M${bk.x - 1},${bk.y + 4} L${bk.x + 9},${bk.y - 1} L${bk.x + 9},${bk.y - 14} L${bk.x - 1},${bk.y - 9} Z M${bk.x + 9},${bk.y - 1} L${bk.x + 20},${bk.y + 2} L${bk.x + 20},${bk.y - 11} L${bk.x + 9},${bk.y - 14} Z`, "#fbf4e4", .7) +
-                 `<path fill="none" stroke="#b8a98a" stroke-width=".6" d="M${bk.x + 1},${bk.y - 6} l6,-3 M${bk.x + 1},${bk.y - 3} l6,-3 M${bk.x + 11},${bk.y - 9} l7,2 M${bk.x + 11},${bk.y - 6} l7,2"/>` +
-                 (flip ? fill(`M${bk.x + 9},${bk.y - 14} Q${bk.x + 14 - 10 * flip},${bk.y - 22 - 4 * flip} ${bk.x + 20 - 20 * flip},${bk.y - 11 - 2 * flip} L${bk.x + 9},${bk.y - 1} Z`, "#fff", .6) : "");
-    const hov = Math.sin(time * 2) * 3;
-    const R = `<g transform="translate(64,${f(84 + hov)})">${ring(time)}${robot(time, -16 + Math.sin(time * .9) * 3, -1)}</g>`;
-    return { box: [-34, -8, 136, 146], s: R + girl("read", pose, "jacket", time) + book };
-  }
-
-  const NB = 6, HOP = .5, GAP = .45, START = .7;
-  function build(time) {
-    const palm = { x: -26, y: 76 }, tx = -50;
-    const done = START + NB * (HOP + GAP), pump = time > done ? Math.max(0, Math.sin((time - done) * 2.2)) : 0;
-    const pose = { x: 0, y: 130, h: GH, dir: -1, lean: 3, nod: 4, l1: [8, 6], l2: [-6, 4],
-                   a1: { to: palm, hand: -20 }, a2: { to: { x: 12 + pump * 2, y: 56 - pump * 14 }, hand: 10 }, face: { eyes: time > done ? "happy" : "open", look: [1, -.4], mouth: time > done ? "laugh" : "smile", brow: .4 } };
-    const cube = (x, y, i, wob = 0) => `<g transform="rotate(${f(wob)} ${f(x)} ${f(y - 5)})">` + fill(`M${f(x - 5.5)},${f(y - 11)} h11 v11 h-11 Z`, CYAN, .9) + `<path fill="${CYAND}" d="M${f(x + 2)},${f(y - 11)} h3.5 v11 h-3.5Z"/>` +
-      `<circle fill="${INK}" cx="${f(x - 2.2)}" cy="${f(y - 6)}" r="1"/><circle fill="${INK}" cx="${f(x + 1.4)}" cy="${f(y - 6)}" r="1"/><path fill="none" stroke="${INK}" stroke-width=".6" d="M${f(x - 1.2)},${f(y - 3.6)} q.8,.7 1.6,0"/></g>`;
-    let bots = "";
-    for (let i = 0; i < NB; i++) {
-      const t0 = START + i * (HOP + GAP), u = prog(time, t0, t0 + HOP), dest = { x: tx, y: 130 - i * 11.4 };
-      if (time < t0 - GAP) continue;
-      if (time < t0) { bots += cube(palm.x, palm.y - 1, i); continue; }
-      const p = mid(palm, dest, ease(u)), arc = Math.sin(u * Math.PI) * 24;
-      const land = u >= 1 ? Math.sin((time - t0 - HOP) * 16) * Math.exp(-(time - t0 - HOP) * 7) * 1.6 : 0;
-      bots += cube(p.x, p.y - arc - Math.max(0, land), i, u < 1 ? u * 360 * (i % 2 ? 1 : -1) : 0);
+    /* ---------- props, in the same ink and colour ---------- */
+  function props(j, o) {
+    const h = j.h; let s = "";
+    if (o.book) {                                     // an open book held between her hands
+      const c = mid(j.w1, j.w2), a = (-14 + (o.bookTilt || 0)) * j.d, bw = h * .2, bh = h * .13;
+      s += `<g transform="translate(${P(c)}) rotate(${f(a)})">` + fill(`M0,${f(bh * .12)} L${f(-bw / 2)},${f(-bh * .02)} L${f(-bw / 2)},${f(-bh)} L0,${f(-bh * .86)} L${f(bw / 2)},${f(-bh)} L${f(bw / 2)},${f(-bh * .02)} Z`, "#c2463a", .8) +
+           fill(`M0,${f(bh * .02)} L${f(-bw * .46)},${f(-bh * .1)} L${f(-bw * .46)},${f(-bh * .94)} L0,${f(-bh * .82)} Z M0,${f(bh * .02)} L${f(bw * .46)},${f(-bh * .1)} L${f(bw * .46)},${f(-bh * .94)} L0,${f(-bh * .82)} Z`, "#fbf4e4", .6) +
+           `<path fill="none" stroke="#b8a98a" stroke-width="${f(SW * .5)}" d="M${f(-bw * .38)},${f(-bh * .7)} l${f(bw * .3)},${f(bh * .06)} M${f(-bw * .38)},${f(-bh * .5)} l${f(bw * .3)},${f(bh * .06)} M${f(bw * .08)},${f(-bh * .64)} l${f(bw * .3)},${f(-bh * .06)} M${f(bw * .08)},${f(-bh * .44)} l${f(bw * .3)},${f(-bh * .06)}"/></g>`;
     }
-    return { box: [-64, -10, 100, 146], s: girl("build", pose, "inventor", time) + `<g filter="url(#swim-soft)">${bots}</g>` };
+    if (o.hammer) {                                   // a little hammer in her near hand
+      const a = Math.atan2(j.w1.y - j.e1.y, j.w1.x - j.e1.x) + (o.hammer.tilt || 0), L = h * .17, e = { x: j.w1.x + Math.cos(a) * L, y: j.w1.y + Math.sin(a) * L }, n = { x: -Math.sin(a), y: Math.cos(a) };
+      s += `<path fill="none" stroke="${INK}" stroke-width="${f(h * .03)}" stroke-linecap="round" d="M${P(j.w1)} L${P(e)}"/><path fill="none" stroke="#a8743a" stroke-width="${f(h * .018)}" stroke-linecap="round" d="M${P(j.w1)} L${P(e)}"/>` +
+           fill(S.closed([add(e, n, h * .055), add(add(e, n, h * .055), { x: Math.cos(a), y: Math.sin(a) }, h * .03), add(add(e, n, -h * .04), { x: Math.cos(a), y: Math.sin(a) }, h * .03), add(e, n, -h * .04)]), "#9aa6b8", .8);
+    }
+    if (o.fan) {                                      // a little cyan fan, blades spinning
+      const c = j.n1 || j.w1, R = h * .07; let bl = "";
+      for (let k = 0; k < 3; k++) { const a = (o.fan.t || 0) * 40 + k * 2.094; bl += `<ellipse fill="${CYAN}" ${ink(.5)} cx="${f(c.x + Math.cos(a) * R * .5)}" cy="${f(c.y + Math.sin(a) * R * .5)}" rx="${f(R * .5)}" ry="${f(R * .2)}" transform="rotate(${f(a * 57.3)} ${f(c.x + Math.cos(a) * R * .5)} ${f(c.y + Math.sin(a) * R * .5)})"/>`; }
+      s += `<circle fill="none" ${ink(.6)} cx="${f(c.x)}" cy="${f(c.y)}" r="${f(R)}"/>` + bl + `<circle fill="${PINK}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(R * .15)}"/>`;
+    }
+    if (o.brush) {                                    // a long brush, bristles at o.brush, a blob of glowing paint
+      s += `<path fill="none" stroke="${INK}" stroke-width="${f(h * .022)}" stroke-linecap="round" d="M${P(j.w1)} L${P(o.brush)}"/><path fill="none" stroke="#a8743a" stroke-width="${f(h * .012)}" stroke-linecap="round" d="M${P(j.w1)} L${P(o.brush)}"/>` +
+           `<circle fill="${TEAL}" opacity=".4" filter="url(#ch-blur)" cx="${f(o.brush.x)}" cy="${f(o.brush.y)}" r="${f(h * .07)}"/><circle fill="${TEAL}" ${ink(.6)} cx="${f(o.brush.x)}" cy="${f(o.brush.y)}" r="${f(h * .035)}"/>`;
+    }
+    if (o.palette) {                                  // a palette in her far hand
+      const c = j.w2, R = h * .07;
+      s += fill(`M${f(c.x - R)},${f(c.y)} C${f(c.x - R)},${f(c.y - R * .9)} ${f(c.x + R)},${f(c.y - R * .9)} ${f(c.x + R)},${f(c.y)} C${f(c.x + R)},${f(c.y + R * .6)} ${f(c.x)},${f(c.y + R * .4)} ${f(c.x - R)},${f(c.y)} Z`, "#e8c48a", .7) +
+           [[-.5, -.2, TEAL], [0, -.45, PINK], [.5, -.2, YEL], [.2, .1, "#6fb4ee"]].map(([x, y, col]) => `<circle fill="${col}" cx="${f(c.x + x * R)}" cy="${f(c.y + y * R)}" r="${f(R * .16)}"/>`).join("");
+    }
+    return s;
   }
 
-  function paint(time, ww) {
-    const cyc = 6, c = time % cyc, draw = ease(prog(c, .3, 2.6)), fade = 1 - prog(c, 4.8, 5.9);
-    const brush = { x: -30 + Math.sin(c * 1.4) * 4, y: 74 - Math.sin(c * 1.4) * 6 };
-    const flask = { x: 12, y: 30 + Math.sin(time * 2) * 2 };
-    const pose = { x: 0, y: 130, h: GH, dir: -1, lean: 2, l1: [6, 4], l2: [-8, 6],
-                   a1: { to: brush, hand: -30 }, a2: { to: { x: flask.x, y: flask.y + 12 }, hand: 0 }, face: { eyes: "open", look: [.4, .6], mouth: "smile", brow: .3 } };
-    const fl = `<ellipse cx="${flask.x}" cy="${flask.y}" rx="12" ry="12" fill="${TEAL}" opacity=".3" filter="url(#ch-blur)"/>` +
-               fill(`M${flask.x - 2.5},${flask.y - 15} h5 v6 c7,2.5 9,12 3.5,16 h-12 c-5.5,-4 -3.5,-13.5 3.5,-16 Z`, "#e9fffa", .9) +
-               `<path fill="${TEAL}" d="M${flask.x - 7},${flask.y + 1} h14 c0,3.5 -1.2,5.5 -2.4,5.5 h-9.2 c-1.2,0 -2.4,-2 -2.4,-5.5 Z"/>` +
-               `<circle fill="#fff" cx="${flask.x - 3}" cy="${flask.y - 3}" r="1.2"/><circle fill="#fff" opacity=".7" cx="${flask.x + 2}" cy="${flask.y - 6}" r=".8"/>`;
-    const tip = { x: brush.x - 10, y: brush.y - 8 };
-    const br = `<path fill="none" stroke="#7a4a24" stroke-width="2.2" stroke-linecap="round" d="M${P(brush)} L${P(tip)}"/>` + fill(`M${f(tip.x + 1.5)},${f(tip.y + 2.5)} l-3.5,-3 l-1.2,-2.4 l2.6,1 l3,3 Z`, TEAL, .6);
-    const x0 = tip.x - 2, y0 = tip.y - 2, W = ww + 26;
-    const rib = (amp, ph, col, w) => { const d = `M${f(x0)},${f(y0)} C${f(x0 - W * .25)},${f(y0 - 40 - amp)} ${f(x0 - W * .45)},${f(62 + amp)} ${f(x0 - W * .62)},${f(20 + ph)} S${f(x0 - W * .9)},${f(-6 - amp)} ${f(x0 - W)},${f(40 + ph)}`;
-      const dash = `pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(1 - draw)}"`;
-      return `<g opacity="${f(fade)}"><path d="${d}" ${dash} fill="none" stroke="${col}" stroke-width="${w * 3.4}" stroke-linecap="round" opacity=".3" filter="url(#ch-blur)"/><path d="${d}" ${dash} fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" ${dash} fill="none" stroke="#fff" stroke-width="${f(w * .3)}" stroke-linecap="round" opacity=".7"/></g>`; };
-    return { box: [-44 - W, -10, 84 + W, 146], s: rib(10, 0, TEAL, 2.6) + rib(-6, 14, PINK, 2) + girl("paint", pose, "coat", time) + br + fl };
+  /* ---------- Fig.render's stand-in on the page titles (figures.js calls this) ----------
+     j: joints from figures.js (same choreography as before), o: its props, kind: read | build | paint */
+  const OUTFIT = { read: "jacket", build: "inventor", paint: "coat" };
+  function charPaint(j, o, kind, time) {
+    SW = Math.max(.5, j.h * .012);
+    j.face = o.fan ? { eyes: "happy", mouth: "laugh" } : kind === "read" ? { eyes: "open", look: [.5, -1], mouth: "smile" } : kind === "build" && o.hammer ? { eyes: "open", look: [.6, .4], brow: .6, mouth: "smile" } : { eyes: "open", mouth: "smile" };
+    const locks = S.hair("title-" + kind, time, j, "bob", { wind: o.wind || 0 });
+    const body = S.paint(j, { who: "bob", locks });
+    const out = outfit(j, OUTFIT[kind]), tor = torsoFrame(j);
+    const farSleeve = sleeve(tor(1.72, .026), j.e2, j.w2, j.h * .036, j.h * .026, out.dark, out.dark);
+    const nearSleeve = sleeve(tor(1.74, -.02), j.e1, j.w1, j.h * .038, j.h * .028, out.col, out.dark);
+    const shoe = (a, b) => fill(S.closed([add(a, unit(sub(a, b)), j.h * .02), add(mid(a, b, .5), { x: 0, y: -j.h * .02 }), add(b, unit(sub(b, a)), j.h * .025), add(b, { x: 0, y: j.h * .016 }), add(a, { x: 0, y: j.h * .018 })]), WHITE, .9);
+    let bot = "";
+    if (kind === "read") {                            // the robot hovers beside her and leans in to read along
+      const k = j.h / 95, hov = Math.sin(time * 2) * 3;
+      bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -16 * j.d + Math.sin(time * .9) * 3, -j.d)}</g>`;
+    }
+    return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
+           `<g class="char">${bot}${body}<g filter="url(#swim-soft)">${farSleeve}${out.s}${nearSleeve}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g></g>`;
   }
-
-  const params = new URLSearchParams(location.search);
-  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
-  const hidden = () => document.documentElement.classList.contains("no-figs");
-  const key = "chars-seen-" + kind, seen = sessionStorage.getItem(key);
-  sessionStorage.setItem(key, "1");
-  const DEFS = `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`;
-  const SCENE = { read, build, paint }[kind];
-  const SETTLED = { read: 2, build: START + NB * (HOP + GAP) + .6, paint: 3.2 }[kind];
-
-  function draw(time) {
-    if (hidden()) { svg.innerHTML = ""; return; }
-    const E = parseFloat(getComputedStyle(t).fontSize), w = t.firstElementChild.offsetWidth;
-    const s = E * 1.45 / GH;                                               // she stands about 1.45 x the font size
-    const gx = { read: 34, build: 70, paint: 36 }[kind];
-    const sc = SCENE(time, (w + gx * s) / s);
-    const [x0, y0, bw, bh] = sc.box;
-    svg.setAttribute("viewBox", `${x0} ${y0} ${bw} ${bh}`);
-    svg.style.cssText = `left:${f(w + (gx + x0) * s)}px; bottom:${f(E * .16 - (y0 + bh - 130) * s)}px; width:${f(bw * s)}px; height:${f(bh * s)}px;`;
-    svg.innerHTML = DEFS + sc.s;
-  }
-  window.charFrame = draw;
-  if (params.has("char-t")) {                                              // warm the hair up so it hangs naturally, then freeze
-    const T = +params.get("char-t"); for (let k = Math.max(0, T - 2); k < T; k += 1 / 30) draw(k); draw(T); return;
-  }
-  let t0 = performance.now() - (seen && kind === "build" ? SETTLED * 1000 : 0), raf;
-  const tick = now => { draw((now - t0) / 1000); raf = requestAnimationFrame(tick); };
-  const go = () => { cancelAnimationFrame(raf); if (calm()) { for (let k = SETTLED - 1.5; k < SETTLED; k += 1 / 30) draw(k); draw(SETTLED); } else raf = requestAnimationFrame(tick); };
-  addEventListener("resize", () => calm() && go());
-  document.addEventListener("a11y:change", go);
-  go();
+  window.CharPaint = charPaint;
 })();
