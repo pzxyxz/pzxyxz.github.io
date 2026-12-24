@@ -74,7 +74,7 @@
     const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
     A.head = A.splash + E * .08; B.head = B.splash - E * .08;
     // a little race: both swim off to the left, side by side, then stop and turn to play face to face
-    A.meet = A.head - E * 1.0; B.meet = A.meet + E * .64;
+    A.meet = A.head - E * 1.0; B.meet = A.meet + E * .5;
     waterRect.setAttribute("height", 4000 + water); belowRect.setAttribute("y", water);
     return { E, base, plats, h, water, A, B, gap };
   }
@@ -139,7 +139,7 @@
   const runPose = (ph, h = 40) => {
     const s = Math.sin(ph), c = Math.cos(ph);
     return { l1: [50 * s, 10 + 90 * Math.max(0, -c)], l2: [-50 * s, 10 + 90 * Math.max(0, c)],
-             a1: [-60 * s, 90, 0], a2: [60 * s, 90, 0], lean: 14, curl: 10, nod: -8, t1: Math.max(0, -s), t2: Math.max(0, s), bob: h * .06 * Math.abs(c) };   // pumping arms, knees up
+             a1: [78 + 14 * s, 18, 0], a2: [66 - 14 * s, 26, 0], lean: 16, curl: 8, nod: -14, t1: Math.max(0, -s), t2: Math.max(0, s), bob: h * .07 * Math.abs(c) };   // arms flung out ahead (ref 4)   // pumping arms, knees up
   };
   const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
   const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
@@ -160,7 +160,7 @@
     s.t = t; s.x = head.x; s.y = head.y;
     return { swing: s.a, skirt: s.sk * d };
   }
-  const withSway = (key, t, j, d, o) => { const w = sway(key, t, j.head, d); return Fig.render(j, { ...o, swing: w.swing, skirt: w.skirt }); };
+  const withSway = (key, t, j, d, o) => { const w = sway(key, t, j.head, d); return Fig.paint(j, { ...o, swing: w.swing, skirt: w.skirt }); };
 
   // one diver: the scene for her at time t
   function diver(t, S, P, hair, other) {
@@ -252,7 +252,12 @@
       const fu = clamp(tt / B.T);
       const pike = Math.sin(clamp(fu / .7) * Math.PI);                          // folds a little at the top of the arc
       const trail = Math.max(0, 1 - fu * 2.2);                                  // legs still bent from the push-off
-      const flight = { ...STREAM, l1: [2 - 12 * pike + 8 * trail, 30 * trail], l2: [-3 - 8 * pike + 14 * trail, 40 * trail], curl: 26 * pike, a1: [178 - 18 * pike, 0, 0], a2: [174 - 14 * pike, 4, 0], nod: -12 + 4 * pike };
+      // swan dive (ref 3): arms flung wide like wings, back arched, legs long and together, head up;
+      // the arms only sweep together over her head just before she goes in
+      const wings = ease(clamp(fu / .25)) * (1 - ease(clamp((fu - .62) / .25)));
+      const flight = { ...STREAM, l1: [2 + 8 * trail - 6 * wings, 30 * trail], l2: [-3 + 14 * trail - 2 * wings, 40 * trail],
+                       curl: -26 * wings + 6 * pike * (1 - wings), lean: -6 * wings, nod: -12 - 18 * wings,
+                       a1: [lerp(178, 105, wings), 6 * wings, 0], a2: [lerp(174, -115, wings), 6 * wings, 0] };
       if (hair === "bun") {
         // cannonball: knees hugged to her chest, tumbling slowly backwards, feet first into the water
         const tk = ease(clamp(tt / (B.T * .3)));
@@ -260,10 +265,10 @@
         let jt = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH, a1: [150, 30], a2: [140, 30] }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: [70, 60], a2: [60, 70] }), tk);
         if (tk > .6) { const jj = J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK, a1: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k1 }, a2: { to: J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...TUCK }).k2 } }); jt = M(jt, jj, (tk - .6) / .4); }
         const spin = -d * 35 * fu;
-        return `<g clip-path="url(#above-water)"><g transform="rotate(${f(spin)} ${f(x)} ${f(y)})">${Fig.render(jt, { hair, knock: true, swing: .5 })}</g></g>`;
+        return `<g clip-path="url(#above-water)"><g transform="rotate(${f(spin)} ${f(x)} ${f(y)})">${Fig.paint(jt, { hair, knock: true, swing: .5 })}</g></g>`;
       }
       const j = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...flight }), ease(clamp(tt / (B.T * .35))));
-      return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn - (d < 0 ? 180 : 0))} ${f(x)} ${f(y)})">${Fig.render(j, { hair, knock: true, swing: .9 })}</g></g>`;
+      return `<g clip-path="url(#above-water)"><g transform="rotate(${f(turn - (d < 0 ? 180 : 0))} ${f(x)} ${f(y)})">${Fig.paint(j, { hair, knock: true, swing: .9 })}</g></g>`;
     }
     // up, then swimming over to the gap between the names, then playing: scooping water at each other
     const k = d > 0 ? 0 : 1.7;
@@ -321,7 +326,7 @@
       const j = M(tread, J(swimP), into);
       const rot = facing * 80 * into, hx = j.hip.x, hy = j.hip.y;
       const sw8 = sway(hair, t, j.head, facing);
-      const fig = o => `<g transform="rotate(${f(rot)} ${f(hx)} ${f(hy)})">${Fig.render(j, { hair, knock: true, swing: 0, skirt: sw8.skirt, ...o })}</g>`;
+      const fig = o => `<g transform="rotate(${f(rot)} ${f(hx)} ${f(hy)})">${Fig.paint(j, { hair, knock: true, swing: 0, skirt: sw8.skirt, ...o })}</g>`;
       // white water: a little splash where the reaching hand goes in, and kick froth behind her feet
       let fx = "";
       for (const ph of [c, c + Math.PI]) {
@@ -332,35 +337,56 @@
       return `<g clip-path="url(#below-water)" opacity=".28">${fig({ knock: false })}</g><g clip-path="url(#above-water)">${fig({})}</g>${fx}`;
     }
     const sp = splashPlay(t, d);
-    if (sp.mine && sp.u < .2) { const wind = Math.sin(sp.u / .2 * Math.PI); p = { ...p, a1: [lerp(p.a1[0], 0, wind), 30], a2: [lerp(p.a2[0], -10, wind), 34], lean: p.lean + 10 * wind, nod: p.nod + 8 * wind }; }   // dips her hands in first
-    if (sp.throwing > 0) p = { ...p, a1: [lerp(20, 140, sp.throwing), lerp(80, 35, sp.throwing)], a2: [lerp(10, 115, sp.throwing), lerp(85, 45, sp.throwing)], lean: p.lean - 8 * sp.throwing };
-    // gets splashed: turns her face away, hands up, and laughs (head back, shoulders bouncing)
-    if (sp.hit > 0) p = { ...p, nod: -18 * sp.hit + 6 * sp.hit * Math.sin(t * 22), lean: p.lean - 10 * sp.hit, a1: [70 + 60 * sp.hit, 40 + 60 * sp.hit], a2: [60 + 70 * sp.hit, 36 + 70 * sp.hit], bob: (p.bob || 0) + h * .02 * sp.hit * Math.abs(Math.sin(t * 16)) };
+    // the sneak (ref 2): A sinks to eye level and drifts in toward B, who tips her head down to watch her
+    if (sp.sneak > 0) {
+      if (d > 0) p = { ...p, y: p.y + h * .2 * sp.sneak, x: p.x + G.E * .1 * sp.sneak, nod: p.nod - 6 * sp.sneak, a1: [lerp(p.a1[0], 70, sp.sneak), 40], a2: [lerp(p.a2[0], 60, sp.sneak), 50] };
+      else p = { ...p, nod: p.nod + 22 * sp.sneak, curl: (p.curl || 0) + 8 * sp.sneak, lean: p.lean + 4 * sp.sneak };
+    }
+    // splashing (ref 1): she draws her near arm back low, then sweeps it forward flat across the surface,
+    // leaning into it and throwing a sheet of water at her friend; then she laughs
+    if (sp.wind > 0) p = { ...p, a1: [lerp(p.a1[0], -40, sp.wind), lerp(p.a1[1], 50, sp.wind), 30], a2: [lerp(p.a2[0], 30, sp.wind), 60], lean: p.lean - 6 * sp.wind, curl: (p.curl || 0) - 6 * sp.wind, nod: p.nod + 6 * sp.wind };
+    if (sp.sweep > 0) p = { ...p, a1: [lerp(-40, 115, sp.sweep), lerp(50, 5, sp.sweep), lerp(30, -25, sp.sweep)], a2: [lerp(30, 95, sp.sweep), lerp(60, 20, sp.sweep)], lean: p.lean + 10 * Math.sin(sp.sweep * Math.PI), curl: (p.curl || 0) + 14 * Math.sin(sp.sweep * Math.PI) };
+    if (sp.giggle > 0) p = { ...p, nod: p.nod - 16 * sp.giggle, curl: (p.curl || 0) - 10 * sp.giggle + 5 * sp.giggle * Math.sin(t * 20), bob: (p.bob || 0) + h * .02 * sp.giggle * Math.abs(Math.sin(t * 15)) };
+    // getting splashed: turns her face away, flat hand up to block it, leans back, laughing
+    if (sp.hit > 0) p = { ...p, nod: p.nod + 26 * sp.hit, curl: (p.curl || 0) - 14 * sp.hit + 5 * sp.hit * Math.sin(t * 20), lean: p.lean - 10 * sp.hit,
+                          a1: [lerp(p.a1[0], 120, sp.hit), lerp(p.a1[1], 70, sp.hit), lerp(15, -70, sp.hit)], a2: [lerp(p.a2[0], 70, sp.hit), lerp(p.a2[1], 80, sp.hit)],
+                          bob: (p.bob || 0) + h * .02 * sp.hit * Math.abs(Math.sin(t * 16)) };
     const w = waveNow(k);
-    if (w > 0 && sp.throwing <= 0) p = { ...p, a1: [lerp(40, 150 + 14 * Math.sin(t * 10), w), lerp(60, 45 + 25 * Math.sin(t * 10), w)] };
+    if (w > 0 && sp.sweep <= 0) p = { ...p, a1: [lerp(40, 150 + 14 * Math.sin(t * 10), w), lerp(60, 45 + 25 * Math.sin(t * 10), w)] };
     return `<g clip-path="url(#above-water)">${withSway(hair, t, J(p), facing, { hair, knock: true })}</g>`;
   }
-  // playtime: every 1.7 s one of them scoops water at the other, who ducks back laughing
-  function splashPlay(t, d) {
-    if (t < T.play) return { throwing: 0, hit: 0 };
-    const per = 1.7, n = Math.floor((t - T.play) / per), u = (t - T.play) / per - n;
-    const mine = (n % 2 === 0) === (d > 0);
-    const throwing = mine ? Math.sin(clamp(u / .35) * Math.PI) : 0;
-    const hit = !mine ? Math.sin(clamp((u - .35) / .4) * Math.PI) : 0;
-    return { throwing, hit, u, mine };
+  // playtime. First the sneak: A sinks to eye level and creeps up on B (1.5 s); then she pops up with a splash,
+  // and from then on they take turns: every 2 s one sweeps a sheet of water at the other, who blocks it, laughing.
+  const SNEAK = 1.5, PER = 2;
+  function playClock(t) {
+    if (t < T.play) return null;
+    const t0 = T.play + SNEAK;
+    if (t < t0) return { sneak: ease(clamp((t - T.play) / .6)) * (1 - ease(clamp((t - t0 + .25) / .25))) };
+    const n = Math.floor((t - t0) / PER), u = (t - t0) / PER - n;
+    return { n, u, fromA: n % 2 === 0 };
   }
-  // the scooped water: drops on little parabolas from one girl to the other (gravity again)
+  function splashPlay(t, d) {
+    const z = { sneak: 0, wind: 0, sweep: 0, giggle: 0, hit: 0 }, c = playClock(t);
+    if (!c) return z;
+    if (c.sneak !== undefined) return { ...z, sneak: c.sneak };
+    const mine = c.fromA === (d > 0), u = c.u;
+    if (mine) return { ...z, wind: c.n === 0 ? 0 : pulse(u, 0, .22), sweep: u > .18 && u < .42 ? ease((u - .18) / .24) : u >= .42 && u < .6 ? 1 - ease((u - .42) / .18) : 0, giggle: pulse(u, .45, .95) };
+    return { ...z, hit: pulse(u, .3, .85) };
+  }
+  // the thrown water: a curling sheet off her hand (a crescent that rises and breaks up) plus drops on parabolas
   function playDrops(t) {
-    if (t < T.play) return "";
-    const per = 1.7, n = Math.floor((t - T.play) / per), u = (t - T.play) / per - n;
-    if (u < .18 || u > .75) return "";
-    const fromA = n % 2 === 0, P = fromA ? G.A : G.B, Q = fromA ? G.B : G.A, E = G.E;
-    const x0 = P.meet + (Q.meet - P.meet) * .15, x1 = Q.meet - (Q.meet - P.meet) * .1, y0 = G.water - E * .05;
-    const s = (u - .18) / .57;
-    let out = "";
-    for (let i = 0; i < 10; i++) {
-      const q = clamp(s * (1.08 - i * .045)), x = lerp(x0, x1, q) + (i - 4.5) * E * .01, y = y0 - E * (.2 + i * .02) * 4 * q * (1 - q);
-      out += `<circle class="drop" cx="${f(x)}" cy="${f(y)}" r="${f(E * (.016 + .006 * (i % 3)))}" opacity="${f(1 - s * .5)}"/>`;
+    const c = playClock(t);
+    if (!c || c.sneak !== undefined || c.u < .22 || c.u > .8) return "";
+    const P = c.fromA ? G.A : G.B, Q = c.fromA ? G.B : G.A, E = G.E, dir = Math.sign(Q.meet - P.meet);
+    const x0 = P.meet + dir * E * .14, x1 = Q.meet - dir * E * .1, y0 = G.water - E * .01;
+    const s = (c.u - .22) / .58, grow = ease(clamp(s / .45)), fade = 1 - ease(clamp((s - .35) / .65));
+    const reach = lerp(x0, x1, grow * .85), top = E * (.2 + .06 * grow);
+    // the sheet: outer and inner edges of a crescent from her hand curling over toward her friend
+    const sheet = `M${f(x0)},${f(y0)} Q${f(lerp(x0, reach, .45))},${f(y0 - top * 1.15)} ${f(reach)},${f(y0 - top * .45)} Q${f(lerp(x0, reach, .55))},${f(y0 - top * .7)} ${f(x0 + dir * E * .04)},${f(y0)} Z`;
+    let out = `<path class="sheet" d="${sheet}" opacity="${f(.85 * fade)}"/>`;
+    for (let i = 0; i < 12; i++) {
+      const q = clamp(s * (1.15 - i * .04)), x = lerp(x0, x1, q) + (i - 6) * E * .008, y = y0 - E * (.18 + (i % 4) * .03) * 4 * q * (1 - q);
+      out += `<circle class="drop" cx="${f(x)}" cy="${f(y)}" r="${f(E * (.012 + .005 * (i % 3)))}" opacity="${f(.9 - s * .6)}"/>`;
     }
     return out;
   }

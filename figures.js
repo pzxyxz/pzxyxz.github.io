@@ -137,10 +137,89 @@
     return o.knock ? `<g class="fig-ko" opacity="${f(o.op ?? 1)}" filter="url(#fig-ko)">${s}</g>` + body : body;
   }
 
+  /* ---------- painted figures (the divers): shaped bodies instead of sticks ----------
+     Same joints as render(); limbs are tapered (thick at the thigh and upper arm, slim at the
+     wrist and ankle), the torso has shoulders, a waist and hips, the hair is a real mass that
+     swings, and they wear swimsuits. o.look picks the palette; o.style "sil" draws one flat
+     cream silhouette instead of colours. */
+  const LOOKS = {
+    long: { skin: "#b9805c", shade: "#9a6446", hair: "#1c1626", suit: "#f1e4cc", trim: "#d9c4a0" },
+    bun:  { skin: "#c99470", shade: "#a8755a", hair: "#2b1c18", suit: "#de6f58", trim: "#b4513f" }
+  };
+  function paint(j, o = {}) {
+    const h = j.h, d = j.d, P = p => `${f(p.x)},${f(p.y)}`;
+    const C = o.style === "sil" ? { skin: "#f7f1e3", shade: "#e6dcc8", hair: "#f7f1e3", suit: "#f7f1e3", trim: "#e6dcc8" } : LOOKS[o.hair === "bun" ? "bun" : "long"];
+    const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
+    const unit = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+    const perp = v => ({ x: -v.y, y: v.x });
+    // a tapered capsule from a (radius ra) to b (radius rb)
+    const seg = (a, b, ra, rb, fill) => {
+      const u = unit(sub(b, a)), n = perp(u);
+      const a1 = add(a, n, ra), a2 = add(a, n, -ra), b1 = add(b, n, rb), b2 = add(b, n, -rb);
+      return `<path fill="${fill}" d="M${P(a1)} L${P(b1)} A${f(rb)},${f(rb)} 0 0 0 ${P(b2)} L${P(a2)} A${f(ra)},${f(ra)} 0 0 0 ${P(a1)} Z"/>`;
+    };
+    const arm = (sh, e, w, n, fill) => seg(sh, e, h * .034, h * .028, fill) + seg(e, w, h * .027, h * .02, fill) + (n ? seg(w, n, h * .022, h * .016, fill) : "");
+    const leg = (k, ft, t, fill) => seg(j.hip, k, h * .068, h * .048, fill) + seg(k, ft, h * .047, h * .029, fill) + (t ? seg(ft, t, h * .026, h * .015, fill) : "");
+    // torso outline: shoulders -> waist -> hips, following the bend at the waist
+    const U = unit(sub(j.sh, j.waist || j.hip)), D = unit(sub(j.waist || j.sh, j.hip)), nU = perp(U), nD = perp(D);
+    const W = j.waist || { x: (j.sh.x + j.hip.x) / 2, y: (j.sh.y + j.hip.y) / 2 };
+    const pt = (o0, dv, nv, k, m) => add(add(o0, dv, k * h), nv, m * h);
+    const fr = d;                                              // which side is her front (for the bust and seat)
+    // one outline for the body, from a top line (k along the chest) down to the hips; the swimsuit is the same
+    // outline started a little lower, so it always covers her from the chest to the top of the thighs
+    const bodyPath = (k0, w0) => {
+      const sL = pt(j.sh, U, nU, k0, -w0), sR = pt(j.sh, U, nU, k0, w0);
+      const wL = pt(W, U, nU, 0, -.047), wR = pt(W, U, nU, 0, .047);
+      const hL = pt(j.hip, D, nD, -.02, -.072), hR = pt(j.hip, D, nD, -.02, .072);
+      const cF = pt(j.sh, U, nU, -.07, .074 * fr), cB = pt(j.sh, U, nU, -.06, -.06 * fr);   // bust in front, shoulder blade behind
+      const bF = pt(j.hip, D, nD, .04, .072 * fr), bB = pt(j.hip, D, nD, .02, -.085 * fr);  // belly in front, seat behind
+      const [cR, cL] = fr > 0 ? [cF, cB] : [cB, cF], [bR, bL] = fr > 0 ? [bF, bB] : [bB, bF];
+      return `M${P(sL)} Q${P(pt(j.sh, U, nU, k0 + .03, 0))} ${P(sR)} Q${P(cR)} ${P(wR)} Q${P(bR)} ${P(hR)} Q${P(pt(j.hip, D, nD, -.075, 0))} ${P(hL)} Q${P(bL)} ${P(wL)} Q${P(cL)} ${P(sL)} Z`;
+    };
+    const torsoPath = bodyPath(.015, .07), suitPath = bodyPath(-.035, .06);
+    const strap = `<path fill="none" stroke="${C.suit}" stroke-width="${f(h * .012)}" d="M${P(pt(j.sh, U, nU, -.035, .03 * fr))} L${P(pt(j.sh, U, nU, .015, .02 * fr))}"/>`;
+    // head and neck
+    const r = j.hr * .92, hd = add(j.head, unit(sub(j.neck, j.head)), j.hr * .12);
+    const neck = seg(j.neck, add(hd, unit(sub(j.neck, hd)), r * .55), h * .022, h * .02, C.skin);
+    // hair: long hair is a mass from the crown down her back; it swings with o.swing (radians, lifts it out behind)
+    const up = unit(sub(hd, j.neck));
+    const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
+    const sw = (o.swing || 0) * d;
+    const fwd = perp(up), F = { x: fwd.x * d, y: fwd.y * d };          // unit pointing the way she faces
+    const Bk = { x: -F.x, y: -F.y };
+    // the head is a hair-coloured disc set back on the skull with the face disc set forward over it,
+    // so the hairline reads at the top and back; long hair then falls down her back, swinging with o.swing
+    let hairBack = "", hairFront = "";
+    const skull = add(add(hd, Bk, r * .14), up, r * .1), face = add(add(hd, F, r * .2), up, -r * .14);
+    hairFront = `<circle fill="${C.hair}" cx="${f(skull.x)}" cy="${f(skull.y)}" r="${f(r * 1.02)}"/>` +
+                `<circle fill="${C.skin}" cx="${f(face.x)}" cy="${f(face.y)}" r="${f(r * .78)}"/>`;
+    if (o.hair === "bun") {
+      const bun = add(add(hd, up, r * .95), Bk, r * .5);
+      hairBack = `<circle fill="${C.hair}" cx="${f(bun.x)}" cy="${f(bun.y)}" r="${f(r * .5)}"/>`;
+    } else {
+      const len = h * .28, down = rot({ x: -up.x, y: -up.y }, -sw);
+      const root = add(add(hd, Bk, r * .85), up, r * .1);
+      const tip = add(add(root, down, len), Bk, r * .35 + Math.max(0, o.swing || 0) * r * .9);
+      const outer = add(add(root, down, len * .55), Bk, r * .7);
+      const inner = add(add(root, down, len * .5), F, r * .35);
+      hairBack = `<path fill="${C.hair}" d="M${P(add(add(hd, up, r * .9), Bk, r * .1))} Q${P(add(root, Bk, r * .55))} ${P(outer)} Q${P(add(outer, down, len * .25))} ${P(tip)} Q${P(inner)} ${P(add(hd, F, r * .1))} Z"/>`;
+    }
+    let s = "";
+    s += arm(j.sh, j.e2, j.w2, j.n2, C.shade) + leg(j.k2, j.f2, j.t2, C.shade);          // far side, a touch darker
+    s += hairBack + neck;
+    s += `<path fill="${C.skin}" d="${torsoPath}"/>`;
+    s += `<path fill="${C.suit}" d="${suitPath}"/>` + strap;
+    s += leg(j.k1, j.f1, j.t1, C.skin);
+    s += hairFront;
+    s += arm(j.sh, j.e1, j.w1, j.n1, C.skin);
+    const body = `<g class="fig fig-paint" opacity="${f(o.op ?? 1)}">${s}</g>`;
+    return o.knock ? `<g class="fig-ko" opacity="${f(o.op ?? 1)}" filter="url(#fig-ko)">${s}</g>` + body : body;
+  }
+
   // filter for the knockout halo (put once in each svg's <defs>)
   const KO = `<filter id="fig-ko" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood class="ko-color" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>`;
 
-  window.Fig = { joints, render, mix, draw: (p, o) => render(joints(p), o), KO };
+  window.Fig = { joints, render, paint, mix, draw: (p, o) => render(joints(p), o), KO };
 
 
   /* ===================== figures on the page titles =====================

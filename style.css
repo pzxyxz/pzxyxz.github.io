@@ -751,6 +751,7 @@ body.paper .figs.mosaic figcaption { background: linear-gradient(transparent, rg
 
 /* the dive (divers.js): splash and rings on the water under the name */
 .dive .drop { fill: #e6f4f1; }
+.dive .sheet { fill: rgba(230, 244, 241, .5); stroke: #e6f4f1; stroke-width: .8px; stroke-linejoin: round; }
 .dive .crown { fill: none; stroke: #e6f4f1; stroke-width: 1.4px; stroke-linecap: round; }
 .dive .ring { fill: none; stroke: #e6f4f1; stroke-width: 1.1px; }
 .contrast .dive .ring, .contrast .dive .crown { stroke: #fff; }
