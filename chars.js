@@ -20,7 +20,7 @@
   if (!window.Swim || !window.Fig) return;
   const S = window.Swim;
   // her look: warm brown skin, a pink bob (short locks, front hair in the "wave" cut)
-  S.LOOK.bob = { skin: "#c98a58", shade: "#a1673d", ink: "#3b1f2c", hair: "#f0558f", hairLite: "#ff9cc0", hairInk: "#7a1d45", suit: "#f6efe6", suitShade: "#d8cfc3", trim: "#ffe9cf", lip: "#b8414e", cheek: "#ee7a72", iris: "#5a3420" };
+  S.LOOK.bob = { skin: "#a8683f", shade: "#8a5030", ink: "#3b1f2c", hair: "#141010", hairLite: "#2c2220", hairInk: "#141010", suit: "#f6efe6", suitShade: "#d8cfc3", trim: "#ffe9cf", lip: "#b8414e", cheek: "#ee7a72", iris: "#5a3420" };
   S.LOCKS.bob = [[-.3, .7, .12, .5], [-.62, .4, .14, .58], [-.8, 0, .14, .52], [-.66, -.36, .12, .4]];
   S.SHAPE.bob = [.8, 1, 1.05, 1, .9, .74, .5, .2];
 
@@ -52,7 +52,7 @@
   // jacket ("jacket" pink, "inventor" mustard) or long lab coat ("coat")
   function outfit(j, kind) {
     const tor = torsoFrame(j), h = j.h, coat = kind === "coat";
-    const col = kind === "inventor" ? MUST : coat ? WHITE : PINK, dark = kind === "inventor" ? MUSTD : coat ? WHITED : "#c23d72";
+    const col = kind === "inventor" ? "#d9a23a" : coat ? "#efe4cf" : "#a3204e", dark = kind === "inventor" ? "#b07a1f" : coat ? "#d4c3a4" : "#771437";
     const hemS = coat ? -1.15 : -.3, flare = coat ? .085 : .062;
     const front = [[hemS, flare], [-.1, .06], [.4, .055], [1, .05], [1.3, .058], [1.55, .074], [1.72, .062], [1.86, .04]].map(a => tor(...a));
     const back = [[1.9, -.03], [1.72, -.06], [1.4, -.052], [1, -.046], [.4, -.07], [-.1, -.08], [hemS, -flare - .01]].map(a => tor(...a));
@@ -61,8 +61,8 @@
     const n0 = tor(1.92, .03), n1 = tor(1.92, -.03);
     s += coat ? fill(`M${P(tor(1.86, .04))} L${P(tor(1.45, .03))} L${P(tor(1.7, .0))} Z`, WHITE, .8) + fill(`M${P(tor(1.88, -.02))} L${P(tor(1.5, .0))} L${P(tor(1.72, -.03))} Z`, WHITED, .8)
               : fill(`M${P(add(n0, sub(n0, n1), .1))} L${P(tor(2.02, .036))} L${P(tor(2.02, -.034))} L${P(add(n1, sub(n1, n0), .1))} L${P(tor(1.8, 0))} Z`, col, .9);
-    s += `<path fill="none" ${ink(.7)} d="M${P(tor(1.8, .012))} L${P(tor(hemS + .05, .02))}"/>`;
-    s += `<path fill="none" ${ink(.7)} d="M${P(tor(.3, .05))} L${P(tor(.3, .022))} L${P(tor(.05, .022))} M${P(tor(coat ? -.5 : .05, .02))} L${P(tor(coat ? -.5 : .05, .055))}"/>`;
+    s += `<path fill="none" stroke="${dark}" stroke-width="${f(SW * .7)}" d="M${P(tor(1.8, .012))} L${P(tor(hemS + .05, .02))}"/>`;
+    s += `<path fill="none" stroke="${dark}" stroke-width="${f(SW * .7)}" d="M${P(tor(.3, .05))} L${P(tor(.3, .022))} L${P(tor(.05, .022))} M${P(tor(coat ? -.5 : .05, .02))} L${P(tor(coat ? -.5 : .05, .055))}"/>`;
     if (kind === "inventor") s += `<path fill="none" stroke="#6a4310" stroke-width="${f(SW * 2.4)}" d="M${P(tor(.1, .065))} L${P(tor(.1, -.075))}"/>` + fill(S.closed([tor(.08, .03), tor(.08, .06), tor(-.35, .062), tor(-.35, .03)]), "#8a5a1c", .7);
     if (coat) [[1.2, .03, TEAL], [.7, .045, PINK], [.2, -.03, YEL], [-.4, .05, TEAL], [-.8, -.04, PINK], [1.5, -.03, YEL]].forEach(([a, m, c]) => { const p = tor(a, m); s += `<ellipse fill="${c}" cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(h * .012)}" ry="${f(h * .008)}"/>`; });
     return { s, col, dark };
@@ -70,9 +70,8 @@
   // her flower clip (and goggles for the inventor), placed on her head
   function headProps(j, kind, time) {
     const ax = S.headAxes(j), H = (x, y) => S.onHead(j, ax, x, y), r = ax.r;
-    const c = H(-.35, .95); let s = `<g transform="rotate(${f(time * 25)} ${P(c)})">`;
-    for (let k = 0; k < 5; k++) { const a = k * 1.2566, p = { x: c.x + Math.cos(a) * r * .2, y: c.y + Math.sin(a) * r * .2 }; s += `<circle fill="${YEL}" ${ink(.7)} cx="${f(p.x)}" cy="${f(p.y)}" r="${f(r * .17)}"/>`; }
-    s += `<circle fill="#ff9a3c" ${ink(.6)} cx="${f(c.x)}" cy="${f(c.y)}" r="${f(r * .12)}"/></g>`;
+    let s = "";
+
     if (kind === "inventor") {
       const g1 = H(.62, .82), g2 = H(.05, .9);
       s = `<path fill="none" stroke="#6a4310" stroke-width="${f(r * .16)}" d="M${P(H(-.95, .55))} Q${P(H(-.4, 1.05))} ${P(g2)}"/>` + s;
@@ -232,27 +231,68 @@
     return s;
   }
 
+  // loose trousers (salwar) over each leg, gathered at the ankle
+  function trousers(j, col, dark) {
+    const h = j.h; let s = "";
+    for (const [k, f0, c] of [[j.k2, j.f2, dark], [j.k1, j.f1, col]]) {
+      const pts = [j.hip, k, f0], side = [];
+      const w = [h * .06, h * .05, h * .032];
+      const nrm = i => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(2, i + 1)], u = unit(sub(b, a)); return { x: -u.y, y: u.x }; };
+      const L = pts.map((p, i) => add(p, nrm(i), w[i])), R = pts.map((p, i) => add(p, nrm(i), -w[i]));
+      s += `<path fill="${c}" d="${S.closed([...L, add(f0, unit(sub(f0, k)), h * .012), ...R.reverse()])}"/>`;
+    }
+    return s;
+  }
+  // her far hand, redrawn over the trousers
+  function farHand(j) { const u = unit(sub(j.w2, j.e2)), c = add(j.w2, u, j.h * .02), a = Math.atan2(u.y, u.x) * 180 / Math.PI;
+    return `<ellipse fill="${S.LOOK.bob.shade}" cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(j.h * .03)}" ry="${f(j.h * .016)}" transform="rotate(${f(a)} ${P(c)})"/>`; }
+  /* ---------- her head, flat and faceless like the prints preisha picked ----------
+     Black hair parted and swept back into a low bun with jasmine, a hint of a nose on the profile,
+     a gold earring. No eyes or mouth. In head radii: x = the way she faces, y = up. */
+  function flatHead(j) {
+    const ax = S.headAxes(j), H = (x, y) => S.onHead(j, ax, x, y), r = ax.r, C = S.LOOK.bob;
+    const shape = pts => S.closed(pts.map(q => H(...q))), dot = (x, y, k, col) => { const c = H(x, y); return `<circle fill="${col}" cx="${f(c.x)}" cy="${f(c.y)}" r="${f(r * k)}"/>`; };
+    const HAIR = C.hair, SHINE = "#3a2c2a";
+    let s = "";
+    // the low bun at the back of her head, with a ring of jasmine
+    s += `<path fill="${HAIR}" d="${shape([[-.7, -.05], [-1.02, .18], [-1.32, .02], [-1.36, -.36], [-1.12, -.62], [-.76, -.56], [-.6, -.3]])}"/>`;
+    for (let k = 0; k < 7; k++) { const a = -1.9 + k * .48, x = -1.06 + Math.cos(a) * .36, y = -.24 + Math.sin(a) * .36; s += dot(x, y, .09, "#f8f1e3") + dot(x, y, .035, "#f1c86a"); }
+    // her face and neck in profile three quarters: soft brow, small nose, lips and chin only as a silhouette
+    const face = [[-.5, .5], [.1, .86], [.6, .78], [.86, .5], [.94, .18], [.92, .02], [1.04, -.22], [.96, -.3], [.98, -.4], [.92, -.47], [.95, -.56], [.88, -.62], [.84, -.8], [.66, -.94], [.4, -.98], [.1, -.9], [-.24, -.62], [-.5, -.2]];
+    s += `<path fill="${C.skin}" d="${shape(face)}"/>`;
+    s += `<path fill="${C.shade}" opacity=".35" d="${shape([[-.5, -.2], [-.24, -.62], [.1, -.9], [.4, -.98], [.2, -.8], [-.02, -.56], [-.2, -.2]])}"/>`;   // shade under the jaw
+    // ear and a gold jhumka
+    s += `<path fill="${C.shade}" d="${shape([[-.2, .02], [-.08, .1], [-.02, -.12], [-.12, -.3], [-.24, -.22]])}"/>`;
+    s += dot(-.14, -.42, .1, "#e2ad3e") + dot(-.14, -.55, .07, "#e2ad3e") + dot(-.14, -.42, .04, "#a3204e");
+    // hair: centre part, swept back smooth over the top and behind the ear
+    s += `<path fill="${HAIR}" d="${shape([[-.92, .02], [-.98, .58], [-.66, 1.02], [-.04, 1.16], [.56, 1.0], [.86, .66], [.92, .46], [.66, .58], [.3, .56], [.06, .42], [-.08, .2], [-.28, .12], [-.44, -.1], [-.62, -.18]])}"/>`;
+    s += `<path fill="none" stroke="${SHINE}" stroke-width="${f(r * .08)}" stroke-linecap="round" d="${S.open([H(-.6, .84), H(-.1, 1.04), H(.46, .9)])}"/>`;
+    s += `<path fill="none" stroke="${SHINE}" stroke-width="${f(r * .05)}" stroke-linecap="round" d="${S.open([H(-.7, .5), H(-.4, .74), H(.1, .82)])}"/>`;
+    return s;
+  }
+
   /* ---------- Fig.render's stand-in on the page titles (figures.js calls this) ----------
      j: joints from figures.js (same choreography as before), o: its props, kind: read | build | paint */
   const OUTFIT = { read: "jacket", build: "inventor", paint: "coat" };
+  const PANTS = { read: ["#e0a33b", "#bd8427"], build: ["#3f6b45", "#2f5234"], paint: ["#8e1d3f", "#6a1430"] };
   function charPaint(j, o, kind, time) {
     SW = Math.max(.5, j.h * .012);
     { const k = .74; j = { ...j, hr: j.hr * k, head: { x: j.neck.x + (j.head.x - j.neck.x) * .8, y: j.neck.y + (j.head.y - j.neck.y) * .8 } }; }   // a smaller head, closer to real proportions
     j.face = o.fan ? { eyes: "happy", mouth: "laugh" } : kind === "read" ? { eyes: "open", look: [.5, -1], mouth: "smile" } : kind === "build" && o.hammer ? { eyes: "open", look: [.6, .4], brow: .6, mouth: "smile" } : { eyes: "open", mouth: "smile" };
-    const locks = S.hair("title-" + kind, time, j, "bob", { wind: o.wind || 0 });
+    const locks = null;
     const body = S.paint(j, { who: "bob", locks });
     const out = outfit(j, OUTFIT[kind]), tor = torsoFrame(j);
     const farSleeve = sleeve(tor(1.72, .026), j.e2, j.w2, j.h * .036, j.h * .026, out.dark, out.dark);
     const nearSleeve = sleeve(tor(1.74, -.02), j.e1, j.w1, j.h * .038, j.h * .028, out.col, out.dark);
-    const shoe = (a, b) => fill(S.closed([add(a, unit(sub(a, b)), j.h * .02), add(mid(a, b, .5), { x: 0, y: -j.h * .02 }), add(b, unit(sub(b, a)), j.h * .025), add(b, { x: 0, y: j.h * .016 }), add(a, { x: 0, y: j.h * .018 })]), WHITE, .9);
+    const shoe = (a, b) => fill(S.closed([add(a, unit(sub(a, b)), j.h * .02), add(mid(a, b, .5), { x: 0, y: -j.h * .02 }), add(b, unit(sub(b, a)), j.h * .025), add(b, { x: 0, y: j.h * .016 }), add(a, { x: 0, y: j.h * .018 })]), "#5a2a1a", .9);
     const mood = o.fan ? "happy" : kind === "read" ? "read" : "";
     let bot = "";
     if (kind === "read") {                            // the robot hovers beside her and leans in to read along
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
-    return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}<g filter="url(#swim-soft)">${farSleeve}${out.s}${nearSleeve}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${prettyHead(j, mood)}${headProps(j, OUTFIT[kind], time)}${props(j, o)}</g></g>`;
+    return `<defs>${S.DEFS}<style>.char.flat path:not([fill="none"]),.char.flat circle:not([fill="none"]),.char.flat ellipse:not([fill="none"]){stroke:none}.flat-girl path[fill="none"]{stroke-opacity:0}</style><filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
+           `<g class="char flat">${bot}<g class="flat-girl">${body}${trousers(j, PANTS[kind][0], PANTS[kind][1])}${shoe(j.f1, j.t1)}${shoe(j.f2, j.t2)}${farHand(j)}${farSleeve}${out.s}${nearSleeve}${flatHead(j)}${headProps(j, OUTFIT[kind], time)}</g>${props(j, o)}</g>`;
   }
   window.CharPaint = charPaint;
 })();

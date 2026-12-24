@@ -35,7 +35,8 @@
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "cave dive");
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = `<defs>${Swim.DEFS}<clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
+  svg.classList.add("dive-flat");
+  svg.innerHTML = `<defs>${Swim.DEFS}<style>.dive-flat path:not([fill="none"]),.dive-flat ellipse:not([fill="none"]),.dive-flat circle:not(.drop):not([fill="none"]){stroke:none}</style><clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
   sig.append(svg);
   const scene = svg.querySelector(".scene");
   const waterRect = svg.querySelector("#above-water rect"), belowRect = svg.querySelector("#below-water rect");
@@ -62,7 +63,7 @@
     });
     const hpA = plats.find(p => p.n1 <= hA && p.n2 >= hA), hpB = plats.find(p => p.n1 <= hB && p.n2 >= hB);
     if (!hpA || !hpB || hpA === plats[0]) return null;
-    const h = Math.max(34, E * 0.84);                     // figure height
+    const h = Math.max(26, E * 0.62);                     // figure height
     const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
     const sa = spans[sp - 1], sb = spans[sp + 1];
     const gap = (sa.offsetLeft + sa.offsetWidth + sb.offsetLeft) / 2;   // the space between first and last name

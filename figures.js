@@ -179,7 +179,7 @@
       SL = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
       const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
-      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * (window.CharPaint ? 1.05 : .78), ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
+      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * (window.CharPaint ? .8 : .78), ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
     }
     const J = joints, M = mix;
     const walk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 }; };

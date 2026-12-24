@@ -20,9 +20,10 @@
   const unit = v => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
   const mid = (a, b, u = .5) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) });
   const BUILD = { th: .25, sh: .245, to: .27, hr: .118, ua: .155, fa: .145, ft: .07, hd: .055, nk: .035 };
+  const FLAT = true;
   const LOOK = {
-    wave: { skin: "#b9713f", shade: "#93522c", ink: "#4a2213", hair: "#33203f", hairLite: "#6d4a7c", hairInk: "#120a16", suit: "#f0604d", suitShade: "#c23c3c", trim: "#ffe9cf", lip: "#a8403a", cheek: "#e07a55", iris: "#6b3a1c" },
-    pony: { skin: "#d1935c", shade: "#aa6a3d", ink: "#552a17", hair: "#4f2c1d", hairLite: "#93593a", hairInk: "#1f100b", suit: "#ffc23d", suitShade: "#e0912a", trim: "#fff6e0", lip: "#b34a3e", cheek: "#ee8d68", iris: "#4d3a1c" }
+    wave: { skin: "#9c5e38", shade: "#7c4527", ink: "#4a2213", hair: "#141010", hairLite: "#33282a", hairInk: "#141010", suit: "#a3204e", suitShade: "#771437", trim: "#ffe9cf", lip: "#a8403a", cheek: "#e07a55", iris: "#6b3a1c" },
+    pony: { skin: "#b7774a", shade: "#935a33", ink: "#552a17", hair: "#141010", hairLite: "#33282a", hairInk: "#141010", suit: "#d9a23a", suitShade: "#b07a1f", trim: "#fff6e0", lip: "#b34a3e", cheek: "#ee8d68", iris: "#4d3a1c" }
   };
 
   const joints = p => { const j = Fig.joints({ ...p, build: BUILD }); j.face = p.face || {}; return j; };
@@ -158,6 +159,7 @@
     // ear, face
     s += `<path fill="${C.skin}" ${ink} d="${path([[.1, .95], [.62, .72], [.88, .32], [.86, .06], [.93, -.2], [.87, -.52], [.7, -.84 + jaw * .6], [.46, -1.04 + jaw], [.2, -.96 + jaw], [-.12, -.7], [-.36, -.3], [-.5, .3]])}"/>`;
     s += `<path fill="${C.shade}" d="${path([[-.4, -.15], [-.12, -.7], [.2, -.96 + jaw], [.46, -1.04 + jaw], [.3, -.86 + jaw], [.06, -.62], [-.16, -.3], [-.2, .05]])}"/>`;
+    if (!FLAT) {                                   // flat style (preisha's reference prints): no eyes, brows or mouth
     const ch = H(.24, -.5), ch2 = H(.82, -.45), ang = Math.atan2(ax.F.y, ax.F.x) * 180 / Math.PI;
     s += `<ellipse fill="${C.cheek}" opacity=".6" cx="${f(ch.x)}" cy="${f(ch.y)}" rx="${f(r * .17)}" ry="${f(r * .1)}" transform="rotate(${f(ang)} ${P(ch)})"/>`;
     // eyes: [centre x, y, half width, half height]
@@ -194,6 +196,7 @@
       s += `<ellipse fill="#6d1f22" ${ink} cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(r * .13 * k)}" ry="${f(r * .19 * k)}" transform="rotate(${f(ang)} ${P(c)})"/>`;
     } else if (mouth === "worry") s += line([[.32, -.74], [.42, -.67], [.53, -.72], [.63, -.66], [.72, -.71]], 1.5, C.lip);
     else s += line([[.28, -.6], [.38, -.69], [.54, -.73], [.69, -.67], [.76, -.58]], 1.3, C.lip);
+    }
     // ear
     if (who === "pony") s += `<path fill="${C.skin}" ${ink} d="${path([[-.22, .08], [-.4, .12], [-.48, -.08], [-.38, -.32], [-.2, -.34]])}"/>` + line([[-.27, 0], [-.38, -.03], [-.32, -.18]], .8);
     // the front of the hair
