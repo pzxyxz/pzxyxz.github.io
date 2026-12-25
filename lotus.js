@@ -35,7 +35,7 @@
   };
 
   function draw(f, t) {
-    const { cx, dpr } = f, o = f.o, m = clamp((o - .25) / .6, 0, 1), top = f.kind === 0 ? o : 0;
+    const { cx, dpr } = f, o = f.o, m = clamp((o - .2) / .7, 0, 1) ** 1.5, top = f.kind === 0 ? o : 0;
     const e = lerp(24, lerp(40, 87, top), o) * RAD, ce = Math.cos(e), se = Math.sin(e), sc = lerp(70, f.kind === 0 ? 84 : 116, o), spin = f.spin;
     const cy = lerp(CY, f.kind === 0 ? 172 : 196, o);
     const P = ([x, y, z]) => [CX + x * sc, cy + (y * se - z * ce) * sc, y * ce + z * se];
@@ -66,14 +66,14 @@
       items.push({ d: b[2], st: [a, b] });
     }
     items.sort((x, y) => x.d - y.d);
-    const ink = `rgba(24,34,78,${(.62 * m).toFixed(2)})`;
+    const ink = `rgba(70,30,80,${(.4 * m).toFixed(2)})`;
     for (const it of items) {
       cx.beginPath();
       if (it.q) {
         const [A, B, C, D] = it.q, c = paint(it.pid, it.a, it.b), lit = 236 + 14 * it.a / NU - 20 * Math.abs(it.b / (NV - 1) * 2 - 1), w = [lit, lit - 6, lit - 2];
         cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.lineTo(D[0], D[1]); cx.closePath();
-        const col = it.gold ? [255, 222, 140] : w, fill = `rgb(${c.map((v, i) => lerp(v, col[i], m) | 0)})`;
-        cx.fillStyle = cx.strokeStyle = fill; cx.lineWidth = .8; cx.fill(); if (m < .97) cx.stroke();   // same-colour edge hides the seams until the mesh covers them
+        const col = it.gold ? [255, 222, 140] : w, fill = `rgb(${c.map((v, i) => lerp(v, col[i], m * (it.gold ? .8 : .42)) | 0)})`   // the paint stays; it only pales;
+        cx.fillStyle = cx.strokeStyle = fill; cx.lineWidth = .8; cx.fill(); cx.stroke();   // same-colour edge hides the seams until the mesh covers them
         if (m > .02) { cx.strokeStyle = ink; cx.lineWidth = .45; cx.stroke(); }
       } else if (it.st) {
         cx.moveTo(it.st[0][0], it.st[0][1]); cx.lineTo(it.st[1][0], it.st[1][1]);
@@ -90,14 +90,14 @@
     }
     // the polar curve, traced once round for k = 1, 2, 3
     if (f.kind === 0 && m > 0) {
-      const upto = f.still ? 1 : clamp((t - f.since - .9) / 2.6, 0, 1);
+      const upto = f.still ? 1 : clamp((t - f.since - 1.6) / 3.8, 0, 1);
       [["#ff8fb8", 1], ["#8fd0ff", 2], ["#ffe08a", 3]].forEach(([col, k]) => {
         cx.beginPath();
         for (let i = 0, n = Math.round(720 * upto); i <= n; i++) {
-          const th = i / 720 * TAU, r = k + (Math.abs(Math.cos(6 * th)) + 2 * (.25 - Math.abs(Math.cos(6 * th + Math.PI / 2)))) / (2 + 8 * Math.abs(Math.cos(12 * th + Math.PI / 2))), R = r * 42;
+          const th = i / 720 * TAU, r = k + (Math.abs(Math.cos(6 * th)) + 2 * (.25 - Math.abs(Math.cos(6 * th + Math.PI / 2)))) / (2 + 8 * Math.abs(Math.cos(12 * th + Math.PI / 2))), R = r * 38;
           cx[i ? "lineTo" : "moveTo"](CX + R * Math.cos(th), cy - R * Math.sin(th));
         }
-        cx.strokeStyle = "rgba(10,20,56,.75)"; cx.lineWidth = 4.4; cx.stroke(); cx.strokeStyle = col; cx.lineWidth = 2; cx.stroke();
+        cx.globalAlpha = m * .9; cx.strokeStyle = "rgba(10,20,56,.5)"; cx.lineWidth = 4; cx.stroke(); cx.strokeStyle = col; cx.lineWidth = 1.6; cx.stroke(); cx.globalAlpha = 1;
       });
     }
   }
@@ -120,7 +120,7 @@
     layer.append(el);
     const cv = el.querySelector("canvas"), dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = cv.height = SIZE * dpr;
-    return { el, kind, cx: cv.getContext("2d"), dpr, btn: el.querySelector("button"), o: 0, p: 0, spin: kind * .4, pick: 0, open: false, since: 0 };
+    return { el, kind, cx: cv.getContext("2d"), dpr, btn: el.querySelector("button"), math: el.querySelector(".lotus-math"), o: 0, p: 0, spin: kind * .4, pick: 0, open: false, since: 0 };
   });
   document.body.append(layer);
 
@@ -132,13 +132,16 @@
       let x, y, s = 1;
       if (wide) { x = [side * .36, side * .72, w - side * .7, w - side * .3][i]; y = hz + [165, 352, 215, 384][i]; s = clamp(side / 380, .72, 1.12); }
       else { x = w / 2 + (i - 1.5) * Math.min(w * .235, 170); y = row; s = w < 640 ? .54 : .7; }
-      if (f.open) {   // lift it clear of the edges, and off the bottom of the window
-        const S = w < 380 ? .92 : 1;
-        x = wide ? clamp(x, 185, w - 185) : w / 2; y = clamp(y, scrollY + 215, Math.max(scrollY + 215, scrollY + innerHeight - 215)); s = S;
-      }
+      if (f.open) { s *= wide ? 1.16 : 1.45; if (!wide) x = clamp(x, 120 * s, w - 120 * s); }   // it grows a little where it floats
       f.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
       f.el.classList.add("in");
+      // keep the math on the screen: slide it in from whichever edge is close
+      const mw = f.math.offsetWidth * s, gap = 12;
+      f.math.style.setProperty("--dx", (clamp(x, mw / 2 + gap, w - mw / 2 - gap) - x) / s + "px");
     });
+    layer.classList.toggle("any", F.some(f => f.open));
+    layer.classList.toggle("row", !(document.documentElement.clientWidth >= 1100));
+    document.body.classList.toggle("lotus-open", F.some(f => f.open));
   }
   const now = () => performance.now() / 1000;
   function toggle(f, on = !f.open) {
@@ -164,10 +167,10 @@
     for (const f of F) {
       if (!f.open && f.p <= 0) continue;
       if (f.open && f.kind === 2 && t - f.since > 3) f.p = 1 - .62 * (.5 - .5 * Math.cos((t - f.since - 3) * .9));   // keeps closing and opening
-      else f.p = clamp(f.p + (f.open ? dt / 1.7 : -dt / 1.1), 0, 1);
+      else f.p = clamp(f.p + (f.open ? dt / 2.8 : -dt / 2.2), 0, 1);
       f.o = logistic(f.p);
-      if (f.open && f.kind) f.spin += dt * .22;
-      draw(f, t); busy = busy || (f.open ? f.kind > 0 || t - f.since < 4.5 : f.p > 0);   // the curve holds still once it is traced
+      if (f.open && f.kind) f.spin += dt * .08 * f.o;
+      draw(f, t); busy = busy || (f.open ? f.kind > 0 || t - f.since < 6 : f.p > 0);   // the curve holds still once it is traced
     }
     if (busy) raf = requestAnimationFrame(tick);
   }
