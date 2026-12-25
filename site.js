@@ -848,7 +848,7 @@
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
       if (sc.offsetWidth <= 640) return placeCompact(k, ox, oy);
-      const taken = [], blocks = [...document.querySelectorAll("header a, header button, .home h1 .sig, .home .sub, .home .kicker span, .home .hero-links > *, .home .photo.cutout, .fib .fl, #featured")].map(q => {
+      const taken = [], blocks = [...document.querySelectorAll("header a, header button, .home h1 .sig, .home .sub, .home .kicker span, .home .hero-links > *, .home .photo.cutout, .lotus-btn, .work-head > *, #featured")].map(q => {
         const g = document.createRange(); g.selectNodeContents(q);
         return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
       });

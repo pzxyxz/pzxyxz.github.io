@@ -1,5 +1,5 @@
-// More physics on the homepage lake: a speedboat that crosses now and then, a live 1D wave, and Fibonacci
-// numbers on the water lilies. Loaded after site.js, which builds the scene and the notes.
+// More physics on the homepage lake: a speedboat that crosses now and then and a live 1D wave.
+// Loaded after site.js, which builds the scene and the notes.
 // Tests: ?boat sends the speedboat out at once.
 (() => {
   const sc = document.querySelector(".scene"), nl = document.querySelector(".notes");
@@ -33,43 +33,9 @@
     drawString(t);
   }
 
-  /* ---------- Fibonacci on the lilies ----------
-     Numbers climb the right-hand flowers from the far shore to the near one. Over the big flower, gold dots are
-     placed the way a flower head packs its seeds: dot n at angle n x 137.5 degrees and radius c√n. */
-  const seeds = (cx, cy, c, n, sq) => Array.from({ length: n }, (_, i) => {
-    const a = (i + 1) * 137.508 * Math.PI / 180, r = c * Math.sqrt(i + 1);
-    return `<circle class="seed" data-n="${i}" cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a) * sq).toFixed(1)}" r="${(1.1 + .5 * i / n).toFixed(2)}"/>`;
-  }).join("");
-  const FN = `F<tspan dy="4" font-size="12">n</tspan><tspan dy="-4"> = F</tspan><tspan dy="4" font-size="12">n−1</tspan><tspan dy="-4"> + F</tspan><tspan dy="4" font-size="12">n−2</tspan>`;
-  const right = document.querySelector(".pond .cluster.r");
-  if (right) {
-    const at = [[376, 32], [302, 84], [303, 137], [229, 134], [280, 196], [190, 262], [265, 368]], F = [1, 1, 2, 3, 5, 8, 13];   // flower centres in cluster px
-    const path = at.map(([x, y], i) => (i ? `Q${(at[i - 1][0] + x) / 2 + (i % 2 ? 14 : -14)} ${(at[i - 1][1] + y) / 2} ` : "M") + `${x} ${y}`).join("");
-    right.insertAdjacentHTML("beforeend", `<svg class="fib" width="480" height="620" viewBox="0 0 480 620" aria-hidden="true">
-      <path class="thread" d="${path}"/>${at.map(([x, y], i) => `<text class="num" x="${x}" y="${y - 13 - i * 1.6}">${F[i]}</text>`).join("")}
-      <g class="fl"><text class="eq" x="62" y="66">${FN}</text><text class="cap" x="62" y="82">add the last two</text></g>
-      <g class="disc">${seeds(414, 142, 7.6, 89, .62)}</g></svg>`);
-  }
-  // phones cut the flower clusters off, so one lily floats between the buttons and the selected work
-  const pond = document.querySelector(".pond"), links = document.querySelector(".hero-links");
-  let small = null;
-  function phoneLily() {
-    if (!phone() || !pond || !links) { if (small) small.style.display = "none"; return; }
-    if (!small) {
-      small = document.createElement("div"); small.className = "fib-phone";
-      small.innerHTML = `<img src="assets/img/lily.webp?v=6" alt=""><svg class="fib" width="354" height="58" aria-hidden="true">${seeds(31, 29, 3.5, 55, .62)}
-        <text class="eq" x="70" y="29">1, 1, 2, 3, 5, 8, 13 …</text><text class="cap" x="70" y="43">add the last two</text>
-        <text class="eq" x="222" y="19">∂²y/∂t² = c² ∂²y/∂x²</text><g transform="translate(222 22) scale(.57)"><path class="string" d=""/></g></svg>`;
-      pond.append(small);
-    }
-    small.style.display = "";
-    small.style.top = links.getBoundingClientRect().bottom - pond.getBoundingClientRect().top - 2 + "px";
-  }
-  setTimeout(phoneLily, 1000); addEventListener("resize", phoneLily);
-  const heads = () => document.querySelectorAll(".fib .seed");
-  function seedGlow(t) {   // the dots light up in the order they grow
-    heads().forEach(s => { const n = +s.dataset.n, k = (t * 14) % 130; s.style.opacity = (n < k ? .95 - .45 * clamp((k - n) / 40, 0, 1) : .5).toFixed(2); });
-  }
+  // phones have no room for the note on the lake, so the wave gets its own small row under the buttons
+  const links = document.querySelector(".hero-links");
+  if (links) links.insertAdjacentHTML("afterend", `<svg class="wave-row" width="180" height="50" viewBox="0 0 180 50" aria-hidden="true"><text x="90" y="17">∂²y/∂t² = c² ∂²y/∂x²</text><g transform="translate(10 20) scale(.7)"><path class="string" d=""/></g></svg>`);
 
   /* ---------- the speedboat ----------
      m dv/dt = T - k v²: thrust from the propeller against water drag, so it surges, then levels off at the speed
@@ -201,13 +167,13 @@
     if (B) sail(t, dt);
     if (geo && (B || foam.length || drops.length)) water(t, dt);
     if (rock.length) moored(t);
-    if (now - drawn > 32 && !away && !document.body.classList.contains("phys-off")) { drawn = now; wave(t); seedGlow(t); }
+    if (now - drawn > 32 && !away && !document.body.classList.contains("phys-off")) { drawn = now; wave(t); }
   }
   function start() {
     cancelAnimationFrame(raf);
     if (calm()) {   // still: the wave holds mid-flight and the boat stays home
       if (B) dock(t); if (geo) cx.clearRect(0, 0, cv.width, cv.height); foam = []; drops = [];
-      plucks = [{ x: 100, t: 0, a: 1 }]; drawString(.6); heads().forEach(s => s.style.opacity = .8); return;
+      plucks = [{ x: 100, t: 0, a: 1 }]; drawString(.6); return;
     }
     last = performance.now(); raf = requestAnimationFrame(tick);
   }
