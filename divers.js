@@ -78,9 +78,9 @@
     // A comes in from the left and dives right off the h of "preisha";
     // B comes in from the right and dives left off the h of "mishra"; they meet in the gap
     const eA = hpA.x1 - E * 0.06, eB = hpB.x0 + E * 0.1;
-    const A = { dir: 1, hp: hpA, from: plats[0].x0 + E * 0.1, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
-    const B = { dir: -1, hp: hpB, from: last.x1 - E * 0.1, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
-    A.head = A.splash + E * .08; B.head = B.splash - E * .08;
+    const A = { dir: 1, hp: hpA, from: plats[0].x0 + E * 0.1, to: eA, splash: gap - E * 0.08, meet: gap - E * 0.3 };
+    const B = { dir: -1, hp: hpB, from: last.x1 - E * 0.1, to: eB, splash: gap + E * 0.08, meet: gap + E * 0.3 };
+    A.head = A.splash - E * .28; B.head = B.splash + E * .28;   // they come up side by side in the gap, not on top of each other
     // a little race: both swim off to the left, side by side, then stop and turn to play face to face
     A.meet = A.head - E * 1.15; B.meet = A.meet + h * 1.02;
     spans.forEach((el, n) => { if (n === hA || n === hB) { el.style.display = "inline-block"; el.style.transformOrigin = `50% ${base - el.offsetTop}px`; } });
