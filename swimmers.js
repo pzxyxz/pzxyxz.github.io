@@ -273,12 +273,12 @@
       if (q34) { const gx = c.x + d * r * .72; s += (blink || look === "content") ? L([{ x: gx - k, y: fy }, { x: gx, y: fy + k * .8 }, { x: gx + k * .7, y: fy }], k * .8, ink) : (look === "giggle" || look === "wink") ? L([{ x: gx - k, y: fy + k * .3 }, { x: gx, y: fy - k * .6 }, { x: gx + k * .7, y: fy + k * .3 }], k * .8, ink) : E({ x: gx, y: fy }, k * .8, k * 1.15, ink); }
       if (blink || look === "content") s += L([{ x: fx - k * 1.3, y: fy }, { x: fx, y: fy + k }, { x: fx + k * 1.3, y: fy }], k * .9, ink);
       else if (look === "giggle" || look === "wink") s += L([{ x: fx - k * 1.3, y: fy + k * .4 }, { x: fx, y: fy - k * .7 }, { x: fx + k * 1.3, y: fy + k * .4 }], k * .9, ink);
-      else s += C({ x: fx + d * k * .2, y: fy }, k * 1.2, ink) + C({ x: fx + d * k * .6, y: fy - k * .4 }, k * .42, "#fff");
-      if (look === "ooh" || look === "grin") s += L([{ x: fx - k * 1.2, y: fy - k * 2.4 }, { x: fx + d * k * .1, y: fy - k * 2.9 }, { x: fx + k * 1.2, y: fy - k * 2.5 }], k * .6, ink);
+      else s += C({ x: fx, y: fy }, k * 1.2, ink) + C({ x: fx + d * k * .4, y: fy - k * .4 }, k * .42, "#fff");
+      if (look === "ooh" || look === "grin") { const by = G.glasses ? k * 1.3 : 0; s += L([{ x: fx - k * 1.2, y: fy - k * 2.4 - by }, { x: fx + d * k * .1, y: fy - k * 2.9 - by }, { x: fx + k * 1.2, y: fy - k * 2.5 - by }], k * .6, ink); }
       s += E({ x: c.x + d * r * (q34 ? .02 : .3), y: fy + k * 2.4 }, k * 1.6, k * (look === "giggle" ? 1.2 : .95), PINK) + (q34 ? E({ x: c.x + d * r * .84, y: fy + k * 2.2 }, k * .8, k * .8, PINK) : "");
       const mx = c.x + d * r * (q34 ? .5 : .7), my2 = c.y + r * .55;
       if (G.glasses) { const gr = k * 2.3, gx2 = c.x + d * r * .74, rim = `fill="none" stroke="${ink}" stroke-width="${f(k * .4)}"`;
-        s += `<circle ${rim} cx="${f(fx)}" cy="${f(fy)}" r="${f(gr)}"/><ellipse ${rim} cx="${f(gx2)}" cy="${f(fy)}" rx="${f(gr * .5)}" ry="${f(gr)}"/><path ${rim} d="M${f(fx + d * gr)},${f(fy - k * .3)} L${f(gx2 - d * gr * .5)},${f(fy - k * .3)} M${f(fx - d * gr)},${f(fy - k * .2)} L${f(c.x - d * r * .2)},${f(fy - k * .8)}"/>`; }
+        s += `<circle ${rim} cx="${f(fx)}" cy="${f(fy)}" r="${f(gr)}"/><ellipse ${rim} cx="${f(gx2)}" cy="${f(fy)}" rx="${f(gr * .5)}" ry="${f(gr)}"/><path ${rim} d="M${f(fx + d * gr)},${f(fy - k * .3)} L${f(gx2 - d * gr * .5)},${f(fy - k * .3)}"/>`; }
       if (look === "grin" || look === "giggle") s += `<path d="M${f(mx - d * k * 1.4)},${f(my2 - k * .3)} Q${f(mx)},${f(my2 + k * 2.2)} ${f(mx + d * k * 1.1)},${f(my2 - k * .7)}Z" fill="${ink}"/>`;
       else if (look === "ooh") s += E({ x: mx + d * k * .3, y: my2 + k * .3 }, k * .7, k * .95, ink);
       else if (look === "tongue") s += L([{ x: mx - d * k * 1.3, y: my2 - k * .2 }, { x: mx, y: my2 + k * .6 }, { x: mx + d * k * 1, y: my2 - k * .4 }], k * .7, ink) + E({ x: mx + d * k * .9, y: my2 + k * .5 }, k * .6, k * .45, "#e8607a");
