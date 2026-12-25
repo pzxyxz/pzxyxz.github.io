@@ -14,30 +14,38 @@
      One petal is S(u, v) = L(u) + a sin(πu) (v b + c v² n): L is the bent midrib, a sin(πu) the half-width, which
      pinches to a point at both ends, and c v² curls the edges in. Opening only changes the angle and bend of L. */
   const RINGS = [   // petals, length, half-width, turn, [angle from upright, bend] closed, then open (degrees)
-    { n: 8, len: 1.02, a: .31, turn: 0, shut: [46, -62], wide: [84, -34], c: .34 },
-    { n: 8, len: .94, a: .30, turn: .5, shut: [30, -44], wide: [62, -36], c: .4 },
-    { n: 6, len: .72, a: .25, turn: .2, shut: [16, -26], wide: [38, -30], c: .46 },
+    { n: 8, len: 1.0, a: .34, turn: 0, shut: [64, -46], wide: [92, -30], c: .3 },
+    { n: 8, len: .92, a: .32, turn: .5, shut: [42, -44], wide: [68, -36], c: .36 },
+    { n: 6, len: .7, a: .27, turn: .2, shut: [20, -30], wide: [40, -32], c: .42 },
   ];
   const NU = 12, NV = 8;
   const petal = (R, al, o) => {
     const ph = lerp(R.shut[0], R.wide[0], o) * RAD, k = lerp(R.shut[1], R.wide[1], o) * RAD / R.len, ca = Math.cos(al), sa = Math.sin(al);
     return (u, v) => {
-      const s = u * R.len, q = ph + k * s, w = R.a * Math.sin(Math.PI * u);
+      const s = u * R.len, q = ph + k * s, w = R.a * Math.sin(Math.PI * u) ** .7 * (1 - .25 * u);   // fuller, rounder petals that still come to a soft point
       const rho = .07 + (Math.cos(ph) - Math.cos(q)) / k - Math.cos(q) * R.c * v * v * w, z = (Math.sin(q) - Math.sin(ph)) / k + Math.sin(q) * R.c * v * v * w, b = v * w;
       return [rho * ca - b * sa, rho * sa + b * ca, z];
     };
   };
-  // the pinks of the painted lilies, dark at the base to pale at the tip
-  const PINK = [[150, 52, 128], [196, 78, 150], [226, 116, 174], [240, 158, 200], [250, 200, 222], [255, 226, 238]];
-  const paint = (p, i, j) => {
-    const a = i >> 1, b = (j + (hash(p, a, 3) > .5 ? 1 : 0)) >> 1, x = clamp(i / NU * 4.4 + hash(p, a, b) * 1.9 - .5 + (j < NV / 2 ? .25 : -.25), 0, 4.99), n = x | 0;
-    return PINK[n].map((c, q) => lerp(c, PINK[n + 1][q], x - n));
+  // palette-knife lotus, after the paintings: pale petals that blush pink toward the edges and tips, a deeper rose at
+  // the base, lavender where they turn from the light (the blue water and sky in them), and cream where it catches
+  const BASE = [214, 104, 160], BODY = [251, 222, 234], TIP = [255, 242, 246], EDGE = [231, 86, 146], SHADE = [150, 140, 214], CREAM = [255, 247, 230];
+  const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+  const LIGHT = (() => { const v = [.45, -.55, .7], n = Math.hypot(...v); return v.map(x => x / n); })();
+  const shade = (u, v, light, ring, p, a, b) => {
+    // one colour per knife dab (2 x 2 patches), so the petal reads as a few thick strokes rather than a smooth gradient
+    const j = hash(p, a >> 3, b) - .5, uu = u + j * .06;
+    let c = uu < .45 ? mix(BASE, BODY, clamp(uu / .45, 0, 1) ** .8) : mix(BODY, TIP, (uu - .45) / .55);
+    c = mix(c, EDGE, clamp(Math.abs(v) ** 2.4 * .7 + Math.max(0, uu - .78) * 2.2 - ring * .12, 0, .82));
+    c = mix(c, SHADE, clamp((.5 - light) * .6, 0, .38));
+    c = mix(c, CREAM, clamp((light - .72) * 1.6, 0, .4));
+    return c.map(x => x + j * 12);
   };
 
   function draw(f, t) {
     const { cx, dpr } = f, o = f.o, m = clamp((o - .2) / .7, 0, 1) ** 1.5, top = f.kind === 0 ? o : 0;
-    const e = lerp(24, lerp(40, 87, top), o) * RAD, ce = Math.cos(e), se = Math.sin(e), sc = lerp(70, f.kind === 0 ? 84 : 116, o), spin = f.spin;
-    const cy = lerp(CY, f.kind === 0 ? 172 : 196, o);
+    const e = lerp(20, lerp(30, 87, top), o) * RAD, ce = Math.cos(e), se = Math.sin(e), sc = lerp(64, f.kind === 0 ? 84 : 112, o), spin = f.spin;
+    const cy = lerp(CY + 18, f.kind === 0 ? 172 : 206, o);
     const P = ([x, y, z]) => [CX + x * sc, cy + (y * se - z * ce) * sc, y * ce + z * se];
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, SIZE, SIZE); cx.lineJoin = cx.lineCap = "round";
     const items = [];
@@ -45,11 +53,15 @@
     RINGS.forEach((R, r) => {
       for (let i = 0; i < R.n; i++, id++) {
         const pid = id, S = petal(R, (i + R.turn) / R.n * TAU + spin, clamp(o * 1.15 - r * .07, 0, 1)), g = [];
-        for (let a = 0; a <= NU; a++) { g.push([]); for (let b = 0; b <= NV; b++) g[a].push(P(S(a / NU, b / NV * 2 - 1))); }
+        const W = [];
+        for (let a = 0; a <= NU; a++) { g.push([]); W.push([]); for (let b = 0; b <= NV; b++) { const s = S(a / NU, b / NV * 2 - 1); W[a].push(s); g[a].push(P(s)); } }
         const gold = f.kind === 1 && r === 0 && i === f.pick;
         for (let a = 0; a < NU; a++) for (let b = 0; b < NV; b++) {
           const q = [g[a][b], g[a + 1][b], g[a + 1][b + 1], g[a][b + 1]];
-          items.push({ d: (q[0][2] + q[2][2]) / 2, q, pid, a, b, gold });
+          const p0 = W[a][b], p1 = W[a + 1][b], p3 = W[a][b + 1], ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
+          const light = Math.abs(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / nl;
+          items.push({ d: (q[0][2] + q[2][2]) / 2, q, pid, a, b, gold, c: shade((a + .5) / NU, (b + .5) / NV * 2 - 1, light, r, pid, a, b) });
         }
         // water rolling off: a bead runs down the midrib and drops off the tip
         if (f.kind === 3 && m > .5 && r < 2 && i % 2 === r) {
@@ -66,21 +78,28 @@
       items.push({ d: b[2], st: [a, b] });
     }
     items.sort((x, y) => x.d - y.d);
-    const ink = `rgba(70,30,80,${(.4 * m).toFixed(2)})`;
+    const ink = `rgba(110,40,90,${(.26 * m).toFixed(2)})`   // once open, the mesh under the paint shows faintly;
     for (const it of items) {
       cx.beginPath();
       if (it.q) {
-        const [A, B, C, D] = it.q, c = paint(it.pid, it.a, it.b), lit = 236 + 14 * it.a / NU - 20 * Math.abs(it.b / (NV - 1) * 2 - 1), w = [lit, lit - 6, lit - 2];
+        const [A, B, C, D] = it.q, c = it.gold ? mix(it.c, [255, 214, 120], m * .75) : it.c, rgb = v => `rgb(${v.map(x => clamp(x, 0, 255) | 0)})`;
         cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.lineTo(D[0], D[1]); cx.closePath();
-        const col = it.gold ? [255, 222, 140] : w, fill = `rgb(${c.map((v, i) => lerp(v, col[i], m * (it.gold ? .8 : .42)) | 0)})`   // the paint stays; it only pales;
-        cx.fillStyle = cx.strokeStyle = fill; cx.lineWidth = .8; cx.fill(); cx.stroke();   // same-colour edge hides the seams until the mesh covers them
-        if (m > .02) { cx.strokeStyle = ink; cx.lineWidth = .45; cx.stroke(); }
+        cx.fillStyle = cx.strokeStyle = rgb(c); cx.lineWidth = .9; cx.fill(); cx.stroke();   // same-colour edge hides the seams
+        // a ridge of thick paint dragged along the petal on some dabs, lighter on top
+        if (hash(it.pid, it.a >> 2, it.b) > .78) {
+          const h = hash(it.b, it.pid, it.a), k = .25 + .5 * h;
+          cx.beginPath(); cx.moveTo(lerp(A[0], D[0], k), lerp(A[1], D[1], k)); cx.lineTo(lerp(B[0], C[0], k), lerp(B[1], C[1], k));
+          cx.globalAlpha = .55; cx.strokeStyle = rgb(mix(c, h > .5 ? CREAM : EDGE, .35)); cx.lineWidth = 2.6; cx.lineCap = "round"; cx.stroke(); cx.globalAlpha = 1;
+        }
+        // the outermost edge of each petal gets a rose line, as a knife leaves at the end of a stroke
+        if (it.b === 0 || it.b === NV - 1) { cx.beginPath(); const [P1, P2] = it.b === 0 ? [A, B] : [D, C]; cx.moveTo(P1[0], P1[1]); cx.lineTo(P2[0], P2[1]); cx.strokeStyle = "rgba(214,80,140,.28)"; cx.lineWidth = 1.4; cx.stroke(); }
+        if (m > .02) { cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.lineTo(D[0], D[1]); cx.closePath(); cx.strokeStyle = ink; cx.lineWidth = .4; cx.stroke(); }
       } else if (it.st) {
         cx.moveTo(it.st[0][0], it.st[0][1]); cx.lineTo(it.st[1][0], it.st[1][1]);
         if (m > .02) { cx.strokeStyle = ink; cx.lineWidth = 3.6; cx.stroke(); }
-        cx.strokeStyle = "#f3c44f"; cx.lineWidth = 2.4; cx.stroke();
+        cx.strokeStyle = "#f6c43c"; cx.lineWidth = 2.6; cx.stroke();
       } else if (it.pod) {
-        cx.ellipse(it.pod[0], it.pod[1], .15 * sc, .15 * sc * Math.max(.3, se), 0, 0, TAU); cx.fillStyle = "#e9b43c"; cx.fill();
+        cx.ellipse(it.pod[0], it.pod[1], .15 * sc, .15 * sc * Math.max(.3, se), 0, 0, TAU); cx.fillStyle = "#f2c24a"; cx.fill(); cx.strokeStyle = "rgba(200,120,40,.6)"; cx.lineWidth = 1; cx.stroke();
         if (m > .02) { cx.strokeStyle = ink; cx.lineWidth = .8; cx.stroke(); }
       } else if (it.drop) {
         const [x, y] = it.drop; cx.globalAlpha = it.o;
@@ -88,6 +107,17 @@
         cx.beginPath(); cx.arc(x - 1.6, y - 1.8, 1.5, 0, TAU); cx.fillStyle = "#fff"; cx.fill(); cx.globalAlpha = 1;
       }
     }
+    // its reflection, broken into the same horizontal strokes as the water
+    if (!f.refl) { f.refl = document.createElement("canvas"); f.refl.width = f.refl.height = SIZE * dpr; }
+    const rc = f.refl.getContext("2d"); rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, SIZE * dpr, SIZE * dpr); rc.drawImage(cx.canvas, 0, 0);
+    const base = cy + 12, H = 46;
+    cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalCompositeOperation = "destination-over";
+    for (let y = 0; y < H; y += 3) {
+      const sy = base - y - 3, wob = Math.sin(y * .55 + t * 1.4) * (1 + y * .05);
+      cx.globalAlpha = .34 * (1 - y / H);
+      cx.drawImage(f.refl, 0, sy * dpr, SIZE * dpr, 3 * dpr, wob, base + y + 4, SIZE, 3);
+    }
+    cx.restore();
     // the polar curve, traced once round for k = 1, 2, 3
     if (f.kind === 0 && m > 0) {
       const upto = f.still ? 1 : clamp((t - f.since - 1.6) / 3.8, 0, 1);

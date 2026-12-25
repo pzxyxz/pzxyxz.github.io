@@ -588,7 +588,7 @@ a:hover { text-decoration-color: var(--label); }
 html:has(body.cover) { background: #1c5096; }
 /* the painted water sits on its own fixed layer (iOS ignores background-attachment: fixed) */
 .water-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp?v=2") center / cover no-repeat; }
+  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp?v=3") center / cover no-repeat; }
 .contrast .water-bg { display: none; }
 body.cover { position: relative; background: transparent; }
 body.cover::before { opacity: .45; mix-blend-mode: soft-light;
@@ -838,7 +838,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .scene .clouds { background-image: url("assets/img/scene/clouds.webp"); animation: clouds 90s ease-in-out infinite alternate; }
 .scene .far { background-image: url("assets/img/scene/far.webp"); }
 .scene .near { background-image: url("assets/img/scene/near.webp"); }
-.scene .lake { background-image: url("assets/img/scene/lake.webp?v=2"); }
+.scene .lake { background-image: url("assets/img/scene/lake.webp?v=3"); }
 .scene .shore { background-image: url("assets/img/scene/shore.webp?v=2"); }
 .scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
 /* a soft shade behind the nav so it reads against the sky */
