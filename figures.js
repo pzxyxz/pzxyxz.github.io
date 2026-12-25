@@ -151,7 +151,7 @@
      finished title straight away. ?fig-t=3 freezes one moment for checking. */
   function decorate() {
     const t = document.querySelector(".page-title");
-    if (!t) return;
+    if (!t || t.classList.contains("has-chars")) return;   // chars.js draws this one
     const word = t.textContent.trim();
     const kind = { ilearn: "read", projects: "build", art: "paint" }[word.toLowerCase()];
     if (!kind) return;
@@ -179,27 +179,35 @@
       SL = cs.fontStyle === "normal" ? 0 : Math.tan(13 * Math.PI / 180);
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${E}px ${cs.fontFamily}`;
       const asc = c => ctx.measureText(c).actualBoundingBoxAscent;
-      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * .78, ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
+      g = { E, base: mark.offsetTop, xh: asc("x"), h: E * (window.CharPaint ? .8 : .78), ink: { x: ink.offsetLeft, w: ink.offsetWidth }, preW: pre.offsetWidth, tAsc: asc("t"), wordW: pre.offsetWidth + ink.offsetWidth + post.offsetWidth, wordEnd: post.offsetLeft + post.offsetWidth };
     }
     const J = joints, M = mix;
     const walk = ph => { const s = Math.sin(ph), c = Math.cos(ph); return { l1: [24 * s, 6 + 34 * Math.max(0, c) ** 1.4], l2: [-24 * s, 6 + 34 * Math.max(0, -c) ** 1.4], a1: [-18 * s, 18], a2: [18 * s, 18], lean: 4 }; };
     const STAND = { l1: [3, 3], l2: [-3, 3], a1: [6, 10], a2: [-5, 8] };
     const HOP = { l1: [45, 80], l2: [20, 70], a1: [-20, 30], a2: [-30, 30], lean: 6 };
     const KO = { knock: true };
+    // preisha's coloured girl (chars.js) when it's loaded, the old line figure otherwise
+    let NOW = 0;
+    const R = (j, o) => window.CharPaint ? window.CharPaint(j, o, kind, NOW) : render(j, o);
 
     /* ----- iLearn: reading on the foot of the L ----- */
     function read(time) {
       const { E, base, xh } = g, h = g.h * 1.05;
       // sits on the end of the word (the n), feet hanging past it, so no letter is covered
-      const x = g.wordEnd - E * .1 + SL * xh, y = base - xh;
+      const x = g.wordEnd - E * .24 + SL * xh, y = base - xh * .95;
       const s1 = 20 * Math.sin(time * 2.4), s2 = 20 * Math.sin(time * 2.4 + 2.1);
       const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
       const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };
       const j0 = J(p);
-      p.a1 = { to: { x: j0.hip.x + h * .2, y: j0.hip.y - h * .16 + glance * h * .03 } };
-      p.a2 = { to: { x: j0.hip.x + h * .14, y: j0.hip.y - h * .11 + glance * h * .03 } };
-      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page
-      return render(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn });
+      // an open book held up in front of her; every 2.8s her near hand lifts the right page and turns it over
+      const PER = 2.8, ph = time % PER, flip = ph > PER - .9 ? (ph - (PER - .9)) / .9 : 0, ease = flip * flip * (3 - 2 * flip);
+      const bc = { x: j0.hip.x + h * .2, y: j0.hip.y - h * .04 + glance * h * .02 };                // spine bottom of the book
+      const bw = h * .15, bh = h * .19, turnX = bc.x + bw * .8 * Math.cos(Math.PI * ease), lift = Math.sin(Math.PI * ease) * h * .05;
+      p.nod = lerp(22, -4, glance) + Math.sin(Math.PI * ease) * 4;
+      p.a1 = { to: flip ? { x: turnX, y: bc.y - bh * .55 - lift } : { x: bc.x + bw * .85, y: bc.y - bh * .25 } };
+      p.a2 = { to: { x: bc.x - bw * .85, y: bc.y - bh * .2 } };
+      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page (side-view book)
+      return R(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn, flip: ease, bookAt: bc, bookW: bw, bookH: bh });
     }
 
     /* ----- projects: building the t ----- */
@@ -274,7 +282,7 @@
         if (bu > 0) { const y = base - xh, cx = sx + SL * xh, bw = T.w * .42 * bu; tw += `<path class="beam" stroke-width="${f(E * .055)}" d="M${P(cx - bw * .9, y)} L${P(cx + bw * 1.1, y)}"/>`; }
         tw = `<g opacity="${f(1 - gl)}">${tw}</g>`;
       }
-      return tw + render(j, o);
+      return tw + R(j, o);
     }
 
     /* ----- art: painting the title in ----- */
@@ -348,7 +356,7 @@
         }
       }
       j = st.j; o.brush = st.b;
-      return (o.easel || "") + render(j, o);
+      return (o.easel || "") + R(j, o);
     }
 
     /* ----- clock ----- */
@@ -359,7 +367,7 @@
     let raf = 0, t0 = 0, running = false, last = 0;
     const hidden = () => document.documentElement.classList.contains("no-figs");   // "Little figures: off" in the Aa panel
     const show = time => {
-      last = time;
+      last = time; NOW = time;
       if (hidden()) { svg.innerHTML = ""; ink.style.opacity = ""; ink.style.webkitMaskImage = ink.style.maskImage = "none"; return; }
       svg.innerHTML = `<defs>${KO}</defs>` + draw(time);
     };

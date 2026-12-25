@@ -35,7 +35,8 @@
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "cave dive");
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = `<defs>${Swim.DEFS}<clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
+  svg.classList.add("dive-flat");
+  svg.innerHTML = `<defs>${Swim.DEFS}<style>.dive-flat path:not([fill="none"]):not(.stickw *),.dive-flat ellipse:not([fill="none"]):not(.stickw *),.dive-flat circle:not(.drop):not([fill="none"]):not(.stickw *){stroke:none}</style><clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
   sig.append(svg);
   const scene = svg.querySelector(".scene");
   const waterRect = svg.querySelector("#above-water rect"), belowRect = svg.querySelector("#below-water rect");
@@ -53,16 +54,23 @@
     // the tops of the letters they can stand on (neighbours at the same height merge into one)
     const plats = [];
     spans.forEach((s, n) => {
-      const a = asc(text[n]);
+      const a = /[ij]/.test(text[n]) ? asc("u") : asc(text[n]);   // stand on the stem of an i, not its dot
       if (a < E * 0.3) return;
       const y = base - a, x0 = s.offsetLeft + slant * a + E * 0.02, x1 = s.offsetLeft + s.offsetWidth + slant * a - E * 0.02;
-      const last = plats[plats.length - 1];
-      if (last && Math.abs(last.y - y) < E * 0.03 && x0 - last.x1 < E * 0.12 && last.n2 === n - 1) { last.x1 = x1; last.n2 = n; last.y = Math.min(last.y, y); }
-      else plats.push({ x0, x1, y, n1: n, n2: n });
+      const put = (x0, x1, y) => {
+        const last = plats[plats.length - 1];
+        if (last && Math.abs(last.y - y) < E * 0.03 && x0 - last.x1 < E * 0.12 && last.n2 >= n - 1) { last.x1 = x1; last.n2 = n; last.y = Math.min(last.y, y); }
+        else plats.push({ x0, x1, y, n1: n, n2: n });
+      };
+      // h, k, b are tall only at the stem on the left (d on the right); the rest of the letter is at x-height
+      const xa = asc("u"), yx = base - xa, sx = slant * xa, w = x1 - x0, st = w * .36;
+      if (/[hkb]/.test(text[n])) { put(x0, x0 + st, y); put(x0 + st + sx - slant * a, x1 + sx - slant * a, yx); }
+      else if (text[n] === "d") { put(x0 + sx - slant * a, x1 - st + sx - slant * a, yx); put(x1 - st, x1, y); }
+      else put(x0, x1, y);
     });
     const hpA = plats.find(p => p.n1 <= hA && p.n2 >= hA), hpB = plats.find(p => p.n1 <= hB && p.n2 >= hB);
     if (!hpA || !hpB || hpA === plats[0]) return null;
-    const h = Math.max(34, E * 0.84);                     // figure height
+    const h = Math.max(26, E * 0.62);                     // figure height
     const water = base + E * 0.36;                        // the pond's surface, in the gap under the name
     const sa = spans[sp - 1], sb = spans[sp + 1];
     const gap = (sa.offsetLeft + sa.offsetWidth + sb.offsetLeft) / 2;   // the space between first and last name
@@ -70,8 +78,8 @@
     // A comes in from the left and dives right off the h of "preisha";
     // B comes in from the right and dives left off the h of "mishra"; they meet in the gap
     const eA = hpA.x1 - E * 0.06, eB = hpB.x0 + E * 0.1;
-    const A = { dir: 1, hp: hpA, from: plats[0].x0 - E * 0.3, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
-    const B = { dir: -1, hp: hpB, from: last.x1 + E * 0.3, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
+    const A = { dir: 1, hp: hpA, from: plats[0].x0 + E * 0.1, to: eA, splash: eA + E * 0.5, meet: gap - E * 0.3 };
+    const B = { dir: -1, hp: hpB, from: last.x1 - E * 0.1, to: eB, splash: eB - E * 0.5, meet: gap + E * 0.3 };
     A.head = A.splash + E * .08; B.head = B.splash - E * .08;
     // a little race: both swim off to the left, side by side, then stop and turn to play face to face
     A.meet = A.head - E * 1.15; B.meet = A.meet + h * 1.02;
@@ -81,7 +89,9 @@
   }
 
   // feet height at x: on a letter, or mid-hop between two letters
-  function ground(x) {
+  // the soles sit a touch below the ankle point the pose stands on
+  function ground(x) { const g = ground0(x); return { ...g, y: g.y + G.h * .045 }; }
+  function ground0(x) {
     const P = G.plats, pad = G.E * 0.07;
     for (let j = 0; j < P.length; j++) {
       const p = P[j], q = P[j + 1];
@@ -287,15 +297,14 @@
                        curl: -26 * wings + 6 * pike * (1 - wings), lean: -6 * wings, nod: -12 - 18 * wings,
                        a1: [lerp(178, 105, wings), 6 * wings, 0], a2: [lerp(174, -115, wings), 6 * wings, 0] };
       if (who === "pony") {
-        // cannonball: she flies off with her arms and legs flung wide, then hugs her knees, tumbling, and drops in
+        // cannonball: she leaps up and out with both arms thrown overhead, then grabs her knees and drops in, tipping back a little
         const at = { x, y, h, dir: d, anchor: "hip", seat: 0 };
         const off = J({ ...at, ...REACH, a1: [150, 30], a2: [140, 30], l1: [70, 100] });
-        const kickd = 10 * Math.sin(tt * 22);
-        const star = J({ ...at, l1: [68 + kickd, 70], l2: [-48 - kickd, 62], a1: [128 - kickd, 28], a2: [-128 + kickd, -24], curl: -14, nod: -10, t1: 1, t2: 1 });
+        const star = J({ ...at, l1: [30, 50], l2: [8, 70], a1: [172, 8], a2: [164, 8], curl: -8, nod: -6, lean: -4, t1: .6, t2: .6 });
         const TUCK = { l1: [118, 148], l2: [108, 144], lean: 8, curl: 30, nod: 6, t1: .8, t2: .8 };
         const knees = J({ ...at, ...TUCK }), tuck = J({ ...at, ...TUCK, a1: { to: mid(knees.k1, knees.f1, .45) }, a2: { to: mid(knees.k2, knees.f2, .45) } });
-        const jt = M(M(off, star, ease(clamp(tt / (B.T * .22)))), tuck, ease(clamp((fu - .5) / .2)));
-        const spin = d * (10 * Math.sin(fu * 3) - 60 * ease(clamp((fu - .45) / .55)));
+        const jt = M(M(off, star, ease(clamp(tt / (B.T * .2)))), tuck, ease(clamp((fu - .38) / .2)));
+        const spin = d * (-22 * ease(clamp((fu - .4) / .6)));
         return `<g clip-path="url(#above-water)">${draw(who, t, jt, { rot: spin, cx: x, cy: y, flying: true })}</g>`;
       }
       const j = M(J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...REACH }), J({ x, y, h, dir: d, anchor: "hip", seat: 0, ...flight }), ease(clamp(tt / (B.T * .35))));
@@ -446,7 +455,7 @@
   function ballistic(P, S) {
     const { E, h, water } = G, hp = P.hp;
     const x0 = P.to, y0 = hp.y - h * .57, xs = P.splash, ys = water + h * .2;
-    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .7 : .85), D = ys - y0;
+    const T = S.enter - S.spring, Hp = E * (P.dir < 0 ? .42 : .85), D = ys - y0;
     const a = T * T / 2, b = -Math.sqrt(2 * Hp) * T, c = -D;
     const s = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), g = s * s;
     return { x0, y0, T, g, vy: Math.sqrt(2 * g * Hp), vx: (xs - x0) / T, Hp };
@@ -515,7 +524,7 @@
       if (t > S.swim[1]) { const per = 3.4, c = Math.floor((t - S.swim[1] - ph) / per); for (let n = c - 1; n <= c; n++) s += ring(t, P.meet, S.swim[1] + ph + n * per, 3.2, .3); }
     }
     s += trace(t, G.A, T.A) + trace(t, G.B, T.B);
-    s += diver(t, T.B, G.B, "pony", T.A) + diver(t, T.A, G.A, "wave", T.B) + playDrops(t);
+    s += `<g opacity="${f(Math.min(1, Math.max(0, t / .45)))}">${diver(t, T.B, G.B, "pony", T.A) + diver(t, T.A, G.A, "wave", T.B)}</g>` + playDrops(t);   // they fade in standing on the first and last letters
     s += splash(t, G.A.splash, T.A.enter - .04, .85, .5) + splash(t, G.B.splash, T.B.enter - .08, 1.5, 1.35);
     scene.innerHTML = s;
   }
