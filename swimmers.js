@@ -267,6 +267,20 @@
     if (fc.mouth === "laugh" || fc.eyes === "happy") look = "giggle"; else if (fc.mouth === "gasp" || fc.mouth === "o") look = "ooh";
     if (o.reading && o.flipping) look = "ooh";
     const blink = ((tm + seed * 1.7) % 3.3) < .12 || fc.eyes === "blink" || fc.eyes === "shut";
+    if (o.profile) {                                                                                   // side view: one eye near the front, a little nose, the mouth at the front edge
+      const fx = c.x + d * r * .5, fy = c.y + r * .02 + (gaze[1] || 0) * -r * .04, k = e;
+      s += C({ x: c.x + d * r * .93, y: c.y + r * .14 }, r * .16, CREAM);                             // nose
+      if (blink || look === "content") s += L([{ x: fx - k * 1.3, y: fy }, { x: fx, y: fy + k }, { x: fx + k * 1.3, y: fy }], k * .9, ink);
+      else if (look === "giggle" || look === "wink") s += L([{ x: fx - k * 1.3, y: fy + k * .4 }, { x: fx, y: fy - k * .7 }, { x: fx + k * 1.3, y: fy + k * .4 }], k * .9, ink);
+      else s += C({ x: fx + d * k * .2, y: fy }, k * 1.2, ink) + C({ x: fx + d * k * .6, y: fy - k * .4 }, k * .42, "#fff");
+      if (look === "ooh" || look === "grin") s += L([{ x: fx - k * 1.2, y: fy - k * 2.4 }, { x: fx + d * k * .1, y: fy - k * 2.9 }, { x: fx + k * 1.2, y: fy - k * 2.5 }], k * .6, ink);
+      s += E({ x: c.x + d * r * .3, y: fy + k * 2.6 }, k * 1.6, k * (look === "giggle" ? 1.2 : .95), PINK);
+      const mx = c.x + d * r * .68, my2 = c.y + r * .42;
+      if (look === "grin" || look === "giggle") s += `<path d="M${f(mx - d * k * 1.4)},${f(my2 - k * .3)} Q${f(mx)},${f(my2 + k * 2.2)} ${f(mx + d * k * 1.1)},${f(my2 - k * .7)}Z" fill="${ink}"/>`;
+      else if (look === "ooh") s += E({ x: mx + d * k * .3, y: my2 + k * .3 }, k * .7, k * .95, ink);
+      else if (look === "tongue") s += L([{ x: mx - d * k * 1.3, y: my2 - k * .2 }, { x: mx, y: my2 + k * .6 }, { x: mx + d * k * 1, y: my2 - k * .4 }], k * .7, ink) + E({ x: mx + d * k * .9, y: my2 + k * .5 }, k * .6, k * .45, "#e8607a");
+      else s += L([{ x: mx - d * k * 1.3, y: my2 - k * .2 }, { x: mx, y: my2 + k * .7 }, { x: mx + d * k * 1.1, y: my2 - k * .4 }], k * .7, ink);
+    } else {
     const DOT = x => C({ x, y: ey }, e * 1.15, ink) + C({ x: x + e * .4, y: ey - e * .4 }, e * .4, "#fff");
     const ARC = x => L([{ x: x - e * 1.4, y: ey + e * .4 }, { x, y: ey - e * .7 }, { x: x + e * 1.4, y: ey + e * .4 }], e * .9, ink);   // happy closed eye ^
     const DOWN = x => L([{ x: x - e * 1.4, y: ey }, { x, y: ey + e * 1.1 }, { x: x + e * 1.4, y: ey }], e * .9, ink);                 // content closed eye
@@ -284,6 +298,7 @@
     else if (look === "tongue") s += L([{ x: cx - e * 1.6, y: my - e * .3 }, { x: cx, y: my + e * .7 }, { x: cx + e * 1.6, y: my - e * .3 }], e * .7, ink) + `<path d="M${f(cx + d * e * .1)},${f(my + e * .5)} q${f(d * e * .3)},${f(e * 1.8)} ${f(d * e * 1.2)},${f(e * .2)}z" fill="#e8607a"/>`;
     else if (look === "smirk") s += L([{ x: cx - e * 1.4 * d, y: my + e * .2 }, { x: cx + e * .4 * d, y: my + e * .4 }, { x: cx + e * 1.6 * d, y: my - e * .6 }], e * .7, ink);
     else s += L([{ x: cx - e * 1.6, y: my - e * .3 }, { x: cx, y: my + e * 1 }, { x: cx + e * 1.6, y: my - e * .3 }], e * .7, ink);
+    }
     if (G.acc === "scarf") {
       const nk = add(c, unit(sub(c, j.neck)), -r * .92), wv = Math.sin(tm * 3) * h * .012;
       s += `<path fill="#2c7340" d="M${P(add(nk, N, -h * .07))} Q${P(add(nk, U, -h * .05))} ${P(add(nk, N, h * .07))} L${P(add(add(nk, N, h * .07), U, -h * .045))} Q${P(add(nk, U, -h * .1))} ${P(add(add(nk, N, -h * .07), U, -h * .045))}Z"/>`

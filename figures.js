@@ -197,17 +197,19 @@
       const x = g.wordEnd - E * .24 + SL * xh, y = base - xh * .95;
       const s1 = 20 * Math.sin(time * 2.4), s2 = 20 * Math.sin(time * 2.4 + 2.1);
       const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
-      const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };
-      const j0 = J(p);
-      // an open book held up in front of her; every 2.8s her near hand lifts the right page and turns it over
-      const PER = 2.8, ph = time % PER, flip = ph > PER - .9 ? (ph - (PER - .9)) / .9 : 0, ease = flip * flip * (3 - 2 * flip);
-      const bc = { x: j0.hip.x + h * .2, y: j0.hip.y - h * .04 + glance * h * .02 };                // spine bottom of the book
-      const bw = h * .15, bh = h * .19, turnX = bc.x + bw * .8 * Math.cos(Math.PI * ease), lift = Math.sin(Math.PI * ease) * h * .05;
-      p.nod = lerp(22, -4, glance) + Math.sin(Math.PI * ease) * 4;
-      p.a1 = { to: flip ? { x: turnX, y: bc.y - bh * .55 - lift } : { x: bc.x + bw * .85, y: bc.y - bh * .25 } };
-      p.a2 = { to: { x: bc.x - bw * .85, y: bc.y - bh * .2 } };
-      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page (side-view book)
-      return R(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn, flip: ease, bookAt: bc, bookW: bw, bookH: bh });
+      // seen from the side: she holds the book up in front of her face, its pages toward her, and reads it in profile.
+      // Every 2.8s she turns a page: it lifts off the book toward her, we see its face as it stands up, and it folds over.
+      const PER = 2.8, ph = time % PER, flip = ph > PER - .9 ? (ph - (PER - .9)) / .9 : 0, ease = flip * flip * (3 - 2 * flip), sw = Math.sin(Math.PI * ease);
+      const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 4, nod: lerp(8, -6, glance) + sw * 3, l1: [84, 84 - s1], l2: [80, 80 - s2] };
+      const j0 = J(p), hd = j0.head;
+      const bh = h * .24, bw = h * .15, tilt = 16 * Math.PI / 180;
+      const bu = { x: -Math.sin(tilt), y: -Math.cos(tilt) };                                         // up the book; its top leans toward her
+      const bc = { x: hd.x + h * .27, y: hd.y + h * .2 + glance * h * .03 };                          // middle of the book
+      const at = k => ({ x: bc.x + bu.x * bh * k, y: bc.y + bu.y * bh * k });
+      const tip = { x: at(.1).x - bw * sw, y: at(.1).y - sw * h * .01 };                                // the turning page's outer edge
+      p.a2 = { to: at(-.42) };
+      p.a1 = { to: flip ? tip : at(-.1) };
+      return R(J(p), { ...KO, hair: "bun", book: true, flip: ease, bookC: bc, bookU: bu, bookW: bw, bookH: bh, profile: true });
     }
 
     /* ----- projects: building the t ----- */
