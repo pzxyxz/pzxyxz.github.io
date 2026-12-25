@@ -268,7 +268,7 @@
     if (o.reading && o.flipping) look = "ooh";
     const blink = ((tm + seed * 1.7) % 3.3) < .12 || fc.eyes === "blink" || fc.eyes === "shut";
     if (o.profile) {                                                                                   // side view: one eye near the front, a little nose, the mouth at the front edge
-      const q34 = (typeof location !== "undefined" && /[?&]face=a/.test(location.search)) ? 0 : 1;      // 1: three-quarter (two eyes), 0: pure profile
+      const q34 = 1;                                                                                      // three-quarter: two eyes, the far one peeking (preisha's pick)
       const fx = c.x + d * r * (q34 ? .22 : .5), fy = c.y + r * .2, k = e * 1.1;
       if (q34) { const gx = c.x + d * r * .72; s += (blink || look === "content") ? L([{ x: gx - k, y: fy }, { x: gx, y: fy + k * .8 }, { x: gx + k * .7, y: fy }], k * .8, ink) : (look === "giggle" || look === "wink") ? L([{ x: gx - k, y: fy + k * .3 }, { x: gx, y: fy - k * .6 }, { x: gx + k * .7, y: fy + k * .3 }], k * .8, ink) : E({ x: gx, y: fy }, k * .8, k * 1.15, ink); }
       if (blink || look === "content") s += L([{ x: fx - k * 1.3, y: fy }, { x: fx, y: fy + k }, { x: fx + k * 1.3, y: fy }], k * .9, ink);
