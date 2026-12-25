@@ -9,7 +9,7 @@
 window.IMG_BASE = "https://framerusercontent.com/images/";
 
 /* The projects shown big on the home page, in this order (use each project's slug). */
-window.FEATURED = ["plasma", "manta-ray", "abb-elsp", "abb-nema"];
+window.FEATURED = ["abb-elsp", "abb-nema", "manta-ray", "plasma"];
 
 window.SITE = {
   name: "Preisha Mishra",
@@ -59,34 +59,43 @@ window.SITE = {
     { group: "Testing & Analysis", items: ["ANSYS (Structural & Thermal FEA)", "DOE", "Root-Cause Analysis", "Product Validation", "UL-489 / UL-98 Testing"] },
     { group: "Prototyping & Code", items: ["FDM/SLA 3D Printing", "Vertical Mill", "Lathe", "CNC", "Arduino", "Raspberry Pi", "Python", "C++", "Java", "SwiftUI", "Figma", "MATLAB/Simulink"] }
   ],
+  /* paintings and drawings first, then logos. artLogos is how many of the last pieces are logos. */
+  artLogos: 4,
   art: [
-    "sONIlGJ187gysemwQGty18a0Y.png",
-    "mTvkjUu0s2HlyVQci8SKe6UiEk0.png",
-    "SHQwtzlKpl8NpVz9M1MlnkoaABU.png",
     "uD6VxVnx0W1D3vlLoxHDG2UeP0Q.png",
-    "CnEyQAWpkCJenzVGsAen7Dnx6k.jpg",
     "dzEJMDDbx8hyRR4HkQjiBS8bU4A.jpg",
     "PmPzQmoxDa8vFF669DkXhkLCNg8.jpg",
     "assets/img/art/butterfly-wide.jpg",
-    "assets/img/art/rucc-26-27.jpg"
+    "assets/img/art/rucc-26-27.jpg",
+    "sONIlGJ187gysemwQGty18a0Y.png",
+    "mTvkjUu0s2HlyVQci8SKe6UiEk0.png",
+    "SHQwtzlKpl8NpVz9M1MlnkoaABU.png",
+    "CnEyQAWpkCJenzVGsAen7Dnx6k.jpg"
   ],
   /* Describe each artwork in one sentence, in the same order as above.
      Screen readers read these aloud to blind visitors. */
   artAlt: [
-    "Rutgers Calisthenics logo: two athletes in pink line art on black, one holding a front lever on a bar.",
-    "SWELL logo: a rocket and a cartoon character over pastel puzzle pieces.",
-    "Montgomery TEAMS logo in white and red on navy, with a dashed paper-plane path.",
     "Pink ink drawing of a jellyfish with long trailing tentacles on white.",
-    "Rutgers Calisthenics badge: two athletes in red and white inside a black circle.",
     "Painting of two orange and white koi swimming in blue water.",
     "Gold lion head painted on a dark red canvas.",
     "Painting of an orange monarch butterfly landing on an orange flower, against a purple and blue background.",
-    "Small black and red canvas reading RUCC 26-27, with a white figure doing a one-arm handstand in front of angular white line shapes."
+    "Small black and red canvas reading RUCC 26-27, with a white figure doing a one-arm handstand in front of angular white line shapes.",
+    "Rutgers Calisthenics logo: two athletes in pink line art on black, one holding a front lever on a bar.",
+    "SWELL logo: a rocket and a cartoon character over pastel puzzle pieces.",
+    "Montgomery TEAMS logo in white and red on navy, with a dashed paper-plane path.",
+    "Rutgers Calisthenics badge: two athletes in red and white inside a black circle."
   ],
   /* one short title under each piece, same order */
   artCap: [
-    "Rutgers Calisthenics logo", "SWE: SWELL logo", "Montgomery TEAMS logo", "Jellyfish",
-    "RUCC", "Koi", "Gryffindor", "Butterfly", "RUCC 26-27"
+    "Jellyfish",
+    "Koi",
+    "Gryffindor",
+    "Butterfly",
+    "RUCC 26-27",
+    "Rutgers Calisthenics logo",
+    "SWE: SWELL logo",
+    "Montgomery TEAMS logo",
+    "RUCC"
   ]
 };
 
@@ -94,6 +103,8 @@ window.SITE = {
    PROJECTS
    group: "eng" (Engineering) or "design" (Product Design)
    sections: [{ h, p?, items?: [[label, text]] | [text], note? }]
+   gist: three short lines at the top of the project page, [[label, text]]: what it is, what I did, how it ended.
+   card: the line under the title on the project cards. Say what the thing is, in plain words.
    ------------------------------------------------------------------------- */
 window.PROJECTS = [
   {
@@ -101,8 +112,14 @@ window.PROJECTS = [
     group: "eng",
     title: "ABB: Finger-Safe Barrier",
     subtitle: "NEMA Circuit Breakers",
+    card: "Keeps fingers off live parts in circuit breakers · ABB internship, summer 2026",
+    gist: [
+      ["What it is", "A plastic barrier that keeps fingers away from live conductors in 2- and 3-pole circuit breakers."],
+      ["What I did", "Owned it from concept through production release. I also built better ways to test trip force and contact depression."],
+      ["How it ended", "It went through to production release, and the assembly SOP I wrote is used to train new employees."]
+    ],
     tag: "Hardware",
-    thumb: "assets/img/abb/tmax-breakers.png",
+    thumb: "assets/img/abb/tmax-breakers.webp",
     object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Product Development Engineering Intern", Location: "Bloomfield, CT", When: "Summer 2026" },
     metric: ["UL-67", "compliant accessory shipped"],
@@ -195,6 +212,12 @@ window.PROJECTS = [
     group: "eng",
     title: "SOH of Lithium-Ion Battery",
     subtitle: "JJ Slade Thesis · PI: Dr. Amin Reihani",
+    card: "Telling how healthy a battery is from how heat moves through it · JJ Slade thesis",
+    gist: [
+      ["What it is", "A way to tell how healthy a lithium-ion battery is by watching how heat moves through it."],
+      ["What I did", "Machined the aluminum housing, helped set up the test method, and turned the raw camera data into frames we could analyze."],
+      ["Where it is now", "The test setup is finalized. The thesis and poster are in progress."]
+    ],
     tag: "Heat Transfer",
     thumb: "assets/img/li-ion/sensor-cover.svg",
     object: true,  // redrawn from Fig. 1c of the lab's AFM paper
@@ -224,6 +247,12 @@ window.PROJECTS = [
     group: "eng",
     title: "MantaRay",
     subtitle: "TechStart 2026 · 3rd Place",
+    card: "Robot that swims like a manta ray to pick up sunken plastic · 3rd place, TechStart 2026",
+    gist: [
+      ["What it is", "A robot that swims like a manta ray to pick up plastic that has sunk under docks and hulls."],
+      ["What I did", "Came up with the idea, the technical concept and the pitch, and designed the fin mechanism in CAD."],
+      ["Where it is now", "It placed 3rd at TechStart 2026. The fin mechanism is in CAD and I'm working on turning it into a startup."]
+    ],
     tag: "Robotics",
     thumb: "assets/img/mantaray-render.jpg",
     cover: "manta",  // animated cover drawn by manta.js
@@ -305,6 +334,12 @@ window.PROJECTS = [
     group: "eng",
     title: "Fyre",
     subtitle: "RIEEE × RVP Startup Challenge · 1st Place",
+    card: "Watches the pan and stops a stove fire before it starts · 1st place, RIEEE × RVP Startup Challenge",
+    gist: [
+      ["What it is", "A stove-top system that watches the heat of the pan and puts out a fire before it starts."],
+      ["What I did", "It was my idea. I helped design the 5-bar linkage that aims the nozzle, and I made the pitch deck."],
+      ["How it ended", "We built a working prototype in two and a half hours and won 1st place."]
+    ],
     tag: "Mechatronics",
     thumb: "assets/img/fyre-prototype.jpg",
     coverVideo: "assets/img/fyre-cover.mp4",  // loops on the card and at the top of the page
@@ -364,8 +399,14 @@ window.PROJECTS = [
     group: "eng",
     title: "ABB: Aux Switch Cam",
     subtitle: "ELSP High Ampacity Safety Switches",
+    card: "The cam that works an auxiliary switch inside big safety switches · ABB internship, summer 2025",
+    gist: [
+      ["What it is", "A cam that works an auxiliary switch inside ABB's high ampacity safety switches."],
+      ["What I did", "Owned the mechanical design from start to finish: the cam, the bracket, the tolerance stack-ups and the FEA."],
+      ["How it ended", "It passed UL-98 endurance testing with almost zero wear, and I handed over production-ready CAD."]
+    ],
     tag: "Hardware",
-    thumb: "assets/img/abb/high-ampacity-safety-switch.png",
+    thumb: "assets/img/abb/high-ampacity-safety-switch.webp",
     object: true,  // product cut-out: shown whole on a plain tile
     meta: { Industry: "Electrification", Role: "R&D Product Design Intern", When: "Summer 2025" },
     metric: ["20,000", "UL-98 cycles, ~zero wear"],
@@ -434,6 +475,12 @@ window.PROJECTS = [
     group: "eng",
     title: "Non-Thermal Plasma: Surface Dielectric Barrier Discharge (SDBD) Devices",
     subtitle: "Mazzeo Tech Group · PI: Dr. Aaron Mazzeo",
+    card: "Cold plasma that kills bacteria on wound-like surfaces · Published research, Mazzeo Tech Group",
+    gist: [
+      ["What it is", "Small devices that make cold plasma, tested on killing bacteria on surfaces shaped like wounds."],
+      ["What I did", "Built 30+ devices, ran the bacteria experiments, and designed fixtures so every device came out the same."],
+      ["How it ended", "Plasma with hydrogen peroxide beat either one alone. The paper is published and I'm second author."]
+    ],
     tag: "Energy",
     thumb: "GWeu80H49FpphScqj6L1zQ934o.png",
     meta: { Role: "Undergraduate Research Assistant", Industry: "Plasma / Energy", When: "Jan 2023 to May 2024" },
@@ -499,7 +546,13 @@ window.PROJECTS = [
     slug: "voxvest",
     group: "eng",
     title: "VoxVest",
-    subtitle: "RIEEE × RU HART Build-a-thon · 1st Place (Social Good)",
+    subtitle: "RIEEE × RU HART Build-a-thon · Best Social Good",
+    card: "Vest that helps deafblind people sense what's around them and hold a conversation · Best Social Good",
+    gist: [
+      ["What it is", "A vest that helps deafblind people sense what's around them and have a two-way conversation."],
+      ["What I did", "Helped come up with the idea, found the parts, CADed the housing and worked out where everything sits on the body."],
+      ["How it ended", "We had a working prototype in 24 hours and won Best Social Good."]
+    ],
     tag: "Hardware",
     thumb: "assets/img/voxvest/cutout.webp",
     object: true,
@@ -531,7 +584,7 @@ window.PROJECTS = [
           ["Software", "Python, split into separate modules for vision, motor control, speech and button input, with thresholds tuned for speech detection, Morse timing and how sensitive the object detection is."],
           ["Next", "Better detection models, speech processing that works offline, and a more refined wearable."]
         ],
-        note: "Demo video: youtube.com/watch?v=nJfrlgS5Di0 · Code: github.com/suhani-mehra/VoxVest"
+        note: "[Demo video](https://www.youtube.com/watch?v=nJfrlgS5Di0) · [Code](https://github.com/suhani-mehra/VoxVest)"
       },
       {
         h: "What Went Wrong",
@@ -553,6 +606,12 @@ window.PROJECTS = [
     group: "eng",
     title: "Knee Brace",
     subtitle: "Design of Mechanical Components",
+    card: "Spring-loaded brace that helps the knee bend and straighten, no electronics · Class project",
+    gist: [
+      ["What it is", "A spring-loaded knee brace with no electronics, for people with osteoarthritis or recovering from surgery."],
+      ["What I did", "CADed the cam and the hinge points and did all of the calculations for a 7-person team."],
+      ["How it ended", "It held up in simulation under worst-case loading. It stayed in CAD, with no physical build."]
+    ],
     tag: "Biomechanics",
     thumb: "SsI5UzkGtNfngO1LRlbRvYXwo.png",
     meta: { Role: "Cam & hinge CAD, all calculations", Team: "7 people", When: "Fall 2025", Material: "Al 7075-T6" },
@@ -602,6 +661,12 @@ window.PROJECTS = [
     group: "eng",
     title: "MEMS Research",
     subtitle: "M-TED Lab · PI: Dr. Amin Reihani",
+    card: "Measuring heat at extreme temperatures and modeling tiny resonators · M-TED Lab",
+    gist: [
+      ["What it is", "Two projects: measuring heat changes at up to 700 °C, and modeling tiny silicon parts that vibrate."],
+      ["What I did", "Helped with the calorimeter measurements and modeled a MEMS resonator in COMSOL."],
+      ["How it ended", "The calorimeter work paused until an enclosed furnace could ship, because leaks and room temperature swings threw off the readings."]
+    ],
     tag: "Energy",
     thumb: "assets/img/mems/mems-beam-poster.jpg",
     coverVideo: "assets/img/mems/mems-beam.mp4",  // illustration of thermoelastic damping in a 100 µm beam, loops
@@ -634,6 +699,12 @@ window.PROJECTS = [
     group: "eng",
     title: "Automatic Recycling Sorter",
     subtitle: "Intro to Mechatronics",
+    card: "Bin that sorts metal, organic waste and paper or plastic on its own · Class project",
+    gist: [
+      ["What it is", "A bin that works out what you put on it and sorts it into metal, organic waste or paper and plastic."],
+      ["What I did", "Wrote the firmware and sorting logic, calibrated the actuators, and co-led the concept."],
+      ["How it ended", "It hit all of our goals for $73.50 in parts. Things sometimes got stuck because of the structure."]
+    ],
     tag: "Electronics",
     thumb: "9WlahSO5HkGVJUWPpKY0vqC8oo.png",
     meta: { Role: "Firmware, sensor logic, actuator calibration", Team: "5 people", When: "Sophomore year, spring", Stack: "Arduino Mega · L298N H-bridge · 6 sensors" },
@@ -696,6 +767,12 @@ window.PROJECTS = [
     group: "design",
     title: "LinkedIn Coffee Chat",
     subtitle: "Rutgers Blueprint Design Fellowship",
+    card: "Setting up a coffee chat without leaving LinkedIn · Rutgers Blueprint",
+    gist: [
+      ["What it is", "A feature that lets you set up a coffee chat without leaving LinkedIn."],
+      ["What I did", "Came up with the idea, led a team of 5, wrote most of the survey, and helped design the screens in Figma."],
+      ["How it ended", "An interactive Figma prototype, shaped by 33 survey responses."]
+    ],
     tag: "UI/UX Design",
     thumb: "assets/img/linkedin/request-screen.webp",
     meta: { Role: "Team Lead", Team: "5 people", Duration: "2 months", Tools: "Figma · Google Forms" },
@@ -754,7 +831,13 @@ window.PROJECTS = [
     slug: "wheres-waldo",
     group: "design",
     title: "Where's Waldo?",
-    subtitle: "Rutgers CreativeX Designathon · 2nd Place",
+    subtitle: "CreateRU Design-a-thon · 2nd Place",
+    card: "Daily AR scavenger hunt around campus · 2nd place, CreateRU",
+    gist: [
+      ["What it is", "A daily AR scavenger hunt where students look for Waldo around campus."],
+      ["What I did", "Helped shape the idea, designed the screens and built the prototype in Figma."],
+      ["How it ended", "2nd place at CreateRU 2026."]
+    ],
     tag: "UI/UX Design",
     thumb: "assets/img/waldo/home-screen.webp",
     meta: { Event: "CreateRU Design-a-thon", Result: "2nd Place", Team: "3 people", Tools: "Figma" },
@@ -790,6 +873,12 @@ window.PROJECTS = [
     group: "design",
     title: "Push-Up For Charity",
     subtitle: "Rutgers Calisthenics Club × Embrace Kids Foundation",
+    card: "Live dashboard for a charity push-up event · Rutgers Calisthenics Club",
+    gist: [
+      ["What it is", "A push-up event that raised money for kids with cancer and other serious illnesses."],
+      ["What I did", "Built the live dashboard with another club organizer: money raised, push-ups done and a leaderboard."],
+      ["How it ended", "It ran on the big board at the Yard while everyone did their push-ups."]
+    ],
     tag: "UI/UX Design",
     thumb: "assets/img/push-up-dashboard-ui.webp",
     object: true, screen: true,
@@ -815,6 +904,7 @@ window.PROJECTS = [
     group: "design",
     title: "RU STRONG? Streetlifting Tryouts",
     subtitle: "Rutgers University Calisthenics Club",
+    card: "Reel for our club's streetlifting tryouts · Rutgers Calisthenics Club",
     tag: "Marketing",
     thumb: "assets/img/ru-strong-streetlifting-poster.jpg",
     meta: { Role: "Creator", Format: "Vertical reel", Length: "0:19" },
@@ -829,10 +919,16 @@ window.PROJECTS = [
     group: "design",
     title: "CutIV",
     subtitle: "Rutgers HUSTLE startup project",
+    card: "Competition-week kit for wrestlers · Rutgers HUSTLE",
+    gist: [
+      ["What it is", "A box of 16 pre-measured pouches that takes a wrestler from five days out to the last match."],
+      ["What I did", "Designed the kit, made the launch video and ran the Instagram."],
+      ["How it ended", "8 people answered our survey: 4 said they'd pre-order, 3 said maybe and 1 said no."]
+    ],
     tag: "Marketing",
     thumb: "assets/img/cutiv-ad-poster.jpg",
     meta: { Role: "Product & ops: kit design, launch video, Instagram", Timeline: "About 5 days", Team: "5 students" },
-    stats: [["7 of 8", "people surveyed would pre-order"], ["$32.50", "median price they'd pay for a box"]],
+    stats: [["4 of 8", "people surveyed said yes to a pre-order, and 3 said maybe"], ["$32.50", "median price they'd pay for a box"]],
     lede: "CutIV is a competition-week kit for wrestlers: one box, 16 pre-measured pouches, from five days out to the last match. We came up with it, tested whether anyone wanted it, and decided what's next in about five days. Below is the 30-second ad I made for it.",
     link: ["Interest site", "https://cutiv.framer.website/"],
     video: "assets/img/cutiv-ad.mp4",
@@ -858,6 +954,7 @@ window.PROJECTS = [
     group: "design",
     title: "RUCC Wrapped 2026",
     subtitle: "Rutgers University Calisthenics Club",
+    card: "Wrapped-style recap of our club's semester · Rutgers Calisthenics Club",
     tag: "Marketing",
     thumb: "assets/img/rucc-wrapped-poster.jpg",
     meta: { Role: "Creator", Format: "Landscape version", Length: "1:41" },

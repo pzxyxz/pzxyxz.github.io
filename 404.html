@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- GitHub Pages shows this for any wrong address, at any depth, so every link is counted from the site root -->
+<base href="/">
+<!-- Google Analytics. Visit any page with ?notrack once to stop counting your own visits on that browser (?track turns it back on). -->
+<script>
+  (function () {
+    var id = 'G-PHRT804R3G', q = location.search;
+    try {
+      if (/[?&]notrack\b/.test(q)) localStorage.setItem('notrack', '1');
+      if (/[?&]track\b/.test(q)) localStorage.removeItem('notrack');
+      if (localStorage.getItem('notrack') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window['ga-disable-' + id] = true;
+    } catch (e) {}
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', id, { send_page_view: false });
+    // wait for site.js to set the real title (project/entry pages share one HTML file)
+    document.addEventListener('DOMContentLoaded', function () { gtag('event', 'page_view'); });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page not found — Preisha Mishra</title>
+<meta name="theme-color" content="#1f427e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="description" content="Preisha Mishra — mechanical engineer at Rutgers. Mechanisms, batteries, cold plasma, and things that move us forward.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=12242200">
+</head>
+<body id="top" class="cover">
+<a class="skip" href="#main" onclick="document.getElementById('main').focus(); return false">Skip to content</a>
+<div class="wrap">
+<header>
+<nav aria-label="Main">
+  <a class="me" href="index.html" aria-label="Preisha Mishra, home"><img class="iris" src="assets/img/mark.svg" alt=""></a>
+  <span class="links"><a href="index.html">about</a><a href="projects.html">projects</a><a href="learn.html">iLearn</a><a href="art.html">art</a>
+    <button class="a11y-btn" id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel" title="Accessibility options"><span aria-hidden="true">Aa</span><span class="vh">Accessibility options</span></button>
+  </span>
+</nav>
+<div class="a11y-panel" id="a11y-panel" hidden role="group" aria-label="Accessibility options">
+  <div class="row"><span>Text size <output id="a11y-size-out">100%</output></span><span><button id="a11y-smaller" aria-label="Smaller text">A−</button><button id="a11y-bigger" aria-label="Larger text">A+</button></span></div>
+  <div class="row"><span>High contrast</span><button id="a11y-contrast" aria-pressed="false">Off</button></div>
+  <div class="row"><span>Reduce motion</span><button id="a11y-calm" aria-pressed="false">Off</button></div>
+  <div class="row"><button id="a11y-listen" class="wide">Read this page aloud</button></div>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<h1 class="page-title">page not found</h1>
+<p class="lede">There's nothing at this address. The link may be old or have a typo in it.</p>
+<p><a href="index.html">Go to the homepage</a> or <a href="projects.html">see my projects</a>.</p>
+</main>
+<footer>© 2026 Preisha Mishra · <a href="accessibility.html">accessibility</a></footer>
+</div>
+<script src="data.js?v=12240450"></script>
+<script src="site.js?v=12240100"></script>
+</body>
+</html>

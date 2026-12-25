@@ -202,6 +202,13 @@
 
   const P = window.PROJECTS || [];
   const L = window.LEARN || [];
+  // highlights first, then engineering in preisha's order (anything not listed keeps its data.js order), then design.
+  // the projects page and the previous/next links on each project both use this order
+  const HL = (window.HIGHLIGHTS || ["abb-elsp", "abb-nema", "voxvest"]).filter(s => P.some(p => p.slug === s));
+  const ORDER = ["li-ion-soh", "plasma", "manta-ray", "fyre", "mems"];
+  const rank = p => { const i = ORDER.indexOf(p.slug); return i < 0 ? ORDER.length + P.indexOf(p) : i; };
+  const inGroup = g => P.filter(p => p.group === g && !HL.includes(p.slug)).sort((a, b) => rank(a) - rank(b));
+  const inOrder = [...HL.map(s => P.find(p => p.slug === s)), ...inGroup("eng"), ...inGroup("design")];
   const param = k => new URLSearchParams(location.search).get(k);
   const md = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });   // "Dec 10"
   const long = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -365,7 +372,7 @@
       return `<li class="hb" data-book="${list}:${k}" style="--bg:${bg};--fg:${fg};--t:${36 + h % 10}px;--len:${90 + (h >> 4) % 10}%;--x:${((h >> 8) % 15) - 7}px" title="${esc(b.title)}${b.author ? " · " + esc(b.author) : ""}">
         <span class="t">${named(b)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ""}</li>`; };
     const tabs = [["next", "next", BK.next, 0], ["read", "read", BK.read, 4], ["later", "backlog", BK.later, 9]].filter(t => (t[2] || []).length)
-      .concat([["recs", "recs", [], 0]]);   // recs: books other people recommend, filled in by drawRecs()
+      .concat([["recs", "recommend", [], 0]]);   // recs: books other people recommend, filled in by drawRecs()
     const first = Math.max(0, tabs.findIndex(t => t[0] === open));
     shelf.innerHTML = (now ? `<section class="now" data-book="reading"><h2 class="shelf-label"><span class="pulse" aria-hidden="true"></span><span>${esc(window.SITE?.labels?.reading || "currently reading")}</span></h2>
         <div class="open-book" aria-hidden="true"><span></span><span></span></div>
@@ -392,9 +399,9 @@
     const i = L.findIndex(e => e.slug === param("e")), e = L[i];
     if (!e) notFound(entry, "learn.html", "entries");
     else {
-      document.title = `${e.title} — iWannaLearn — Preisha Mishra`;
+      document.title = `${e.title} — iLearn — Preisha Mishra`;
       const src = (e.sources || []).length ? `<h2>${esc(window.SITE?.labels?.sources || "sources")}</h2><ul class="sources">${e.sources.map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("")}</ul>` : "";
-      entry.innerHTML = `<p class="crumb"><a href="learn.html">← iWannaLearn</a></p>
+      entry.innerHTML = `<p class="crumb"><a href="learn.html">← iLearn</a></p>
         <h1>${esc(e.title)}</h1>
         <p class="meta"><time datetime="${e.date}">${long(e.date)}</time> · ${esc(e.subject)}${e.kind ? " · " + esc(e.kind) : ""}</p>
         ${renderBody(e.body)}${src}${pager(L, i, x => `entry.html?e=${x.slug}`, "entries")}`;
@@ -412,7 +419,7 @@
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
       <span class="card-img${p.object || p.cover ? ` object${p.bleed ? " bleed" : ""}${p.screen ? " screen" : ""}` : t || p.coverVideo ? "" : " blank"}">${p.coverVideo ? loopVid(p.coverVideo) : p.cover === "manta" ? `<canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas>` : t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt=""${p.focus ? ` style="object-position:${esc(p.focus)}"` : ""}>` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
-      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
+      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.card || p.subtitle)}</span></a></li>`; };
 
   const featured = $("#featured");
   if (featured) featured.innerHTML = (window.FEATURED || []).map(s => P.find(p => p.slug === s)).filter(Boolean).map(p => card(p, true)).join("");
@@ -422,14 +429,8 @@
   if (projList) {
     $("#project-count").textContent = `(${P.length})`;
     const LB = window.SITE?.labels || {};
-    // highlights first: a few projects get big cards, then everything else in its group
-    const HL = (window.HIGHLIGHTS || ["abb-elsp", "abb-nema", "voxvest"]).filter(s => P.some(p => p.slug === s));
-    // after the highlights, engineering runs in preisha's order; anything not listed keeps its data.js order
-    const ORDER = ["li-ion-soh", "plasma", "manta-ray", "fyre", "mems"];
-    const rank = p => { const i = ORDER.indexOf(p.slug); return i < 0 ? ORDER.length + P.indexOf(p) : i; };
-    const hlCard = (p, k) => card(p, true).replace('<li class="card">', `<li class="card${k ? "" : " wide"}">`);
-    projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${HL.map(s => P.find(p => p.slug === s)).map(hlCard).join("")}</ul></section>` +
-      [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = P.filter(p => p.group === g && !HL.includes(p.slug)).sort((a, b) => rank(a) - rank(b));
+    projList.innerHTML = `<section class="highlights"><h2 class="group">${LB.highlights || "highlights"}</h2><ul class="cards framed feat">${inOrder.slice(0, HL.length).map(p => card(p, true)).join("")}</ul></section>` +
+      [["eng", LB.eng || "engineering"], ["design", LB.design || "product design"]].map(([g, name]) => { const rows = inGroup(g);
       return `<section><h2 class="group">${name} <span>(${rows.length})</span></h2><ul class="cards framed">${rows.map(p => card(p)).join("")}</ul></section>`; }).join("");
     // sticky section headers get their solid background only while they're stuck (top: -1px makes them dip out of view by 1px)
     const stick = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top < 1)), { threshold: 1 });
@@ -441,7 +442,7 @@
   /* ───────── single project ───────── */
   const proj = $("#project");
   if (proj) {
-    const i = P.findIndex(p => p.slug === param("p")), p = P[i];
+    const p = P.find(p => p.slug === param("p"));
     if (!p) notFound(proj, "projects.html", "projects");
     else {
       document.title = `${p.title} — Preisha Mishra`;
@@ -456,7 +457,7 @@
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video></figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";   // captions are alt text only
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
-        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
+        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')}</p>` : "") + secFigs(s)).join("");
       const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img${p.object ? ` object${p.bleed ? " bleed" : ""}${p.screen ? " screen" : ""}` : ""}"${p.focus ? ` style="--focus:${esc(p.focus)}"` : ""}>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
       const hero = p.coverVideo ? `<figure class="hero-img">${loopVid(p.coverVideo)}</figure>` : p.cover === "manta" ? `<figure class="hero-img hero-canvas object"><canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas></figure>` : p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
       const gal = (p.gallery || []).filter(([f]) => (!heroPic || hero !== heroPic || f !== pic(p)) && f !== p.coverVideo);
@@ -464,11 +465,14 @@
       const figs = gal.length ? `<h2>${esc(p.mosaic || window.SITE?.labels?.figures || "figures")}</h2><div class="figs${p.mosaic ? " mosaic" : ""}">${gal.map(([f, c], k) => { const alt = c || `${p.title}, figure ${k + 1}`;
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video></figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";
+      // three short lines at the top for anyone skimming
+      const gist = p.gist ? `<dl class="gist">${p.gist.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
       const link = p.link ? ` <a href="${esc(p.link[1])}"><span>${esc(p.link[0])}</span> ↗</a>` : "";
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
-        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${hero}${statBand}${factGrid}
+        <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${gist}${hero}${statBand}${factGrid}
         <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
-        ${pager(P, i, x => `project.html?p=${x.slug}`, "projects")}`;
+        <p class="ask">Want to talk about this project? <a href="mailto:preisha1mishra@gmail.com">Get in touch</a>.</p>
+        ${pager(inOrder, inOrder.indexOf(p), x => `project.html?p=${x.slug}`, "projects")}`;
       // big numbers count up the first time they scroll into view
       const nums = [...proj.querySelectorAll(".big-stats b[data-n]")];
       const editing = /[?&#]edit\b/.test(location.search + location.hash) || (() => { try { return sessionStorage.getItem("edit-on"); } catch { return null; } })();
@@ -487,7 +491,10 @@
   /* ───────── art page ───────── */
   const art = $("#art");
   if (art) { const alts = window.SITE?.artAlt || [], caps = window.SITE?.artCap || [];
-    art.innerHTML = (window.SITE?.art || []).map((f, i) => `<figure class="art-fig">${zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")}${caps[i] ? `<figcaption>${esc(caps[i])}</figcaption>` : ""}</figure>`).join(""); }
+    const figs = (window.SITE?.art || []).map((f, i) => `<figure class="art-fig">${zoomBtn(img(f, 2048), img(f, 1024), alts[i] || `Artwork by Preisha, piece ${i + 1}`, "art-item")}${caps[i] ? `<figcaption>${esc(caps[i])}</figcaption>` : ""}</figure>`);
+    // columns fill top to bottom, so paintings and logos each get their own block to keep the paintings on top
+    const cut = figs.length - (window.SITE?.artLogos || 0);
+    art.innerHTML = [figs.slice(0, cut), figs.slice(cut)].filter(g => g.length).map(g => `<div class="gallery">${g.join("")}</div>`).join(""); }
 
 
   /* ───────── card cover → project hero morph (cross-document view transitions; style in style.css) ─────────
@@ -874,7 +881,7 @@
         // and a note never sits behind the name, the tagline, the major or the buttons
         if (el.style.display !== "none" && txt.offsetWidth) {
           const sr = sc.getBoundingClientRect(), L = sr.left + lx, T = sr.top + ly, R = L + txt.offsetWidth, B = T + txt.offsetHeight;
-          for (const q of document.querySelectorAll(".home h1 .sig, .home .sub, .home .kicker span, .home .hero-links, .home .photo.cutout")) {
+          for (const q of document.querySelectorAll(".home h1 .sig, .home .sub, .home .hero-what, .home .kicker span, .home .hero-links, .home .photo.cutout")) {
             const r = q.getBoundingClientRect();
             if (L < r.right + 12 && R > r.left - 12 && T < r.bottom + 6 && B > r.top - 6) { el.style.display = "none"; break; }
           }
@@ -907,7 +914,7 @@
     function placeCompact(k, ox, oy) {
       const W = sc.offsetWidth, H = sc.offsetHeight, sr = sc.getBoundingClientRect(), placed = [];
       const clear = document.body.classList.contains("phys-on");
-      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
+      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-what, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
         const r = q.getBoundingClientRect(); return { l: r.left - sr.left - 6, t: r.top - sr.top - 4, r: r.right - sr.left + 6, b: r.bottom - sr.top + 4 }; });
       const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
       // nearer the middle of the screen first, so the best-placed notes are the ones in view
