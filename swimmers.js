@@ -101,7 +101,7 @@
     const ax = headAxes(j), hc = W(j.head), bk0 = sub(W(onHead(j, ax, -1, 0)), hc), back = unit(bk0);
     const all = sims[key] || (sims[key] = []);
     return LOCKS[who].map(([rx, ry, len], k) => {
-      const drag = (flying ? .83 : .955) - k * .006, grav = flying ? 2 : 13;
+      const drag = (flying ? .83 : .955) - k * .006, grav = flying ? 7.8 : 13;
       const root = W(onHead(j, ax, rx, ry)), sl = len * j.h / (N - 1);
       let s = all[k];
       if (!s || t < s.t - 1e-6 || t - s.t > .25 || Math.hypot(root.x - s.p[0].x, root.y - s.p[0].y) > j.h * .45) {   // new, or she went under and came up elsewhere

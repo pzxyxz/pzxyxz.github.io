@@ -637,7 +637,7 @@
     const NOTES = [
       // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
       { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 3, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
       { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
       { at: [1400, 806], off: [40, 16], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
       { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
@@ -645,14 +645,14 @@
       { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
       { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the peak", lines: ["U = mgh"] },
       { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [44, -96], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [1404, 434], off: [44, -80], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
       { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
       { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
       { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
-      { at: [440, 965], off: [12, 8], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { wide: 1, at: [1830, 985], off: [-96, 14], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
       { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
       { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
-      { at: [520, 1050], off: [14, 4], ink: "chalk", rot: 0, c: "waves across the lake", lines: ["∂<sup>2</sup>u/∂t<sup>2</sup> = c<sup>2</sup>∇<sup>2</sup>u", "u = Σ a<sub>n</sub>φ<sub>n</sub> ,  ⟨φ<sub>m</sub>, φ<sub>n</sub>⟩ = δ<sub>mn</sub>"] },
+      { at: [480, 950], off: [14, 4], ink: "chalk", rot: 0, fig: "wave", side: "below", c: "1D wave equation", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
       { at: [2300, 700], off: [-150, -72], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
       { at: [1060, 850], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
     ];
@@ -671,8 +671,8 @@
     const axes = (w, h) => arrow(4, h - 4, 4, 2) + arrow(4, h - 4, w - 2, h - 4);
     const T = (x, y, s, cls = "") => `<text x="${x}" y="${y}" class="${cls}">${s}</text>`;
     const FIGS = {
+      wave: [230, 60, () => `<path class="string" d="M0 30H230"/>`],   // solved live in lake.js
       clausius: [86, 66, () => axes(86, 66) + curve(x => [x, 60 - 3.2 * Math.exp(x / 26)], 10, 78) + T(72, 64, "T") + T(10, 12, "p<tspan dy='3' font-size='9'>sat</tspan>")],
-      sun: [56, 56, () => { let d = curve(a => [28 + 11 * Math.cos(a), 28 + 11 * Math.sin(a)], 0, 6.4, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .2; d += line(28 + 16 * Math.cos(a), 28 + 16 * Math.sin(a), 28 + 25 * Math.cos(a), 28 + 25 * Math.sin(a), 2); } return d; }],
       hill: [92, 62, () => curve(x => [x, 58 - 44 * Math.exp(-(((x - 46) / 22) ** 2))], 2, 90) + `<circle cx="46" cy="9" r="4"/>` + line(64, 12, 64, 56, 5) + head(64, 12, -Math.PI / 2, 5) + head(64, 56, Math.PI / 2, 5) + T(69, 38, "h")],
       lapse: [80, 70, () => axes(80, 70) + line(66, 60, 16, 10, 8) + T(66, 68, "T") + T(8, 10, "z") + `<path class="dash" d="${line(16, 10, 16, 66, 4)}"/>`],
       fbd: [70, 84, () => `<path d="${wob([[16, 40], [54, 40], [48, 52], [22, 52], [16, 40]], .6)}"/>` + arrow(35, 38, 35, 6) + arrow(35, 54, 35, 80) + T(40, 14, "F<tspan dy='3' font-size='9'>b</tspan>") + T(40, 78, "mg")],
@@ -695,7 +695,7 @@
         out += body.slice(0, n); body = body.slice(n);
       }
       body = out;
-      return `<svg class="fig" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+      return `<svg class="fig ${name}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
     };
     const nl = document.createElement("div");
     nl.className = "notes"; nl.dataset.depth = ".38";
@@ -745,36 +745,20 @@
     // calm intro: the notes stay hidden while the pen writes and the girls dive, then appear one at a time
     {
       const q = location.search, skip = /[?&](dive-t|koi-t|fig-t)=/.test(q) || matchMedia("(prefers-reduced-motion: reduce)").matches;
-      [...nl.querySelectorAll(".note")].forEach((n, i) => n.style.setProperty("--d", `${(i * 0.22).toFixed(2)}s`));
-      // a few notes are lit at a time and the spotlight drifts through all of them, so there is always
-      // physics on the painting but never a crowd of it. "see the physics" lights every note at once.
-      const all = [...nl.querySelectorAll(".note")];
-      const visible = () => all.filter(n => n.style.display !== "none" && getComputedStyle(n).display !== "none");
-      let lit = [], k = 0, timer = 0;
-      const many = () => matchMedia("(max-width: 640px)").matches ? 3 : 6;
-      const rotate = () => {
-        const v = visible(); if (!v.length) return;
-        while (lit.length >= many()) lit.shift().classList.remove("lit");
-        let n = v[k++ % v.length], guard = 0;
-        while (lit.includes(n) && guard++ < v.length) n = v[k++ % v.length];
-        n.classList.add("lit"); lit.push(n);
-      };
-      const show = () => {
-        if (nl.classList.contains("on")) return;      // the button can start it early; never start it twice
-        nl.classList.add("on");
-        for (let i = 0; i < many(); i++) rotate();
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(rotate, 2600);
-      };
-      if (skip) show(); else setTimeout(show, 8800);   // after the girls have dived
+      [...nl.querySelectorAll(".note")].forEach((n, i) => n.style.setProperty("--d", `${(i * 0.09).toFixed(2)}s`));
+      // the physics switch starts on. Off hides every equation on the page (the notes here, plus everything
+      // style.css lists under .phys-off), and the choice is remembered.
+      const show = () => nl.classList.add("on");
+      let seen = false; try { seen = sessionStorage.getItem("dive-seen") === "1"; } catch {}
+      if (skip) show(); else setTimeout(show, seen ? 900 : 8800);   // after the girls have dived
       const btn = document.querySelector(".phys-toggle");
+      const set = on => { document.body.classList.toggle("phys-off", !on); if (btn) btn.setAttribute("aria-checked", on); };
+      let off = false; try { off = localStorage.getItem("physics") === "off"; } catch {}
+      set(!off);
       if (btn) btn.addEventListener("click", () => {
-        const on = !nl.classList.contains("all");
-        nl.classList.toggle("all", on); sc.classList.toggle("phys-all", on);
-        btn.setAttribute("aria-checked", on);
-        if (on) show();
-        // phone: physics mode folds the name and photo into a small card under the painting so the notes have room on it
-        document.body.classList.toggle("phys-on", on);
-        if (window.placeNotes) { window.placeNotes(); setTimeout(window.placeNotes, 500); }   // again once the card has settled
+        const on = document.body.classList.contains("phys-off");
+        set(on); try { localStorage.setItem("physics", on ? "on" : "off"); } catch {}
+        if (on) { show(); placeNotes(); }
       });
     }
     // a swallow crossing the sky: flap to climb, glide to sink, and the lift equation written beside it
@@ -831,7 +815,7 @@
           cx.globalAlpha = side > 0 ? 1 : .7; cx.fill();
         }
         cx.restore();
-        if (b.note > .02) {
+        if (b.note > .02 && !document.body.classList.contains("phys-off")) {
           cx.save(); cx.globalAlpha = b.note * .55; cx.fillStyle = "#141826";
           cx.font = 'italic 500 16px "Cormorant Garamond", serif';
           cx.fillText("L = ½ρv²S·C_L", b.x + 14, b.y + 26);
@@ -862,34 +846,45 @@
     })();
     const linkSvg = nl.querySelector(".nlinks");
     const noteEls = [...nl.querySelectorAll(".note")];
+    // the logo is the sun, so the sunlight note hangs off its lower-left edge
+    const sunEdge = () => {
+      const r = document.querySelector("nav .me").getBoundingClientRect(), o = sc.getBoundingClientRect(), R = r.width / 2;
+      return [r.left - o.left + R * (1 - .8), r.top - o.top + R * (1 + .75)];
+    };
     function placeNotes() {
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
       if (sc.offsetWidth <= 640) return placeCompact(k, ox, oy);
-      const taken = [];
-      noteEls.forEach((el, i) => {
+      const taken = [], blocks = [...document.querySelectorAll("header a, header button, .home h1 .sig, .home .sub, .home .kicker span, .home .hero-what, .home .hero-links > *, .home .photo.cutout, .lotus-btn, .work-head > *, #featured")].map(q => {
+        const g = document.createRange(); g.selectNodeContents(q);
+        return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
+      });
+      // the live wave picks its spot first, then the rest fill in around it
+      const wave = NOTES.findIndex(n => n.fig === "wave");
+      [wave, ...NOTES.keys()].forEach((i, turn) => {
+        if (turn && i === wave) return;
+        const el = noteEls[i];
         el.classList.remove("mini");
-        const { at: [x, y], off: [dx, dy] } = NOTES[i];
-        const ax = ox + x * k, ay = oy + y * k;
+        const { at: [x, y], off: [dx0, dy] } = NOTES[i];
+        let ax = ox + x * k, ay = oy + y * k;
+        if (NOTES[i].sun) [ax, ay] = sunEdge();
         el.style.left = ax + "px"; el.style.top = ay + "px";
         el.dataset.ax = ax; el.dataset.ay = ay;
-        el.style.display = ax < 10 || ax > sc.offsetWidth - 10 ? "none" : "";
-        const txt = el.querySelector(".txt"); txt.style.left = dx + "px"; txt.style.top = dy + "px";
-        // a label that would run under the nav or off the edge is left out (mostly on phones)
-        const lx = ax + dx, ly = ay + dy;
-        if (txt.offsetWidth && (ly < 62 || lx < 4 || lx + txt.offsetWidth > sc.offsetWidth - 4)) el.style.display = "none";
-        // and a note never sits behind the name, the tagline, the major or the buttons
-        if (el.style.display !== "none" && txt.offsetWidth) {
-          const sr = sc.getBoundingClientRect(), L = sr.left + lx, T = sr.top + ly, R = L + txt.offsetWidth, B = T + txt.offsetHeight;
-          for (const q of document.querySelectorAll(".home h1 .sig, .home .sub, .home .hero-what, .home .kicker span, .home .hero-links, .home .photo.cutout")) {
-            const r = q.getBoundingClientRect();
-            if (L < r.right + 12 && R > r.left - 12 && T < r.bottom + 6 && B > r.top - 6) { el.style.display = "none"; break; }
-          }
-          if (el.style.display !== "none") {
-            if (taken.some(b => L < b.R + 8 && R > b.L - 8 && T < b.B + 4 && B > b.T - 4)) el.style.display = "none";
-            else taken.push({ L, T, R, B });
-          }
-        }
+        el.style.display = "";
+        const txt = el.querySelector(".txt"), tw = txt.offsetWidth, th = txt.offsetHeight, sr = sc.getBoundingClientRect();
+        // a label never runs under the nav, off the edge, or behind the name, tagline, major, buttons or another label.
+        // If its usual spot is taken it slides left a little, and is left out when that doesn't help
+        const free = dx => {
+          const lx = ax + dx, ly = ay + dy, L = sr.left + lx, T = sr.top + ly, R = L + tw, B = T + th;
+          if (ly < 62 || lx < 4 || lx + tw > sc.offsetWidth - 4) return null;
+          if (blocks.some(r => L < r.right + 12 && R > r.left - 12 && T < r.bottom + 6 && B > r.top - 6)) return null;
+          if (taken.some(b => L < b.R + 8 && R > b.L - 8 && T < b.B + 4 && B > b.T - 4)) return null;
+          return { L, T, R, B };
+        };
+        const dx = ax < 10 || ax > sc.offsetWidth - 10 ? undefined : [0, -40, -80, -120].map(s => dx0 + s).find(free);
+        if (dx === undefined) { el.style.display = "none"; return; }
+        taken.push(free(dx));
+        txt.style.left = dx + "px"; txt.style.top = dy + "px";
         // a hand-drawn dashed leader from the dot to the label, bowed a little
         const tx = dx + (dx < 0 ? txt.offsetWidth * .5 : 0), ty = dy + (dy < 0 ? txt.offsetHeight : 0);
         const svg = el.querySelector(".lead"), mx = tx * .5 + ty * .18, my = ty * .5 - tx * .12;
@@ -909,11 +904,9 @@
       }).join("");
     }
     /* phones: the painting is only ~390×360, so each label is laid out on the spot. It tries eight places around
-       its dot, keeps inside the painting, below the nav, off the other labels and (unless physics mode has cleared the
-       hero) off the photo, major and name. A note with no free spot waits for the next layout. */
+       its dot, keeps inside the painting, below the nav, off the other labels and off the photo, major and name. A note with no free spot waits for the next layout. */
     function placeCompact(k, ox, oy) {
       const W = sc.offsetWidth, H = sc.offsetHeight, sr = sc.getBoundingClientRect(), placed = [];
-      const clear = document.body.classList.contains("phys-on");
       const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-what, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
         const r = q.getBoundingClientRect(); return { l: r.left - sr.left - 6, t: r.top - sr.top - 4, r: r.right - sr.left + 6, b: r.bottom - sr.top + 4 }; });
       const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -921,12 +914,12 @@
       const order = noteEls.map((el, i) => i).sort((a, b) => Math.abs(ox + NOTES[a].at[0] * k - W / 2) - Math.abs(ox + NOTES[b].at[0] * k - W / 2));
       for (const i of order) {
         const el = noteEls[i], txt = el.querySelector(".txt");
-        const ax = ox + NOTES[i].at[0] * k, ay = oy + NOTES[i].at[1] * k;
+        const [ax, ay] = NOTES[i].sun ? sunEdge() : [ox + NOTES[i].at[0] * k, oy + NOTES[i].at[1] * k];
         el.style.left = ax + "px"; el.style.top = ay + "px"; el.dataset.ax = ax; el.dataset.ay = ay;
-        el.style.display = ""; el.classList.toggle("mini", !clear);   // with the name showing, a note is just its equation
+        el.style.display = ""; el.classList.add("mini");   // a note is just its equation here
         const tw = txt.offsetWidth, th = txt.offsetHeight;
         let spot = null;
-        if (ax > 6 && ax < W - 6 && ay > 58 && ay < H - 6 && !blocks.some(b => hit({ l: ax - 3, t: ay - 3, r: ax + 3, b: ay + 3 }, b))) {
+        if (!NOTES[i].wide && ax > 6 && ax < W - 6 && ay > 58 && ay < H - 6 && !blocks.some(b => hit({ l: ax - 3, t: ay - 3, r: ax + 3, b: ay + 3 }, b))) {
           const g = 16;
           for (const [dx, dy] of [[g, -th - 6], [-tw - g, -th - 6], [g, 8], [-tw - g, 8], [-tw / 2, -th - g - 4], [-tw / 2, g], [g + 18, -th / 2], [-tw - g - 18, -th / 2]]) {
             const box = { l: ax + dx, t: ay + dy, r: ax + dx + tw, b: ay + dy + th };
@@ -935,7 +928,7 @@
             spot = [dx, dy, box]; break;
           }
         }
-        if (!spot) { el.style.display = "none"; el.classList.remove("lit"); continue; }
+        if (!spot) { el.style.display = "none"; continue; }
         const [dx, dy, box] = spot; placed.push(box);
         txt.style.left = dx + "px"; txt.style.top = dy + "px";
         const tx = dx + (dx < 0 ? tw * .5 : 0), ty = dy + (dy < 0 ? th : 0);

@@ -600,7 +600,7 @@ a:hover { text-decoration-color: var(--label); }
 html:has(body.cover) { background: #1c5096; }
 /* the painted water sits on its own fixed layer (iOS ignores background-attachment: fixed) */
 .water-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp?v=2") center / cover no-repeat; }
+  background: radial-gradient(60% 55% at 50% 40%, rgba(14, 30, 66, .38), transparent 75%), url("assets/img/water.webp?v=3") center / cover no-repeat; }
 .contrast .water-bg { display: none; }
 body.cover { position: relative; background: transparent; }
 body.cover::before { opacity: .45; mix-blend-mode: soft-light;
@@ -850,7 +850,7 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .scene .clouds { background-image: url("assets/img/scene/clouds.webp"); animation: clouds 90s ease-in-out infinite alternate; }
 .scene .far { background-image: url("assets/img/scene/far.webp"); }
 .scene .near { background-image: url("assets/img/scene/near.webp"); }
-.scene .lake { background-image: url("assets/img/scene/lake.webp?v=2"); }
+.scene .lake { background-image: url("assets/img/scene/lake.webp?v=3"); }
 .scene .shore { background-image: url("assets/img/scene/shore.webp?v=2"); }
 .scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, rgba(31, 66, 126, 0)); }
 /* a soft shade behind the nav so it reads against the sky */
@@ -949,6 +949,11 @@ h2 { font-weight: 600; font-size: 19px; letter-spacing: .3em; }
 .dive .phys .arc { fill: none; stroke: #f6f1e4; stroke-width: 1.2; stroke-dasharray: 5 5; }
 .dive .phys .tick { stroke: #f6f1e4; stroke-width: 1.2; }
 .dive .phys text { fill: #f6f1e4; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; }
+.dive .phys .vec { fill: none; stroke: #ffe3a3; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dive .phys text:not(.cap), .dive .phys text:not(.cap) * { font-style: italic !important; }
+.dive .says { filter: drop-shadow(0 0 2px rgba(6, 14, 40, .95)) drop-shadow(0 0 5px rgba(6, 14, 40, .75)); }
+.dive .phys .cap { font-style: normal; letter-spacing: .09em; text-transform: lowercase; font-family: "Cormorant SC", serif !important; font-weight: 600; }
+.dive .phys .lo { font-size: .65em; }
 
 /* the midnight iris mark, top left (replaces the ∞) */
 nav .me .iris { display: block; width: 38px; height: 38px; filter: drop-shadow(0 1px 6px rgba(6, 14, 40, .5)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 50%; }
@@ -1035,12 +1040,12 @@ a { text-decoration-color: rgba(246, 241, 228, .45); }
 /* ===== light and shadow ===== */
 .scene .light { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .scene .light i { position: absolute; inset: 0; display: block; }
-.scene .light .bloom { background: radial-gradient(38% 46% at 86% 14%, rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
-.scene .light .rays { background: repeating-conic-gradient(from 200deg at 86% 12%, rgba(255, 240, 210, .04) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
+.scene .light .bloom { background: radial-gradient(38% 46% at var(--sun-x) var(--sun-y), rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
+.scene .light .rays { background: repeating-conic-gradient(from 200deg at var(--sun-x) var(--sun-y), rgba(255, 240, 210, .075) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at var(--sun-x) var(--sun-y), #000 10%, transparent 70%); mask: radial-gradient(70% 80% at var(--sun-x) var(--sun-y), #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
 .scene .light .glint { background: radial-gradient(9% 30% at 76% 62%, rgba(255, 244, 220, .28), transparent 70%), repeating-linear-gradient(180deg, rgba(255, 246, 226, .18) 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mix-blend-mode: screen; animation: glint 3.2s ease-in-out infinite alternate; }
 .scene .light .vig { background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 14, 40, .45)); }
 @keyframes bloom { to { opacity: .75; } }
-@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: 86% 12%; } }
+@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: var(--sun-x) var(--sun-y); } }
 @keyframes glint { from { opacity: .55; } to { opacity: 1; } }
 .calm .scene .light i { animation: none; }
 .home .photo.cutout.pond-pfp { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 6px rgba(255, 255, 255, .06), 0 18px 40px rgba(6, 14, 40, .55), 0 0 60px rgba(255, 228, 236, .25); }
@@ -1153,14 +1158,14 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 /* bold name: Instrument Serif has one weight, so it is thickened with a stroke in its own colour */
 :root body.home h1 .sig { -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; letter-spacing: -.01em !important; }
 
-/* physics notes: a drifting spotlight (a few lit at a time, the rest as faint ghosts), or all at once on request */
-.notes.on .note { opacity: .12; transition: opacity 1.2s ease; }
-.notes.on .note.lit, .notes.on .note.near { opacity: .9; }
-.notes .nlinks { opacity: 0; transition: opacity .8s; }
-.notes.all .note { opacity: 1 !important; }
-.notes.all .nlinks { opacity: .8; }
-@media (hover: none) { .notes.on .note:not(.lit) { opacity: .12; } }
-.notes.all .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
+/* physics notes: all shown while the physics switch is on (the default); off hides every equation on the page */
+.notes.on .note { opacity: .88; transition: opacity .5s ease; }
+.notes.on .note.near { opacity: 1; }
+.notes.on .note.yield { opacity: 0; }   /* steps aside while the speedboat's equations pass */
+.notes.on .note.chalk .txt { text-shadow: 0 0 10px rgba(6, 14, 40, .9), 0 1px 3px rgba(6, 14, 40, .9); }
+.notes, .wave-row, .dive .phys { transition: opacity .4s ease, visibility .4s; }
+.phys-off .notes, .phys-off .wave-row, .phys-off .dive .phys { opacity: 0 !important; visibility: hidden !important; }
+.phys-off .notes .note { visibility: hidden; }
 :root body .phys-toggle { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 9px 0 13px; cursor: pointer; color: var(--ink);
   border: 1px solid rgba(246, 239, 220, .32); border-radius: 999px; background: rgba(8, 18, 46, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font-family: var(--mono) !important; font-size: 11.5px !important; letter-spacing: .12em; text-transform: uppercase; text-shadow: none; transition: border-color .2s, background .2s; }
@@ -1218,7 +1223,7 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 .shelf .pane-later, .shelf .pane-recs { background: rgba(30, 12, 30, .66); border-radius: 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 8px 0 16px; padding: 10px 12px 4px; }
 .shelf .pane-later { -webkit-mask-image: none; mask-image: none; }
 
-/* phones: notes on the painting, compact (no mini graphs), every note eligible; physics mode fades the name and photo away */
+/* phones: notes on the painting, compact (no mini graphs), every note eligible */
 @media (max-width: 640px) {
   .notes .note.deep { display: block; }
   :root body .notes .note .fig { display: none; }
@@ -1227,18 +1232,7 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
   :root body .notes .note .course { font-size: 9.5px; margin-top: 1px; }
   :root body .notes .note.mini .lines span:not(:first-child), :root body .notes .note.mini .course { display: none; }
   :root body .notes .note.mini .lines span:first-child { font-size: 13px; }
-  /* physics mode: the hero folds into a compact name card just under the painting, so the whole painting is free for notes */
-  body.home main { transition: padding-top .45s ease; }
-  body.home.phys-on main { padding-top: calc(var(--scene-h) * .64) !important; }
-  body.home.phys-on .photo.cutout { translate: none !important; width: 54px !important; height: 54px !important; float: left; margin: 0 12px 0 14px !important; }
-  body.home.phys-on .kicker { justify-content: flex-start !important; margin: 3px 0 0 !important; text-align: left !important; }
-  body.home.phys-on .kicker span { font-size: 9px !important; letter-spacing: .05em !important; }
-  body.home.phys-on h1 { text-align: left !important; margin: 0 !important; }
-  body.home.phys-on h1 .sig { font-size: 32px !important; }
-  body.home.phys-on h1 svg.dive { display: none; }
-  body.home.phys-on .sub { clear: both; margin-top: 16px !important; }
 }
-@media (max-width: 640px) and (prefers-reduced-motion: reduce) { body.home main { transition: none; } }
 
 /* ===== Dec 21: quieter type (about 15% smaller across the board) and no dark band behind the major ===== */
 :root body { font-size: calc(15px * var(--scale, 1)); line-height: 1.6; }
@@ -1361,3 +1355,115 @@ html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: "Instr
 html:root body.home #featured { width: auto; margin-left: 0; translate: none; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 22px; }
 html:root body.home #featured .card-t { font-size: 24px !important; }
 @media (max-width: 640px) { html:root body.home #featured { gap: 20px 12px; } html:root body.home #featured .card-t { font-size: 19px !important; } }
+/* ===== Dec 24: more physics (lake.js): a speedboat and the 1D wave ===== */
+.speedboat { position: absolute; left: 0; top: 0; width: clamp(46px, 5vw, 78px); will-change: transform; visibility: hidden; }
+.speedboat svg { display: block; width: 100%; height: auto; overflow: visible; filter: url(#paint); }
+.scene .wake { position: absolute; left: 0; top: 0; pointer-events: none; }
+.notes .ride { position: absolute; left: 0; top: 0; white-space: nowrap; color: #fffaf0; opacity: 0; transition: opacity .35s; text-align: center;
+  text-shadow: 0 0 9px rgba(6, 14, 40, .95), 0 0 3px rgba(6, 14, 40, .9), 0 1px 2px rgba(6, 14, 40, .9); }
+.notes .ride, .notes .ride * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; font-style: italic; font-weight: 500; }
+.notes .ride .eq { display: block; font-size: 19px; line-height: 1.1; }
+.notes .ride .cap { font-family: "Cormorant SC", serif !important; font-style: normal; font-size: 12px; letter-spacing: .1em; text-transform: lowercase; }
+.notes .ride .cap { display: block; line-height: 1.2; }
+.notes .forces { position: absolute; left: 0; top: 0; overflow: visible; opacity: 0; transition: opacity .35s; }
+.notes .forces path { fill: none; stroke: #ffd98a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(6, 14, 40, .9)); }
+:root body .notes .note .fig .string { stroke-width: 1.6; }
+.wave-row { display: none; }
+html:root body.home main svg.wave-row text { font-size: 17px; text-anchor: middle; fill: #fffaf0; font-family: "Cormorant Garamond", "EB Garamond", serif !important; font-style: italic; }
+.wave-row .string { fill: none; stroke: #fffaf0; stroke-width: 2.2; stroke-linecap: round; }
+@media (max-width: 640px) { .notes .ride .eq { font-size: 14px; } .notes .ride .cap { font-size: 9.5px; } .wave-row { display: block; margin: 2px auto 0; overflow: visible; } :root body .notes .note .fig.wave { display: block; } }
+/* the swimmers' equations sit inside the h1, so they need more weight than the title font to match the other notes */
+html:root body.home h1 svg.dive .phys text, html:root body.home h1 svg.dive .phys text * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; letter-spacing: 0 !important; }
+html:root body.home h1 svg.dive .phys text.cap { font-family: "Cormorant SC", serif !important; letter-spacing: .09em !important; }
+
+/* ===== Dec 24: on the homepage the logo is the sun. The painting's light (bloom, rays) is centred on it ===== */
+.home { --sun-x: 86%; --sun-y: calc(var(--scene-h) * .12); --sun: clamp(66px, 7.4vw, 112px); }
+.home nav { justify-content: center; min-height: 38px; }
+.home nav .me { position: absolute; left: calc(50% + 36vw); top: calc(var(--sun-y) - 48px); width: var(--sun); height: var(--sun); margin: calc(var(--sun) / -2) 0 0 calc(var(--sun) / -2); border-radius: 50%; }
+.home nav .me::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 178, .95) 0 9%, rgba(255, 216, 132, .6) 20%, rgba(255, 206, 120, .26) 38%, rgba(255, 206, 120, 0) 68%); }
+.home nav .me .iris { position: relative; width: 100%; height: 100%; filter: sepia(.35) saturate(1.7) brightness(1.08) drop-shadow(0 0 5px rgba(255, 214, 130, .9)); animation: sun-turn 120s linear infinite; }
+.home nav .me:hover .iris { transform: none; scale: 1.06; }
+@keyframes sun-turn { to { rotate: 360deg; } }
+.calm .home nav .me .iris { animation: none; }
+@media (prefers-reduced-motion: reduce) { .home nav .me .iris { animation: none; } }
+/* phones: no open sky beside the menu, so the sun rises at the right end of that row */
+@media (max-width: 640px) {
+  .home { --sun-x: calc(100% - 44px); --sun-y: 50px; --sun: 50px; }
+  .home nav { flex-flow: row-reverse nowrap; justify-content: space-between; }
+  .home nav .me { position: relative; left: auto; top: auto; margin: 0; min-width: 0; min-height: 0; flex: none; }
+  .home nav .links { flex-wrap: nowrap; }
+}
+@media (max-width: 380px) { .home nav .links a, .home nav .links button { padding-left: 6px !important; padding-right: 6px !important; } .home nav .links { gap: 0; } .home nav { gap: 6px; } }
+
+/* ===== Dec 24: four lotuses on the lake (lotus.js). Press one: the painted bud opens into a wireframe and shows its math ===== */
+.home .pond .lotus { display: none; }
+.lotuses { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 2; pointer-events: none; }
+.lotus-spot { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform 2.4s cubic-bezier(.45, .05, .2, 1), opacity 1.6s ease; opacity: 0; }
+.lotus-spot.in { opacity: 1; }
+.lotus-spot.open { z-index: 3; }
+.lotuses.any .lotus-spot:not(.open) { opacity: .55; }
+/* a soft warm light on the water under the open flower instead of a dark disc */
+.lotus-spot::before { content: ""; position: absolute; left: -170px; top: -150px; width: 340px; height: 300px; border-radius: 50%; opacity: 0; transition: opacity 2.4s ease; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 226, 236, .26), rgba(255, 214, 230, .1) 55%, rgba(255, 214, 230, 0)); }
+.lotus-spot.open::before { opacity: 1; }
+.lotus-spot .float { position: absolute; left: 0; top: 0; animation: lotus-bob 5.5s ease-in-out infinite alternate; }
+.lotus-spot .pad { position: absolute; left: -78px; top: -4px; width: 156px; max-width: none; filter: drop-shadow(0 5px 6px rgba(6, 14, 40, .45)); }
+.lotus-spot canvas { position: absolute; left: -170px; top: -200px; width: 340px; height: 340px; transition: filter .8s ease; }
+.lotus-btn { position: absolute; left: -62px; top: -72px; width: 124px; height: 124px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.lotus-btn:hover + .float canvas, .lotus-btn:focus-visible + .float canvas { filter: brightness(1.1) drop-shadow(0 0 10px rgba(255, 214, 232, .75)); }
+.lotus-btn:focus-visible { outline: 2px solid #f0c674; outline-offset: 2px; }
+.lotus-spot .hint, .lotus-math { position: absolute; left: 0; translate: -50% 0; white-space: nowrap; text-align: center; color: #fffaf0; text-shadow: 0 0 9px rgba(6, 14, 40, .95), 0 1px 2px rgba(6, 14, 40, .9); }
+.lotuses .lotus-spot .hint { top: 58px; font: 500 14px "Cormorant SC", serif !important; letter-spacing: .1em; text-transform: lowercase; transition: opacity .4s; }
+.lotus-spot.open .hint, .lotuses.used .hint { opacity: 0; transition-duration: 1.2s; }
+.lotus-math { top: 104px; opacity: 0; visibility: hidden; transform: translate(var(--dx, 0px), 8px); filter: blur(5px); transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.3, .7, .2, 1), filter 1.4s ease, visibility 0s 1.2s; }
+.lotus-spot.open .lotus-math { opacity: 1; visibility: visible; transform: translate(var(--dx, 0px), 0); filter: none; transition-delay: 1.1s, 1.1s, 1.1s, 0s; }
+.lotus-math::before { content: ""; position: absolute; inset: -18px -40px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 20, 54, .55), rgba(8, 20, 54, 0)); }
+.lotuses .lotus-math, .lotuses .lotus-math * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; font-style: italic; font-weight: 500; }
+.lotus-spot.curve .lotus-math { top: 138px; }
+.lotuses .lotus-math b { font-style: normal; font-weight: 700; }
+.lotus-math .eq { display: block; font-size: 20px; line-height: 1.25; }
+.lotus-math .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .86em; }
+.lotus-math .frac > :first-child { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+.lotus-math sub, .lotus-math sup { font-size: .68em; line-height: 0; }
+.lotuses .lotus-math .cap { display: block; margin-top: 5px; font-family: "Cormorant SC", serif !important; font-style: normal; font-size: 13px; letter-spacing: .12em; text-transform: lowercase; }
+@keyframes lotus-bob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(3px) rotate(1.2deg); } }
+.calm .lotus-spot .float { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lotus-spot, .lotus-spot::before, .lotus-spot .float, .lotus-math { transition: none; animation: none; } }
+.contrast .lotuses { display: none; }
+/* narrow screens: the four sit in a row under the buttons */
+@media (max-width: 1099px) { .home .work-head { margin-top: 128px !important; } }
+/* in the row under the buttons the math goes above the flower, where the wave sits; the wave steps aside */
+.wave-row { transition: opacity 1.2s ease; }
+body.lotus-open .wave-row { opacity: 0; }
+.home .work-head { transition: opacity 1.2s ease; }
+body.lotus-open .lotuses.row ~ * .work-head, body.lotus-open.home main .work-head { opacity: .2; }
+@font-face { font-family: Caveat; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/caveat-latin.woff2") format("woff2"); }
+/* ===== Dec 24: the flower of life, drawn again by hand when the logo is pressed (flower.js) ===== */
+.fol { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(6, 14, 40, .5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; transition: opacity .7s ease; }
+.fol.on { opacity: 1; }
+.fol-paper { position: relative; width: min(620px, 94vw, calc((100vh - 32px) * .94)); aspect-ratio: 600 / 660; border-radius: 4px; box-shadow: 0 30px 80px -20px rgba(2, 6, 20, .7);
+  background: radial-gradient(120% 90% at 30% 20%, #f6f1e5, #ece4d2 70%, #e3d9c3); transform: translateY(14px) scale(.985); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.fol.on .fol-paper { transform: none; }
+.fol-paper svg { display: block; width: 100%; height: 100%; }
+.fol-x { position: absolute; right: 6px; top: 4px; width: 40px; height: 40px; border: 0; background: none; color: #4a3f36; font: 400 28px/1 "Cormorant Garamond", serif; cursor: pointer; border-radius: 50%; }
+.fol-x:focus-visible { outline: 2px solid #b07d1e; }
+.fol .ink { fill: none; stroke: #2b2420; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fol-draw var(--t) var(--d) cubic-bezier(.4, .1, .4, 1) forwards; }
+.fol .ink.faint { stroke: #8a7b6e; stroke-width: .7; }
+.fol .ink.thin { stroke-width: .6; }
+.fol .ink.bold { stroke-width: 2.2; }
+.fol .ink.gold { stroke: #a8741a; stroke-width: 2.4; }
+html:root body .fol .say, html:root body .fol .say * { font-family: Caveat, "Cormorant Garamond", cursive !important; font-style: normal !important; }
+.fol .say { fill: #2b2420; font-weight: 500; font-size: 21px; clip-path: inset(-20% 100% -20% 0); animation: fol-write var(--t) var(--d) linear forwards; }
+.fol .say.eq { font-size: 22px; }
+.fol .say.lab { font-size: 19px; font-weight: 600; }
+.fol .say.big { font-size: 34px; font-weight: 600; }
+.fol .say.hand { font-size: 24px; }
+.fol .say.small { font-size: 19px; fill: #6b5d52; }
+.fol .say.goldt { fill: #95650f; font-weight: 600; }
+.fol .say .lo { font-size: 14px; }
+@keyframes fol-draw { to { stroke-dashoffset: 0; } }
+@keyframes fol-write { to { clip-path: inset(-20% -2% -20% 0); } }
+@media (prefers-reduced-motion: reduce) { .fol .ink, .fol .say { animation: none; stroke-dashoffset: 0; clip-path: none; } .fol, .fol-paper { transition: none; } }
+.calm .fol .ink, .calm .fol .say { animation: none; stroke-dashoffset: 0; clip-path: none; }
+@media (max-width: 1099px) { .home #featured { transition: opacity 1.2s ease; } body.lotus-open.home #featured { opacity: .3; } }
