@@ -1283,6 +1283,13 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 @media (min-width: 641px) { body.home .pond .art.front { left: clamp(-300px, calc(50vw - 930px), 0px); } }
 @media (min-width: 641px) and (max-width: 1400px) { body.home .pond .art.front { left: clamp(-300px, calc(61vw - 1035px), 0px); } }
 @media (max-width: 640px) { body.home .pond .art.front { left: -70px; } }
+/* phones, inner pages: only the edge of each cluster shows, so the menu, titles and dates sit on plain water */
+@media (max-width: 640px) {
+  body.cover:not(.home) .pond .cluster.l { left: -272px; }
+  body.cover:not(.home) .pond .cluster.r { right: -272px; }
+}
+/* one plain line under the tagline: what she has built */
+html:root body.home .hero-what { max-width: 52ch; margin: 2px auto 14px; text-align: center; text-wrap: balance; font-size: 15px; line-height: 1.55; color: var(--ink); text-shadow: 0 1px 3px rgba(6, 14, 40, .7); }
 /* the painted lake melts into the open water instead of ending on a line */
 .scene .lake { -webkit-mask: linear-gradient(#000 68%, transparent 90%); mask: linear-gradient(#000 68%, transparent 90%); }
 .scene .light { -webkit-mask: linear-gradient(#000 66%, transparent 98%); mask: linear-gradient(#000 66%, transparent 98%); }
