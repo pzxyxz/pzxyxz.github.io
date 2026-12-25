@@ -137,14 +137,21 @@
     /* ---------- props, in the same ink and colour ---------- */
   function props(j, o) {
     const h = j.h; let s = "";
-    if (o.book && S.PAPER && o.bookAt) {              // paper style: an open book facing her and us, a page turning over when o.flip runs 0 -> 1
-      const c = o.bookAt, bw = o.bookW, bh = o.bookH, sag = bh * .1, fl = o.flip || 0;
-      const pg = (sx, dark) => `<path fill="${dark ? "#e8dcc4" : "#fffaf0"}" d="M${P(c)} Q${f(c.x + sx * bw * .5)},${f(c.y + sag * .6)} ${f(c.x + sx * bw)},${f(c.y - sag * .3)} L${f(c.x + sx * bw)},${f(c.y - bh - sag * .3)} Q${f(c.x + sx * bw * .5)},${f(c.y - bh + sag * .6)} ${f(c.x)},${f(c.y - bh)} Z"/>`;
-      const lines = sx => [.3, .48, .66].map(k => `<path fill="none" stroke="#b9c3d6" stroke-width="${f(bh * .05)}" stroke-linecap="round" d="M${f(c.x + sx * bw * .2)},${f(c.y - bh * k)} L${f(c.x + sx * bw * .78)},${f(c.y - bh * k - sag * .2)}"/>`).join("");
-      s += `<path fill="#2c7340" d="M${f(c.x - bw * 1.08)},${f(c.y - sag * .1)} Q${f(c.x)},${f(c.y + sag * 1.6)} ${f(c.x + bw * 1.08)},${f(c.y - sag * .1)} L${f(c.x + bw * 1.08)},${f(c.y - bh * 1.04)} L${f(c.x - bw * 1.08)},${f(c.y - bh * 1.04)} Z"/>`;
-      s += pg(-1) + lines(-1) + pg(1) + lines(1);
-      if (fl > 0 && fl < 1) { const k = Math.cos(Math.PI * fl); s += pg(k, k < 0) + (Math.abs(k) > .3 ? lines(k) : ""); }
-      s += `<path fill="none" stroke="#d6c9ad" stroke-width="${f(bh * .04)}" d="M${P(c)} L${f(c.x)},${f(c.y - bh)}"/>`;
+    if (o.book && S.PAPER && o.bookC) {               // side view: the book faces her, so we see its cover and page edges; a turning page stands up toward her
+      const c = o.bookC, u = o.bookU, bh = o.bookH, bw = o.bookW, d = j.d, fl = o.flip || 0;
+      const nrm = { x: -u.y, y: u.x }, n = nrm.y < 0 ? nrm : { x: -nrm.x, y: -nrm.y };          // the book's face side, up toward her
+      const at = (k, m) => ({ x: c.x + u.x * bh * k + n.x * m, y: c.y + u.y * bh * k + n.y * m });
+      const quad = (ps, fill) => `<path fill="${fill}" d="M${ps.map(P).join(" L")}Z"/>`, t = h * .028;
+      s += quad([at(-.53, -t * .5), at(.53, -t * .5), at(.53, -t * 1.1), at(-.53, -t * 1.1)], "#2c7340");                 // the cover on the far side
+      s += quad([at(-.5, -t * .5), at(.5, -t * .5), at(.5, t * .5), at(-.5, t * .5)], "#fffaf0");                          // the page block, edge on
+      if (0) s += [-.3, -.1, .1, .3].map(k => `<path fill="none" stroke="#d6c9ad" stroke-width="${f(h * .004)}" d="M${P(at(k, -t * .45))} L${P(at(k + .02, t * .45))}"/>`).join("");
+      s += quad([at(-.53, t * .5), at(.53, t * .5), at(.53, t * .9), at(-.53, t * .9)], "#3f8a52");                       // the near cover's edge
+      if (fl > 0 && fl < 1) {                                                                                               // the page in the middle of its turn
+        const w = bw * Math.sin(Math.PI * fl), sk = (fl - .5) * bh * .12;
+        const a0 = at(-.46, t * .5), a1 = at(.46, t * .5), b1 = { x: a1.x + n.x * w + u.x * sk, y: a1.y + n.y * w + u.y * sk }, b0 = { x: a0.x + n.x * w * .92 + u.x * sk, y: a0.y + n.y * w * .92 + u.y * sk };
+        s += quad([a0, a1, b1, b0], fl < .5 ? "#fffaf0" : "#f1e7d3");
+        if (w > bw * .45) s += [.25, .45, .65].map(k => { const p0 = { x: a0.x + (a1.x - a0.x) * k + n.x * w * .18, y: a0.y + (a1.y - a0.y) * k + n.y * w * .18 }; return `<path fill="none" stroke="#b9c3d6" stroke-width="${f(h * .008)}" stroke-linecap="round" d="M${P(p0)} L${f(p0.x + n.x * w * .6)},${f(p0.y + n.y * w * .6)}"/>`; }).join("");
+      }
     } else if (o.book) {                                     // an open book held up in front of her, seen from the side: the pages face her, we see its edge and covers
       const c = mid(j.w1, j.w2), d = j.d, bw = h * .1, bh = h * .14;
       const rot = (-28 + (o.bookTilt || 0)) * d;      // tipped back toward her face
@@ -332,11 +339,11 @@
       if (kind === "paint") return sh(S.closed([Q(-.95, .55), Q(-.6, 1.12), Q(.2, 1.3), Q(.9, 1.0), Q(.75, .72), Q(0, .82)]), "#ef5a95") + `<circle fill="#ef5a95" cx="${f(Q(.05, 1.32).x)}" cy="${f(Q(.05, 1.32).y)}" r="${f(r * .1)}"/>`;
       return "";
     };
-    const LOOKS = S.PAPER ? { read: { col: "#9cc98a", mood: "calm", acc: "scarf" }, build: { col: "#e39a3b", mood: "determined", acc: "goggles" }, paint: { col: "#ec86a6", mood: "playful", acc: "beret" } }
+    const LOOKS = S.PAPER ? { read: { col: "#9cc98a", mood: "calm", acc: "scarf", beanie: true, glasses: true }, build: { col: "#e39a3b", mood: "determined", acc: "goggles" }, paint: { col: "#ec86a6", mood: "playful", acc: "beret" } }
                         : { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
-    const body = S.paint(j, { who: "bob", cap: false, extra: S.PAPER ? null : extra, time, coat: true, reading: kind === "read", flipping: (o.flip || 0) > .15 && (o.flip || 0) < .85, ...LOOKS[kind] });
+    const body = S.paint(j, { who: "bob", cap: false, extra: S.PAPER ? null : extra, time, coat: true, reading: kind === "read", profile: !!o.profile, flipping: (o.flip || 0) > .15 && (o.flip || 0) < .85, ...LOOKS[kind] });
     let bot = "";
-    if (kind === "read") {
+    if (kind === "read" && !S.PAPER) {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
