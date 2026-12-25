@@ -392,9 +392,9 @@
     const i = L.findIndex(e => e.slug === param("e")), e = L[i];
     if (!e) notFound(entry, "learn.html", "entries");
     else {
-      document.title = `${e.title} — iWannaLearn — Preisha Mishra`;
+      document.title = `${e.title} — iLearn — Preisha Mishra`;
       const src = (e.sources || []).length ? `<h2>${esc(window.SITE?.labels?.sources || "sources")}</h2><ul class="sources">${e.sources.map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("")}</ul>` : "";
-      entry.innerHTML = `<p class="crumb"><a href="learn.html">← iWannaLearn</a></p>
+      entry.innerHTML = `<p class="crumb"><a href="learn.html">← iLearn</a></p>
         <h1>${esc(e.title)}</h1>
         <p class="meta"><time datetime="${e.date}">${long(e.date)}</time> · ${esc(e.subject)}${e.kind ? " · " + esc(e.kind) : ""}</p>
         ${renderBody(e.body)}${src}${pager(L, i, x => `entry.html?e=${x.slug}`, "entries")}`;
@@ -412,7 +412,7 @@
   const card = (p, big) => { const t = pic(p);
     return `<li class="card"><a href="project.html?p=${p.slug}">
       <span class="card-img${p.object || p.cover ? ` object${p.bleed ? " bleed" : ""}${p.screen ? " screen" : ""}` : t || p.coverVideo ? "" : " blank"}">${p.coverVideo ? loopVid(p.coverVideo) : p.cover === "manta" ? `<canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas>` : t ? `<img loading="lazy" src="${img(t, big ? 1024 : 640)}" alt=""${p.focus ? ` style="object-position:${esc(p.focus)}"` : ""}>` : p.metric ? `<span class="stat" aria-hidden="true"><b>${esc(p.metric[0])}</b>${esc(p.metric[1])}</span>` : `<span aria-hidden="true">${esc(p.title)}</span>`}</span>
-      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.subtitle)}</span></a></li>`; };
+      <span class="card-t">${esc(p.title)}</span><span class="card-s">${esc(p.card || p.subtitle)}</span></a></li>`; };
 
   const featured = $("#featured");
   if (featured) featured.innerHTML = (window.FEATURED || []).map(s => P.find(p => p.slug === s)).filter(Boolean).map(p => card(p, true)).join("");
@@ -456,7 +456,7 @@
         if (/\.mp4$/i.test(f)) return `<figure><video src="${img(f)}" poster="${img(f.replace(/\.mp4$/i, "-poster.jpg"))}" controls muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video></figure>`;
         return `<figure>${zoomBtn(img(f, 2048), img(f, 1024), alt)}</figure>`; }).join("")}</div>` : "";   // captions are alt text only
       const secs = (p.sections || []).map(s => `<h2>${esc(s.h)}</h2>` + (s.p ? `<p>${esc(s.p)}</p>` : "") +
-        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note)}</p>` : "") + secFigs(s)).join("");
+        (s.items ? `<ul>${s.items.map(item).join("")}</ul>` : "") + (s.note ? `<p class="note">${esc(s.note).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')}</p>` : "") + secFigs(s)).join("");
       const heroPic = !p.video && pic(p) && !/\.mp4$/i.test(pic(p)) ? `<figure class="hero-img${p.object ? ` object${p.bleed ? " bleed" : ""}${p.screen ? " screen" : ""}` : ""}"${p.focus ? ` style="--focus:${esc(p.focus)}"` : ""}>${zoomBtn(img(pic(p), 2048), img(pic(p), 1600), `${p.title}`)}</figure>` : "";
       const hero = p.coverVideo ? `<figure class="hero-img">${loopVid(p.coverVideo)}</figure>` : p.cover === "manta" ? `<figure class="hero-img hero-canvas object"><canvas class="manta-cover" role="img" aria-label="Animated MantaRay model, fins flapping"></canvas></figure>` : p.video ? `<figure class="hero-video${p.vertical ? " vertical" : ""}"><video src="${img(p.video)}" poster="${img(p.video.replace(/\.mp4$/i, "-poster.jpg"))}" controls playsinline preload="metadata" aria-label="${esc(p.title)} video"></video></figure>` : heroPic;
       const gal = (p.gallery || []).filter(([f]) => (!heroPic || hero !== heroPic || f !== pic(p)) && f !== p.coverVideo);
@@ -848,7 +848,7 @@
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
       if (sc.offsetWidth <= 640) return placeCompact(k, ox, oy);
-      const taken = [], blocks = [...document.querySelectorAll("header a, header button, .home h1 .sig, .home .sub, .home .kicker span, .home .hero-links > *, .home .photo.cutout, .lotus-btn, .work-head > *, #featured")].map(q => {
+      const taken = [], blocks = [...document.querySelectorAll("header a, header button, .home h1 .sig, .home .sub, .home .kicker span, .home .hero-what, .home .hero-links > *, .home .photo.cutout, .lotus-btn, .work-head > *, #featured")].map(q => {
         const g = document.createRange(); g.selectNodeContents(q);
         return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
       });
@@ -900,7 +900,7 @@
        its dot, keeps inside the painting, below the nav, off the other labels and off the photo, major and name. A note with no free spot waits for the next layout. */
     function placeCompact(k, ox, oy) {
       const W = sc.offsetWidth, H = sc.offsetHeight, sr = sc.getBoundingClientRect(), placed = [];
-      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
+      const blocks = [...document.querySelectorAll(".home h1 .sig, .home .kicker span, .home .photo.cutout, .home .sub, .home .hero-what, .home .hero-links")].filter(q => getComputedStyle(q).visibility === "visible" && +getComputedStyle(q.closest("h1, p, img") || q).opacity > .05).map(q => {
         const r = q.getBoundingClientRect(); return { l: r.left - sr.left - 6, t: r.top - sr.top - 4, r: r.right - sr.left + 6, b: r.bottom - sr.top + 4 }; });
       const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
       // nearer the middle of the screen first, so the best-placed notes are the ones in view
