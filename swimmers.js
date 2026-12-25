@@ -242,16 +242,21 @@
       const e0 = unit(sub(pts[0], pts[1])), e1 = unit(sub(pts[pts.length - 1], pts[pts.length - 2]));
       return closed([...L, add(pts[pts.length - 1], e1, ws[ws.length - 1] * .7), ...R, add(pts[0], e0, ws[0] * .7)]);
     };
-    const hand = (w, e, fill) => {                                 // a big mitten with a thumb, ~.65 Hd
-      const u = unit(sub(w, e)), n = { x: -u.y * d, y: u.x * d }, a = w, t = add(a, u, Hd * .459);
-      return sh(closed([add(a, n, Hd * .074), add(add(a, u, Hd * .148), n, Hd * .222), add(add(a, u, Hd * .222), n, Hd * .311), add(add(a, u, Hd * .281), n, Hd * .222), add(add(t, u, -Hd * .037), n, Hd * .133), t, add(add(t, u, -Hd * .044), n, -Hd * .148), add(add(a, u, Hd * .148), n, -Hd * .163), add(a, n, -Hd * .074)]), fill);
+    const hand = (w, e, fill) => {                                 // a big open cartoon hand like Fuze's: palm, three fat fingers and a thumb, ~.6 Hd
+      const u = unit(sub(w, e)), n = { x: -u.y * d, y: u.x * d }, L = (x, y) => add(add(w, u, x * Hd), n, y * Hd);
+      const rot = (a, l) => ({ x: Math.cos(a) * l, y: Math.sin(a) * l });
+      const parts = [noodle([L(.02, 0), L(.2, 0)], [Hd * .11, Hd * .15])];
+      for (const [y, a, l] of [[.11, .32, .24], [.03, .08, .28], [-.06, -.18, .25], [-.13, -.42, .2]]) { const k = L(.22, y), t = rot(a, l); parts.push(noodle([k, add(add(k, u, t.x * Hd), n, t.y * Hd)], [Hd * .045, Hd * .042])); }
+      const tb = L(.08, .1), tt = rot(1.05, .17); parts.push(noodle([tb, add(add(tb, u, tt.x * Hd), n, tt.y * Hd)], [Hd * .05, Hd * .042]));
+      const all = parts.join("");
+      return `<path fill="${INKC}" stroke="${INKC}" stroke-width="${f(ow * 2)}" stroke-linejoin="round" d="${all}"/><path fill="${fill}" d="${all}"/>`;   // outline first, then fill: no seams between fingers
     };
     const boot = (f0, t0, k0, fill) => {                           // a big rounded boot, .9 Hd long, .55 Hd tall
       const fw = unit(sub(t0, f0)), up = unit(sub(k0, f0)), sole = add(f0, up, -Hd * .06);
       return sh(closed([add(add(f0, up, Hd * .42), fw, -Hd * .202), add(add(f0, up, Hd * .42), fw, Hd * .144), add(add(sole, up, Hd * .2), fw, Hd * .396), add(sole, fw, Hd * .446), add(sole, fw, -Hd * .230), add(add(sole, up, Hd * .15), fw, -Hd * .259)]), fill);
     };
     const leg = (k, f0, t0, fill, cf) => sh(noodle([j.hip, k, add(f0, unit(sub(k, f0)), Hd * .3)], [Hd * .13, Hd * .17, Hd * .3]), fill) + boot(f0, t0 || add(f0, { x: d, y: 0 }), k, cf);
-    const arm = (s0, e, w, fill, cf) => sh(noodle([s0, e, w], [Hd * .075, Hd * .075, Hd * .075]), fill) + hand(w, e, cf);
+    const arm = (s0, e, w, fill, cf) => sh(noodle([s0, e, w], o.coat ? [Hd * .1, Hd * .1, Hd * .1] : [Hd * .075, Hd * .075, Hd * .075]), fill) + sh(noodle([mid(e, w, .3), w], [Hd * .11, Hd * .12]), cf) + hand(w, e, cf);
     // torso: a soft noodle body, .6 Hd at the chest, .45 at the waist, .55 at the hips
     const waist = j.waist || mid(j.hip, j.neck), U = unit(sub(j.neck, waist));
     const shoulder = add(j.neck, U, -Hd * .12), chest = mid(shoulder, waist, .35);
@@ -261,15 +266,22 @@
     let s = "";
     s += arm(sF, j.e2, j.w2, FAR, COLF) + leg(j.k2, j.f2, j.t2, FAR, COLF);
     s += leg(j.k1, j.f1, j.t1, BONE, COL);
-    if (o.coat) {                                                                                     // a long open coat flaring out to mid-shin, ragged tails swaying
-      const tm = o.time ?? performance.now() / 1000, sw = Math.sin(tm * 2.2) * Hd * .08, D = unit(sub(waist, j.hip)), M = { x: -D.y * d, y: D.x * d };
-      const hem = add(j.hip, D, -Hd * 1.25);
-      const pts = [add(shoulder, N, Hd * .22), add(add(j.neck, U, Hd * .04), N, Hd * .1), add(add(j.neck, U, Hd * .04), N, -Hd * .12), add(shoulder, N, -Hd * .3), add(waist, N, -Hd * .36),
-                   add(add(hem, M, -Hd * .9), { x: sw * d, y: Hd * .1 }), add(add(add(hem, M, -Hd * .58), D, Hd * .3), { x: sw * d * .8, y: 0 }), add(add(hem, M, -Hd * .3), { x: sw * d * .6, y: Hd * .02 }),
-                   add(add(add(hem, M, -Hd * .05), D, Hd * .45), { x: sw * d * .4, y: 0 }), add(j.hip, M, -Hd * .02), add(waist, N, Hd * .05)];
-      s += sh(closed(pts), o.coatCol || BONE);
+    if (o.coat) {                                                                                     // Ichi-style cape coat: two panels from a ruff collar, flaring to pointed tails
+      const tm = o.time ?? performance.now() / 1000, sw = Math.sin(tm * 2.2) * Hd * .06, G = { x: 0, y: 1 }, X = { x: 1, y: 0 };
+      const top = add(j.neck, U, -Hd * .05), hy = Math.max(j.hip.y + Hd * 1.0, top.y + Hd * 1.9), hx = j.hip.x;
+      for (const side of [-1, 1]) {
+        const sgn = side * d, inner = add({ x: hx, y: j.hip.y }, X, sgn * Hd * .06);
+        const pts = [add(top, N, side * Hd * .1), add(add(top, N, side * Hd * .34), U, -Hd * .12), add(add(waist, N, side * Hd * .5), G, Hd * .1),
+                     { x: hx + sgn * Hd * .92 + sw, y: hy + Hd * .08 },                                 // the pointed tail
+                     { x: hx + sgn * Hd * .62 + sw * .7, y: hy - Hd * .14 }, { x: hx + sgn * Hd * .4 + sw * .5, y: hy - Hd * .02 },
+                     { x: hx + sgn * Hd * .22 + sw * .4, y: hy - Hd * .08 }, inner, add(waist, N, side * Hd * .08), add(top, N, side * Hd * .04)];
+        s += sh(closed(pts), side * d < 0 ? (o.coatCol ? shade(o.coatCol) : FAR) : (o.coatCol || BONE));
+      }
+      let ruff = "";                                                                                  // the frilly collar
+      for (let i = -2; i <= 2; i++) { const q = add(add(top, N, i * Hd * .075), U, Hd * .02 - Math.abs(i) * Hd * .015); ruff += sh(`M${P(add(q, X, Hd * .055))} A${f(Hd * .055)},${f(Hd * .055)} 0 1 0 ${P(add(q, X, -Hd * .055))} A${f(Hd * .055)},${f(Hd * .055)} 0 1 0 ${P(add(q, X, Hd * .055))}Z`); }
+      s += ruff;
     }
-    s += body;
+    if (!o.coat) s += body;
     s += sh(noodle([j.neck, add(c, unit(sub(j.neck, c)), r * .8)], [Hd * .075, Hd * .075]));
     s += sh(`M${P(add(c, { x: r, y: 0 }))} A${f(r)},${f(r)} 0 1 0 ${P(add(c, { x: -r, y: 0 }))} A${f(r)},${f(r)} 0 1 0 ${P(add(c, { x: r, y: 0 }))}Z`);
     {                                                                                                 // faces copied from her references, one look per mood
@@ -313,7 +325,7 @@
     }
     if (o.extra) s += o.extra(jj, hk, sh);
     s += arm(sN, j.e1, j.w1, BONE, COL);
-    return `<g class="fig swim stick"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
+    return `<g class="fig swim stickw"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""}>${s}</g>`;
   }
   function paint(j, o = {}) {
     if (STICK) return stick(j, o);
@@ -366,7 +378,7 @@
     s += shape(armN, C.skin, C.shade);
     return `<g class="fig swim"${o.op !== undefined && o.op < 1 ? ` opacity="${f(o.op)}"` : ""} filter="url(#swim-soft)">${s}</g>`;
   }
-  const DEFS = `<filter id="swim-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0b1a3a" flood-opacity=".5"/></filter>`;
+  const DEFS = `<filter id="ink-wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".15" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="swim-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0b1a3a" flood-opacity=".5"/></filter>`;
 
   window.Swim = { joints, hair, paint, DEFS, closed, open, LOOK, LOCKS, SHAPE, headAxes, onHead, STICK, hairCap, stickHead };   // LOOK/LOCKS/SHAPE: chars.js adds its own girl
 })();
