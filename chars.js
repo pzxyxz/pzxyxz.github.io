@@ -324,15 +324,16 @@
       if (kind === "paint") return sh(S.closed([Q(-.95, .55), Q(-.6, 1.12), Q(.2, 1.3), Q(.9, 1.0), Q(.75, .72), Q(0, .82)]), "#ef5a95") + `<circle fill="#ef5a95" cx="${f(Q(.05, 1.32).x)}" cy="${f(Q(.05, 1.32).y)}" r="${f(r * .1)}"/>`;
       return "";
     };
-    const LOOKS = { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
-    const body = S.paint(j, { who: "bob", cap: false, extra, time, coat: true, ...LOOKS[kind] });
+    const LOOKS = S.PAPER ? { read: { col: "#9cc98a", mood: "calm", acc: "scarf" }, build: { col: "#e39a3b", mood: "determined", acc: "goggles" }, paint: { col: "#ec86a6", mood: "playful", acc: "beret" } }
+                        : { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
+    const body = S.paint(j, { who: "bob", cap: false, extra: S.PAPER ? null : extra, time, coat: true, ...LOOKS[kind] });
     let bot = "";
     if (kind === "read") {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
       bot = `<g transform="translate(${f(j.hip.x + j.h * .62 * j.d)},${f(j.hip.y - j.h * .12 + hov * k)}) scale(${f(k)})">${ring(time)}${robot(time, -5 * j.d + Math.sin(time * .9) * 2, -.4 * j.d, 0, true)}</g>`;
     }
     return `<defs>${S.DEFS}<filter id="ch-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(Math.max(1, j.h * .02))}"/></filter></defs>` +
-           `<g class="char">${bot}${body}${kind === "build" ? headProps(S.stickHead(j), OUTFIT[kind], time, .83) : ""}${props(j, o)}</g>`;
+           `<g class="char">${bot}${body}${kind === "build" && !S.PAPER ? headProps(S.stickHead(j), OUTFIT[kind], time, .83) : ""}${props(j, o)}</g>`;
   }
   window.CharPaint = stickPaint;
 })();
