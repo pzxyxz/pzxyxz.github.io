@@ -652,7 +652,7 @@
       { wide: 1, at: [1830, 985], off: [-96, 14], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
       { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
       { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
-      { at: [480, 950], off: [14, 4], ink: "chalk", rot: 0, fig: "wave", side: "below", c: "1D wave equation", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
+      { at: [480, 950], off: [14, 4], ink: "chalk", rot: 0, side: "below", c: "waves crossing the lake", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
       { at: [2300, 700], off: [-150, -72], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
       { at: [1060, 850], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
     ];
@@ -671,7 +671,6 @@
     const axes = (w, h) => arrow(4, h - 4, 4, 2) + arrow(4, h - 4, w - 2, h - 4);
     const T = (x, y, s, cls = "") => `<text x="${x}" y="${y}" class="${cls}">${s}</text>`;
     const FIGS = {
-      wave: [230, 60, () => `<path class="string" d="M0 30H230"/>`],   // solved live in lake.js
       clausius: [86, 66, () => axes(86, 66) + curve(x => [x, 60 - 3.2 * Math.exp(x / 26)], 10, 78) + T(72, 64, "T") + T(10, 12, "p<tspan dy='3' font-size='9'>sat</tspan>")],
       hill: [92, 62, () => curve(x => [x, 58 - 44 * Math.exp(-(((x - 46) / 22) ** 2))], 2, 90) + `<circle cx="46" cy="9" r="4"/>` + line(64, 12, 64, 56, 5) + head(64, 12, -Math.PI / 2, 5) + head(64, 56, Math.PI / 2, 5) + T(69, 38, "h")],
       lapse: [80, 70, () => axes(80, 70) + line(66, 60, 16, 10, 8) + T(66, 68, "T") + T(8, 10, "z") + `<path class="dash" d="${line(16, 10, 16, 66, 4)}"/>`],
@@ -704,6 +703,18 @@
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     // late-afternoon light from the sun (top right): a warm bloom, soft rays, a glitter path on the lake, and a vignette
     sc.insertAdjacentHTML("beforeend", `<div class="light" aria-hidden="true"><i class="bloom"></i><i class="rays"></i><i class="glint"></i><i class="vig"></i></div>`);
+    // the logo is the sun: centre the bloom and the rays on the logo itself, measured, so they line up at every width
+    {
+      const light = sc.querySelector(".light"), me = document.querySelector("nav .me");
+      const aim = () => {
+        if (!me) return;
+        const r = me.getBoundingClientRect(), o = light.getBoundingClientRect();
+        light.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
+        light.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+      };
+      aim(); addEventListener("resize", aim); addEventListener("load", aim); document.fonts?.ready.then(aim);
+      if (window.ResizeObserver) new ResizeObserver(aim).observe(document.querySelector("header") || document.body);
+    }
     sc.append(nl);
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
     // into the boats layer, then sit the hull's waterline a little below it (nearer boats lower)
@@ -859,8 +870,8 @@
         const g = document.createRange(); g.selectNodeContents(q);
         return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
       });
-      // the live wave picks its spot first, then the rest fill in around it
-      const wave = NOTES.findIndex(n => n.fig === "wave");
+      // the wave note picks its spot first, then the rest fill in around it
+      const wave = NOTES.findIndex(n => n.c === "waves crossing the lake");
       [wave, ...NOTES.keys()].forEach((i, turn) => {
         if (turn && i === wave) return;
         const el = noteEls[i];

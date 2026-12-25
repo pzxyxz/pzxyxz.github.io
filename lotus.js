@@ -29,10 +29,13 @@
   };
   // palette-knife lotus, after the paintings: pale petals that blush pink toward the edges and tips, a deeper rose at
   // the base, lavender where they turn from the light (the blue water and sky in them), and cream where it catches
-  const BASE = [214, 104, 160], BODY = [251, 222, 234], TIP = [255, 242, 246], EDGE = [231, 86, 146], SHADE = [150, 140, 214], CREAM = [255, 247, 230];
+  const PINK = { BASE: [214, 104, 160], BODY: [251, 222, 234], TIP: [255, 242, 246], EDGE: [231, 86, 146], SHADE: [150, 140, 214], CREAM: [255, 247, 230], rim: "rgba(214,80,140,.28)" };
+  // and the white lilies: cream at the heart, white petals, cool lavender in the shade and only a breath of pink at the tips
+  const WHITE = { BASE: [238, 222, 186], BODY: [250, 248, 242], TIP: [255, 255, 252], EDGE: [226, 196, 222], SHADE: [146, 160, 214], CREAM: [255, 252, 238], rim: "rgba(160,150,200,.3)" };
+  const ROSE = { BASE: [196, 70, 132], BODY: [240, 170, 200], TIP: [252, 222, 234], EDGE: [214, 62, 128], SHADE: [140, 120, 200], CREAM: [255, 236, 236], rim: "rgba(190,50,120,.3)" };
   const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
   const LIGHT = (() => { const v = [.45, -.55, .7], n = Math.hypot(...v); return v.map(x => x / n); })();
-  const shade = (u, v, light, ring, p, a, b) => {
+  const shade = (u, v, light, ring, p, a, b, { BASE, BODY, TIP, EDGE, SHADE, CREAM }) => {
     // one colour per knife dab (2 x 2 patches), so the petal reads as a few thick strokes rather than a smooth gradient
     const j = hash(p, a >> 3, b) - .5, uu = u + j * .06;
     let c = uu < .45 ? mix(BASE, BODY, clamp(uu / .45, 0, 1) ** .8) : mix(BODY, TIP, (uu - .45) / .55);
@@ -43,7 +46,7 @@
   };
 
   function draw(f, t) {
-    const { cx, dpr } = f, o = f.o, m = clamp((o - .2) / .7, 0, 1) ** 1.5, top = f.kind === 0 ? o : 0;
+    const { cx, dpr } = f, pal = f.pal || PINK, { EDGE, CREAM } = pal, o = f.o, m = clamp((o - .2) / .7, 0, 1) ** 1.5, top = f.kind === 0 ? o : 0;
     const e = lerp(20, lerp(30, 87, top), o) * RAD, ce = Math.cos(e), se = Math.sin(e), sc = lerp(64, f.kind === 0 ? 84 : 112, o), spin = f.spin;
     const cy = lerp(CY + 18, f.kind === 0 ? 172 : 206, o);
     const P = ([x, y, z]) => [CX + x * sc, cy + (y * se - z * ce) * sc, y * ce + z * se];
@@ -61,7 +64,7 @@
           const p0 = W[a][b], p1 = W[a + 1][b], p3 = W[a][b + 1], ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
           let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
           const light = Math.abs(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / nl;
-          items.push({ d: (q[0][2] + q[2][2]) / 2, q, pid, a, b, gold, c: shade((a + .5) / NU, (b + .5) / NV * 2 - 1, light, r, pid, a, b) });
+          items.push({ d: (q[0][2] + q[2][2]) / 2, q, pid, a, b, gold, c: shade((a + .5) / NU, (b + .5) / NV * 2 - 1, light, r, pid, a, b, pal) });
         }
         // water rolling off: a bead runs down the midrib and drops off the tip
         if (f.kind === 3 && m > .5 && r < 2 && i % 2 === r) {
@@ -92,7 +95,7 @@
           cx.globalAlpha = .55; cx.strokeStyle = rgb(mix(c, h > .5 ? CREAM : EDGE, .35)); cx.lineWidth = 2.6; cx.lineCap = "round"; cx.stroke(); cx.globalAlpha = 1;
         }
         // the outermost edge of each petal gets a rose line, as a knife leaves at the end of a stroke
-        if (it.b === 0 || it.b === NV - 1) { cx.beginPath(); const [P1, P2] = it.b === 0 ? [A, B] : [D, C]; cx.moveTo(P1[0], P1[1]); cx.lineTo(P2[0], P2[1]); cx.strokeStyle = "rgba(214,80,140,.28)"; cx.lineWidth = 1.4; cx.stroke(); }
+        if (it.b === 0 || it.b === NV - 1) { cx.beginPath(); const [P1, P2] = it.b === 0 ? [A, B] : [D, C]; cx.moveTo(P1[0], P1[1]); cx.lineTo(P2[0], P2[1]); cx.strokeStyle = pal.rim; cx.lineWidth = 1.4; cx.stroke(); }
         if (m > .02) { cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.lineTo(C[0], C[1]); cx.lineTo(D[0], D[1]); cx.closePath(); cx.strokeStyle = ink; cx.lineWidth = .4; cx.stroke(); }
       } else if (it.st) {
         cx.moveTo(it.st[0][0], it.st[0][1]); cx.lineTo(it.st[1][0], it.st[1][1]);
@@ -160,9 +163,11 @@
     const row = (document.querySelector(".work-head") || links).getBoundingClientRect().top + scrollY - 58;
     F.forEach((f, i) => {
       let x, y, s = 1;
-      if (wide) { x = [side * .36, side * .72, w - side * .7, w - side * .3][i]; y = hz + [165, 352, 215, 384][i]; s = clamp(side / 380, .72, 1.12); }
-      else { x = w / 2 + (i - 1.5) * Math.min(w * .235, 170); y = row; s = w < 640 ? .54 : .7; }
-      if (f.open) { s *= wide ? 1.16 : 1.45; if (!wide) x = clamp(x, 120 * s, w - 120 * s); }   // it grows a little where it floats
+      // closed, a lotus is the size of the lilies around it; only an open one grows, slowly, to show its math
+      if (wide) { x = [side * .24, side * .4, w - side * .42, w - side * .2][i]; y = hz + [165, 352, 215, 384][i]; s = clamp(side / 380, .72, 1.12) * .42; }
+      else { x = w * [.08, .2, .8, .92][i]; y = row + [4, 18, -4, 14][i]; s = w < 640 ? .3 : .36; }
+      if (f.open) { s = wide ? clamp(side / 380, .72, 1.12) : w < 640 ? .72 : .85; if (!wide) x = clamp(x, 120 * s, w - 120 * s); }
+      f.el.style.setProperty("--inv", (1 / s).toFixed(3));   // the label stays the same size whatever the flower's scale
       f.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
       f.el.classList.add("in");
       // keep the math on the screen: slide it in from whichever edge is close
@@ -209,6 +214,42 @@
   F.forEach(f => draw(f, 0));
   place(); setTimeout(place, 750); setTimeout(() => { place(); if (window.placeNotes) window.placeNotes(); }, 1600); addEventListener("load", place); addEventListener("resize", place);
   if (window.placeNotes) window.placeNotes();
+  /* ---------- more water lilies, white and pink ----------
+     Painted once with the same brush as the lotuses (a shut flower, a little open, each turned its own way) and
+     shrunk onto their own pads among the lily clusters, so the four lotuses read as part of the pond. */
+  const lil = document.createElement("div");
+  lil.className = "lilies"; lil.setAttribute("aria-hidden", "true");
+  const big = document.createElement("canvas"), dprL = Math.min(2, devicePixelRatio || 1);
+  big.width = big.height = SIZE * dprL;
+  // [x as a share of the side gutter (negative: from the right edge), y below the waterline, size, palette, opening]
+  const WIDE = [[.12, 120, .34, WHITE, .1], [.2, 215, .3, PINK, .04], [.2, 300, .38, ROSE, .12], [.16, 560, .3, WHITE, 0], [.08, 470, .36, PINK, .15], [.26, 640, .32, WHITE, .08],
+    [-.12, 150, .32, PINK, .06], [-.16, 250, .36, WHITE, .14], [-.18, 330, .3, ROSE, 0], [-.18, 580, .32, WHITE, .1], [-.3, 500, .38, PINK, .12], [-.2, 90, .28, WHITE, .05]];
+  const NARROW = [[.02, 100, .22, PINK, .14], [.98, 108, .2, WHITE, 0]];
+  const LS = WIDE.concat(NARROW).map(([fx, dy, sz, pal, o], i) => {
+    const f = { cx: big.getContext("2d"), dpr: dprL, pal, o, kind: -1, spin: i * 1.7, pick: -1 };
+    draw(f, i * .7);
+    const el = document.createElement("div"), cv = document.createElement("canvas"), px = Math.round(SIZE * sz);
+    el.className = "lily" + (i >= WIDE.length ? " narrow" : " wide"); el.style.setProperty("--b", (i % 5) * -1.3 + "s");
+    cv.width = cv.height = Math.round(px * dprL); cv.style.width = cv.style.height = px + "px";
+    cv.getContext("2d").drawImage(big, 0, 0, cv.width, cv.height);
+    el.innerHTML = `<img class="pad" src="assets/img/pad.webp?v=1" alt="" style="width:${Math.round(156 * sz)}px;left:${Math.round(-78 * sz)}px;top:${Math.round(-4 * sz)}px">`;
+    cv.style.left = Math.round(-CX * sz) + "px"; cv.style.top = Math.round(-CY * sz) + "px";
+    el.append(cv); lil.append(el);
+    return { el, fx, dy, narrow: i >= WIDE.length };
+  });
+  layer.before(lil);
+  function placeLilies() {
+    const w = document.documentElement.clientWidth, hz = pond.getBoundingClientRect().top + scrollY, side = (w - 632) / 2, wide = w >= 1100;
+    const row = (document.querySelector(".work-head") || links).getBoundingClientRect().top + scrollY - 58;
+    for (const L of LS) {
+      L.el.hidden = L.narrow === wide;
+      if (L.el.hidden) continue;
+      const x = L.narrow ? L.fx * w : L.fx >= 0 ? side * L.fx : w + side * L.fx, y = L.narrow ? row + L.dy : hz + L.dy;
+      L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
+  }
+  placeLilies(); setTimeout(placeLilies, 750); setTimeout(placeLilies, 1600); addEventListener("load", placeLilies); addEventListener("resize", placeLilies);
+
   const q = /[?&]lotus=([0-3])/.exec(location.search);
   if (q) setTimeout(() => toggle(F[+q[1]], true), 1800);
 })();
