@@ -184,7 +184,7 @@ dl.skills dd { margin: 0; }
 .shelf a:hover { text-decoration: underline; }
 
 .shelf .now { margin-bottom: 20px; }
-.shelf .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; margin-bottom: 6px;
+.shelf .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 2px; padding: 3px; margin-bottom: 6px;
   border-radius: 10px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .shelf .seg button { font: 500 12px/1 var(--sans); color: var(--soft); background: none; border: 0; border-radius: 7px; padding: 7px 4px; cursor: pointer; white-space: nowrap;
   display: flex; align-items: center; justify-content: center; gap: 5px; transition: color .2s, background .25s, box-shadow .25s; }
@@ -200,7 +200,7 @@ dl.skills dd { margin: 0; }
 @keyframes shelf-open { from { opacity: 0; transform: translateY(3px); } }
 /* the pile: books lie flat, slightly out of line, titles read left to right */
 .shelf ol.stack { list-style: none; margin: 0; padding: 0 0 3px; display: flex; flex-direction: column; align-items: center; border-bottom: 3px solid rgba(255, 255, 255, .18); }
-.shelf .hb { position: relative; height: var(--t); width: var(--len); margin: 0; padding: 0 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+.shelf .hb { position: relative; min-height: var(--t); width: var(--len); margin: 0; padding: 3px 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
   color: var(--fg); border-radius: 3px 7px 7px 3px; transform: translateX(var(--x)); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), filter .2s;
   background: linear-gradient(rgba(255, 255, 255, .2), transparent 38%, rgba(0, 0, 0, .22)),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px),
@@ -210,7 +210,7 @@ dl.skills dd { margin: 0; }
 .shelf .hb::before, .shelf .hb::after { content: ""; position: absolute; top: 3px; bottom: 3px; width: 1px; background: currentColor; opacity: .45; }
 .shelf .hb::before { left: 7px; } .shelf .hb::after { right: 7px; }
 .shelf .hb:hover { transform: translateX(calc(var(--x) + 10px)); filter: brightness(1.12); }
-.shelf .hb .t { max-width: 100%; font: var(--pen-style, normal) 400 17px/1.05 var(--pen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 0 1px; }
+.shelf .hb .t { max-width: 100%; font: var(--pen-style, normal) 400 17px/1.05 var(--pen); overflow-wrap: break-word; padding: 3px 0 1px; }
 .shelf .hb .t a { color: inherit; }
 .shelf .hb .a { max-width: 100%; font: italic 400 10px/1.1 var(--hand); opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf .pane-read .hb .a::after { content: " ✓"; letter-spacing: 0; }
@@ -275,6 +275,16 @@ dl.skills dd { margin: 0; }
 .single .note { color: var(--soft); font-style: italic; }
 .hero-video video { width: 100%; border-radius: 10px; background: #0f2547; display: block; }
 .hero-video.vertical video { width: auto; max-width: min(100%, 420px); max-height: 75vh; margin: 0 auto; }
+/* three short lines under the title: what it is, what I did, how it ended */
+.gist { margin: 0 0 28px; }
+.gist div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; margin: 0; padding: 9px 0; align-items: baseline; }
+.gist dt, .gist dd { margin: 0; }
+.gist dd { color: var(--ink); max-width: 55ch; }
+@media (max-width: 640px) { .gist div { grid-template-columns: 1fr; gap: 1px; } }
+/* reading text stays under about 75 characters a line; photos keep the full width */
+.single > p, .single > ul, .single > blockquote { max-width: 53ch; }
+.single .ask { margin: 48px 0 0; }
+.ask + .pager { margin-top: 20px; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; }
 .pager a { text-decoration: none; }
 .pager a:hover { text-decoration: underline; }
@@ -298,6 +308,9 @@ dl.skills dd { margin: 0; }
 .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0 0; }
 .figs figure { margin: 0; }
 .sec-figs { margin: 16px 0 8px; }
+/* three photos: one wide on top, two under it, so no corner is left empty */
+@media (min-width: 641px) { .sec-figs:not(.mosaic) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sec-figs > figure:first-child:nth-last-child(3) { grid-column: 1 / -1; } }
 .figs img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #1f4a85; display: block; }
 .figs video { width: 100%; aspect-ratio: 4/3; object-fit: contain; border-radius: 10px; background: #0f2547; display: block; }
 .figs figcaption { margin-top: 8px; font-size: 13px; line-height: 1.45; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--soft); }
@@ -531,8 +544,7 @@ html:has(.group) { overflow-x: clip; }   /* the full-width bar mustn't add sidew
     display: inline-block; padding-block: 13px; margin-block: -13px; background-origin: content-box; background-clip: content-box; }
   .pager a { display: inline-block; padding-block: 2px; }
   .hero-links a { padding-inline: 4px; margin-inline: -4px; }
-  .shelf .seg button { position: relative; }
-  .shelf .seg button::after { content: ""; position: absolute; inset: -9px 0; }
+  .shelf .seg button { min-height: 44px; }
 }
 
 /* ---------- card → project page: the cover grows into the hero (cross-document view transition) ---------- */
@@ -964,13 +976,11 @@ nav .me:hover .iris { transform: rotate(30deg) scale(1.06); }
 
 /* ---------- projects page highlights: a few big cards before the grid ---------- */
 .highlights { margin-bottom: 30px; }
-.cards.feat .card.wide { grid-column: 1 / -1; }
-.cards.feat .card.wide .card-img { aspect-ratio: 16 / 7; }
+.cards.feat { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* three equal highlights */
 .cards.feat .card-t { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 28px; line-height: 1.1; margin-top: 4px; }
-.cards.feat .card.wide .card-t { font-size: 36px; }
 .card-m { display: block; margin-top: 6px; font-size: 15px; color: var(--soft); }
 .card-m b { font-family: "Cormorant SC", serif; font-weight: 600; letter-spacing: .04em; color: var(--label); }
-@media (max-width: 640px) { .cards.feat { grid-template-columns: 1fr; } .cards.feat .card.wide .card-img { aspect-ratio: 4 / 3; } .cards.feat .card-t, .cards.feat .card.wide .card-t { font-size: 26px; } }
+@media (max-width: 640px) { .cards.feat { grid-template-columns: 1fr; } .cards.feat .card-t { font-size: 26px; } }
 
 /* notes wait for the intro, then fade in one by one */
 .notes .note { visibility: hidden; }
@@ -1109,6 +1119,7 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
 @media (min-width: 1000px) {
   .wrap:has(#project-list), .wrap:has(#art) { max-width: 1040px; }
   #project-list .cards:not(.feat) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 22px; }
+  .cards.feat { column-gap: 22px; }
   .gallery { columns: 3 240px; column-gap: 16px; }
   :root body.home #featured { width: min(1000px, calc(100vw - 64px)); margin-left: 50%; translate: -50% 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
   :root body.home #featured .card-t { font-size: 22px; }
@@ -1129,6 +1140,7 @@ body.cover:not(.home) main > .single::before { content: ""; position: absolute; 
 @media (min-width: 641px) { nav a { font-size: 16px !important; } }
 :root body { --soft: rgba(246, 242, 232, .86); }
 /* 6. art: each piece on a cream mount with a short title */
+#art .gallery + .gallery { margin-top: 30px; }
 .art-fig { margin: 0 0 18px; break-inside: avoid; }
 .art-fig button.zoom { display: block; width: 100%; margin: 0; padding: 12px; background: #efe8d8; border-radius: 14px; box-shadow: 0 16px 30px -16px rgba(4, 10, 30, .7); }
 .art-fig button.zoom img { border-radius: 4px; mix-blend-mode: multiply; }
@@ -1283,8 +1295,8 @@ body.cover:not(.home) main > .sub:not(:empty) { position: relative; padding: 18p
 @media (min-width: 641px) { body.home .pond .art.front { left: clamp(-300px, calc(50vw - 930px), 0px); } }
 @media (min-width: 641px) and (max-width: 1400px) { body.home .pond .art.front { left: clamp(-300px, calc(61vw - 1035px), 0px); } }
 @media (max-width: 640px) { body.home .pond .art.front { left: -70px; } }
-/* phones, inner pages: only the edge of each cluster shows, so the menu, titles and dates sit on plain water */
-@media (max-width: 640px) {
+/* phones and tablets, inner pages: only the edge of each cluster shows, so the menu, titles and dates sit on plain water */
+@media (max-width: 900px) {
   body.cover:not(.home) .pond .cluster.l { left: -272px; }
   body.cover:not(.home) .pond .cluster.r { right: -272px; }
 }
