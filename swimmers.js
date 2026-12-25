@@ -277,6 +277,8 @@
       if (look === "ooh" || look === "grin") s += L([{ x: fx - k * 1.2, y: fy - k * 2.4 }, { x: fx + d * k * .1, y: fy - k * 2.9 }, { x: fx + k * 1.2, y: fy - k * 2.5 }], k * .6, ink);
       s += E({ x: c.x + d * r * (q34 ? .02 : .3), y: fy + k * 2.4 }, k * 1.6, k * (look === "giggle" ? 1.2 : .95), PINK) + (q34 ? E({ x: c.x + d * r * .84, y: fy + k * 2.2 }, k * .8, k * .8, PINK) : "");
       const mx = c.x + d * r * (q34 ? .5 : .7), my2 = c.y + r * .55;
+      if (G.glasses) { const gr = k * 2.3, gx2 = c.x + d * r * .74, rim = `fill="none" stroke="${ink}" stroke-width="${f(k * .4)}"`;
+        s += `<circle ${rim} cx="${f(fx)}" cy="${f(fy)}" r="${f(gr)}"/><ellipse ${rim} cx="${f(gx2)}" cy="${f(fy)}" rx="${f(gr * .5)}" ry="${f(gr)}"/><path ${rim} d="M${f(fx + d * gr)},${f(fy - k * .3)} L${f(gx2 - d * gr * .5)},${f(fy - k * .3)} M${f(fx - d * gr)},${f(fy - k * .2)} L${f(c.x - d * r * .2)},${f(fy - k * .8)}"/>`; }
       if (look === "grin" || look === "giggle") s += `<path d="M${f(mx - d * k * 1.4)},${f(my2 - k * .3)} Q${f(mx)},${f(my2 + k * 2.2)} ${f(mx + d * k * 1.1)},${f(my2 - k * .7)}Z" fill="${ink}"/>`;
       else if (look === "ooh") s += E({ x: mx + d * k * .3, y: my2 + k * .3 }, k * .7, k * .95, ink);
       else if (look === "tongue") s += L([{ x: mx - d * k * 1.3, y: my2 - k * .2 }, { x: mx, y: my2 + k * .6 }, { x: mx + d * k * 1, y: my2 - k * .4 }], k * .7, ink) + E({ x: mx + d * k * .9, y: my2 + k * .5 }, k * .6, k * .45, "#e8607a");
@@ -309,6 +311,13 @@
     const X = (k) => c.x + k * r, Y = (k) => c.y + k * r;
     if (G.acc === "bow") { const w = Math.sin(tm * 6) * .06; s += `<path fill="${COL}" d="M${f(X(.35))},${f(Y(-.85))} l${f(-r * .55)},${f(-r * (.35 + w))} l${f(r * .05)},${f(r * .65)}z M${f(X(.35))},${f(Y(-.85))} l${f(r * .55)},${f(-r * (.3 - w))} l${f(-r * .1)},${f(r * .65)}z"/>` + C({ x: X(.35), y: Y(-.85) }, r * .14, shade(COL, .9)); }
     if (G.acc === "goggles") s += `<path d="M${f(X(-.95))},${f(Y(-.25))} Q${f(X(0))},${f(Y(-1.05))} ${f(X(.95))},${f(Y(-.25))}" fill="none" stroke="${COL}" stroke-width="${f(r * .16)}"/>` + C({ x: X(-.3 * d), y: Y(-.72) }, r * .25, "#9fe0ea") + C({ x: X(.3 * d), y: Y(-.72) }, r * .25, "#9fe0ea");
+    if (G.beanie) {                                                                                   // a green knit beanie: a dome over the top, a ribbed cuff, a pom-pom
+      const bc2 = "#3f8f4f", rib = shade(bc2, .82);
+      s += `<path fill="${bc2}" d="M${f(X(-1.02))},${f(Y(-.28))} Q${f(X(-1.05))},${f(Y(-1.22))} ${f(X(0))},${f(Y(-1.2))} Q${f(X(1.05))},${f(Y(-1.22))} ${f(X(1.02))},${f(Y(-.28))} Z"/>`;
+      s += `<path fill="${rib}" d="M${f(X(-1.06))},${f(Y(-.18))} Q${f(X(0))},${f(Y(-.5))} ${f(X(1.06))},${f(Y(-.18))} L${f(X(1.03))},${f(Y(-.46))} Q${f(X(0))},${f(Y(-.78))} ${f(X(-1.03))},${f(Y(-.46))} Z"/>`;
+      for (let q = -3; q <= 3; q++) s += `<path fill="none" stroke="${shade(bc2, .65)}" stroke-width="${f(r * .05)}" d="M${f(X(q * .28))},${f(Y(-.3 - (1 - Math.abs(q) / 4) * .22))} l0,${f(-r * .26)}"/>`;
+      s += C({ x: X(.08), y: Y(-1.28) }, r * .2, "#e9f2df") + C({ x: X(.13), y: Y(-1.33) }, r * .08, "#fff");
+    }
     if (G.acc === "beret") s += `<path fill="${COL}" d="M${f(X(-1.05))},${f(Y(-.45))} Q${f(X(-.7))},${f(Y(-1.35))} ${f(X(.3))},${f(Y(-1.15))} Q${f(X(1.15))},${f(Y(-.9))} ${f(X(.9))},${f(Y(-.5))} Q${f(X(0))},${f(Y(-.75))} ${f(X(-1.05))},${f(Y(-.45))}z"/>` + C({ x: X(.05), y: Y(-1.22) }, r * .12, COL);
     if (o.extra) s += o.extra(jj, hk, (path, fill) => `<path fill="${fill}" d="${path}"/>`);
     s += L([shF, j.e1, j.w1], aw, CREAM) + C(j.w1, aw * .62, CREAM);
