@@ -256,27 +256,34 @@
     // head
     s += C(c, r, CREAM) + `<path fill="#000" opacity=".06" d="M${f(c.x - d * r * .2)},${f(c.y - r * .98)} A${f(r)},${f(r)} 0 0 ${d > 0 ? 0 : 1} ${f(c.x - d * r * .2)},${f(c.y + r * .98)} A${f(r * 1.3)},${f(r * 1.3)} 0 0 ${d > 0 ? 1 : 0} ${f(c.x - d * r * .2)},${f(c.y - r * .98)}Z"/>`;
     // face, a little toward the way she faces
-    const fc = j.face || {}, look = fc.look || [0, 0];
-    let mood = { worry: "nervous", grin: "bold" }[G.mood] || G.mood || "calm";
-    const cx = c.x + d * r * .14 + look[0] * r * .08, ey = c.y + r * .12 + (look[1] || 0) * -r * .06, ex = r * .4, e = r * .12;
-    let eyes = mood === "calm" ? "arc" : mood === "playful" ? "wink" : "dot";
-    if (fc.eyes === "shut" || fc.eyes === "blink" || fc.eyes === "happy") eyes = "arc"; else if (fc.eyes === "wide") eyes = "dot";
-    const arc = x => L([{ x: x - e * 1.4, y: ey }, { x, y: ey + e * 1.1 }, { x: x + e * 1.4, y: ey }], e * .9, ink);
-    if (eyes === "arc") s += arc(cx - ex) + arc(cx + ex);
-    else if (eyes === "wink") s += C({ x: cx - ex, y: ey }, e * 1.1, ink) + L([{ x: cx + ex - e * 1.4, y: ey + e * .3 }, { x: cx + ex, y: ey - e * .8 }, { x: cx + ex + e * 1.4, y: ey + e * .3 }], e * .9, ink);
-    else for (const x of [cx - ex, cx + ex]) s += C({ x, y: ey }, e * 1.15, ink) + C({ x: x + e * .4, y: ey - e * .4 }, e * .4, "#fff");
-    if (mood === "determined") s += L([{ x: cx - ex - e * 1.5, y: ey - e * 2.6 }, { x: cx - ex + e * 1.3, y: ey - e * 1.7 }], e * .8, ink) + L([{ x: cx + ex + e * 1.5, y: ey - e * 2.6 }, { x: cx + ex - e * 1.3, y: ey - e * 1.7 }], e * .8, ink);
-    if (mood === "nervous") s += L([{ x: cx - ex - e * 1.3, y: ey - e * 2 }, { x: cx - ex + e * 1.2, y: ey - e * 2.6 }], e * .7, ink) + L([{ x: cx + ex + e * 1.3, y: ey - e * 2 }, { x: cx + ex - e * 1.2, y: ey - e * 2.6 }], e * .7, ink)
-      + `<path d="M${f(cx + d * r * .7)},${f(c.y - r * .4)} q${f(e * .9)},${f(e * 1.8)} 0,${f(e * 2.2)} q${f(-e * .9)},${f(-e * .4)} 0,${f(-e * 2.2)}z" fill="#9fd3f0"/>`;
-    s += E({ x: cx - ex * 1.45, y: ey + e * 2.4 }, e * 1.7, e, PINK) + E({ x: cx + ex * 1.45, y: ey + e * 2.4 }, e * 1.7, e, PINK);
+    const fc = j.face || {}, gaze = fc.look || [0, 0];
+    const cx = c.x + d * r * .14 + gaze[0] * r * .08, ey = c.y + r * .12 + (gaze[1] || 0) * -r * .06, ex = r * .4, e = r * .12;
+    // playful faces only, and they keep changing: each girl cycles through her own set of happy looks, and blinks
+    const SETS = { nervous: ["giggle", "grin", "wink", "ooh"], bold: ["grin", "wink", "tongue", "grin"], calm: ["smile", "content", "ooh", "smile"],
+                   determined: ["tongue", "grin", "wink", "smirk"], playful: ["wink", "giggle", "grin", "tongue"] };
+    const mood0 = { worry: "nervous", grin: "bold" }[G.mood] || G.mood || "calm", set = SETS[mood0] || SETS.playful;
+    const seed = { wave: 0, pony: 1.3, bob: 2.1 }[who] || 0, beat = Math.floor((tm + seed) / 1.7);
+    let look = set[(beat % set.length + set.length) % set.length];
+    if (fc.mouth === "laugh" || fc.eyes === "happy") look = "giggle"; else if (fc.mouth === "gasp" || fc.mouth === "o") look = "ooh";
+    if (o.reading && o.flipping) look = "ooh";
+    const blink = ((tm + seed * 1.7) % 3.3) < .12 || fc.eyes === "blink" || fc.eyes === "shut";
+    const DOT = x => C({ x, y: ey }, e * 1.15, ink) + C({ x: x + e * .4, y: ey - e * .4 }, e * .4, "#fff");
+    const ARC = x => L([{ x: x - e * 1.4, y: ey + e * .4 }, { x, y: ey - e * .7 }, { x: x + e * 1.4, y: ey + e * .4 }], e * .9, ink);   // happy closed eye ^
+    const DOWN = x => L([{ x: x - e * 1.4, y: ey }, { x, y: ey + e * 1.1 }, { x: x + e * 1.4, y: ey }], e * .9, ink);                 // content closed eye
+    const lE = cx - ex, rE = cx + ex;
+    if (blink) s += DOWN(lE) + DOWN(rE);
+    else if (look === "giggle") s += ARC(lE) + ARC(rE);
+    else if (look === "content") s += DOWN(lE) + DOWN(rE);
+    else if (look === "wink" || look === "smirk") s += d > 0 ? DOT(lE) + ARC(rE) : ARC(lE) + DOT(rE);
+    else s += DOT(lE) + DOT(rE);
+    if (look === "ooh" || look === "grin") s += L([{ x: lE - e * 1.2, y: ey - e * 2.5 }, { x: lE, y: ey - e * 3 }, { x: lE + e * 1.2, y: ey - e * 2.6 }], e * .6, ink) + L([{ x: rE - e * 1.2, y: ey - e * 2.6 }, { x: rE, y: ey - e * 3 }, { x: rE + e * 1.2, y: ey - e * 2.5 }], e * .6, ink);   // raised happy brows
+    s += E({ x: cx - ex * 1.45, y: ey + e * 2.4 }, e * 1.7, e * (look === "giggle" ? 1.25 : 1), PINK) + E({ x: cx + ex * 1.45, y: ey + e * 2.4 }, e * 1.7, e * (look === "giggle" ? 1.25 : 1), PINK);
     const my = ey + e * 3;
-    let mouth = mood === "bold" ? "open" : mood === "nervous" ? "wave" : mood === "determined" ? "line" : "smile";
-    if (fc.mouth === "laugh") mouth = "open"; else if (fc.mouth === "gasp" || fc.mouth === "o") mouth = "o";
-    if (mouth === "open") s += `<path d="M${f(cx - e * 2)},${f(my - e * .6)} Q${f(cx)},${f(my + e * 3)} ${f(cx + e * 2)},${f(my - e * .6)}Z" fill="${ink}"/>`;
-    else if (mouth === "o") s += E({ x: cx, y: my + e * .4 }, e * .8, e * 1.1, ink);
-    else if (mouth === "wave") s += L([-1.6, -.8, 0, .8, 1.6].map((k, i) => ({ x: cx + e * k, y: my - (i % 2) * e * .6 })), e * .6, ink);
-    else if (mouth === "line") s += L([{ x: cx - e * 1.1, y: my + e * .2 }, { x: cx + e * 1.1, y: my }], e * .7, ink);
-    else s += L([{ x: cx - e * 1.4, y: my - e * .3 }, { x: cx, y: my + e * .8 }, { x: cx + e * 1.4, y: my - e * .3 }], e * .7, ink);
+    if (look === "grin" || look === "giggle") s += `<path d="M${f(cx - e * 2.1)},${f(my - e * .6)} Q${f(cx)},${f(my + e * 3.2)} ${f(cx + e * 2.1)},${f(my - e * .6)}Z" fill="${ink}"/><path d="M${f(cx - e * .9)},${f(my + e * 1.2)} Q${f(cx)},${f(my + e * .5)} ${f(cx + e * .9)},${f(my + e * 1.2)} Q${f(cx)},${f(my + e * 2)} ${f(cx - e * .9)},${f(my + e * 1.2)}Z" fill="#e8607a"/>`;
+    else if (look === "ooh") s += E({ x: cx, y: my + e * .5 }, e * .9, e * 1.2, ink);
+    else if (look === "tongue") s += L([{ x: cx - e * 1.6, y: my - e * .3 }, { x: cx, y: my + e * .7 }, { x: cx + e * 1.6, y: my - e * .3 }], e * .7, ink) + `<path d="M${f(cx + d * e * .1)},${f(my + e * .5)} q${f(d * e * .3)},${f(e * 1.8)} ${f(d * e * 1.2)},${f(e * .2)}z" fill="#e8607a"/>`;
+    else if (look === "smirk") s += L([{ x: cx - e * 1.4 * d, y: my + e * .2 }, { x: cx + e * .4 * d, y: my + e * .4 }, { x: cx + e * 1.6 * d, y: my - e * .6 }], e * .7, ink);
+    else s += L([{ x: cx - e * 1.6, y: my - e * .3 }, { x: cx, y: my + e * 1 }, { x: cx + e * 1.6, y: my - e * .3 }], e * .7, ink);
     if (G.acc === "scarf") {
       const nk = add(c, unit(sub(c, j.neck)), -r * .92), wv = Math.sin(tm * 3) * h * .012;
       s += `<path fill="#2c7340" d="M${P(add(nk, N, -h * .07))} Q${P(add(nk, U, -h * .05))} ${P(add(nk, N, h * .07))} L${P(add(add(nk, N, h * .07), U, -h * .045))} Q${P(add(nk, U, -h * .1))} ${P(add(add(nk, N, -h * .07), U, -h * .045))}Z"/>`

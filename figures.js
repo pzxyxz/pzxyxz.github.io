@@ -199,10 +199,15 @@
       const glance = Math.max(0, Math.sin((time % 9) / 9 * Math.PI * 2 - 4.6)) ** 3;   // looks up from the book now and then
       const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 2, nod: lerp(22, -4, glance), l1: [84, 84 - s1], l2: [80, 80 - s2] };
       const j0 = J(p);
-      p.a1 = { to: { x: j0.hip.x + h * .2, y: j0.hip.y - h * .16 + glance * h * .03 } };
-      p.a2 = { to: { x: j0.hip.x + h * .14, y: j0.hip.y - h * .11 + glance * h * .03 } };
-      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page
-      return R(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn });
+      // an open book held up in front of her; every 2.8s her near hand lifts the right page and turns it over
+      const PER = 2.8, ph = time % PER, flip = ph > PER - .9 ? (ph - (PER - .9)) / .9 : 0, ease = flip * flip * (3 - 2 * flip);
+      const bc = { x: j0.hip.x + h * .2, y: j0.hip.y - h * .04 + glance * h * .02 };                // spine bottom of the book
+      const bw = h * .15, bh = h * .19, turnX = bc.x + bw * .8 * Math.cos(Math.PI * ease), lift = Math.sin(Math.PI * ease) * h * .05;
+      p.nod = lerp(22, -4, glance) + Math.sin(Math.PI * ease) * 4;
+      p.a1 = { to: flip ? { x: turnX, y: bc.y - bh * .55 - lift } : { x: bc.x + bw * .85, y: bc.y - bh * .25 } };
+      p.a2 = { to: { x: bc.x - bw * .85, y: bc.y - bh * .2 } };
+      const turn = (time % 6.5) > 5.9 ? Math.sin(((time % 6.5) - 5.9) / .6 * Math.PI) * -18 : 0;   // turns a page (side-view book)
+      return R(J(p), { ...KO, hair: "bun", book: true, bookTilt: turn, flip: ease, bookAt: bc, bookW: bw, bookH: bh });
     }
 
     /* ----- projects: building the t ----- */

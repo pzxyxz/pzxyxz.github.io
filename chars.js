@@ -137,7 +137,15 @@
     /* ---------- props, in the same ink and colour ---------- */
   function props(j, o) {
     const h = j.h; let s = "";
-    if (o.book) {                                     // an open book held up in front of her, seen from the side: the pages face her, we see its edge and covers
+    if (o.book && S.PAPER && o.bookAt) {              // paper style: an open book facing her and us, a page turning over when o.flip runs 0 -> 1
+      const c = o.bookAt, bw = o.bookW, bh = o.bookH, sag = bh * .1, fl = o.flip || 0;
+      const pg = (sx, dark) => `<path fill="${dark ? "#e8dcc4" : "#fffaf0"}" d="M${P(c)} Q${f(c.x + sx * bw * .5)},${f(c.y + sag * .6)} ${f(c.x + sx * bw)},${f(c.y - sag * .3)} L${f(c.x + sx * bw)},${f(c.y - bh - sag * .3)} Q${f(c.x + sx * bw * .5)},${f(c.y - bh + sag * .6)} ${f(c.x)},${f(c.y - bh)} Z"/>`;
+      const lines = sx => [.3, .48, .66].map(k => `<path fill="none" stroke="#b9c3d6" stroke-width="${f(bh * .05)}" stroke-linecap="round" d="M${f(c.x + sx * bw * .2)},${f(c.y - bh * k)} L${f(c.x + sx * bw * .78)},${f(c.y - bh * k - sag * .2)}"/>`).join("");
+      s += `<path fill="#2c7340" d="M${f(c.x - bw * 1.08)},${f(c.y - sag * .1)} Q${f(c.x)},${f(c.y + sag * 1.6)} ${f(c.x + bw * 1.08)},${f(c.y - sag * .1)} L${f(c.x + bw * 1.08)},${f(c.y - bh * 1.04)} L${f(c.x - bw * 1.08)},${f(c.y - bh * 1.04)} Z"/>`;
+      s += pg(-1) + lines(-1) + pg(1) + lines(1);
+      if (fl > 0 && fl < 1) { const k = Math.cos(Math.PI * fl); s += pg(k, k < 0) + (Math.abs(k) > .3 ? lines(k) : ""); }
+      s += `<path fill="none" stroke="#d6c9ad" stroke-width="${f(bh * .04)}" d="M${P(c)} L${f(c.x)},${f(c.y - bh)}"/>`;
+    } else if (o.book) {                                     // an open book held up in front of her, seen from the side: the pages face her, we see its edge and covers
       const c = mid(j.w1, j.w2), d = j.d, bw = h * .1, bh = h * .14;
       const rot = (-28 + (o.bookTilt || 0)) * d;      // tipped back toward her face
       const X = v => f(v * d);
@@ -326,7 +334,7 @@
     };
     const LOOKS = S.PAPER ? { read: { col: "#9cc98a", mood: "calm", acc: "scarf" }, build: { col: "#e39a3b", mood: "determined", acc: "goggles" }, paint: { col: "#ec86a6", mood: "playful", acc: "beret" } }
                         : { read: { col: "#3cb768", mood: "calm" }, build: { col: "#e8962a", mood: "determined" }, paint: { col: "#ef5a95", mood: "playful" } };
-    const body = S.paint(j, { who: "bob", cap: false, extra: S.PAPER ? null : extra, time, coat: true, ...LOOKS[kind] });
+    const body = S.paint(j, { who: "bob", cap: false, extra: S.PAPER ? null : extra, time, coat: true, reading: kind === "read", flipping: (o.flip || 0) > .15 && (o.flip || 0) < .85, ...LOOKS[kind] });
     let bot = "";
     if (kind === "read") {
       const k = j.h / 95, hov = Math.sin(time * 2) * 3;
