@@ -270,7 +270,7 @@
     if (o.profile) {                                                                                   // side view: one eye near the front, a little nose, the mouth at the front edge
       const q34 = 1;                                                                                      // three-quarter: two eyes, the far one peeking (preisha's pick)
       const fx = c.x + d * r * (q34 ? .22 : .5), fy = c.y + r * .2, k = e * 1.1;
-      if (q34) { const gx = c.x + d * r * .72; s += (blink || look === "content") ? L([{ x: gx - k, y: fy }, { x: gx, y: fy + k * .8 }, { x: gx + k * .7, y: fy }], k * .8, ink) : (look === "giggle" || look === "wink") ? L([{ x: gx - k, y: fy + k * .3 }, { x: gx, y: fy - k * .6 }, { x: gx + k * .7, y: fy + k * .3 }], k * .8, ink) : E({ x: gx, y: fy }, k * .8, k * 1.15, ink); }
+      if (q34) { const gx = c.x + d * r * .72; s += (blink || look === "content") ? L([{ x: gx - k, y: fy }, { x: gx, y: fy + k * .8 }, { x: gx + k * .7, y: fy }], k * .8, ink) : (look === "giggle" || look === "wink") ? L([{ x: gx - k, y: fy + k * .3 }, { x: gx, y: fy - k * .6 }, { x: gx + k * .7, y: fy + k * .3 }], k * .8, ink) : E({ x: gx, y: fy }, k * .8, k * 1.15, ink) + E({ x: gx + d * k * .22, y: fy - k * .42 }, k * .26, k * .36, "#fff"); }
       if (blink || look === "content") s += L([{ x: fx - k * 1.3, y: fy }, { x: fx, y: fy + k }, { x: fx + k * 1.3, y: fy }], k * .9, ink);
       else if (look === "giggle" || look === "wink") s += L([{ x: fx - k * 1.3, y: fy + k * .4 }, { x: fx, y: fy - k * .7 }, { x: fx + k * 1.3, y: fy + k * .4 }], k * .9, ink);
       else s += C({ x: fx, y: fy }, k * 1.2, ink) + C({ x: fx + d * k * .4, y: fy - k * .4 }, k * .42, "#fff");
