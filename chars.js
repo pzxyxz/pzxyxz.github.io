@@ -139,12 +139,12 @@
     const h = j.h; let s = "";
     if (o.book && S.PAPER && o.bookC) {               // side view: the book faces her, so we see its cover and page edges; a turning page stands up toward her
       const c = o.bookC, u = o.bookU, bh = o.bookH, bw = o.bookW, d = j.d, fl = o.flip || 0;
-      const nrm = { x: -u.y, y: u.x }, n = nrm.x * d < 0 ? nrm : { x: -nrm.x, y: -nrm.y };          // points from the book toward her face
+      const nrm = { x: -u.y, y: u.x }, n = nrm.y < 0 ? nrm : { x: -nrm.x, y: -nrm.y };          // the book's face side, up toward her
       const at = (k, m) => ({ x: c.x + u.x * bh * k + n.x * m, y: c.y + u.y * bh * k + n.y * m });
       const quad = (ps, fill) => `<path fill="${fill}" d="M${ps.map(P).join(" L")}Z"/>`, t = h * .028;
       s += quad([at(-.53, -t * .5), at(.53, -t * .5), at(.53, -t * 1.1), at(-.53, -t * 1.1)], "#2c7340");                 // the cover on the far side
       s += quad([at(-.5, -t * .5), at(.5, -t * .5), at(.5, t * .5), at(-.5, t * .5)], "#fffaf0");                          // the page block, edge on
-      s += [-.3, -.1, .1, .3].map(k => `<path fill="none" stroke="#d6c9ad" stroke-width="${f(h * .004)}" d="M${P(at(k, -t * .45))} L${P(at(k + .02, t * .45))}"/>`).join("");
+      if (0) s += [-.3, -.1, .1, .3].map(k => `<path fill="none" stroke="#d6c9ad" stroke-width="${f(h * .004)}" d="M${P(at(k, -t * .45))} L${P(at(k + .02, t * .45))}"/>`).join("");
       s += quad([at(-.53, t * .5), at(.53, t * .5), at(.53, t * .9), at(-.53, t * .9)], "#3f8a52");                       // the near cover's edge
       if (fl > 0 && fl < 1) {                                                                                               // the page in the middle of its turn
         const w = bw * Math.sin(Math.PI * fl), sk = (fl - .5) * bh * .12;

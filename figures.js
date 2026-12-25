@@ -200,15 +200,18 @@
       // seen from the side: she holds the book up in front of her face, its pages toward her, and reads it in profile.
       // Every 2.8s she turns a page: it lifts off the book toward her, we see its face as it stands up, and it folds over.
       const PER = 2.8, ph = time % PER, flip = ph > PER - .9 ? (ph - (PER - .9)) / .9 : 0, ease = flip * flip * (3 - 2 * flip), sw = Math.sin(Math.PI * ease);
-      const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 4, nod: lerp(8, -6, glance) + sw * 3, l1: [84, 84 - s1], l2: [80, 80 - s2] };
-      const j0 = J(p), hd = j0.head;
-      const bh = h * .24, bw = h * .15, tilt = 16 * Math.PI / 180;
-      const bu = { x: -Math.sin(tilt), y: -Math.cos(tilt) };                                         // up the book; its top leans toward her
-      const bc = { x: hd.x + h * .27, y: hd.y + h * .2 + glance * h * .03 };                          // middle of the book
+      const p = { x, y, h, dir: 1, anchor: "hip", seat: h * .04, lean: 8, nod: lerp(30, 4, glance) + sw * 4, l1: [84, 84 - s1 * .3], l2: [80, 80 - s2 * .3] };
+      const j0 = J(p);
+      // the open book rests on her thighs, its far edge tipped up toward her; a turning page stands up out of it and lies back down
+      const th = { x: j0.k1.x - j0.hip.x, y: j0.k1.y - j0.hip.y }, tl = Math.hypot(th.x, th.y), ang = Math.atan2(th.y, th.x) - 28 * Math.PI / 180;
+      const bh = h * .2, bw = h * .15, bu = { x: Math.cos(ang), y: Math.sin(ang) };
+      const base0 = { x: j0.hip.x + th.x / tl * h * .07, y: j0.hip.y + th.y / tl * h * .07 - h * .035 };
+      const bc = { x: base0.x + bu.x * bh * .5, y: base0.y + bu.y * bh * .5 - glance * h * .01 };
       const at = k => ({ x: bc.x + bu.x * bh * k, y: bc.y + bu.y * bh * k });
-      const tip = { x: at(.1).x - bw * sw, y: at(.1).y - sw * h * .01 };                                // the turning page's outer edge
-      p.a2 = { to: at(-.42) };
-      p.a1 = { to: flip ? tip : at(-.1) };
+      const up = { x: bu.y, y: -bu.x };
+      const tip = { x: at(.25).x + up.x * bw * sw, y: at(.25).y + up.y * bw * sw };
+      p.a2 = { to: at(-.3) };
+      p.a1 = { to: flip ? tip : at(.42) };
       return R(J(p), { ...KO, hair: "bun", book: true, flip: ease, bookC: bc, bookU: bu, bookW: bw, bookH: bh, profile: true });
     }
 
