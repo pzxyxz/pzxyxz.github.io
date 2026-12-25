@@ -704,6 +704,18 @@
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     // late-afternoon light from the sun (top right): a warm bloom, soft rays, a glitter path on the lake, and a vignette
     sc.insertAdjacentHTML("beforeend", `<div class="light" aria-hidden="true"><i class="bloom"></i><i class="rays"></i><i class="glint"></i><i class="vig"></i></div>`);
+    // the logo is the sun: centre the bloom and the rays on the logo itself, measured, so they line up at every width
+    {
+      const light = sc.querySelector(".light"), me = document.querySelector("nav .me");
+      const aim = () => {
+        if (!me) return;
+        const r = me.getBoundingClientRect(), o = light.getBoundingClientRect();
+        light.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
+        light.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+      };
+      aim(); addEventListener("resize", aim); addEventListener("load", aim); document.fonts?.ready.then(aim);
+      if (window.ResizeObserver) new ResizeObserver(aim).observe(document.querySelector("header") || document.body);
+    }
     sc.append(nl);
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
     // into the boats layer, then sit the hull's waterline a little below it (nearer boats lower)
