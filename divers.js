@@ -36,7 +36,7 @@
   svg.setAttribute("class", "cave dive");
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("dive-flat");
-  svg.innerHTML = `<defs>${Swim.DEFS}<style>.dive-flat path:not([fill="none"]),.dive-flat ellipse:not([fill="none"]),.dive-flat circle:not(.drop):not([fill="none"]){stroke:none}</style><clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
+  svg.innerHTML = `<defs>${Swim.DEFS}<style>.dive-flat path:not([fill="none"]):not(.stickw *),.dive-flat ellipse:not([fill="none"]):not(.stickw *),.dive-flat circle:not(.drop):not([fill="none"]):not(.stickw *){stroke:none}</style><clipPath id="above-water"><rect x="-4000" y="-4000" width="8000" height="4000"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="below-water" maskUnits="userSpaceOnUse" x="-4000" y="0" width="8000" height="4000"><rect x="-4000" y="0" width="8000" height="40" fill="url(#deep)"/></mask></defs><g class="scene"></g>`;
   sig.append(svg);
   const scene = svg.querySelector(".scene");
   const waterRect = svg.querySelector("#above-water rect"), belowRect = svg.querySelector("#below-water rect");
