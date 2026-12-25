@@ -164,8 +164,8 @@
     F.forEach((f, i) => {
       let x, y, s = 1;
       // closed, a lotus is the size of the lilies around it; only an open one grows, slowly, to show its math
-      if (wide) { x = [side * .3, side * .5, w - side * .55, w - side * .26][i]; y = hz + [165, 352, 215, 384][i]; s = clamp(side / 380, .72, 1.12) * .42; }
-      else { x = w / 2 + (i - 1.5) * Math.min(w * .235, 170); y = row + [4, 16, -6, 10][i]; s = w < 640 ? .3 : .36; }
+      if (wide) { x = [side * .24, side * .4, w - side * .42, w - side * .2][i]; y = hz + [165, 352, 215, 384][i]; s = clamp(side / 380, .72, 1.12) * .42; }
+      else { x = w * [.08, .2, .8, .92][i]; y = row + [4, 18, -4, 14][i]; s = w < 640 ? .3 : .36; }
       if (f.open) { s = wide ? clamp(side / 380, .72, 1.12) : w < 640 ? .72 : .85; if (!wide) x = clamp(x, 120 * s, w - 120 * s); }
       f.el.style.setProperty("--inv", (1 / s).toFixed(3));   // the label stays the same size whatever the flower's scale
       f.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
@@ -222,9 +222,9 @@
   const big = document.createElement("canvas"), dprL = Math.min(2, devicePixelRatio || 1);
   big.width = big.height = SIZE * dprL;
   // [x as a share of the side gutter (negative: from the right edge), y below the waterline, size, palette, opening]
-  const WIDE = [[.12, 120, .34, WHITE, .1], [.32, 215, .3, PINK, .04], [.2, 300, .38, ROSE, .12], [.42, 560, .3, WHITE, 0], [.08, 470, .36, PINK, .15], [.28, 610, .32, WHITE, .08],
-    [-.12, 150, .32, PINK, .06], [-.24, 250, .36, WHITE, .14], [-.18, 330, .3, ROSE, 0], [-.38, 560, .32, WHITE, .1], [-.3, 500, .38, PINK, .12], [-.2, 90, .28, WHITE, .05]];
-  const NARROW = [[.05, 0, .22, WHITE, .1], [.95, 6, .2, PINK, .04], [.04, 92, .24, PINK, .14], [.96, 98, .22, WHITE, 0]];
+  const WIDE = [[.12, 120, .34, WHITE, .1], [.2, 215, .3, PINK, .04], [.2, 300, .38, ROSE, .12], [.16, 560, .3, WHITE, 0], [.08, 470, .36, PINK, .15], [.26, 640, .32, WHITE, .08],
+    [-.12, 150, .32, PINK, .06], [-.16, 250, .36, WHITE, .14], [-.18, 330, .3, ROSE, 0], [-.18, 580, .32, WHITE, .1], [-.3, 500, .38, PINK, .12], [-.2, 90, .28, WHITE, .05]];
+  const NARROW = [[.02, 100, .22, PINK, .14], [.98, 108, .2, WHITE, 0]];
   const LS = WIDE.concat(NARROW).map(([fx, dy, sz, pal, o], i) => {
     const f = { cx: big.getContext("2d"), dpr: dprL, pal, o, kind: -1, spin: i * 1.7, pick: -1 };
     draw(f, i * .7);

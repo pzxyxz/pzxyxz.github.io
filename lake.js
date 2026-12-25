@@ -1,4 +1,4 @@
-// More physics on the homepage lake: a speedboat that crosses now and then and a live 1D wave.
+// More physics on the homepage lake: a speedboat that crosses now and then, and waves that flow across the water.
 // Loaded after site.js, which builds the scene and the notes.
 // Tests: ?boat sends the speedboat out at once.
 (() => {
@@ -8,34 +8,36 @@
   const phone = () => sc.offsetWidth <= 640;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-  /* ---------- 1D wave equation ----------
-     The line on the water is d'Alembert's exact solution, not a looped drawing. A pluck splits into two pulses,
-     f(x - ct) and g(x + ct), which cross and flip over when they bounce off the fixed ends. */
-  const strings = document.getElementsByClassName("string"), LEN = 230, C = 62;   // c in px/s
-  let plucks = [{ x: 74, t: 0, a: 1 }];
-  // odd, 2L-periodic extension of a gaussian bump, which is what holds both ends still
-  const bump = (x, x0) => {
-    const m = ((x + LEN) % (2 * LEN) + 2 * LEN) % (2 * LEN) - LEN, g = d => Math.exp(-((d / 11) ** 2));
-    return g(m - x0) - g(m + x0) + g(m - x0 + 2 * LEN) - g(m + x0 - 2 * LEN);
-  };
-  function drawString(t) {
-    let d = "";
-    for (let x = 0; x <= LEN; x += 2) {
-      let y = 0;
-      for (const p of plucks) y += p.a * Math.min(1, (t - p.t) * 4) * Math.exp(-(t - p.t) / 14) * .5 * (bump(x - C * (t - p.t), p.x) + bump(x + C * (t - p.t), p.x));
-      d += (x ? "L" : "M") + x + " " + (30 - 42 * y).toFixed(1);
+  /* ---------- the lake flows in waves ----------
+     Painted crests travel across the water toward you: each short dab of light brightens as a crest passes it.
+     Height h = A cos(k z − ωt + φ(x)), with z the distance across the water (z ∝ 1/(y − horizon) in the
+     painting's perspective), so the crests bunch up near the far shore and open out up close. The equation
+     itself is one of the physics notes. */
+  const lakeL = sc.querySelector(".layer.lake"), sw = document.createElement("canvas"), sx = sw.getContext("2d");
+  sw.className = "swell"; lakeL.append(sw);
+  let dabs = [], sg = null;
+  function swellSize() {
+    const w = lakeL.offsetWidth, h = lakeL.offsetHeight, k = Math.max(w / 2400, h / 1350), oy = (h - 1350 * k) * .58, hz = oy + 790 * k;
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    sw.width = w * dpr; sw.height = Math.max(1, (h - hz)) * dpr; sw.style.cssText = `top:${hz}px;width:${w}px;height:${Math.max(1, h - hz)}px`;
+    sg = { w, h: h - hz, dpr };
+    const n = Math.round(w * (h - hz) / 520);
+    dabs = [];
+    for (let i = 0; i < n; i++) {
+      const v = Math.random() ** 1.35, y = 2 + v * (h - hz - 2), near = y / (h - hz);
+      dabs.push({ x: Math.random() * w, y, len: 4 + near * 26 * (.5 + Math.random()), th: .8 + near * 2.2, z: 60 / (y + 6), ph: Math.random() * .8, j: Math.random() });
     }
-    for (const s of strings) s.setAttribute("d", d);
   }
-  function wave(t) {
-    plucks = plucks.filter(p => t - p.t < 20);
-    if (!plucks.length || t - plucks[plucks.length - 1].t > 8) plucks.push({ x: 40 + Math.random() * 150, t, a: 1 });
-    drawString(t);
+  function swell(t) {
+    if (!sg) swellSize();
+    const { w, h, dpr } = sg;
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, w, h);
+    for (const d of dabs) {
+      const c = Math.cos(d.z * 40 - t * 1.3 + Math.sin(d.x * .006 + d.z * 3) * 1.2 + d.ph), fade = Math.min(1, d.y / 18);
+      if (c > .45) { sx.fillStyle = `rgba(240,247,255,${((c - .45) * 1.25 * fade).toFixed(3)})`; sx.fillRect(d.x, d.y, d.len, d.th); }
+      else if (c < -.55) { sx.fillStyle = `rgba(16,38,108,${((-c - .55) * .85 * fade).toFixed(3)})`; sx.fillRect(d.x + d.len * .3, d.y + d.th, d.len * .8, d.th * 1.1); }
+    }
   }
-
-  // phones have no room for the note on the lake, so the wave gets its own small row under the buttons
-  const links = document.querySelector(".hero-links");
-  if (links) links.insertAdjacentHTML("afterend", `<svg class="wave-row" width="180" height="50" viewBox="0 0 180 50" aria-hidden="true"><text x="90" y="17">∂²y/∂t² = c² ∂²y/∂x²</text><g transform="translate(10 20) scale(.7)"><path class="string" d=""/></g></svg>`);
 
   /* ---------- the speedboat ----------
      m dv/dt = T - k v²: thrust from the propeller against water drag, so it surges, then levels off at the speed
@@ -79,7 +81,7 @@
   function launch() {
     measure();
     const dir = Math.random() < .5 ? 1 : -1;
-    B = { dir, x: dir > 0 ? -geo.bw : geo.w + geo.bw, v: geo.w * .06, a: 0, pitch: 0, dp: 0, say: -1, t: 0, met: new Set(), top: phone() ? geo.w / 10 : geo.w / 13 };
+    B = { dir, x: dir > 0 ? -geo.bw : geo.w + geo.bw, v: geo.w * .03, a: 0, pitch: 0, dp: 0, say: -1, t: 0, met: new Set(), top: phone() ? geo.w / 18 : geo.w / 24 };
     foam = []; drops = [];
     el.style.visibility = "visible";
   }
@@ -107,13 +109,12 @@
     if (foam.length > 700) foam.shift();
     for (let i = 0; i < 3; i++) if (Math.random() < .35 + plane * .6)
       drops.push({ x: sx, y: y - 1, vx: -b.dir * (12 + Math.random() * 26) * s, vy: -(24 + Math.random() * 42) * s * (.4 + .6 * plane), r: (.6 + Math.random() * 1.1) * Math.max(.7, s) });
-    // the wash reaches each moored boat, and the live string
+    // the wash reaches each moored boat
     bl.querySelectorAll(".boat .hull").forEach((hull, i) => {
       if (b.met.has(i)) return;
       const c = hull.parentNode.getBoundingClientRect(), x = c.left + c.width / 2 - bl.getBoundingClientRect().left;
       if ((b.x - x) * b.dir > bw * .5) { b.met.add(i); rock.push({ hull, t: t + .35, a: b.dir }); }
     });
-    if (!b.plucked && p > .3) { b.plucked = true; plucks.push({ x: b.dir > 0 ? 30 : 200, t, a: .8 }); }
     // equations ride just above the boat
     const list = phone() ? SAY_PHONE : SAY;
     let j = -1; list.forEach((q, i) => { if (p >= q[0]) j = i; });
@@ -167,19 +168,19 @@
     if (B) sail(t, dt);
     if (geo && (B || foam.length || drops.length)) water(t, dt);
     if (rock.length) moored(t);
-    if (now - drawn > 32 && !away && !document.body.classList.contains("phys-off")) { drawn = now; wave(t); }
+    if (now - drawn > 40 && !away) { drawn = now; swell(t); }
   }
   function start() {
     cancelAnimationFrame(raf);
-    if (calm()) {   // still: the wave holds mid-flight and the boat stays home
+    if (calm()) {   // still: the water holds one moment of its waves and the boat stays home
       if (B) dock(t); if (geo) cx.clearRect(0, 0, cv.width, cv.height); foam = []; drops = [];
-      plucks = [{ x: 100, t: 0, a: 1 }]; drawString(.6); return;
+      swell(4); return;
     }
     last = performance.now(); raf = requestAnimationFrame(tick);
   }
   let seen = false; try { seen = sessionStorage.getItem("dive-seen") === "1"; } catch {}
   next = /[?&]boat\b/.test(location.search) ? 1.2 : seen ? 5 : 18;   // after the girls have had their moment
-  addEventListener("resize", () => { if (B) dock(t); foam = []; drops = []; geo = null; cx.clearRect(0, 0, cv.width, cv.height); });
+  addEventListener("resize", () => { sg = null; if (B) dock(t); foam = []; drops = []; geo = null; cx.clearRect(0, 0, cv.width, cv.height); });
   document.addEventListener("a11y:change", start);
   start();
 })();

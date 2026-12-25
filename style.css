@@ -1478,3 +1478,8 @@ html:root body .fol .say, html:root body .fol .say * { font-family: Caveat, "Cor
 .calm .lily .pad, .calm .lily canvas { animation: none; }
 @media (prefers-reduced-motion: reduce) { .lily .pad, .lily canvas { animation: none; } }
 .contrast .lilies { display: none; }
+/* Dec 25: the lake flows in waves (lake.js); it sits inside the lake layer, so it moves and fades with it */
+.scene .lake .swell { position: absolute; left: 0; pointer-events: none; }
+.contrast .scene .swell { display: none; }
+/* on phones the lotuses sit at the edges, so the hint reads from the first one inward */
+.lotuses.row .lotus-spot .hint { translate: 0 0; transform-origin: 0 0; left: -40px; top: -180px; }
