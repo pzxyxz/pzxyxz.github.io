@@ -630,7 +630,7 @@
     const NOTES = [
       // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
       { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { at: [2150, 205], off: [-200, -6], ink: "chalk", rot: 3, fig: "sun", side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 3, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
       { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
       { at: [1400, 806], off: [40, 16], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
       { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
@@ -638,7 +638,7 @@
       { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
       { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the peak", lines: ["U = mgh"] },
       { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [44, -96], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [1404, 434], off: [44, -80], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
       { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
       { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
       { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
@@ -666,7 +666,6 @@
     const FIGS = {
       wave: [230, 60, () => `<path class="string" d="M0 30H230"/>`],   // solved live in lake.js
       clausius: [86, 66, () => axes(86, 66) + curve(x => [x, 60 - 3.2 * Math.exp(x / 26)], 10, 78) + T(72, 64, "T") + T(10, 12, "p<tspan dy='3' font-size='9'>sat</tspan>")],
-      sun: [56, 56, () => { let d = curve(a => [28 + 11 * Math.cos(a), 28 + 11 * Math.sin(a)], 0, 6.4, 20); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .2; d += line(28 + 16 * Math.cos(a), 28 + 16 * Math.sin(a), 28 + 25 * Math.cos(a), 28 + 25 * Math.sin(a), 2); } return d; }],
       hill: [92, 62, () => curve(x => [x, 58 - 44 * Math.exp(-(((x - 46) / 22) ** 2))], 2, 90) + `<circle cx="46" cy="9" r="4"/>` + line(64, 12, 64, 56, 5) + head(64, 12, -Math.PI / 2, 5) + head(64, 56, Math.PI / 2, 5) + T(69, 38, "h")],
       lapse: [80, 70, () => axes(80, 70) + line(66, 60, 16, 10, 8) + T(66, 68, "T") + T(8, 10, "z") + `<path class="dash" d="${line(16, 10, 16, 66, 4)}"/>`],
       fbd: [70, 84, () => `<path d="${wob([[16, 40], [54, 40], [48, 52], [22, 52], [16, 40]], .6)}"/>` + arrow(35, 38, 35, 6) + arrow(35, 54, 35, 80) + T(40, 14, "F<tspan dy='3' font-size='9'>b</tspan>") + T(40, 78, "mg")],
@@ -840,6 +839,11 @@
     })();
     const linkSvg = nl.querySelector(".nlinks");
     const noteEls = [...nl.querySelectorAll(".note")];
+    // the logo is the sun, so the sunlight note hangs off its lower-left edge
+    const sunEdge = () => {
+      const r = document.querySelector("nav .me").getBoundingClientRect(), o = sc.getBoundingClientRect(), R = r.width / 2;
+      return [r.left - o.left + R * (1 - .8), r.top - o.top + R * (1 + .75)];
+    };
     function placeNotes() {
       const w = sc.offsetWidth * 1.06, hgt = sc.offsetHeight * 1.03;           // the layers overhang by 3%
       const k = Math.max(w / 2400, hgt / 1350), ox = (w - 2400 * k) / 2 - sc.offsetWidth * .03, oy = (hgt - 1350 * k) * .58 - sc.offsetHeight * .03;
@@ -855,7 +859,8 @@
         const el = noteEls[i];
         el.classList.remove("mini");
         const { at: [x, y], off: [dx0, dy] } = NOTES[i];
-        const ax = ox + x * k, ay = oy + y * k;
+        let ax = ox + x * k, ay = oy + y * k;
+        if (NOTES[i].sun) [ax, ay] = sunEdge();
         el.style.left = ax + "px"; el.style.top = ay + "px";
         el.dataset.ax = ax; el.dataset.ay = ay;
         el.style.display = "";
@@ -902,7 +907,7 @@
       const order = noteEls.map((el, i) => i).sort((a, b) => Math.abs(ox + NOTES[a].at[0] * k - W / 2) - Math.abs(ox + NOTES[b].at[0] * k - W / 2));
       for (const i of order) {
         const el = noteEls[i], txt = el.querySelector(".txt");
-        const ax = ox + NOTES[i].at[0] * k, ay = oy + NOTES[i].at[1] * k;
+        const [ax, ay] = NOTES[i].sun ? sunEdge() : [ox + NOTES[i].at[0] * k, oy + NOTES[i].at[1] * k];
         el.style.left = ax + "px"; el.style.top = ay + "px"; el.dataset.ax = ax; el.dataset.ay = ay;
         el.style.display = ""; el.classList.add("mini");   // a note is just its equation here
         const tw = txt.offsetWidth, th = txt.offsetHeight;

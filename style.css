@@ -1030,12 +1030,12 @@ a { text-decoration-color: rgba(246, 241, 228, .45); }
 /* ===== light and shadow ===== */
 .scene .light { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .scene .light i { position: absolute; inset: 0; display: block; }
-.scene .light .bloom { background: radial-gradient(38% 46% at 86% 14%, rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
-.scene .light .rays { background: repeating-conic-gradient(from 200deg at 86% 12%, rgba(255, 240, 210, .04) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mask: radial-gradient(70% 80% at 86% 12%, #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
+.scene .light .bloom { background: radial-gradient(38% 46% at var(--sun-x) var(--sun-y), rgba(255, 236, 196, .42), rgba(255, 214, 160, .12) 45%, transparent 70%); mix-blend-mode: screen; animation: bloom 9s ease-in-out infinite alternate; }
+.scene .light .rays { background: repeating-conic-gradient(from 200deg at var(--sun-x) var(--sun-y), rgba(255, 240, 210, .075) 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(70% 80% at var(--sun-x) var(--sun-y), #000 10%, transparent 70%); mask: radial-gradient(70% 80% at var(--sun-x) var(--sun-y), #000 10%, transparent 70%); mix-blend-mode: screen; animation: rays 30s linear infinite alternate; }
 .scene .light .glint { background: radial-gradient(9% 30% at 76% 62%, rgba(255, 244, 220, .28), transparent 70%), repeating-linear-gradient(180deg, rgba(255, 246, 226, .18) 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at 76% 62%, #000 20%, transparent 75%); mix-blend-mode: screen; animation: glint 3.2s ease-in-out infinite alternate; }
 .scene .light .vig { background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 14, 40, .45)); }
 @keyframes bloom { to { opacity: .75; } }
-@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: 86% 12%; } }
+@keyframes rays { to { transform: rotate(2deg) scale(1.02); transform-origin: var(--sun-x) var(--sun-y); } }
 @keyframes glint { from { opacity: .55; } to { opacity: 1; } }
 .calm .scene .light i { animation: none; }
 .home .photo.cutout.pond-pfp { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 6px rgba(255, 255, 255, .06), 0 18px 40px rgba(6, 14, 40, .55), 0 0 60px rgba(255, 228, 236, .25); }
@@ -1362,3 +1362,23 @@ html:root body.home #featured .card-t { font-size: 24px !important; }
 /* the swimmers' equations sit inside the h1, so they need more weight than the title font to match the other notes */
 html:root body.home h1 svg.dive .phys text, html:root body.home h1 svg.dive .phys text * { font-family: "Cormorant Garamond", "EB Garamond", serif !important; letter-spacing: 0 !important; }
 html:root body.home h1 svg.dive .phys text.cap { font-family: "Cormorant SC", serif !important; letter-spacing: .09em !important; }
+
+/* ===== Dec 24: on the homepage the logo is the sun. The painting's light (bloom, rays) is centred on it ===== */
+.home { --sun-x: 86%; --sun-y: calc(var(--scene-h) * .12); --sun: clamp(66px, 7.4vw, 112px); }
+.home nav { justify-content: center; min-height: 38px; }
+.home nav .me { position: absolute; left: calc(50% + 36vw); top: calc(var(--sun-y) - 48px); width: var(--sun); height: var(--sun); margin: calc(var(--sun) / -2) 0 0 calc(var(--sun) / -2); border-radius: 50%; }
+.home nav .me::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 178, .95) 0 9%, rgba(255, 216, 132, .6) 20%, rgba(255, 206, 120, .26) 38%, rgba(255, 206, 120, 0) 68%); }
+.home nav .me .iris { position: relative; width: 100%; height: 100%; filter: sepia(.35) saturate(1.7) brightness(1.08) drop-shadow(0 0 5px rgba(255, 214, 130, .9)); animation: sun-turn 120s linear infinite; }
+.home nav .me:hover .iris { transform: none; scale: 1.06; }
+@keyframes sun-turn { to { rotate: 360deg; } }
+.calm .home nav .me .iris { animation: none; }
+@media (prefers-reduced-motion: reduce) { .home nav .me .iris { animation: none; } }
+/* phones: no open sky beside the menu, so the sun rises at the right end of that row */
+@media (max-width: 640px) {
+  .home { --sun-x: calc(100% - 44px); --sun-y: 50px; --sun: 50px; }
+  .home nav { flex-flow: row-reverse nowrap; justify-content: space-between; }
+  .home nav .me { position: relative; left: auto; top: auto; margin: 0; min-width: 0; min-height: 0; flex: none; }
+  .home nav .links { flex-wrap: nowrap; }
+}
+@media (max-width: 380px) { .home nav .links a, .home nav .links button { padding-left: 6px !important; padding-right: 6px !important; } .home nav .links { gap: 0; } .home nav { gap: 6px; } }
