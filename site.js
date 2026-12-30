@@ -703,17 +703,52 @@
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     // late-afternoon light from the sun (top right): a warm bloom, soft rays, a glitter path on the lake, and a vignette
     sc.insertAdjacentHTML("beforeend", `<div class="light" aria-hidden="true"><i class="bloom"></i><i class="rays"></i><i class="glint"></i><i class="vig"></i></div>`);
-    // the logo is the sun: centre the bloom and the rays on the logo itself, measured, so they line up at every width
+    // the light follows the real sun: the visitor's own clock and date, worked out for Yosemite Valley's latitude
+    // (no location prompt). ?tod=19.5 (hour) and ?doy=172 (day of year) preview any moment.
     {
-      const light = sc.querySelector(".light"), me = document.querySelector("nav .me");
-      const aim = () => {
-        if (!me) return;
-        const r = me.getBoundingClientRect(), o = light.getBoundingClientRect();
-        light.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
-        light.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+      sc.querySelector(".clouds").insertAdjacentHTML("beforebegin", `<div class="layer sunbody" data-depth=".06"><i class="disc"></i><i class="moon"></i></div>`);
+      sc.insertAdjacentHTML("beforeend", `<i class="tod wash" aria-hidden="true"></i><i class="tod glow" aria-hidden="true"></i>`);
+      const light = sc.querySelector(".light"), sb = sc.querySelector(".sunbody"), disc = sb.querySelector(".disc"), root = document.body.style;
+      const q = new URLSearchParams(location.search), LAT = 37.74 * Math.PI / 180, R = Math.PI / 180;
+      const sun = () => {
+        const now = new Date(), hr = q.has("tod") ? +q.get("tod") : now.getHours() + now.getMinutes() / 60;
+        const doy = q.has("doy") ? +q.get("doy") : Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
+        const dec = 23.44 * R * Math.sin(2 * Math.PI * (284 + doy) / 365), H = 15 * R * (hr - 12);
+        const el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H)) / R;
+        return { el, H };
       };
-      aim(); addEventListener("resize", aim); addEventListener("load", aim); document.fonts?.ready.then(aim);
-      if (window.ResizeObserver) new ResizeObserver(aim).observe(document.querySelector("header") || document.body);
+      // each look is keyed by the sun's height in degrees: [elevation, wash top, wash bottom, glow, page water]
+      const K = [
+        [-90, [72, 96, 168], [96, 116, 176], [210, 222, 255, .4], [120, 140, 200]],      // night: moonlit blue, kept light
+        [-10, [86, 104, 178], [176, 128, 158], [255, 150, 150, .12], [150, 160, 210]], // blue hour, a pink rim
+        [-2, [214, 150, 170], [255, 150, 104], [255, 140, 80, .5], [220, 190, 200]],    // just after sunset
+        [4, [255, 196, 168], [255, 172, 112], [255, 170, 90, .55], [250, 220, 205]],   // sunset / sunrise
+        [12, [255, 232, 206], [255, 214, 168], [255, 214, 150, .35], [255, 240, 226]], // golden hour
+        [26, [255, 255, 255], [255, 252, 244], [255, 244, 220, .18], [255, 255, 255]]  // plain daylight
+      ];
+      const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+      const rgb = c => `rgb(${c.slice(0, 3).map(Math.round).join(",")}${c.length > 3 ? "," + c[3].toFixed(2) : ""})`.replace("rgb(", c.length > 3 ? "rgba(" : "rgb(");
+      const paint = () => {
+        const { el, H } = sun(), e = Math.max(-90, Math.min(90, el));
+        let i = K.length - 2; while (i > 0 && e < K[i][0]) i--;
+        const t = Math.max(0, Math.min(1, (e - K[i][0]) / (K[i + 1][0] - K[i][0])));
+        const look = K[i].slice(1).map((c, j) => mix(c, K[i + 1][j + 1], t));
+        root.setProperty("--t-top", rgb(look[0])); root.setProperty("--t-bot", rgb(look[1]));
+        root.setProperty("--t-glow", rgb(look[2])); root.setProperty("--t-water", rgb(look[3]));
+        // the sun crosses the gap between El Capitan and the far ridge: morning on the right, evening on the left
+        const w = sb.offsetWidth, h = sb.offsetHeight, k = Math.max(w / 2400, h / 1350), ox = (w - 2400 * k) / 2, oy = (h - 1350 * k) * .58;
+        const px = 1250 - (H / R) * 9, py = Math.max(70, 780 - e * 10);
+        disc.style.left = (ox + px * k).toFixed(1) + "px"; disc.style.top = (oy + py * k).toFixed(1) + "px";
+        const moon = sb.querySelector(".moon"); moon.style.left = (ox + 1720 * k).toFixed(1) + "px"; moon.style.top = (oy + 250 * k).toFixed(1) + "px";
+        disc.style.setProperty("--warm", Math.max(0, Math.min(1, (14 - e) / 14)).toFixed(2));
+        sb.classList.toggle("up", e > -2); sb.classList.toggle("night", e < -6);
+        const r = (e < -6 ? moon : disc).getBoundingClientRect(), o = light.getBoundingClientRect();
+        sc.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
+        sc.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+        sc.style.setProperty("--glint-x", ((r.left + r.width / 2 - o.left) / o.width * 100).toFixed(1) + "%");
+        light.classList.toggle("sun-down", e < 0);
+      };
+      paint(); addEventListener("resize", paint); addEventListener("load", paint); setInterval(paint, 60000);
     }
     sc.append(nl);
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)

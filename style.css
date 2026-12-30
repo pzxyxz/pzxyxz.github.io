@@ -1542,3 +1542,23 @@ html:root body.home .notes .note .fig { stroke: #f6f4ee; fill: #f6f4ee; }
 html:root body.home .notes, html:root body.home .phys-toggle, html:root body.home h1 svg.dive .phys, html:root body.home .fol { display: none !important; }
 html:root body.home nav .me { visibility: hidden; pointer-events: none; }
 html:root body.home .scene .light .rays { display: none; }
+/* Yosemite valley in Monet strokes, lit by the real time of day (site.js "the light follows the real sun") */
+.scene .sky { background-image: url("assets/img/scene/ys-sky.webp?v=1"); }
+.scene .clouds { background-image: url("assets/img/scene/ys-clouds.webp?v=1"); }
+.scene .far { background-image: url("assets/img/scene/ys-far.webp?v=1"); }
+.scene .near { background-image: url("assets/img/scene/ys-near.webp?v=1"); }
+.scene .lake { background-image: url("assets/img/scene/ys-lake.webp?v=1"); }
+.scene .shore { background-image: url("assets/img/scene/ys-shore.webp?v=1"); }
+.scene .sunbody { background: none; }
+.scene .sunbody i { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; opacity: 0; transition: opacity 2s, left 60s linear, top 60s linear; }
+.scene .sunbody .disc { background: radial-gradient(circle, rgb(255, calc(250 - 60 * var(--warm, 0)), calc(236 - 140 * var(--warm, 0))) 0 22%, rgba(255, 236, 200, .55) 26%, rgba(255, 230, 190, .16) 46%, transparent 70%); }
+.scene .sunbody.up .disc { opacity: 1; }
+.scene .sunbody .moon { width: 70px; height: 70px; margin: -35px 0 0 -35px; background: radial-gradient(circle at 42% 40%, #fbf8ee 0 42%, rgba(240, 240, 255, .35) 48%, rgba(220, 230, 255, .1) 62%, transparent 72%); }
+.scene .sunbody.night .moon { opacity: 1; }
+.scene .tod { position: absolute; inset: 0; display: block; pointer-events: none; transition: background 60s linear; }
+.scene .tod.wash { background: linear-gradient(var(--t-top, #fff), var(--t-bot, #fff) 62%); mix-blend-mode: multiply; }
+.scene .tod.glow { background: radial-gradient(60% 55% at var(--sun-x, 50%) var(--sun-y, 40%), var(--t-glow, transparent), transparent 70%), radial-gradient(70px 70px at var(--sun-x, 50%) var(--sun-y, 40%), var(--t-glow, transparent), transparent 70%); mix-blend-mode: screen; }
+html:root body.home .scene .light .bloom { opacity: .7; }
+.scene .light.sun-down .bloom, .scene .light.sun-down .glint { opacity: 0; }
+.scene .light .glint { -webkit-mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); }
+.water-bg::before { content: ""; position: absolute; inset: 0; background: var(--t-water, transparent); mix-blend-mode: multiply; z-index: 1; transition: background 60s linear; }
