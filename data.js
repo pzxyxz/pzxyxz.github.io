@@ -231,14 +231,7 @@ window.PROJECTS = [
         "At the same time, a thicker SEI layer and cracked cathode particles block heat going through the layers (through-plane).",
         "So the ratio of in-plane to through-plane conductivity climbs as the battery's state of health drops, which gives a clear thermal signature of degradation."
       ] },
-      { h: "Why it matters", p: "Voltage-based methods get unreliable when cells are wired in parallel, like in an EV pack, and impedance testing needs the cell isolated. A thermal reading can check each cell where it sits, which matters for EVs, electric aviation, grid storage, and reusing old EV batteries." },
-      {
-        h: "",
-        items: [
-          ["", ""],
-          ["", "."]
-        ]
-      }
+      { h: "Why it matters", p: "Voltage-based methods get unreliable when cells are wired in parallel, like in an EV pack, and impedance testing needs the cell isolated. A thermal reading can check each cell where it sits, which matters for EVs, electric aviation, grid storage, and reusing old EV batteries." }
     ],
     gallery: []
   },
