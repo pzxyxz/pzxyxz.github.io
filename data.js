@@ -235,8 +235,8 @@ window.PROJECTS = [
       {
         h: "My Role",
         items: [
-          ["Setup", "We iterated on the test setup until the methodology was finalized. I machined the aluminum housing (drilling the holes for the electronics) and helped set up the methodology."],
-          ["Post-processing", "Converted the raw camera data into videos and individual frames so it could be analyzed."]
+          ["Setup", ""],
+          ["Post-processing", "."]
         ]
       }
     ],
