@@ -1519,12 +1519,14 @@ html:root body.home .scene::after { inset: 45% 0 0 0; height: auto; background: 
 html:root body main > h2, html:root body main > p, html:root body .group, html:root body .work-head { text-shadow: 0 1px 2px rgba(4, 14, 44, .6), 0 2px 16px rgba(4, 14, 44, .45); }
 
 /* ===== Dec 30: the homepage scene is now the Golden Gate at dusk (original painting, scripts in project files redesign/golden-gate/) ===== */
-.scene .sky { background-image: url("assets/img/scene/gg-sky.webp"); }
-.scene .clouds { background-image: url("assets/img/scene/gg-clouds.webp"); }
-.scene .far { background-image: url("assets/img/scene/gg-far.webp"); }
-.scene .near { background-image: url("assets/img/scene/gg-near.webp"); }
-.scene .lake { background-image: url("assets/img/scene/gg-lake.webp?v=2"); }
-.scene .shore { background-image: url("assets/img/scene/gg-shore.webp?v=2"); }
+.scene .sky { background-image: url("assets/img/scene/gg-sky.webp?v=4"); }
+.scene .clouds { background-image: url("assets/img/scene/gg-clouds.webp?v=4"); }
+.scene .far { background-image: url("assets/img/scene/gg-far.webp?v=4"); }
+.scene .near { background-image: url("assets/img/scene/gg-near.webp?v=4"); }
+.scene .lake { background-image: url("assets/img/scene/gg-lake.webp?v=4"); }
+.scene .shore { background-image: url("assets/img/scene/gg-shore.webp?v=4"); }
 /* the Kashmir houseboats don't belong in the bay */
 .scene .boats .boat { display: none; }
 html:root body.home .scene::after { background: none; }
+/* the water below matches the bay's turquoise */
+.water-bg { filter: blur(3px) saturate(1.15) hue-rotate(-16deg); }
