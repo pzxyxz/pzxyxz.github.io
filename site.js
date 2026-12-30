@@ -635,26 +635,26 @@
     // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
     // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
-      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 3, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
-      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
-      { at: [1400, 806], off: [40, 16], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
-      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
-      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
-      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
-      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the peak", lines: ["U = mgh"] },
-      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [44, -80], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
-      { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
-      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
-      { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
-      { wide: 1, at: [1830, 985], off: [-96, 14], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
-      { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
-      { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
-      { at: [480, 950], off: [14, 4], ink: "chalk", rot: 0, side: "below", c: "waves crossing the lake", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
-      { at: [2300, 700], off: [-150, -72], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
-      { at: [1060, 850], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
+      // Dec 30: the Golden Gate at dusk. Each line is pinned to the part of the scene it explains; c = a few-word caption
+      { at: [1430, 655], off: [-40, -118], ink: "ink", rot: 0, c: "why the cable hangs", lines: ["y = wx<sup>2</sup>/2H", "T = √(H<sup>2</sup> + (wx)<sup>2</sup>)"] },
+      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 0, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [1500, 330], off: [-300, -40], ink: "ink", rot: 0, fig: "lapse", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1680, 560], off: [40, -20], ink: "chalk", rot: 0, side: "right", c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "P<sub>cr</sub> = π<sup>2</sup>EI/(KL)<sup>2</sup>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: 0, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      { at: [1080, 700], off: [-210, -96], ink: "chalk", rot: 0, c: "every hanger in tension", lines: ["σ = F/A ,  δ = FL/AE"] },
+      { at: [905, 600], off: [-250, -40], ink: "chalk", rot: 0, c: "wind past the towers", lines: ["St = fD/U ≈ 0.2"] },
+      { at: [1650, 292], off: [36, -40], ink: "ink", rot: 0, c: "the warning lights", lines: ["V = IR ,  τ = RC"] },
+      { at: [260, 640], off: [20, -60], ink: "ink", rot: 0, c: "the hill as mesh", lines: ["[K]{u} = {F}"] },
+      { at: [980, 120], off: [-330, 40], ink: "ink", rot: 0, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [2250, 690], off: [-120, 30], ink: "chalk", rot: 0, c: "steel grows in the sun", lines: ["δ = αLΔT"] },
+      { at: [300, 860], off: [-24, 8], ink: "chalk", rot: 0, c: "bay water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [497, 940], off: [-24, 8], ink: "chalk", rot: 0, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { wide: 1, at: [1830, 1020], off: [-96, 14], ink: "chalk", rot: 0, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { at: [2000, 700], off: [40, -96], ink: "ink", rot: 0, c: "the bridge sways", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
+      { at: [480, 1010], off: [14, 4], ink: "chalk", rot: 0, side: "below", c: "waves crossing the bay", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
+      { at: [520, 640], off: [20, -16], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
+      { at: [1320, 742], off: [-60, 24], ink: "chalk", rot: 0, c: "the deck bends", lines: ["σ = My/I ,  EI w′′′′ = q"] },
+      { at: [1060, 880], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];
@@ -871,7 +871,7 @@
         return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
       });
       // the wave note picks its spot first, then the rest fill in around it
-      const wave = NOTES.findIndex(n => n.c === "waves crossing the lake");
+      const wave = NOTES.findIndex(n => n.c === "waves crossing the bay");
       [wave, ...NOTES.keys()].forEach((i, turn) => {
         if (turn && i === wave) return;
         const el = noteEls[i];

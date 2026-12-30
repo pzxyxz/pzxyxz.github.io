@@ -1517,3 +1517,14 @@ html:root body.home .scene { -webkit-mask-image: linear-gradient(#000 78%, trans
 html:root body.home .scene::after { inset: 45% 0 0 0; height: auto; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .2)); }
 /* section text that sits on the lighter water gets a firmer shadow */
 html:root body main > h2, html:root body main > p, html:root body .group, html:root body .work-head { text-shadow: 0 1px 2px rgba(4, 14, 44, .6), 0 2px 16px rgba(4, 14, 44, .45); }
+
+/* ===== Dec 30: the homepage scene is now the Golden Gate at dusk (original painting, scripts in project files redesign/golden-gate/) ===== */
+.scene .sky { background-image: url("assets/img/scene/gg-sky.webp"); }
+.scene .clouds { background-image: url("assets/img/scene/gg-clouds.webp"); }
+.scene .far { background-image: url("assets/img/scene/gg-far.webp"); }
+.scene .near { background-image: url("assets/img/scene/gg-near.webp"); }
+.scene .lake { background-image: url("assets/img/scene/gg-lake.webp?v=2"); }
+.scene .shore { background-image: url("assets/img/scene/gg-shore.webp?v=2"); }
+/* the Kashmir houseboats don't belong in the bay */
+.scene .boats .boat { display: none; }
+html:root body.home .scene::after { background: none; }
