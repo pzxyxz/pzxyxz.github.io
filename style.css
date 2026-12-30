@@ -1505,3 +1505,15 @@ html:root body .pond .art.front { display: none; }
 @media (max-width: 640px) { html:root body.home .pond .cluster { scale: .45 !important; } }
 /* two big lotuses instead of four (one on each side) */
 html:root body.home .lotuses .lotus-spot:nth-child(2), html:root body.home .lotuses .lotus-spot:nth-child(4) { display: none; }
+/* Dec 30: no flowers anywhere: the lily corners (painted pads + flowers), the lotuses and the small lilies are all off */
+html:root body .pond .cluster, html:root body .lotuses, html:root body .lilies { display: none !important; }
+/* Dec 30: quieter background: the painted water is softened (a little blur) under a light white wash */
+.water-bg { filter: blur(3px) saturate(1.05); inset: -12px; }
+.water-bg::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .2); }
+.contrast .water-bg::after { display: none; }
+html:root { --glass: rgba(18, 46, 110, .46); }
+/* the painting melts into the washed water instead of ending in a hard line */
+html:root body.home .scene { -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
+html:root body.home .scene::after { inset: 45% 0 0 0; height: auto; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .2)); }
+/* section text that sits on the lighter water gets a firmer shadow */
+html:root body main > h2, html:root body main > p, html:root body .group, html:root body .work-head { text-shadow: 0 1px 2px rgba(4, 14, 44, .6), 0 2px 16px rgba(4, 14, 44, .45); }
