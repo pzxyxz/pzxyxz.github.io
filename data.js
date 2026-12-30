@@ -215,8 +215,8 @@ window.PROJECTS = [
     card: "Telling how healthy a battery is from how heat moves through it · JJ Slade thesis",
     gist: [
       ["What it is", "A way to tell how healthy a lithium-ion battery is by watching how heat moves through it."],
-      ["What I did", "Ongoing work"],
-      ["Where it is now", "The test setup is finalized. The thesis and poster are in progress."]
+      ["What I did", "Ongoing"],
+      ["Where it is now", "Ongoing"]
     ],
     tag: "Heat Transfer",
     thumb: "assets/img/li-ion/sensor-cover.svg",
