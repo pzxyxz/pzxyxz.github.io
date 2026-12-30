@@ -233,7 +233,7 @@ window.PROJECTS = [
       ] },
       { h: "Why it matters", p: "Voltage-based methods get unreliable when cells are wired in parallel, like in an EV pack, and impedance testing needs the cell isolated. A thermal reading can check each cell where it sits, which matters for EVs, electric aviation, grid storage, and reusing old EV batteries." },
       {
-        h: "My Role",
+        h: "",
         items: [
           ["", ""],
           ["", "."]
