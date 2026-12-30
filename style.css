@@ -1519,33 +1519,10 @@ html:root body.home .sub, html:root body.home h1 .sig, html:root body .work-head
   text-shadow: 0 1px 2px rgba(4, 10, 28, .55), 0 2px 28px rgba(4, 10, 28, .35); }
 .contrast .water-bg::after { display: none; }
 
-/* ===== Dec 30: type preview. ?type=1..6 tries a font pairing on every page (remembered while you browse), ?type=0 goes back.
-   2 is the current system, so it adds nothing. Remove this block once a pairing is picked. ===== */
-html.type-1:root { --serif: "Geist", "Helvetica Neue", Arial, sans-serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
-html.type-3:root { --serif: "Newsreader", Georgia, serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: "Geist", Arial, sans-serif; }
-html.type-4:root { --serif: "DM Sans", "Helvetica Neue", Arial, sans-serif; --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif; --mono: "DM Mono", ui-monospace, monospace; }
-html.type-5:root { --serif: "Fraunces", Georgia, serif; --sans: "Manrope", "Helvetica Neue", Arial, sans-serif; --mono: "Manrope", Arial, sans-serif; }
-html.type-6:root { --serif: "Sora", "Helvetica Neue", Arial, sans-serif; --sans: "Sora", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace; }
-/* the name follows the pairing's display face */
-html[class*="type-"]:root body.home h1 .sig, html[class*="type-"]:root body.home h1 .sig * { font-family: var(--serif) !important; }
-/* labels use the pairing's label face (mono for 1, 4, 6) */
-html[class*="type-"]:root body :is(dt, .count, .group, .group *, .kicker, .kicker *, .crumb a, time, .index .date, .index .date *, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, .prevnext span) {
-  font-family: var(--mono) !important; }
-html.type-1:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count),
-html.type-4:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count),
-html.type-6:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count) {
-  font-weight: 400 !important; letter-spacing: .1em !important; }
-/* display weights: light, tight sans like azra-bano.com; no faux-bold stroke on sans names */
-html.type-1:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.035em !important; }
-html.type-1:root body.home h1 .sig { font-weight: 200 !important; letter-spacing: -.055em !important; -webkit-text-stroke: 0; text-transform: lowercase; }
-html.type-1:root body.home .sub { font-style: normal !important; }
-html.type-3:root body.home h1 .sig { font-weight: 400 !important; -webkit-text-stroke: 0; letter-spacing: -.02em !important; }
-html.type-3:root body :is(h1, h1 *, .page-title, .card-t, .feedback .q, .contact-h) { font-weight: 400 !important; }
-html.type-4:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 400 !important; letter-spacing: -.025em !important; }
-html.type-4:root body.home h1 .sig { font-weight: 500 !important; -webkit-text-stroke: 0; letter-spacing: -.04em !important; }
-html.type-4:root body.home .sub { font-style: normal !important; }
-html.type-5:root body :is(h1, h1 *, .page-title, .card-t, .feedback .q, .contact-h) { font-weight: 400 !important; letter-spacing: -.02em !important; }
-html.type-5:root body.home h1 .sig { font-weight: 500 !important; -webkit-text-stroke: 0; }
-html.type-6:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.03em !important; }
-html.type-6:root body.home h1 .sig { font-weight: 300 !important; -webkit-text-stroke: 0; letter-spacing: -.05em !important; }
-html.type-6:root body.home .sub { font-style: normal !important; }
+/* ===== Dec 30: Geist everywhere (preisha picked combo 8): titles, body and labels in one family.
+   Titles are light and tight, the name is bold, labels are small uppercase Geist. Physics notes keep Cormorant. ===== */
+html:root { --serif: "Geist", "Helvetica Neue", Arial, sans-serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: var(--sans); }
+html:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.035em !important; }
+html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: -.04em !important;
+  -webkit-text-stroke: 0; text-transform: none; }
+html:root body.home .sub { font-style: normal !important; }

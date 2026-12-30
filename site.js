@@ -1,15 +1,3 @@
-/* type preview (Dec 30): ?type=1..6 tries a font pairing site-wide and remembers it; ?type=0 clears it. Remove once one is picked. */
-(() => {
-  const q = new URLSearchParams(location.search).get("type");
-  if (q !== null) { if (/^[13456]$/.test(q)) localStorage.setItem("type-preview", q); else localStorage.removeItem("type-preview"); }
-  const t = localStorage.getItem("type-preview"); if (!t) return;
-  const F = { 1: "Geist:wght@200;300;400;500&family=Geist+Mono:wght@400;500", 3: "Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600",
-    4: "DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500", 5: "Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@400;500;600",
-    6: "Sora:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500" };
-  if (!F[t]) return;
-  document.documentElement.classList.add(`type-${t}`);
-  document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F[t]}&display=swap">`);
-})();
 (() => { const v = new URLSearchParams(location.search).get("pfp"); if (v) document.documentElement.classList.add("pfp-" + v); })();
 /* Shared behaviour for every page. Content lives in data.js (projects, art) and learn.js (iWannaLearn). */
 (() => {
