@@ -181,9 +181,8 @@ body: [
    To clear the "currently reading" spot, write  reading: null,
    ========================================================================= */
 window.BOOKS = {
-  reading: { title: "The Art of Seduction", author: "Robert Greene" },
+  reading: { title: "White Nights", author: "Fyodor Dostoevsky" },
   next: [
-    { title: "White Nights", author: "Fyodor Dostoevsky" },
     { title: "The End of Imagination", author: "Arundhati Roy" },
     { title: "East of Eden", author: "John Steinbeck" },
     { title: "The Ministry of Utmost Happiness", author: "Arundhati Roy" },
@@ -196,6 +195,7 @@ window.BOOKS = {
   ],
   // books you've finished (newest first)
   read: [
+    { title: "The Art of Seduction", author: "Robert Greene" },
     { title: "Don't Believe Everything You Think", author: "Joseph Nguyen" },
     { title: "A Thousand Splendid Suns", author: "Khaled Hosseini" },
     { title: "The Sun Also Rises", author: "Ernest Hemingway" },
