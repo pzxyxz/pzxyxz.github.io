@@ -59,7 +59,14 @@
     .ed-bar, .ed-box { font: 500 14px/1.4 var(--sans, system-ui, sans-serif); color: #fff; }
     .ed-fmt { position: fixed; z-index: 9999; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #0c1a38;
       border: 1px solid rgba(255,255,255,.3); box-shadow: 0 6px 20px rgba(0,0,0,.45); }
-    .ed-fmt[hidden] { display: none; }
+    .ed-fmt[hidden], .ed-fmt button[hidden] { display: none; }
+    .ed-fmt button.del { padding: 0 10px; font-weight: 500; color: #ffb4b4; }
+    body.ed-on .ed-gone { opacity: .3; text-decoration: line-through; outline: 2px dashed #ff9b9b !important; }
+    .ed-archived { margin-top: 2.5rem; padding: 1rem 1.2rem; border: 1px dashed rgba(255,214,107,.55); border-radius: 12px; }
+    .ed-archived h2 span { font-size: .8em; opacity: .65; font-weight: 400; }
+    .ed-archived ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+    .ed-archived li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .4rem 0; }
+    .ed-archived button, .ed-bar button.archive { font: inherit; color: inherit; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 9px; padding: 5px 12px; cursor: pointer; }
     .ed-fmt button { font: 600 14px/1 system-ui, sans-serif; color: #fff; background: none; border: 0; border-radius: 7px; min-width: 32px; height: 30px; cursor: pointer; }
     .ed-fmt button:hover, .ed-fmt button:focus-visible { background: rgba(255,214,107,.25); }
     .ed-pen { position: fixed; right: 14px; bottom: 14px; z-index: 9998; width: 40px; height: 40px; border-radius: 50%;
@@ -246,7 +253,7 @@
     for (const it of all) { const k = it.file + "|" + it.owner + "|" + (it.key ? "key:" : "") + it.raw; it.nth = tally[k] = (tally[k] ?? -1) + 1; }
     for (const it of all) {
       const { raw, owner, file } = it;
-      if (raw.length < 2 || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw) || !files[file]) continue;
+      if (!raw.trim() || /^(https?:|assets\/|[\w-]+\.(png|jpe?g|gif|webp|mp4|svg)$)/i.test(raw) || !files[file]) continue;
       it.total = tally[file + "|" + owner + "|" + (it.key ? "key:" : "") + raw] + 1;
       if (locate(files[file].text, it) == null) continue;
       const parts = it.key ? { pre: "", text: raw, post: "" } : split(raw), key = plain(parts.text);
@@ -346,6 +353,7 @@
     }
   };
   const track = (el, changed, make) => {
+    if (edits.get(el)?.del) return;          // it's marked for deletion: typing in it doesn't matter
     if (changed) edits.set(el, make()); else edits.delete(el);
     el.classList.toggle("ed-dirty", changed); paintBar();
   };
@@ -361,11 +369,15 @@
      and [words](https://…), which the site turns into formatting.               */
   const fmtBar = document.createElement("div");
   fmtBar.className = "ed-fmt"; fmtBar.hidden = true; fmtBar.setAttribute("role", "toolbar"); fmtBar.setAttribute("aria-label", "Text formatting");
-  fmtBar.innerHTML = `<button type="button" data-f="b" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="i" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="a" title="Link (Cmd/Ctrl+K)" aria-label="Link">🔗</button>`;
+  fmtBar.innerHTML = `<button type="button" data-f="b" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="i" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="a" title="Link (Cmd/Ctrl+K)" aria-label="Link">🔗</button><button type="button" data-f="del" class="del" hidden>🗑</button>`;
   let fmtFor = null;
   const placeFmt = el => {
-    fmtFor = el; if (!el || el._ed?.pre === "![") { fmtBar.hidden = true; return; }
+    fmtFor = el; if (!el) { fmtBar.hidden = true; return; }
     if (!fmtBar.isConnected) document.body.appendChild(fmtBar);
+    const w = delWhat(el), gone = w && edits.get(w.nodes[0])?.del, del = $(".del", fmtBar);
+    del.hidden = !w; if (w) { del.textContent = gone ? "↩ Keep" : "🗑 " + w.label; del.setAttribute("aria-label", gone ? "Keep it" : w.label); }
+    fmtBar.querySelectorAll("[data-f=b],[data-f=i],[data-f=a]").forEach(b => b.hidden = el._ed?.pre === "![");
+    if (el._ed?.pre === "![" && !w) { fmtBar.hidden = true; return; }
     fmtBar.hidden = false;
     const r = el.getBoundingClientRect();
     fmtBar.style.left = Math.max(8, Math.min(innerWidth - fmtBar.offsetWidth - 8, r.left)) + "px";
@@ -405,7 +417,7 @@
     wrapSel(el, f === "b" ? "**" : "*");
   };
   fmtBar.addEventListener("mousedown", e => e.preventDefault());   // keep the cursor in the text box
-  fmtBar.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (b) doFmt(fmtFor, b.dataset.f); });
+  fmtBar.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (!b) return; if (b.dataset.f === "del") toggleDelete(fmtFor); else doFmt(fmtFor, b.dataset.f); });
   document.addEventListener("focusin", e => { if (editing) placeFmt(e.target.closest?.(".ed-able") || null); });
   document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement?.closest?.(".ed-able")) placeFmt(null); }, 0));
   addEventListener("scroll", () => fmtFor && placeFmt(fmtFor), { passive: true });
@@ -423,6 +435,146 @@
     if (on) { el.contentEditable = el.dataset.edKind === "data" && PLAIN_OK ? "plaintext-only" : "true"; el.spellcheck = true; }
     else el.removeAttribute("contenteditable");
   });
+
+  /* ───────── delete a bullet, paragraph, fact or whole section ─────────
+     Works on text from data.js / learn.js. The change waits until you press Save,
+     and every result is checked to still be valid JavaScript before it's sent.  */
+  const pairsOf = text => {                 // every [ ] { } ( ) pair, skipping strings and comments
+    const st = [], out = [];
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"' || c === "'" || c === "`") { for (i++; i < text.length && text[i] !== c; i++) if (text[i] === "\\") i++; continue; }
+      if (c === "/" && text[i + 1] === "*") { i = text.indexOf("*/", i + 2); if (i < 0) break; i++; continue; }
+      if (c === "/" && text[i + 1] === "/") { i = text.indexOf("\n", i); if (i < 0) break; continue; }
+      if ("[{(".includes(c)) st.push(i); else if ("]})".includes(c) && st.length) out.push([st.pop(), i]);
+    }
+    return out;
+  };
+  const around = (pairs, pos) => pairs.filter(([o, c]) => o < pos && pos < c).reduce((a, b) => !a || b[0] > a[0] ? b : a, null);
+  const strEnd = (text, i) => { if (text[i] !== '"') return -1; for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === "\\") i++; return i + 1; };
+  const valid = text => { try { new Function("window", text)({}); return true; } catch { return false; } };
+  // take [s, e) out of a list, with its comma, and the whole line if it sat on its own line
+  const cut = (text, s, e) => {
+    const ls = text.lastIndexOf("\n", s - 1) + 1, own = /^[ \t]*$/.test(text.slice(ls, s));
+    let j = e; while (/\s/.test(text[j] || "")) j++;
+    if (text[j] === ",") {
+      e = j + 1; const nl = text.indexOf("\n", e);
+      if (own && nl > -1 && /^[ \t]*(\/\/[^\n]*)?$/.test(text.slice(e, nl))) return text.slice(0, ls) + text.slice(nl + 1);
+      while (text[e] === " ") e++;
+      return text.slice(0, s) + text.slice(e);
+    }
+    let k = s - 1; while (k >= 0 && /\s/.test(text[k])) k--;
+    if (text[k] === ",") s = k;              // it was the last one: drop the comma before it instead
+    return text.slice(0, s) + text.slice(e);
+  };
+  // what to remove for this piece of text: "section" | "line"; returns [start, end) or null
+  const span = (text, d, want) => {
+    const at = locate(text, d); if (at == null) return null;
+    const pairs = pairsOf(text), box = around(pairs, at); if (!box) return null;
+    const open = text[box[0]], before = text.slice(box[0] + 1, at), inMeta = /\bmeta\s*:\s*$/.test(text.slice(0, box[0]));
+    if (want === "section") return open === "{" && /(^|[\s,{])h\s*:\s*$/.test(before) ? [box[0], box[1] + 1] : null;
+    if (d.key) {                            // a fact's label → the whole "Label: value"
+      if (!inMeta) return null;
+      let v = at + findOf(d).length; while (/\s/.test(text[v])) v++;
+      const e = strEnd(text, v); return e > 0 ? [at, e] : null;
+    }
+    const lit = findOf(d);
+    if (open === "[") {
+      const parent = around(pairs, box[0]);
+      const isPair = /^\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*$/.test(text.slice(box[0] + 1, box[1]));
+      return isPair && parent && text[parent[0]] === "[" ? [box[0], box[1] + 1] : [at, at + lit.length];
+    }
+    if (open === "{") {
+      const m = before.match(/(?:^|[\s,{])([A-Za-z_$][\w$]*|"[^"]*")\s*:\s*$/);
+      if (m && (inMeta || ["p", "note"].includes(m[1]))) return [at - (before.length - before.lastIndexOf(m[1])), at + lit.length];
+    }
+    return null;
+  };
+  const delWhat = el => {                   // what the trash button would remove for this box, and which page bits go grey
+    if (!el || el.dataset.edKind !== "data" || !files[el._ed.file]) return null;
+    const text = files[el._ed.file].text, h = el.closest("main h2");
+    if (h && span(text, el._ed, "section")) {
+      const nodes = [h]; for (let n = h.nextElementSibling; n && n.tagName !== "H2" && !n.matches(".pager, nav"); n = n.nextElementSibling) nodes.push(n);
+      return { want: "section", label: "Delete section", nodes };
+    }
+    if (!span(text, el._ed, "line")) return null;
+    const row = el.closest("li, .facts > div, .gist > div, .big-stats > div");
+    if (row) return { want: "line", label: row.tagName === "LI" ? "Delete bullet" : "Delete this", nodes: [row] };
+    if (/^(P|BLOCKQUOTE|H3|FIGCAPTION)$/.test(el.tagName)) return { want: "line", label: "Delete paragraph", nodes: [el] };
+    return null;
+  };
+  const toggleDelete = el => {
+    const w = delWhat(el); if (!w) return;
+    const key = w.nodes[0];
+    if (edits.get(key)?.del) { edits.delete(key); w.nodes.forEach(n => n.classList.remove("ed-gone")); paintBar(); placeFmt(el); return; }
+    for (const [k] of [...edits]) if (w.nodes.some(n => n !== k && n.contains(k))) { edits.delete(k); k.classList?.remove("ed-dirty"); }   // typing inside it no longer matters
+    w.nodes.forEach(n => n.classList.add("ed-gone"));
+    edits.set(key, { file: el._ed.file, del: w.want, d: { ...el._ed }, nodes: w.nodes });
+    paintBar(); placeFmt(el);
+  };
+
+  /* ───────── archive / unarchive a project (archived: true in data.js) ───────── */
+  const setArchived = async (slug, on) => {
+    const f = await getFile("data.js"), r = block(f.text, slug);
+    if (!r) throw new Error("couldn't find that project in data.js");
+    let text = f.text; const part = text.slice(r[0], r[1]);
+    if (on) {
+      if (/\barchived\s*:\s*true/.test(part)) return false;
+      const ls = text.lastIndexOf("\n", r[0]) + 1, nl = text.indexOf("\n", r[0]), ind = text.slice(ls, r[0]);
+      text = text.slice(0, nl) + `\n${ind}archived: true,  // hidden from the whole site for now; delete this line to bring it back` + text.slice(nl);
+    } else {
+      const m = part.match(/\n[ \t]*archived\s*:\s*true\s*,?[^\n]*/); if (!m) return false;
+      text = text.slice(0, r[0] + m.index) + text.slice(r[0] + m.index + m[0].length);
+    }
+    if (!valid(text)) throw new Error("that change would have broken data.js, so nothing was saved");
+    const res = await putFile("data.js", text, f.sha, `${on ? "Archive" : "Unarchive"} project ${slug} from the site`);
+    files["data.js"] = { sha: res.content.sha, text };
+    return true;
+  };
+  const archiveUI = () => {
+    const all = window.PROJECTS || [];
+    if (PAGE === "project.html") {
+      const slug = new URLSearchParams(location.search).get("p"), p = all.find(x => x.slug === slug);
+      if (!p || p.archived || !bar) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "archive"; b.textContent = "Archive project";
+      b.title = "Hide this project everywhere on the site, but keep everything you wrote";
+      b.onclick = async () => {
+        if (!window.confirm(`Archive "${p.title}"? It disappears from your site but nothing is deleted. You can bring it back from the projects page in edit mode.`)) return;
+        b.disabled = true; msg("Archiving…");
+        try { await setArchived(slug, true); msg(`Archived ✓ "${p.title}" leaves the site in about a minute.`); b.textContent = "Archived"; }
+        catch (e) { msg(e.status ? why(e) : e.message); b.disabled = false; }
+      };
+      $(".save", bar).before(b);
+    }
+    const list = $("#project-list");
+    if (PAGE === "projects.html" && list) {
+      const gone = all.filter(p => p.archived); if (!gone.length) return;
+      const sec = document.createElement("section"); sec.className = "ed-archived";
+      sec.innerHTML = `<h2>archived <span>(only you see this, in edit mode)</span></h2><ul>${gone.map(p => `<li><span>${esc(p.title)}</span> <button type="button" data-slug="${esc(p.slug)}">Unarchive</button></li>`).join("")}</ul>`;
+      sec.addEventListener("click", async e => {
+        const b = e.target.closest("button[data-slug]"); if (!b) return;
+        b.disabled = true; msg("Bringing it back…");
+        try { await setArchived(b.dataset.slug, false); b.textContent = "Back ✓"; msg("Unarchived ✓ It'll be back on the site in about a minute."); }
+        catch (err) { msg(err.status ? why(err) : err.message); b.disabled = false; }
+      });
+      list.after(sec);
+    }
+  };
+
+  /* ───────── is this page showing an old copy? ─────────
+     Your browser keeps data.js for a few minutes, so right after a save the page
+     can still show the old words. Compare what's loaded with what's on GitHub.  */
+  const checkStale = async () => {
+    for (const name of DATA_FILES) {
+      const tag = [...document.scripts].find(sc => new URL(sc.src || location.href, location.href).pathname.endsWith("/" + name));
+      if (!tag || !files[name]) continue;
+      try {
+        const loaded = await (await fetch(tag.src, { cache: "force-cache" })).text();
+        if (loaded.trim() !== files[name].text.trim()) { msg("This page is an older copy. Press Ctrl+Shift+R (Cmd+Shift+R on a Mac) to see your latest saves."); return true; }
+      } catch {}
+    }
+    return false;
+  };
 
   /* ───────── toolbar ───────── */
   let bar, pen;
@@ -455,6 +607,7 @@
     <h2>Edit mode</h2>
     <p>Outlined text can be changed. Click it, type, then press <b>Save</b>. Each save goes straight to your live site (about a minute to show up).</p>
     <p class="hint">Enter finishes a box. Select words and use the B / I / 🔗 buttons above the box (or Cmd/Ctrl + B, I, K) for bold, italics and links. On page text, Shift + Enter adds a new line. In project and iLearn text the formatting shows as **bold**, *italic* and [words](https://…) while you type, and turns into the real thing when you click away.</p>
+    <p class="hint">To remove a bullet, paragraph, fact or whole section, click into it and press 🗑 in the little bar above it, then Save. On a project page, <b>Archive project</b> hides the whole project (nothing is deleted); archived ones are listed at the bottom of the projects page in edit mode, where you can bring them back.</p>
     <p class="hint">Anything without an outline (dates, photos, the animated name) still has to be changed on GitHub: <a href="https://github.com/${REPO}" target="_blank" rel="noopener">open the repo</a>.</p>
     <div class="row"><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
     (box, close) => {
@@ -469,6 +622,7 @@
     const btn = $(".save", bar); btn.disabled = true; msg("Saving…");
     const byFile = {};
     for (const [el, ed] of edits) (byFile[ed.file] ||= []).push([el, ed]);
+    for (const list of Object.values(byFile)) list.sort((a, b) => !!a[1].del - !!b[1].del);   // word changes first, deletions last
     const failed = [];
     try {
       for (const [name, list] of Object.entries(byFile)) {
@@ -477,7 +631,8 @@
           let text = f.text; const done = [];
           for (const [el, ed] of list) {
             let next = null;
-            if (ed.d) { const at = locate(text, ed.d, ed.find); if (at != null) { ed.at = at; next = text.slice(0, at) + ed.replace + text.slice(at + ed.find.length); } }
+            if (ed.del) { const sp = span(text, ed.d, ed.del); if (sp) { const t2 = cut(text, sp[0], sp[1]); if (valid(t2)) next = t2; } }
+            else if (ed.d) { const at = locate(text, ed.d, ed.find); if (at != null) { ed.at = at; next = text.slice(0, at) + ed.replace + text.slice(at + ed.find.length); } }
             else next = replaceOnce(text, ed.find, ed.replace);
             if (next === null) { failed.push(el); continue; }
             text = next; done.push([el, ed]);
@@ -488,6 +643,7 @@
           catch (e) { if (e.status === 409 && attempt === 0) { failed.length = 0; continue; } throw e; }
           for (const [el, ed] of done) {       // what's saved becomes the new starting point
             edits.delete(el); el.classList.remove("ed-dirty");
+            if (ed.del) { ed.nodes.forEach(n => n.remove()); continue; }
             if (el.dataset.edKind === "data") {
               el._ed.raw = el._ed.pre + el._ed.cur + el._ed.post; el._ed.text = el._ed.cur;
               const r = block(text, el._ed.owner), at = r ? spots(text, ed.replace).filter(i => i >= r[0] && i < r[1]) : [];
@@ -500,7 +656,7 @@
       }
       paintBar();
       if (failed.length) { failed.forEach(el => el.style.outlineColor = "#ff9b9b"); msg(`Saved the rest, but ${failed.length} change${failed.length > 1 ? "s" : ""} (red) couldn't be matched in the file. Edit ${failed.length > 1 ? "those" : "that one"} on GitHub.`); }
-      else msg("Saved ✓ Live in about a minute.");
+      else msg("Saved ✓ Live in about a minute. If you still see the old version then, press Ctrl+Shift+R.");
     } catch (e) { msg(why(e)); }
     btn.disabled = !edits.size;
   };
@@ -641,7 +797,9 @@ ${(B.later || []).map(b => "    " + bookLine(b)).join(",\n")}
     document.addEventListener("keydown", onKey); document.addEventListener("paste", onPaste);
     document.addEventListener("click", onClick, true);
     addChecks();
+    archiveUI();
     paintBar();
+    checkStale();
   };
   const stop = reload => { ss.set(ON_KEY, null); edits.clear(); if (reload) location.replace(location.pathname + location.search.replace(/[?&]edit\b[^&]*/, "").replace(/^&/, "?")); };
   addEventListener("beforeunload", e => { if (edits.size) { e.preventDefault(); e.returnValue = ""; } });
