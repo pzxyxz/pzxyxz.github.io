@@ -54,7 +54,7 @@ window.LEARN = [
       "## The thing everyone gets wrong",
       "The version I had in my head going in was the one you see in headlines: a normal computer tries answers one at a time, a quantum computer tries all of them at once, so it's exponentially faster at everything. The first video spends its opening minutes taking this apart, and honestly that alone was worth the watch.",
       "A quantum computer doesn't run every possibility and hand you the best one. When you read its output you get one answer, picked with some probability. The entire game is setting up those probabilities so that the answer you want is the one most likely to come out. That's a much weirder (and more limited) ability than \"does everything in parallel.\"",
-      "## Bits, the normal way",
+      "## Bits",
       "A regular computer's memory is a string of bits, each a 0 or a 1. With 3 bits there are 8 possible strings, 000 through 111, and at any moment the memory is in exactly one of them. A program just moves you from one string to another.",
       "## Step 1: what's a vector?",
       "Before any of the quantum stuff made sense I had to get comfortable with one word: vector. A vector is just a list of numbers. You can also draw it as an arrow. The list (3, 4) is an arrow that goes 3 to the right and 4 up, and its length is 5 (Pythagoras: √(3² + 4²)). That's honestly all it is, a list of numbers you can also picture as an arrow pointing somewhere.",
