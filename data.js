@@ -235,8 +235,8 @@ window.PROJECTS = [
       {
         h: "My Role",
         items: [
-          ["Setup", ""],
-          ["Post-processing", "."]
+          ["", ""],
+          ["", "."]
         ]
       }
     ],
