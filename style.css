@@ -1536,3 +1536,9 @@ html:root body.home .notes .note .txt { padding: 6px 11px 7px; border-radius: 10
   color: #f6f4ee; text-shadow: 0 1px 2px rgba(4, 14, 44, .5); }
 html:root body.home .notes .note .txt * { color: inherit; }
 html:root body.home .notes .note .fig { stroke: #f6f4ee; fill: #f6f4ee; }
+
+/* Dec 30: no physics notes on the homepage (preisha's call): the notes, their switch and the dive's equations are off.
+   The logo no longer sits on the sun either. The scene, koi, divers, waves and speedboat stay. */
+html:root body.home .notes, html:root body.home .phys-toggle, html:root body.home h1 svg.dive .phys, html:root body.home .fol { display: none !important; }
+html:root body.home nav .me { visibility: hidden; pointer-events: none; }
+html:root body.home .scene .light .rays { display: none; }
