@@ -200,7 +200,7 @@
     const saved = store.get("path"); if (saved && PATHS[saved]) choose(saved, false);
   }
 
-  const P = window.PROJECTS || [];
+  const P = (window.PROJECTS || []).filter(p => !p.archived);   // archived: true in data.js hides a project everywhere
   const L = window.LEARN || [];
   // highlights first, then engineering in preisha's order (anything not listed keeps its data.js order), then design.
   // the projects page and the previous/next links on each project both use this order

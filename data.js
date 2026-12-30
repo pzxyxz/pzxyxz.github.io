@@ -657,6 +657,7 @@ window.PROJECTS = [
     gallery: []
   },
   {
+    archived: true,  // hidden from the whole site for now; delete this line to bring it back
     slug: "mems",
     group: "eng",
     title: "MEMS Research",
