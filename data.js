@@ -390,7 +390,7 @@ window.PROJECTS = [
   {
     slug: "abb-elsp",
     group: "eng",
-    title: "ABB: Aux Switch Cam",
+    title: "ABB: Aux Switch Kit",
     subtitle: "ELSP High Ampacity Safety Switches",
     card: "The cam that works an auxiliary switch inside big safety switches · ABB internship, summer 2025",
     gist: [
