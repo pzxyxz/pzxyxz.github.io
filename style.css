@@ -1490,7 +1490,7 @@ html:root body.home .sub, html:root body.home h1 .sig, html:root body .work-head
    Titles are light and tight, the name is bold, labels are small uppercase Geist. Physics notes keep Cormorant. ===== */
 html:root { --serif: "Geist", "Helvetica Neue", Arial, sans-serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: var(--sans); }
 html:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.035em !important; }
-html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: -.04em !important;
+html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: var(--serif) !important; font-weight: 300 !important; letter-spacing: -.04em !important;
   -webkit-text-stroke: 0; text-transform: none; }
 html:root body.home .sub { font-style: normal !important; }
 html:root body.home .kicker span, html:root body.home .sub, html:root body.home .hero-alt { text-shadow: 0 1px 2px rgba(4, 10, 28, .7), 0 2px 18px rgba(4, 10, 28, .5); }
