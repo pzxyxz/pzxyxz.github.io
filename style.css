@@ -1483,3 +1483,69 @@ html:root body .fol .say, html:root body .fol .say * { font-family: Caveat, "Cor
 .contrast .scene .swell { display: none; }
 /* on phones the lotuses sit at the edges, so the hint reads from the first one inward */
 .lotuses.row .lotus-spot .hint { translate: 0 0; transform-origin: 0 0; left: -40px; top: -180px; }
+
+/* ===== Dec 30: readable text on the water, the way azra-bano.com does it =====
+   1) a dark scrim over the water so it reads as a backdrop, not a competitor
+   2) frosted "glass" panels (blur + dark tint + hairline) behind the nav, cards and text blocks
+   3) one off-white ink with three strengths (100 / 72 / 50%) instead of many colours
+   4) a tight + wide letter shadow on anything that still sits straight on the picture */
+html:root { --ink: #f6f4ee; --text: rgba(246, 244, 238, .92); --soft: rgba(246, 244, 238, .72); --faint: rgba(246, 244, 238, .5);
+  --glass: rgba(10, 20, 46, .42); --glass-line: rgba(246, 244, 238, .1); }
+.water-bg::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 32, .5) 0%, rgba(6, 12, 32, .28) 30%, rgba(6, 12, 32, .42) 70%, rgba(6, 12, 32, .6) 100%); }
+/* glass */
+html:root body nav .links,
+html:root body .cards .card > a,
+html:root body.home .wins, html:root body.home .rows, html:root body.home .feedback > li, html:root body.home .contact {
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--glass-line); box-shadow: 0 18px 40px -24px rgba(2, 6, 20, .6); }
+html:root body nav .links { border-radius: 999px; padding: 4px; }
+html:root body .cards .card > a { display: block; border-radius: 16px; padding: 8px 8px 16px; height: 100%; box-sizing: border-box; transition: background .25s, border-color .25s; }
+html:root body .cards .card > a:hover { background: rgba(14, 28, 62, .55); border-color: rgba(246, 244, 238, .18); }
+html:root body .cards .card .card-img { border-radius: 10px; }
+html:root body .cards .card .card-t, html:root body .cards .card .card-s { padding-left: 8px; padding-right: 8px; }
+html:root body.home .wins, html:root body.home .rows { border-radius: 14px; padding: 4px 18px; }
+html:root body.home .wins li, html:root body.home .rows li { border-color: var(--glass-line) !important; }
+html:root body.home .wins li:last-child, html:root body.home .rows li:last-child { border-bottom: 0 !important; }
+html:root body.home .feedback > li { border-radius: 16px; padding: 22px 24px; margin-bottom: 14px; list-style: none; border-top: 1px solid var(--glass-line); }
+html:root body.home .contact { border-radius: 22px; padding: 44px 28px; }
+/* ink */
+html:root body { color: var(--text); }
+html:root body .card-s, html:root body .dim, html:root body p.dim, html:root body .feedback figcaption, html:root body .count { color: var(--soft) !important; }
+html:root body h2, html:root body .group, html:root body .kicker { color: var(--soft); }
+/* text that sits straight on the painting or water */
+html:root body main > h2, html:root body main > p, html:root body main > h1, html:root body .page-title, html:root body.home .kicker span,
+html:root body.home .sub, html:root body.home h1 .sig, html:root body .work-head, html:root body .group {
+  text-shadow: 0 1px 2px rgba(4, 10, 28, .55), 0 2px 28px rgba(4, 10, 28, .35); }
+.contrast .water-bg::after { display: none; }
+
+/* ===== Dec 30: type preview. ?type=1..6 tries a font pairing on every page (remembered while you browse), ?type=0 goes back.
+   2 is the current system, so it adds nothing. Remove this block once a pairing is picked. ===== */
+html.type-1:root { --serif: "Geist", "Helvetica Neue", Arial, sans-serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+html.type-3:root { --serif: "Newsreader", Georgia, serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: "Geist", Arial, sans-serif; }
+html.type-4:root { --serif: "DM Sans", "Helvetica Neue", Arial, sans-serif; --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif; --mono: "DM Mono", ui-monospace, monospace; }
+html.type-5:root { --serif: "Fraunces", Georgia, serif; --sans: "Manrope", "Helvetica Neue", Arial, sans-serif; --mono: "Manrope", Arial, sans-serif; }
+html.type-6:root { --serif: "Sora", "Helvetica Neue", Arial, sans-serif; --sans: "Sora", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace; }
+/* the name follows the pairing's display face */
+html[class*="type-"]:root body.home h1 .sig, html[class*="type-"]:root body.home h1 .sig * { font-family: var(--serif) !important; }
+/* labels use the pairing's label face (mono for 1, 4, 6) */
+html[class*="type-"]:root body :is(dt, .count, .group, .group *, .kicker, .kicker *, .crumb a, time, .index .date, .index .date *, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, .prevnext span) {
+  font-family: var(--mono) !important; }
+html.type-1:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count),
+html.type-4:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count),
+html.type-6:root body :is(.group, .group *, .kicker, .kicker *, time, .feedback figcaption, .feedback figcaption *, .btn-line, .work-head span, dt, .count) {
+  font-weight: 400 !important; letter-spacing: .1em !important; }
+/* display weights: light, tight sans like azra-bano.com; no faux-bold stroke on sans names */
+html.type-1:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.035em !important; }
+html.type-1:root body.home h1 .sig { font-weight: 200 !important; letter-spacing: -.055em !important; -webkit-text-stroke: 0; text-transform: lowercase; }
+html.type-1:root body.home .sub { font-style: normal !important; }
+html.type-3:root body.home h1 .sig { font-weight: 400 !important; -webkit-text-stroke: 0; letter-spacing: -.02em !important; }
+html.type-3:root body :is(h1, h1 *, .page-title, .card-t, .feedback .q, .contact-h) { font-weight: 400 !important; }
+html.type-4:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 400 !important; letter-spacing: -.025em !important; }
+html.type-4:root body.home h1 .sig { font-weight: 500 !important; -webkit-text-stroke: 0; letter-spacing: -.04em !important; }
+html.type-4:root body.home .sub { font-style: normal !important; }
+html.type-5:root body :is(h1, h1 *, .page-title, .card-t, .feedback .q, .contact-h) { font-weight: 400 !important; letter-spacing: -.02em !important; }
+html.type-5:root body.home h1 .sig { font-weight: 500 !important; -webkit-text-stroke: 0; }
+html.type-6:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.03em !important; }
+html.type-6:root body.home h1 .sig { font-weight: 300 !important; -webkit-text-stroke: 0; letter-spacing: -.05em !important; }
+html.type-6:root body.home .sub { font-style: normal !important; }
