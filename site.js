@@ -635,26 +635,26 @@
     // Classical Mechanics: felt-tip, tilted, boxed results, little graphs, dashed arrows between ideas.
     // at: point in the painting (2400 x 1350); off: label offset in px; rot: tilt in degrees
     const NOTES = [
-      // one line from (nearly) every class in the ME curriculum, pinned to the thing it explains; c = a few-word caption
-      { at: [1150, 520], off: [-12, -150], ink: "ink", rot: -4, c: "lake water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
-      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 3, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
-      { at: [1720, 575], off: [26, -84], ink: "ink", rot: 5, fig: "lapse", side: "right", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
-      { at: [1400, 806], off: [40, 16], ink: "chalk", rot: 4, fig: "fbd", side: "right", c: "why boats float", lines: ["F<sub>b</sub> = ρ<sub>w</sub> g V<sub>disp</sub>"] },
-      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: -2, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
-      { at: [639, 650], off: [-150, -112], ink: "chalk", rot: -3, c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/n"] },
-      { at: [180, 420], off: [84, -112], ink: "chalk", rot: 3, c: "trunk bending in wind", lines: ["σ = My/I ,  σ = Eε"] },
-      { at: [747, 241], off: [44, -22], ink: "ink", rot: -2, c: "energy at the peak", lines: ["U = mgh"] },
-      { at: [860, 457], off: [-40, 44], ink: "ink", rot: 2, c: "the mountain as mesh", lines: ["[K]{u} = {F}"] },
-      { at: [1404, 434], off: [44, -80], ink: "ink", rot: -3, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
-      { at: [389, 729], off: [-30, 44], ink: "chalk", rot: 2, c: "heat through house walls", lines: ["q = −k dT/dx"] },
-      { at: [770, 729], off: [-12, 50], ink: "chalk", rot: -2, c: "lights in the windows", lines: ["V = IR ,  τ = RC"] },
-      { at: [497, 880], off: [-24, 8], ink: "chalk", rot: -1, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
-      { wide: 1, at: [1830, 985], off: [-96, 14], ink: "chalk", rot: 2, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
-      { at: [514, 724], off: [-96, -74], ink: "chalk", rot: -2, c: "cutting the timber beams", lines: ["VT<sup>n</sup> = C"] },
-      { at: [1670, 793], off: [50, -78], ink: "ink", rot: 3, c: "boats bobbing on waves", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
-      { at: [480, 950], off: [14, 4], ink: "chalk", rot: 0, side: "below", c: "waves crossing the lake", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
-      { at: [2300, 700], off: [-150, -72], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
-      { at: [1060, 850], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
+      // Dec 30: the Golden Gate at dusk. Each line is pinned to the part of the scene it explains; c = a few-word caption
+      { at: [1430, 655], off: [-40, -118], ink: "ink", rot: 0, c: "why the cable hangs", lines: ["y = wx<sup>2</sup>/2H", "T = √(H<sup>2</sup> + (wx)<sup>2</sup>)"] },
+      { sun: 1, at: [2150, 205], off: [-196, -62], ink: "chalk", rot: 0, side: "right", c: "sunlight as photons", lines: ["P/A = σT<sup>4</sup>", "c = 1/√(μ<sub>0</sub>ε<sub>0</sub>) ,  E = hν"], box: 0 },
+      { at: [1500, 330], off: [-300, -40], ink: "ink", rot: 0, fig: "lapse", c: "air cools with height", lines: ["dT/dz ≈ −6.5 K/km"] },
+      { at: [1680, 560], off: [40, -20], ink: "chalk", rot: 0, side: "right", c: "why the tower stands", lines: ["ΣF = 0 ,  ΣM = 0", "P<sub>cr</sub> = π<sup>2</sup>EI/(KL)<sup>2</sup>"] },
+      { at: [1900, 930], off: [-276, 62], ink: "chalk", rot: 0, c: "how water flows", lines: ["∂u/∂t + (u·∇)u = −∇p/ρ + ν∇<sup>2</sup>u"], box: 0 },
+      { at: [1080, 700], off: [-210, -96], ink: "chalk", rot: 0, c: "every hanger in tension", lines: ["σ = F/A ,  δ = FL/AE"] },
+      { at: [905, 600], off: [-250, -40], ink: "chalk", rot: 0, c: "wind past the towers", lines: ["St = fD/U ≈ 0.2"] },
+      { at: [1650, 292], off: [36, -40], ink: "ink", rot: 0, c: "the warning lights", lines: ["V = IR ,  τ = RC"] },
+      { at: [260, 640], off: [20, -60], ink: "ink", rot: 0, c: "the hill as mesh", lines: ["[K]{u} = {F}"] },
+      { at: [980, 120], off: [-330, 40], ink: "ink", rot: 0, c: "the clouds' energy balance", lines: ["ΔU = Q − W", "η ≤ 1 − T<sub>C</sub>/T<sub>H</sub>"] },
+      { at: [2250, 690], off: [-120, 30], ink: "chalk", rot: 0, c: "steel grows in the sun", lines: ["δ = αLΔT"] },
+      { at: [300, 860], off: [-24, 8], ink: "chalk", rot: 0, c: "bay water evaporating", lines: ["H<sub>2</sub>O(l) → H<sub>2</sub>O(g)"] },
+      { at: [497, 940], off: [-24, 8], ink: "chalk", rot: 0, c: "pressure trades with speed", lines: ["p + ½ρv<sup>2</sup> + ρgz = const"] },
+      { wide: 1, at: [1830, 1020], off: [-96, 14], ink: "chalk", rot: 0, c: "how the koi turn", lines: ["ΣF = ma<sub>G</sub> ,  ΣM<sub>G</sub> = I<sub>G</sub>α"] },
+      { at: [2000, 700], off: [40, -96], ink: "ink", rot: 0, c: "the bridge sways", lines: ["mẍ + cẋ + kx = F(t)", "det(K − ω<sup>2</sup>M) = 0"] },
+      { at: [480, 1010], off: [14, 4], ink: "chalk", rot: 0, side: "below", c: "waves crossing the bay", lines: ["∂<sup>2</sup>y/∂t<sup>2</sup> = c<sup>2</sup> ∂<sup>2</sup>y/∂x<sup>2</sup>", "y = f(x − ct) + g(x + ct)"] },
+      { at: [520, 640], off: [20, -16], ink: "ink", rot: 0, c: "sunlight on the slope", lines: ["proj<sub>n̂</sub> s = (s·n̂) n̂", "|⟨s, n̂⟩| ≤ ‖s‖ ‖n̂‖"] },
+      { at: [1320, 742], off: [-60, 24], ink: "chalk", rot: 0, c: "the deck bends", lines: ["σ = My/I ,  EI w′′′′ = q"] },
+      { at: [1060, 880], off: [0, 0], ink: "chalk", rot: 0, c: "every ripple fades out", lines: ["∀ε > 0 ∃N : n > N ⇒ |a<sub>n</sub>| < ε"] },
     ];
     // dashed arrows between ideas: [from, to, bend]
     const LINKS = [];
@@ -703,17 +703,52 @@
         <div class="txt side-${n.side || "right"}" style="--rot:${n.rot}deg"><div class="lines">${n.lines.map((l, k) => `<span${n.box === k ? ' class="boxed"' : ""}>${l}</span>`).join("")}${n.c ? `<em class="course"><b>${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"][i]}.</b> ${n.c}</em>` : ""}</div>${n.fig ? figSvg(n.fig) : ""}</div></div>`).join("");
     // late-afternoon light from the sun (top right): a warm bloom, soft rays, a glitter path on the lake, and a vignette
     sc.insertAdjacentHTML("beforeend", `<div class="light" aria-hidden="true"><i class="bloom"></i><i class="rays"></i><i class="glint"></i><i class="vig"></i></div>`);
-    // the logo is the sun: centre the bloom and the rays on the logo itself, measured, so they line up at every width
+    // the light follows the real sun: the visitor's own clock and date, worked out for Yosemite Valley's latitude
+    // (no location prompt). ?tod=19.5 (hour) and ?doy=172 (day of year) preview any moment.
     {
-      const light = sc.querySelector(".light"), me = document.querySelector("nav .me");
-      const aim = () => {
-        if (!me) return;
-        const r = me.getBoundingClientRect(), o = light.getBoundingClientRect();
-        light.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
-        light.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+      sc.querySelector(".clouds").insertAdjacentHTML("beforebegin", `<div class="layer sunbody" data-depth=".06"><i class="disc"></i><i class="moon"></i></div>`);
+      sc.insertAdjacentHTML("beforeend", `<i class="tod wash" aria-hidden="true"></i><i class="tod glow" aria-hidden="true"></i>`);
+      const light = sc.querySelector(".light"), sb = sc.querySelector(".sunbody"), disc = sb.querySelector(".disc"), root = document.body.style;
+      const q = new URLSearchParams(location.search), LAT = 37.74 * Math.PI / 180, R = Math.PI / 180;
+      const sun = () => {
+        const now = new Date(), hr = q.has("tod") ? +q.get("tod") : now.getHours() + now.getMinutes() / 60;
+        const doy = q.has("doy") ? +q.get("doy") : Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
+        const dec = 23.44 * R * Math.sin(2 * Math.PI * (284 + doy) / 365), H = 15 * R * (hr - 12);
+        const el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H)) / R;
+        return { el, H };
       };
-      aim(); addEventListener("resize", aim); addEventListener("load", aim); document.fonts?.ready.then(aim);
-      if (window.ResizeObserver) new ResizeObserver(aim).observe(document.querySelector("header") || document.body);
+      // each look is keyed by the sun's height in degrees: [elevation, wash top, wash bottom, glow, page water]
+      const K = [
+        [-90, [72, 96, 168], [96, 116, 176], [210, 222, 255, .4], [120, 140, 200]],      // night: moonlit blue, kept light
+        [-10, [86, 104, 178], [176, 128, 158], [255, 150, 150, .12], [150, 160, 210]], // blue hour, a pink rim
+        [-2, [214, 150, 170], [255, 150, 104], [255, 140, 80, .5], [220, 190, 200]],    // just after sunset
+        [4, [255, 196, 168], [255, 172, 112], [255, 170, 90, .55], [250, 220, 205]],   // sunset / sunrise
+        [12, [255, 232, 206], [255, 214, 168], [255, 214, 150, .35], [255, 240, 226]], // golden hour
+        [26, [255, 255, 255], [255, 252, 244], [255, 244, 220, .18], [255, 255, 255]]  // plain daylight
+      ];
+      const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+      const rgb = c => `rgb(${c.slice(0, 3).map(Math.round).join(",")}${c.length > 3 ? "," + c[3].toFixed(2) : ""})`.replace("rgb(", c.length > 3 ? "rgba(" : "rgb(");
+      const paint = () => {
+        const { el, H } = sun(), e = Math.max(-90, Math.min(90, el));
+        let i = K.length - 2; while (i > 0 && e < K[i][0]) i--;
+        const t = Math.max(0, Math.min(1, (e - K[i][0]) / (K[i + 1][0] - K[i][0])));
+        const look = K[i].slice(1).map((c, j) => mix(c, K[i + 1][j + 1], t));
+        root.setProperty("--t-top", rgb(look[0])); root.setProperty("--t-bot", rgb(look[1]));
+        root.setProperty("--t-glow", rgb(look[2])); root.setProperty("--t-water", rgb(look[3]));
+        // the sun crosses the gap between El Capitan and the far ridge: morning on the right, evening on the left
+        const w = sb.offsetWidth, h = sb.offsetHeight, k = Math.max(w / 2400, h / 1350), ox = (w - 2400 * k) / 2, oy = (h - 1350 * k) * .58;
+        const px = 1250 - (H / R) * 9, py = Math.max(70, 780 - e * 10);
+        disc.style.left = (ox + px * k).toFixed(1) + "px"; disc.style.top = (oy + py * k).toFixed(1) + "px";
+        const moon = sb.querySelector(".moon"); moon.style.left = (ox + 1720 * k).toFixed(1) + "px"; moon.style.top = (oy + 250 * k).toFixed(1) + "px";
+        disc.style.setProperty("--warm", Math.max(0, Math.min(1, (14 - e) / 14)).toFixed(2));
+        sb.classList.toggle("up", e > -2); sb.classList.toggle("night", e < -6);
+        const r = (e < -6 ? moon : disc).getBoundingClientRect(), o = light.getBoundingClientRect();
+        sc.style.setProperty("--sun-x", (r.left + r.width / 2 - o.left).toFixed(1) + "px");
+        sc.style.setProperty("--sun-y", (r.top + r.height / 2 - o.top).toFixed(1) + "px");
+        sc.style.setProperty("--glint-x", ((r.left + r.width / 2 - o.left) / o.width * 100).toFixed(1) + "%");
+        light.classList.toggle("sun-down", e < 0);
+      };
+      paint(); addEventListener("resize", paint); addEventListener("load", paint); setInterval(paint, 60000);
     }
     sc.append(nl);
     // set each boat on the water: map the painting's horizon (y 783 of 1350, background "cover" at 58%)
@@ -871,7 +906,7 @@
         return (q.matches(".sub") ? g : q).getBoundingClientRect();   // the tagline's words, not its full-width box
       });
       // the wave note picks its spot first, then the rest fill in around it
-      const wave = NOTES.findIndex(n => n.c === "waves crossing the lake");
+      const wave = NOTES.findIndex(n => n.c === "waves crossing the bay");
       [wave, ...NOTES.keys()].forEach((i, turn) => {
         if (turn && i === wave) return;
         const el = noteEls[i];

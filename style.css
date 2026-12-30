@@ -1490,7 +1490,7 @@ html:root body.home .sub, html:root body.home h1 .sig, html:root body .work-head
    Titles are light and tight, the name is bold, labels are small uppercase Geist. Physics notes keep Cormorant. ===== */
 html:root { --serif: "Geist", "Helvetica Neue", Arial, sans-serif; --sans: "Geist", "Helvetica Neue", Arial, sans-serif; --mono: var(--sans); }
 html:root body :is(h1, h1 *, .page-title, .page-title *, .card-t, .feedback .q, .contact-h, .sub, .sub *) { font-weight: 300 !important; letter-spacing: -.035em !important; }
-html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: -.04em !important;
+html:root body.home h1 .sig, html:root body.home h1 .sig * { font-family: var(--serif) !important; font-weight: 300 !important; letter-spacing: -.04em !important;
   -webkit-text-stroke: 0; text-transform: none; }
 html:root body.home .sub { font-style: normal !important; }
 html:root body.home .kicker span, html:root body.home .sub, html:root body.home .hero-alt { text-shadow: 0 1px 2px rgba(4, 10, 28, .7), 0 2px 18px rgba(4, 10, 28, .5); }
@@ -1505,3 +1505,60 @@ html:root body .pond .art.front { display: none; }
 @media (max-width: 640px) { html:root body.home .pond .cluster { scale: .45 !important; } }
 /* two big lotuses instead of four (one on each side) */
 html:root body.home .lotuses .lotus-spot:nth-child(2), html:root body.home .lotuses .lotus-spot:nth-child(4) { display: none; }
+/* Dec 30: no flowers anywhere: the lily corners (painted pads + flowers), the lotuses and the small lilies are all off */
+html:root body .pond .cluster, html:root body .lotuses, html:root body .lilies { display: none !important; }
+/* Dec 30: quieter background: the painted water is softened (a little blur) under a light white wash */
+.water-bg { filter: blur(3px) saturate(1.05); inset: -12px; }
+.water-bg::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .2); }
+.contrast .water-bg::after { display: none; }
+html:root { --glass: rgba(18, 46, 110, .46); }
+/* the painting melts into the washed water instead of ending in a hard line */
+html:root body.home .scene { -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
+html:root body.home .scene::after { inset: 45% 0 0 0; height: auto; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .2)); }
+/* section text that sits on the lighter water gets a firmer shadow */
+html:root body main > h2, html:root body main > p, html:root body .group, html:root body .work-head { text-shadow: 0 1px 2px rgba(4, 14, 44, .6), 0 2px 16px rgba(4, 14, 44, .45); }
+
+/* ===== Dec 30: the homepage scene is now the Golden Gate at dusk (original painting, scripts in project files redesign/golden-gate/) ===== */
+.scene .sky { background-image: url("assets/img/scene/gg-sky.webp?v=4"); }
+.scene .clouds { background-image: url("assets/img/scene/gg-clouds.webp?v=4"); }
+.scene .far { background-image: url("assets/img/scene/gg-far.webp?v=4"); }
+.scene .near { background-image: url("assets/img/scene/gg-near.webp?v=4"); }
+.scene .lake { background-image: url("assets/img/scene/gg-lake.webp?v=4"); }
+.scene .shore { background-image: url("assets/img/scene/gg-shore.webp?v=4"); }
+/* the Kashmir houseboats don't belong in the bay */
+.scene .boats .boat { display: none; }
+html:root body.home .scene::after { background: none; }
+/* the water below matches the bay's turquoise */
+.water-bg { filter: blur(3px) saturate(1.15) hue-rotate(-16deg); }
+/* physics notes on the bright daylight sky: each sits on a small frosted chip (azra-bano.com style) so the ink reads */
+html:root body.home .notes .note .txt { padding: 6px 11px 7px; border-radius: 10px; background: rgba(14, 40, 92, .42);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(246, 244, 238, .14);
+  color: #f6f4ee; text-shadow: 0 1px 2px rgba(4, 14, 44, .5); }
+html:root body.home .notes .note .txt * { color: inherit; }
+html:root body.home .notes .note .fig { stroke: #f6f4ee; fill: #f6f4ee; }
+
+/* Dec 30: no physics notes on the homepage (preisha's call): the notes, their switch and the dive's equations are off.
+   The logo no longer sits on the sun either. The scene, koi, divers, waves and speedboat stay. */
+html:root body.home .notes, html:root body.home .phys-toggle, html:root body.home h1 svg.dive .phys, html:root body.home .fol { display: none !important; }
+html:root body.home nav .me { visibility: hidden; pointer-events: none; }
+html:root body.home .scene .light .rays { display: none; }
+/* Yosemite valley in Monet strokes, lit by the real time of day (site.js "the light follows the real sun") */
+.scene .sky { background-image: url("assets/img/scene/ys-sky.webp?v=1"); }
+.scene .clouds { background-image: url("assets/img/scene/ys-clouds.webp?v=1"); }
+.scene .far { background-image: url("assets/img/scene/ys-far.webp?v=1"); }
+.scene .near { background-image: url("assets/img/scene/ys-near.webp?v=1"); }
+.scene .lake { background-image: url("assets/img/scene/ys-lake.webp?v=1"); }
+.scene .shore { background-image: url("assets/img/scene/ys-shore.webp?v=1"); }
+.scene .sunbody { background: none; }
+.scene .sunbody i { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; opacity: 0; transition: opacity 2s, left 60s linear, top 60s linear; }
+.scene .sunbody .disc { background: radial-gradient(circle, rgb(255, calc(250 - 60 * var(--warm, 0)), calc(236 - 140 * var(--warm, 0))) 0 22%, rgba(255, 236, 200, .55) 26%, rgba(255, 230, 190, .16) 46%, transparent 70%); }
+.scene .sunbody.up .disc { opacity: 1; }
+.scene .sunbody .moon { width: 70px; height: 70px; margin: -35px 0 0 -35px; background: radial-gradient(circle at 42% 40%, #fbf8ee 0 42%, rgba(240, 240, 255, .35) 48%, rgba(220, 230, 255, .1) 62%, transparent 72%); }
+.scene .sunbody.night .moon { opacity: 1; }
+.scene .tod { position: absolute; inset: 0; display: block; pointer-events: none; transition: background 60s linear; }
+.scene .tod.wash { background: linear-gradient(var(--t-top, #fff), var(--t-bot, #fff) 62%); mix-blend-mode: multiply; }
+.scene .tod.glow { background: radial-gradient(60% 55% at var(--sun-x, 50%) var(--sun-y, 40%), var(--t-glow, transparent), transparent 70%), radial-gradient(70px 70px at var(--sun-x, 50%) var(--sun-y, 40%), var(--t-glow, transparent), transparent 70%); mix-blend-mode: screen; }
+html:root body.home .scene .light .bloom { opacity: .7; }
+.scene .light.sun-down .bloom, .scene .light.sun-down .glint { opacity: 0; }
+.scene .light .glint { -webkit-mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); }
+.water-bg::before { content: ""; position: absolute; inset: 0; background: var(--t-water, transparent); mix-blend-mode: multiply; z-index: 1; transition: background 60s linear; }
