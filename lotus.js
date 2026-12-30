@@ -144,8 +144,9 @@
   const big = document.createElement("canvas"), dprL = Math.min(2, devicePixelRatio || 1);
   big.width = big.height = SIZE * dprL;
   // [x as a share of the side gutter (negative: from the right edge), y below the waterline, size, palette, opening]
-  const WIDE = [[.12, 120, .34, WHITE, .1], [.2, 215, .3, PINK, .04], [.2, 300, .38, ROSE, .12], [.16, 560, .3, WHITE, 0], [.08, 470, .36, PINK, .15], [.26, 640, .32, WHITE, .08],
-    [-.12, 150, .32, PINK, .06], [-.16, 250, .36, WHITE, .14], [-.18, 330, .3, ROSE, 0], [-.18, 580, .32, WHITE, .1], [-.3, 500, .38, PINK, .12], [-.2, 90, .28, WHITE, .05]];
+  // Dec 30: preisha wanted simpler art, so only a few: two on each side
+  const WIDE = [[.14, 160, .34, WHITE, .1], [.2, 330, .36, PINK, .12],
+    [-.14, 190, .34, PINK, .06], [-.18, 380, .34, WHITE, .14]];
   const NARROW = [[.02, 100, .22, PINK, .14], [.98, 108, .2, WHITE, 0]];
   const LS = WIDE.concat(NARROW).map(([fx, dy, sz, pal, o], i) => {
     const f = { cx: big.getContext("2d"), dpr: dprL, pal, o, spin: i * 1.7 };
