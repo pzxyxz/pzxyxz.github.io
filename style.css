@@ -1562,3 +1562,10 @@ html:root body.home .scene .light .bloom { opacity: .7; }
 .scene .light.sun-down .bloom, .scene .light.sun-down .glint { opacity: 0; }
 .scene .light .glint { -webkit-mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); mask: radial-gradient(10% 26% at var(--glint-x, 50%) 62%, #000 20%, transparent 75%); }
 .water-bg::before { content: ""; position: absolute; inset: 0; background: var(--t-water, transparent); mix-blend-mode: multiply; z-index: 1; transition: background 60s linear; }
+/* every other page sits in the same valley as the homepage, softened behind the glass, under the same real-time light */
+html:root body:not(.home) .water-bg.valley { background: url("assets/img/scene/ys-valley.webp?v=1") center 58% / cover no-repeat; filter: blur(5px) saturate(1.05); inset: -16px; }
+html:root body:not(.home) .water-bg.valley::after { background: rgba(255, 255, 255, .16); }
+html:root body:not(.home) .water-bg.valley::before { background: linear-gradient(var(--t-top, #fff), var(--t-bot, #fff) 70%); }
+html:has(body.cover:not(.home)) { background: #6f8fb8; }
+html:root body:not(.home) #learn-list { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-line); border-radius: 14px; padding: 6px 18px 10px; box-shadow: 0 18px 40px -24px rgba(2, 6, 20, .6); }
+html:root body:not(.home) :is(.page-head, .page-head *, h2.group, .art-grid figcaption, .cards figcaption, figcaption) { text-shadow: 0 1px 2px rgba(6, 16, 44, .55), 0 0 14px rgba(6, 16, 44, .35); }
