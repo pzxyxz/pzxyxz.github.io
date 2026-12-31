@@ -60,6 +60,15 @@
     .ed-fmt { position: fixed; z-index: 9999; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #0c1a38;
       border: 1px solid rgba(255,255,255,.3); box-shadow: 0 6px 20px rgba(0,0,0,.45); }
     .ed-fmt[hidden], .ed-fmt button[hidden] { display: none; }
+    .ed-fmt button.add { padding: 0 10px; font-weight: 500; color: #b6f0c8; }
+    .ed-fmt .adds { display: contents; }
+    .ed-photobar button { padding: 0 10px; font-weight: 500; }
+    body.ed-on .ed-photo { outline: 1px dashed rgba(255,214,107,.55); outline-offset: 3px; cursor: pointer; }
+    body.ed-on .ed-new { outline: 2px solid #7be0a5; outline-offset: 3px; border-radius: 2px; }
+    body.ed-on .ed-new-f { cursor: text; min-width: 3em; display: inline-block; }
+    body.ed-on p.ed-new-f, body.ed-on h2.ed-new-f, body.ed-on li.ed-new-f, body.ed-on dd.ed-new-f, body.ed-on dt.ed-new-f { display: revert; }
+    body.ed-on .ed-new-f:empty::before { content: attr(data-ph); opacity: .45; pointer-events: none; }
+    body.ed-on .ed-new-f:focus { outline: 2px solid #ffd66b; }
     .ed-fmt button.del { padding: 0 10px; font-weight: 500; color: #ffb4b4; }
     body.ed-on .ed-gone { opacity: .3; text-decoration: line-through; outline: 2px dashed #ff9b9b !important; }
     .ed-archived { margin-top: 2.5rem; padding: 1rem 1.2rem; border: 1px dashed rgba(255,214,107,.55); border-radius: 12px; }
@@ -349,7 +358,7 @@
       track(el, text !== el._ed.text, () => ({ file: el._ed.file, find: findOf(el._ed), replace: el._ed.key ? keyFind(text) : JSON.stringify(el._ed.pre + text + el._ed.post), d: el._ed }));
     } else {
       const now = clean(el);
-      track(el, now !== el._ed.before, () => ({ file: PAGE, find: el._ed.find, replace: `>${now}<` }));
+      track(el, now !== el._ed.before, () => ({ file: PAGE, find: el._ed.find, replace: `>${now}<`, all: el.tagName === "FOOTER" }));
     }
   };
   const track = (el, changed, make) => {
@@ -369,15 +378,17 @@
      and [words](https://…), which the site turns into formatting.               */
   const fmtBar = document.createElement("div");
   fmtBar.className = "ed-fmt"; fmtBar.hidden = true; fmtBar.setAttribute("role", "toolbar"); fmtBar.setAttribute("aria-label", "Text formatting");
-  fmtBar.innerHTML = `<button type="button" data-f="b" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="i" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="a" title="Link (Cmd/Ctrl+K)" aria-label="Link">🔗</button><button type="button" data-f="del" class="del" hidden>🗑</button>`;
+  fmtBar.innerHTML = `<button type="button" data-f="b" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="i" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="a" title="Link (Cmd/Ctrl+K)" aria-label="Link">🔗</button><span class="adds"></span><button type="button" data-f="del" class="del" hidden>🗑</button>`;
   let fmtFor = null;
   const placeFmt = el => {
     fmtFor = el; if (!el) { fmtBar.hidden = true; return; }
     if (!fmtBar.isConnected) document.body.appendChild(fmtBar);
     const w = delWhat(el), gone = w && edits.get(w.nodes[0])?.del, del = $(".del", fmtBar);
+    const adds = addWhat(el), A = adds ? [].concat(adds) : []; fmtBar._adds = A;
+    $(".adds", fmtBar).innerHTML = A.map((x, i) => `<button type="button" data-f="add" data-i="${i}" class="add">${x.label}</button>`).join("");
     del.hidden = !w; if (w) { del.textContent = gone ? "↩ Keep" : "🗑 " + w.label; del.setAttribute("aria-label", gone ? "Keep it" : w.label); }
     fmtBar.querySelectorAll("[data-f=b],[data-f=i],[data-f=a]").forEach(b => b.hidden = el._ed?.pre === "![");
-    if (el._ed?.pre === "![" && !w) { fmtBar.hidden = true; return; }
+    if (el._ed?.pre === "![" && !w && !A.length) { fmtBar.hidden = true; return; }
     fmtBar.hidden = false;
     const r = el.getBoundingClientRect();
     fmtBar.style.left = Math.max(8, Math.min(innerWidth - fmtBar.offsetWidth - 8, r.left)) + "px";
@@ -417,7 +428,7 @@
     wrapSel(el, f === "b" ? "**" : "*");
   };
   fmtBar.addEventListener("mousedown", e => e.preventDefault());   // keep the cursor in the text box
-  fmtBar.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (!b) return; if (b.dataset.f === "del") toggleDelete(fmtFor); else doFmt(fmtFor, b.dataset.f); });
+  fmtBar.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (!b) return; if (b.dataset.f === "del") toggleDelete(fmtFor); else if (b.dataset.f === "add") { const el = fmtFor; el.blur(); addFrom(el, fmtBar._adds[+b.dataset.i]); } else doFmt(fmtFor, b.dataset.f); });
   document.addEventListener("focusin", e => { if (editing) placeFmt(e.target.closest?.(".ed-able") || null); });
   document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement?.closest?.(".ed-able")) placeFmt(null); }, 0));
   addEventListener("scroll", () => fmtFor && placeFmt(fmtFor), { passive: true });
@@ -428,6 +439,8 @@
     e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
   };
   const onClick = e => {                    // clicking a link you're editing shouldn't leave the page
+    const fig = editing && e.target.closest?.("figure.ed-photo");
+    if (fig && !e.target.closest(".ed-able")) { e.preventDefault(); e.stopPropagation(); showPhotoBar(fig); return; }
     if (editing && e.target.closest(".ed-able") && e.target.closest("a")) e.preventDefault();
   };
 
@@ -491,6 +504,8 @@
     return null;
   };
   const delWhat = el => {                   // what the trash button would remove for this box, and which page bits go grey
+    if (el?.dataset.edKind === "html" && files[PAGE] && el._ed?.find && /^(P|LI|H2|H3|H4|BLOCKQUOTE|FIGCAPTION|DT|DD)$/.test(el.tagName) && !el.closest("header, nav, footer") && htmlRange(files[PAGE].text, el._ed.find))
+      return { want: "html", label: el.tagName === "LI" ? "Delete bullet" : el.tagName[0] === "H" ? "Delete heading" : "Delete paragraph", nodes: [el] };
     if (!el || el.dataset.edKind !== "data" || !files[el._ed.file]) return null;
     const text = files[el._ed.file].text, h = el.closest("main h2");
     if (h && span(text, el._ed, "section")) {
@@ -500,7 +515,7 @@
     if (!span(text, el._ed, "line")) return null;
     const row = el.closest("li, .facts > div, .gist > div, .big-stats > div");
     if (row) return { want: "line", label: row.tagName === "LI" ? "Delete bullet" : "Delete this", nodes: [row] };
-    if (/^(P|BLOCKQUOTE|H3|FIGCAPTION)$/.test(el.tagName)) return { want: "line", label: "Delete paragraph", nodes: [el] };
+    if (/^(P|BLOCKQUOTE|H2|H3|FIGCAPTION)$/.test(el.tagName)) return { want: "line", label: el.tagName[0] === "H" ? "Delete heading" : "Delete paragraph", nodes: [el] };
     return null;
   };
   const toggleDelete = el => {
@@ -509,7 +524,7 @@
     if (edits.get(key)?.del) { edits.delete(key); w.nodes.forEach(n => n.classList.remove("ed-gone")); paintBar(); placeFmt(el); return; }
     for (const [k] of [...edits]) if (w.nodes.some(n => n !== k && n.contains(k))) { edits.delete(k); k.classList?.remove("ed-dirty"); }   // typing inside it no longer matters
     w.nodes.forEach(n => n.classList.add("ed-gone"));
-    edits.set(key, { file: el._ed.file, del: w.want, d: { ...el._ed }, nodes: w.nodes });
+    edits.set(key, w.want === "html" ? { file: PAGE, del: "html", find: el._ed.find, nodes: w.nodes } : { file: el._ed.file, del: w.want, d: { ...el._ed }, nodes: w.nodes });
     paintBar(); placeFmt(el);
   };
 
@@ -576,6 +591,365 @@
     return false;
   };
 
+  /* ═════════════════ ADD THINGS · PHOTOS · SITE-WIDE TEXT · GOING LIVE ═════════════════
+     Everything new waits until Save, like word changes. Order inside one file on Save:
+     word changes → additions → deletions.                                             */
+  const J = s => JSON.stringify(s);
+  let addSeq = 0;
+  const lineIndent = (text, i) => { const ls = text.lastIndexOf("\n", i - 1) + 1; const m = text.slice(ls, i).match(/^[ \t]*/)[0]; return { ls, ind: m, own: /^[ \t]*$/.test(text.slice(ls, i)) }; };
+  // where a list element (string or [a, b] pair) that holds this text starts and ends
+  const elemOf = (text, d) => {
+    const at = locate(text, d); if (at == null) return null;
+    const pairs = pairsOf(text), box = around(pairs, at); if (!box) return null;
+    const lit = findOf(d);
+    if (text[box[0]] === "[") {
+      const parent = around(pairs, box[0]);
+      const isPair = /^\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*$/.test(text.slice(box[0] + 1, box[1]));
+      if (isPair && parent && text[parent[0]] === "[") return { s: box[0], e: box[1] + 1, pair: true, box, pairs };
+      return { s: at, e: at + lit.length, pair: false, box, pairs };
+    }
+    return { s: at, e: at + lit.length, obj: true, box, pairs };
+  };
+  const insertAfterElem = (text, s, e, item) => {
+    const { ind, own } = lineIndent(text, s);
+    return text.slice(0, e) + (own ? `,\n${ind}${item}` : `, ${item}`) + text.slice(e);
+  };
+  const insertProp = (text, box, prop) => {     // add "key: value" at the end of an object { … }
+    let k = box[1] - 1; while (/\s/.test(text[k])) k--;
+    const multi = text.slice(box[0], box[1]).includes("\n");
+    const { ind } = lineIndent(text, box[0]);
+    const sep = text[k] === "{" ? "" : ",";
+    return text.slice(0, k + 1) + (multi ? `${sep}\n${ind}  ${prop}` : `${sep} ${prop}`) + text.slice(k + 1);
+  };
+  // how an addition lands in the file text; returns the new text or null
+  const applyAdd = (text, a, vals) => {
+    const d = a.d;
+    if (a.type === "item" || a.type === "row" || a.type === "photo") {
+      const el = elemOf(text, d); if (!el || el.obj) return null;
+      const item = a.type === "photo" ? `[${J(vals.src)}, ${J(vals.t || "")}]` : el.pair ? `[${J(vals.l)}, ${J(vals.t)}]` : J((a.pre || "") + vals.t);
+      return insertAfterElem(text, el.s, el.e, item);
+    }
+    const at = locate(text, d); if (at == null) return null;
+    const pairs = pairsOf(text), box = around(pairs, at); if (!box) return null;
+    if (a.type === "section") {
+      if (text[box[0]] !== "{") return null;
+      const obj = vals.p ? `{ h: ${J(vals.h)}, p: ${J(vals.p)} }` : `{ h: ${J(vals.h)} }`;
+      return insertAfterElem(text, box[0], box[1] + 1, obj);
+    }
+    if (a.type === "bullets") return text[box[0]] === "{" ? insertProp(text, box, `items: [${J(vals.t)}]`) : null;
+    if (a.type === "figs") return text[box[0]] === "{" ? insertProp(text, box, `figs: [[${J(vals.src)}, ""]]`) : null;
+    if (a.type === "fact") return text[box[0]] === "{" ? insertProp(text, box, `${J(vals.l)}: ${J(vals.t)}`) : null;
+    return null;
+  };
+
+  /* ── page text (.html files): delete an element, or add one after it ── */
+  const htmlRange = (text, find) => {       // the whole <tag …>…</tag> around a ">inner<" match
+    const at = spots(text, find); if (at.length !== 1) return null;
+    const p = at[0], os = text.lastIndexOf("<", p), cs = p + find.length - 1;
+    if (os < 0 || text.slice(cs, cs + 2) !== "</") return null;
+    return [os, text.indexOf(">", cs) + 1];
+  };
+  const cutHtml = (text, s, e) => {
+    const { ls, own } = lineIndent(text, s), nl = text.indexOf("\n", e);
+    if (own && nl > -1 && /^[ \t]*$/.test(text.slice(e, nl))) return text.slice(0, ls) + text.slice(nl + 1);
+    return text.slice(0, s) + text.slice(e);
+  };
+  const escHtml = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  /* ── what "+" offers for the box you're in ── */
+  const addWhat = el => {
+    if (!el || !editing) return null;
+    if (el.dataset.edKind === "html") {
+      const blk = el.closest("main li, main p, main h2, main h3, main blockquote") || el;
+      if (!el._ed?.find || !files[PAGE] || !htmlRange(files[PAGE].text, el._ed.find) || el.closest("header, nav, footer")) return null;
+      return { kind: "html", label: blk.tagName === "LI" ? "＋ Bullet" : "＋ Paragraph", anchorNode: blk };
+    }
+    if (el.dataset.edKind !== "data" || !files[el._ed.file]) return null;
+    const text = files[el._ed.file].text, d = el._ed;
+    const out = [];
+    const h = el.closest("main h2");
+    if (h && span(text, d, "section")) {
+      const secNodes = [h]; for (let n = h.nextElementSibling; n && n.tagName !== "H2" && !n.matches(".pager, nav, .ask"); n = n.nextElementSibling) secNodes.push(n);
+      out.push({ type: "section", label: "＋ Section", anchorNode: secNodes[secNodes.length - 1] });
+      const at = locate(text, d), box = at != null && around(pairsOf(text), at), body = box ? text.slice(box[0], box[1]) : "";
+      if (box && !/\bitems\s*:/.test(body)) out.push({ type: "bullets", label: "＋ Bullets", anchorNode: secNodes.find(n => n.tagName === "P" && !n.classList.contains("note")) || h });
+      if (box && !/\bfigs\s*:/.test(body) && PAGE === "project.html") out.push({ type: "figs", label: "＋ Photo", anchorNode: secNodes[secNodes.length - 1] });
+      return out;
+    }
+    if (d.key || el.closest(".facts")) {
+      const at = locate(text, d), box = at != null && around(pairsOf(text), at);
+      if (box && text[box[0]] === "{" && /\bmeta\s*:\s*$/.test(text.slice(0, box[0]))) out.push({ type: "fact", label: "＋ Fact", anchorNode: el.closest(".facts") });
+      return out;
+    }
+    const e = elemOf(text, d); if (!e || e.obj) return out;
+    const row = el.closest("li, .gist > div, .big-stats > div");
+    if (row) out.push({ type: row.tagName === "LI" ? "item" : "row", label: row.tagName === "LI" ? "＋ Bullet" : "＋ Row", anchorNode: row, pair: e.pair });
+    else if (/^(P|H2|H3|BLOCKQUOTE)$/.test(el.tagName)) out.push({ type: "item", label: "＋ Paragraph", anchorNode: el, pair: false });
+    return out;
+  };
+
+  // a new, typeable placeholder on the page; returns its main node
+  const ph = (tag, text, k) => { const n = document.createElement(tag); n.className = "ed-new-f"; n.contentEditable = PLAIN_OK ? "plaintext-only" : "true"; n.dataset.ph = text; if (k) n.dataset.k = k; return n; };   // empty, with a grey hint until you type
+  const placeAfter = (anchor, key, nodes) => {   // after the anchor and any earlier additions made from it
+    let last = anchor; for (const [, ed] of edits) if (ed.add && ed.akey === key) last = ed.nodes[ed.nodes.length - 1];
+    last.after(...nodes);
+  };
+  const addFrom = (el, w) => {
+    const seq = ++addSeq;
+    if (w.kind === "html") {
+      const tag = w.anchorNode.tagName === "LI" ? "li" : "p";
+      const n = ph(tag, tag === "li" ? "New bullet" : "New paragraph", "t"); n.classList.add("ed-new");
+      const akey = "html|" + el._ed.find;
+      placeAfter(w.anchorNode, akey, [n]);
+      edits.set(n, { file: PAGE, add: true, html: true, akey, seq, tag, find: el._ed.find, nodes: [n] });
+      paintBar(); n.focus(); return;
+    }
+    const d = { ...el._ed }, akey = `${d.file}|${d.owner}|${d.raw}|${d.nth}|${w.type}`;
+    let nodes = [], main;
+    if (w.type === "section") {
+      const h = ph("h2", "New section", "h"), p = ph("p", "Write something here.", "p");
+      nodes = [h, p]; main = h;
+    } else if (w.type === "bullets") {
+      const ul = document.createElement("ul"), li = ph("li", "New bullet", "t"); ul.append(li); nodes = [ul]; main = li;
+    } else if (w.type === "figs") {
+      return pickPhoto(src => {
+        const fig = document.createElement("div"); fig.className = "figs sec-figs ed-new"; fig.innerHTML = `<figure><img alt="" src="${src.preview}"></figure>`;
+        placeAfter(w.anchorNode, akey, [fig]);
+        edits.set(fig, { file: d.file, add: true, a: { type: "figs", d }, akey, seq, nodes: [fig], vals: () => ({ src: src.path }) });
+        paintBar();
+      });
+    } else if (w.type === "fact") {
+      const div = document.createElement("div"); div.append(ph("dt", "Label", "l"), ph("dd", "Value", "t")); nodes = [div]; main = div.firstChild;
+      w.anchorNode.append(div);
+    } else if (w.pair) {
+      const li = document.createElement(w.type === "row" ? "div" : "li");
+      li.append(ph(w.type === "row" ? "dt" : "strong", "Label", "l"), document.createTextNode(w.type === "row" ? "" : ". "), ph(w.type === "row" ? "dd" : "span", "New text", "t"));
+      nodes = [li]; main = li.querySelector("[data-k=l]");
+    } else {
+      const tag = w.anchorNode.tagName === "LI" ? "li" : "p";
+      const n = ph(tag, tag === "li" ? "New bullet" : "New paragraph", "t"); nodes = [n]; main = n;
+    }
+    nodes.forEach(n => n.classList.add("ed-new"));
+    if (w.type !== "fact") placeAfter(w.anchorNode, akey, nodes);
+    const pre = w.type === "item" && !w.pair && d.pre && d.pre !== "## " && d.pre !== "![" ? d.pre : "";   // a new line after a "- bullet" is a bullet too
+    const read = () => { const v = {}; for (const n of nodes) { (n.dataset.k ? [n] : [...n.querySelectorAll("[data-k]")]).forEach(f => v[f.dataset.k] = norm(f.textContent)); } return v; };
+    edits.set(nodes[0], { file: d.file, add: true, a: { type: w.type, d, pre }, akey, seq, nodes, vals: read });
+    paintBar(); main?.focus();
+  };
+
+  /* ── photos: replace, delete, add after (project pages) ── */
+  const photoTargets = () => {               // figures on this page whose picture comes from a string in data.js
+    if (PAGE !== "project.html") return;
+    const slug = new URLSearchParams(location.search).get("p");
+    const all = strings().filter(s => s.owner === slug && s.file === "data.js" && /^assets\//.test(s.raw));
+    const tally = {}; all.forEach(s => { s.nth = tally[s.raw] = (tally[s.raw] ?? -1) + 1; }); all.forEach(s => s.total = tally[s.raw] + 1);
+    const used = {};
+    document.querySelectorAll("main figure").forEach(fig => {
+      const z = fig.querySelector("button.zoom"), m = fig.querySelector("img, video");
+      const src = (z?.dataset.full || m?.getAttribute("src") || "").split("?")[0];
+      if (!/^assets\//.test(src) || m?.tagName === "VIDEO") return;   // videos still go through GitHub
+      const c = all.filter(s => s.raw === src), n = used[src] || 0; if (!c[n]) return;
+      used[src] = n + 1;
+      fig.classList.add("ed-photo"); fig._ph = { ...c[n], pre: "", post: "" };
+    });
+  };
+  const photoBar = document.createElement("div"); photoBar.className = "ed-fmt ed-photobar"; photoBar.hidden = true;
+  let photoFor = null;
+  const showPhotoBar = fig => {
+    photoFor = fig; if (!fig) { photoBar.hidden = true; return; }
+    if (!photoBar.isConnected) document.body.appendChild(photoBar);
+    const text = files["data.js"]?.text || "", d = fig._ph, e = elemOf(text, d);
+    const inList = e && e.pair, gone = edits.get(fig)?.del;
+    photoBar.innerHTML = `<button type="button" data-p="rep">Replace photo</button>` + (inList ? `<button type="button" data-p="add">＋ Photo after</button><button type="button" data-p="del" class="del">${gone ? "↩ Keep" : "🗑 Delete photo"}</button>` : "") + `<button type="button" data-p="x" aria-label="Close">✕</button>`;
+    photoBar.hidden = false;
+    const r = fig.getBoundingClientRect();
+    photoBar.style.left = Math.max(8, Math.min(innerWidth - photoBar.offsetWidth - 8, r.left)) + "px";
+    photoBar.style.top = Math.max(8, r.top + 8) + "px";
+  };
+  photoBar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-p]"), fig = photoFor; if (!b || !fig) return;
+    const d = fig._ph;
+    if (b.dataset.p === "x") return showPhotoBar(null);
+    if (b.dataset.p === "rep") return pickPhoto(src => {
+      fig.querySelectorAll("img").forEach(i => i.src = src.preview); fig.querySelector("button.zoom")?.setAttribute("data-full", src.preview);
+      fig.classList.add("ed-dirty");
+      edits.set(fig, { file: "data.js", d, find: J(d.raw), replace: J(src.path) }); paintBar(); showPhotoBar(fig);
+    });
+    if (b.dataset.p === "del") {
+      if (edits.get(fig)?.del) { edits.delete(fig); fig.classList.remove("ed-gone"); }
+      else { edits.set(fig, { file: "data.js", del: "line", d, nodes: [fig] }); fig.classList.add("ed-gone"); }
+      paintBar(); return showPhotoBar(fig);
+    }
+    if (b.dataset.p === "add") {
+      const seq = ++addSeq, akey = `data.js|${d.owner}|${d.raw}|${d.nth}|photo`;
+      return pickPhoto(src => {
+        const nf = document.createElement("figure"); nf.className = "ed-new"; nf.innerHTML = `<img alt="" src="${src.preview}">`;
+        placeAfter(fig, akey, [nf]);
+        edits.set(nf, { file: "data.js", add: true, a: { type: "photo", d }, akey, seq, nodes: [nf], vals: () => ({ src: src.path, t: "" }) });
+        paintBar();
+      });
+    }
+  });
+  // choose a picture, shrink it if it's huge, upload it to assets/img/<project>/ right away
+  const pickPhoto = done => {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      msg("Uploading photo…");
+      try {
+        const slug = new URLSearchParams(location.search).get("p") || "misc";
+        let blob = f, ext = (f.name.match(/\.(\w+)$/) || [, "jpg"])[1].toLowerCase();
+        if (!/gif|svg/.test(f.type)) {
+          const bmp = await createImageBitmap(f), s = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+          const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          const png = f.type === "image/png"; ext = png ? "png" : "jpg";
+          blob = await new Promise(r => c.toBlob(r, png ? "image/png" : "image/jpeg", .86));
+        }
+        const name = (f.name.replace(/\.\w+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "photo").slice(0, 40);
+        const path = `assets/img/${slug}/${name}-${Date.now().toString(36)}.${ext}`;
+        const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+        await gh(`contents/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", body: JSON.stringify({ message: `Upload ${path} from the site`, content: b64, branch: BRANCH }) });
+        done({ path, preview: URL.createObjectURL(blob) });
+        msg("Photo uploaded. Press Save to put it on the page.");
+      } catch (e) { msg(e.status ? why(e) : "Couldn't use that photo: " + e.message); }
+    };
+    inp.click();
+  };
+
+  /* ── header / nav / footer: the same on every page, so change them on every page ── */
+  const HTML_FILES = ["index.html", "projects.html", "project.html", "learn.html", "entry.html", "art.html", "accessibility.html", "404.html"];
+  const renameNav = () => {
+    const links = [...document.querySelectorAll("header nav .links > a")].map(a => [a.getAttribute("href"), a.textContent.trim()]);
+    if (!links.length) return;
+    dialog(`<h2>Menu links</h2><p class="hint">These are the same on every page, so a change here is saved to every page.</p>
+      ${links.map(([h, t], i) => `<label for="nv-${i}">${esc(h)}</label><input id="nv-${i}" value="${esc(t)}">`).join("")}
+      <p class="err" role="alert"></p><div class="row"><button type="button" class="no">Cancel</button><button type="button" class="go">Save everywhere</button></div>`,
+      (box, close) => {
+        $(".no", box).onclick = close;
+        const go = $(".go", box), err = $(".err", box);
+        go.onclick = async () => {
+          const map = links.map(([h, t], i) => [h, t, $("#nv-" + i, box).value.trim()]).filter(([, t, n]) => n && n !== t);
+          if (!map.length) { close(); return; }
+          go.disabled = true; err.textContent = "Saving…";
+          try {
+            let n = 0;
+            for (const name of HTML_FILES) {
+              let f; try { f = await getFile(name); } catch { continue; }
+              const s = f.text.indexOf("<nav"), e = f.text.indexOf("</nav>", s); if (s < 0 || e < 0) continue;
+              let nav = f.text.slice(s, e);
+              for (const [h, t, nw] of map) nav = nav.replace(new RegExp(`(<a[^>]*href="${reEsc(h)}"[^>]*>)\\s*${reEsc(escHtml(t))}\\s*(</a>)`), `$1${escHtml(nw)}$2`);
+              const text = f.text.slice(0, s) + nav + f.text.slice(e);
+              if (text !== f.text) { await putFile(name, text, f.sha, `Rename menu links from the site`); n++; if (name === PAGE) files[PAGE] = { ...files[PAGE], text }; }
+            }
+            map.forEach(([h, , nw]) => document.querySelectorAll(`header nav .links > a[href="${h}"]`).forEach(a => a.textContent = nw));
+            err.textContent = `Saved ✓ on ${n} page${n === 1 ? "" : "s"}. Live in about a minute.`; go.textContent = "Done"; go.disabled = false; go.onclick = close;
+          } catch (e) { err.textContent = e.status ? why(e) : e.message; go.disabled = false; }
+        };
+      });
+  };
+
+  /* ── after a save: wait until GitHub Pages serves it, refresh the browser's copy, then reload if things moved ── */
+  const waitLive = async (saved, reload) => {
+    const urls = Object.keys(saved).map(name => {
+      if (name === PAGE) return location.pathname;
+      const tag = [...document.scripts].find(sc => new URL(sc.src || location.href, location.href).pathname.endsWith("/" + name));
+      return tag ? tag.src : null;
+    }).filter(Boolean).map((u, i) => [u, Object.values(saved)[i]]);
+    for (let tries = 0; tries < 40; tries++) {
+      await new Promise(r => setTimeout(r, tries ? 6000 : 15000));
+      let all = true;
+      for (const [u, text] of urls) { try { const t = await (await fetch(u, { cache: "reload" })).text(); if (t.trim() !== text.trim()) all = false; } catch { all = false; } }
+      if (all) {
+        if (reload && !edits.size) { msg("Live ✓ Refreshing…"); ss.set(ON_KEY, "1"); location.reload(); }
+        else msg("Live ✓ Your changes are on the site now.");
+        return true;
+      }
+      msg(`Saved ✓ Putting it live… (${Math.round((tries * 6 + 15))}s)`);
+    }
+    msg("Saved ✓ It's taking GitHub longer than usual. Press Ctrl+Shift+R in a minute or two.");
+    return false;
+  };
+
+  /* ── whole projects and entries ── */
+  const slugify = t => t.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 50) || "project";
+  const newProject = () => dialog(`
+    <h2>New project</h2>
+    <label for="np-title">Title</label><input id="np-title" placeholder="MantaRay">
+    <label for="np-sub">One line about it (shows under the title)</label><input id="np-sub" placeholder="TechStart 2026 · 3rd Place">
+    <label for="np-group">Where it goes</label><select id="np-group"><option value="eng">engineering</option><option value="design">product design</option></select>
+    <label for="np-tag">Tag</label><input id="np-tag" placeholder="Robotics">
+    <p class="hint">It starts with a short intro and one section. After it's live you can fill in everything, add sections, facts and photos right on its page.</p>
+    <p class="err" role="alert"></p>
+    <div class="row"><button type="button" class="no">Cancel</button><button type="button" class="go">Create</button></div>`,
+    (box, close) => {
+      $(".no", box).onclick = close;
+      const v = id => $(id, box).value.trim(), err = $(".err", box), go = $(".go", box);
+      go.onclick = async () => {
+        const title = v("#np-title"); if (!title) { err.textContent = "Give it a title first."; return; }
+        go.disabled = true; err.textContent = "Creating…";
+        try {
+          const f = await getFile("data.js"); let slug = slugify(title);
+          for (let n = 2; f.text.includes(`slug: ${J(slug)}`); n++) slug = slug.replace(/-\d+$/, "") + "-" + n;
+          const at = spots(f.text, "window.PROJECTS")[0]; if (at == null) throw new Error("couldn't find the project list");
+          const pairs = pairsOf(f.text), open = f.text.indexOf("[", at), arr = pairs.find(([o]) => o === open); if (!arr) throw new Error("couldn't read the project list");
+          let k = arr[1] - 1; while (/\s/.test(f.text[k])) k--;
+          const obj = `  {\n    slug: ${J(slug)},\n    group: ${J(v("#np-group"))},\n    title: ${J(title)},\n    subtitle: ${J(v("#np-sub"))},\n    tag: ${J(v("#np-tag"))},\n    lede: "Write a short intro here.",\n    sections: [\n      { h: "What I did", items: ["Write a bullet here."] }\n    ]\n  }`;
+          const text = f.text.slice(0, k + 1) + (f.text[k] === "[" ? "\n" : ",\n") + obj + f.text.slice(k + 1);
+          if (!valid(text)) throw new Error("that would have broken data.js, so nothing was saved");
+          await putFile("data.js", text, f.sha, `Add project: ${title}`); files["data.js"].text = text;
+          err.textContent = "Created ✓ Waiting for it to go live (about a minute)…";
+          ss.set(ON_KEY, "1");
+          await waitLive({ "data.js": text }, false);
+          location.href = `project.html?p=${encodeURIComponent(slug)}`;
+        } catch (e) { err.textContent = e.status ? why(e) : e.message; go.disabled = false; }
+      };
+    });
+  const removeWhole = async (file, slug, what, back) => {
+    if (!window.confirm(`Delete this ${what} completely? This removes all of its text from your site. (Archiving instead keeps it.)`)) return;
+    msg("Deleting…");
+    try {
+      const f = await getFile(file), at = spots(f.text, `slug: ${J(slug)}`); if (at.length !== 1) throw new Error("couldn't find it in " + file);
+      const box = around(pairsOf(f.text), at[0]); if (!box || f.text[box[0]] !== "{") throw new Error("couldn't find where it starts and ends");
+      const text = cut(f.text, box[0], box[1] + 1);
+      if (!valid(text)) throw new Error("that would have broken " + file + ", so nothing was saved");
+      await putFile(file, text, f.sha, `Delete ${what} ${slug} from the site`);
+      msg("Deleted ✓ Waiting for it to go live…");
+      await waitLive({ [file]: text }, false);
+      location.href = back;
+    } catch (e) { msg(e.status ? why(e) : e.message); }
+  };
+
+  /* ── an iLearn entry's date ── */
+  const dateUI = () => {
+    if (PAGE !== "entry.html") return;
+    const slug = new URLSearchParams(location.search).get("e"), e = (window.LEARN || []).find(x => x.slug === slug), t = $("main .meta time");
+    if (!e || !t) return;
+    const all = strings().filter(s => s.owner === slug && s.raw === e.date), d = { ...all[0], nth: 0, total: all.length };
+    t.classList.add("ed-able"); t.title = "Change the date"; t.style.cursor = "pointer";
+    t.addEventListener("click", () => {
+      const v = window.prompt("Date (YYYY-MM-DD):", edits.get(t)?.replace?.slice(1, -1) || e.date);
+      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) return;
+      if (v.trim() === e.date) { edits.delete(t); t.classList.remove("ed-dirty"); }
+      else { edits.set(t, { file: "learn.js", d, find: J(e.date), replace: J(v.trim()) }); t.classList.add("ed-dirty"); t.textContent = v.trim(); }
+      paintBar();
+    });
+  };
+
+  const wholeUI = () => {
+    if (!bar) return;
+    const add = (label, fn, title) => { const b = document.createElement("button"); b.type = "button"; b.className = "archive"; b.textContent = label; if (title) b.title = title; b.onclick = fn; $(".save", bar).before(b); return b; };
+    if (PAGE === "projects.html") add("+ New project", newProject);
+    if (PAGE === "project.html") {
+      const slug = new URLSearchParams(location.search).get("p");
+      if ((window.PROJECTS || []).some(p => p.slug === slug)) add("Delete project", () => removeWhole("data.js", slug, "project", "projects.html"), "Remove this project and all its text for good");
+    }
+    if (PAGE === "entry.html") {
+      const slug = new URLSearchParams(location.search).get("e");
+      if ((window.LEARN || []).some(x => x.slug === slug)) add("Delete entry", () => removeWhole("learn.js", slug, "entry", "learn.html"), "Remove this iLearn entry for good");
+    }
+  };
+
   /* ───────── toolbar ───────── */
   let bar, pen;
   const msg = t => { if (bar) $(".ed-msg", bar).textContent = t; };
@@ -607,11 +981,14 @@
     <h2>Edit mode</h2>
     <p>Outlined text can be changed. Click it, type, then press <b>Save</b>. Each save goes straight to your live site (about a minute to show up).</p>
     <p class="hint">Enter finishes a box. Select words and use the B / I / 🔗 buttons above the box (or Cmd/Ctrl + B, I, K) for bold, italics and links. On page text, Shift + Enter adds a new line. In project and iLearn text the formatting shows as **bold**, *italic* and [words](https://…) while you type, and turns into the real thing when you click away.</p>
-    <p class="hint">To remove a bullet, paragraph, fact or whole section, click into it and press 🗑 in the little bar above it, then Save. On a project page, <b>Archive project</b> hides the whole project (nothing is deleted); archived ones are listed at the bottom of the projects page in edit mode, where you can bring them back.</p>
-    <p class="hint">Anything without an outline (dates, photos, the animated name) still has to be changed on GitHub: <a href="https://github.com/${REPO}" target="_blank" rel="noopener">open the repo</a>.</p>
-    <div class="row"><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
+    <p class="hint"><b>Adding:</b> click into a bullet, paragraph, fact or section heading and use the green ＋ buttons in the little bar (＋ Bullet, ＋ Paragraph, ＋ Fact, ＋ Section, ＋ Bullets, ＋ Photo). New bits appear with a green outline; type in them and press Save. In an iLearn entry, start a new paragraph with "## " to make it a heading, or "- " for a bullet. <b>+ New project</b> is on the projects page, <b>+ New iLearn entry</b> on the iLearn page.</p>
+    <p class="hint"><b>Removing:</b> 🗑 in the same bar removes a bullet, paragraph, fact or whole section. On a project page, <b>Archive project</b> hides it (nothing is deleted; archived ones are listed at the bottom of the projects page with Unarchive) and <b>Delete project</b> removes it for good. iLearn entries have <b>Delete entry</b>.</p>
+    <p class="hint"><b>Photos</b> (project pages): click a photo to replace it, delete it or add one after it. Click an iLearn entry's date to change it.</p>
+    <p class="hint">Anything without an outline (the animated page titles, the art page's paintings) still has to be changed on GitHub: <a href="https://github.com/${REPO}" target="_blank" rel="noopener">open the repo</a>.</p>
+    <div class="row"><button type="button" class="nav">Rename menu links</button><button type="button" class="forget">Remove my key from this browser</button><button type="button" class="go">Close</button></div>`,
     (box, close) => {
       $(".go", box).onclick = close;
+      $(".nav", box).onclick = () => { close(); renameNav(); };
       $(".forget", box).onclick = () => { if (window.confirm("Remove your GitHub key from this browser? You can set it up again later with your secret ?edit= link.")) { ls.set(TOKEN_KEY, null); close(); stop(true); pen?.remove(); } };
     });
 
@@ -622,7 +999,9 @@
     const btn = $(".save", bar); btn.disabled = true; msg("Saving…");
     const byFile = {};
     for (const [el, ed] of edits) (byFile[ed.file] ||= []).push([el, ed]);
-    for (const list of Object.values(byFile)) list.sort((a, b) => !!a[1].del - !!b[1].del);   // word changes first, deletions last
+    const rank = ed => ed.del ? 2 : ed.add ? 1 : 0;
+    for (const list of Object.values(byFile)) list.sort((a, b) => rank(a[1]) - rank(b[1]) || (b[1].seq || 0) - (a[1].seq || 0));   // word changes, then additions (newest first, so they end up in order), then deletions
+    const saved = {}; let moved = false; const everywhere = [];
     const failed = [];
     try {
       for (const [name, list] of Object.entries(byFile)) {
@@ -631,7 +1010,17 @@
           let text = f.text; const done = [];
           for (const [el, ed] of list) {
             let next = null;
-            if (ed.del) { const sp = span(text, ed.d, ed.del); if (sp) { const t2 = cut(text, sp[0], sp[1]); if (valid(t2)) next = t2; } }
+            if (ed.add && ed.html) {
+              const r = htmlRange(text, ed.find), v = norm(ed.nodes[0].textContent);
+              if (!v) { done.push([el, ed]); continue; }
+              if (r) { const { ind, own } = lineIndent(text, r[0]); next = text.slice(0, r[1]) + (own ? `\n${ind}` : " ") + `<${ed.tag}>${escHtml(v)}</${ed.tag}>` + text.slice(r[1]); }
+            }
+            else if (ed.add) {
+              const v = ed.vals(); if (!Object.values(v).some(Boolean)) { done.push([el, ed]); continue; }
+              next = applyAdd(text, ed.a, v); if (next && name.endsWith(".js") && !valid(next)) next = null;
+            }
+            else if (ed.del === "html") { const r = htmlRange(text, ed.find); if (r) next = cutHtml(text, r[0], r[1]); }
+            else if (ed.del) { const sp = span(text, ed.d, ed.del); if (sp) { const t2 = cut(text, sp[0], sp[1]); if (valid(t2)) next = t2; } }
             else if (ed.d) { const at = locate(text, ed.d, ed.find); if (at != null) { ed.at = at; next = text.slice(0, at) + ed.replace + text.slice(at + ed.find.length); } }
             else next = replaceOnce(text, ed.find, ed.replace);
             if (next === null) { failed.push(el); continue; }
@@ -639,11 +1028,14 @@
           }
           if (!done.length) break;
           const what = PAGE === name ? `${PAGE}` : `${name} (from ${PAGE})`;
-          try { const r = await putFile(name, text, f.sha, `Edit ${what} from the site`); files[name] = { sha: r.content.sha, text }; }
+          try { const r = await putFile(name, text, f.sha, `Edit ${what} from the site`); files[name] = { sha: r.content.sha, text }; saved[name] = text; }
           catch (e) { if (e.status === 409 && attempt === 0) { failed.length = 0; continue; } throw e; }
           for (const [el, ed] of done) {       // what's saved becomes the new starting point
             edits.delete(el); el.classList.remove("ed-dirty");
-            if (ed.del) { ed.nodes.forEach(n => n.remove()); continue; }
+            if (ed.del) { moved = true; ed.nodes.forEach(n => n.remove()); continue; }
+            if (ed.add) { moved = true; ed.nodes.forEach(n => n.classList.remove("ed-new")); continue; }
+            if (ed.all) everywhere.push(ed);
+            if (!el.dataset?.edKind) { moved = true; continue; }   // a photo or a date
             if (el.dataset.edKind === "data") {
               el._ed.raw = el._ed.pre + el._ed.cur + el._ed.post; el._ed.text = el._ed.cur;
               const r = block(text, el._ed.owner), at = r ? spots(text, ed.replace).filter(i => i >= r[0] && i < r[1]) : [];
@@ -654,9 +1046,13 @@
           break;
         }
       }
+      for (const ed of everywhere) for (const name of HTML_FILES) {   // the footer is the same on every page
+        if (name === PAGE) continue;
+        try { const f = await getFile(name), t = replaceOnce(f.text, ed.find, ed.replace); if (t) await putFile(name, t, f.sha, `Edit footer (from ${PAGE}) from the site`); } catch {}
+      }
       paintBar();
       if (failed.length) { failed.forEach(el => el.style.outlineColor = "#ff9b9b"); msg(`Saved the rest, but ${failed.length} change${failed.length > 1 ? "s" : ""} (red) couldn't be matched in the file. Edit ${failed.length > 1 ? "those" : "that one"} on GitHub.`); }
-      else msg("Saved ✓ Live in about a minute. If you still see the old version then, press Ctrl+Shift+R.");
+      else { msg("Saved ✓ Putting it live (about a minute)…"); if (Object.keys(saved).length) waitLive(saved, moved); }
     } catch (e) { msg(why(e)); }
     btn.disabled = !edits.size;
   };
@@ -714,7 +1110,7 @@ ${lines.map(l => "      " + J(l)).join(",\n")}
   /* ───────── reading list: tick a book when it's finished ─────────
      The tick moves it into "read" (newest first). Finishing the current book
      makes the first "next" book the current one. Saves straight to learn.js. */
-  const J = JSON.stringify;
+  // (J = JSON.stringify, defined above)
   const bookLine = b => `{ ${Object.entries(b).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}: ${J(v)}`).join(", ")} }`;
   const booksSource = B => `window.BOOKS = {
   reading: ${B.reading ? bookLine(B.reading) : "null"},
@@ -798,6 +1194,8 @@ ${(B.later || []).map(b => "    " + bookLine(b)).join(",\n")}
     document.addEventListener("click", onClick, true);
     addChecks();
     archiveUI();
+    wholeUI(); dateUI(); photoTargets();
+    document.addEventListener("keydown", e => { if (e.target.closest?.(".ed-new-f") && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
     paintBar();
     checkStale();
   };
