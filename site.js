@@ -505,7 +505,7 @@
       proj.innerHTML = `<p class="crumb"><a href="projects.html">← projects</a></p>
         <h1>${esc(p.title)}</h1><p class="meta">${meta}</p>${gist}${hero}${statBand}${factGrid}
         <p class="lede">${esc(p.lede)}${link}</p>${p.comingSoon ? `<p class="note">write-up coming soon.</p>` : ""}${secs}${figs}
-        <p class="ask">Want to talk about this project? <a href="mailto:preisha1mishra@gmail.com">Get in touch</a>.</p>
+        <p class="ask">${esc(window.SITE?.labels?.ask || "Want to talk about this project?")} <a href="mailto:preisha1mishra@gmail.com">${esc(window.SITE?.labels?.askLink || "Get in touch")}</a>.</p>
         ${pager(inOrder, inOrder.indexOf(p), x => `project.html?p=${x.slug}`, "projects")}`;
       // big numbers count up the first time they scroll into view
       const nums = [...proj.querySelectorAll(".big-stats b[data-n]")];
